@@ -46,7 +46,10 @@ fn first_colon_and_semicolon_keep_raw_ranges() {
         Some((19, 1)),
         Some((21, 1)),
     );
-    assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&b"a:b"[..]));
+    assert_eq!(
+        document.raw_bytes(regions[0].value_span().unwrap()),
+        Some(&b"a:b"[..])
+    );
 }
 
 /// Requirements: L3-READ-004
@@ -74,16 +77,11 @@ fn framing_missing_colon_and_unterminated_suffix_keep_raw_only() {
         Some((14, 1)),
         Some((17, 1)),
     );
-    check(
-        &document,
-        &regions[2],
-        (18, 5),
-        None,
-        None,
-        None,
-        None,
+    check(&document, &regions[2], (18, 5), None, None, None, None);
+    assert_eq!(
+        document.raw_bytes(regions[2].raw_span()),
+        Some(&b"X:cut"[..])
     );
-    assert_eq!(document.raw_bytes(regions[2].raw_span()), Some(&b"X:cut"[..]));
 }
 
 /// Requirements: L3-READ-004
@@ -111,7 +109,10 @@ fn empty_value_is_present() {
         Some((3, 1)),
         Some((5, 1)),
     );
-    assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&b""[..]));
+    assert_eq!(
+        document.raw_bytes(regions[0].value_span().unwrap()),
+        Some(&b""[..])
+    );
 }
 
 /// Requirements: L3-READ-005
@@ -172,7 +173,10 @@ fn line_endings_are_not_terminators() {
         let regions: Vec<_> = document.framed_regions().collect();
         assert_eq!(regions.len(), 1);
         assert_eq!(document.raw_bytes(regions[0].raw_span()), Some(original));
-        assert_eq!(regions[0].value_span(), Span::new(8, original.len() - 9, original.len()));
+        assert_eq!(
+            regions[0].value_span(),
+            Span::new(8, original.len() - 9, original.len())
+        );
         assert_eq!(document.source_bytes(), original);
     }
 }
@@ -189,7 +193,10 @@ fn framing_retains_every_byte_without_character_projection() {
         let document = TmatsDocument::copy_source(&original).unwrap();
         let regions: Vec<_> = document.framed_regions().collect();
         assert_eq!(regions.len(), 1);
-        assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&[byte][..]));
+        assert_eq!(
+            document.raw_bytes(regions[0].value_span().unwrap()),
+            Some(&[byte][..])
+        );
         assert_eq!(document.source_bytes(), original);
     }
 }
