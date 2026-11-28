@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: typed INT-037 unsupported leading-marker guard with original
+  signature spans; no padding skip, decoding or positive validity claim.
+
 - Library: located missing-colon/terminator and empty-name framing findings,
   merged empty/layout-run information notices and silent EOF layout retention.
 

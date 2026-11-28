@@ -9,11 +9,13 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod document;
+mod encoding;
 mod findings;
 mod framing;
 mod span;
 
 pub use document::TmatsDocument;
+pub use encoding::UnsupportedEncodingMarker;
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use span::Span;

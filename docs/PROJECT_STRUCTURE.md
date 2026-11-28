@@ -166,6 +166,7 @@ irig106-tmats/
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
+│   ├── src/encoding.rs    INT-037 unsupported leading-marker guard, no decoding or inferred encoding
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports

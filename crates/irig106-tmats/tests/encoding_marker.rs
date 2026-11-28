@@ -2,6 +2,13 @@
 
 use irig106_tmats::{Span, TmatsDocument};
 
+const MARKERS: &[&[u8]] = &[
+    b"\xef\xbb\xbf",
+    b"\xfe\xff",
+    b"\xff\xfe",
+    b"\x00\x00\xfe\xff",
+];
+
 fn check(source: &[u8], expected: Option<usize>) {
     let document = TmatsDocument::copy_source(source).unwrap();
     let result = document.check_leading_encoding_marker();
@@ -81,7 +88,7 @@ fn leading_marker_guard_never_skips_padding_or_searches_midstream() {
         &b"\x7f"[..],
         &b"COMMENT:v;"[..],
     ] {
-        for marker in [&b"\xef\xbb\xbf"[..], &b"\xfe\xff"[..], &b"\xff\xfe"[..], &b"\x00\x00\xfe\xff"[..]] {
+        for marker in MARKERS {
             let mut source = padding.to_vec();
             source.extend_from_slice(marker);
             check(&source, None);
@@ -91,7 +98,7 @@ fn leading_marker_guard_never_skips_padding_or_searches_midstream() {
 
 /// Interpretations: INT-037
 #[test]
-fn unmarked_zero_patterns_do_not_select_an_encoding() {
+fn leading_marker_guard_does_not_infer_unmarked_zero_encodings() {
     check(b"C\0O\0M\0M\0E\0N\0T\0:\0v\0;\0", None);
     check(b"\0C\0O\0M\0M\0E\0N\0T\0:\0v\0;", None);
     check(b"COMMENT:Temp \xb0C;", None); // High-byte validity is separate.
@@ -100,7 +107,7 @@ fn unmarked_zero_patterns_do_not_select_an_encoding() {
 /// Interpretations: INT-037
 #[test]
 fn every_single_bit_difference_in_a_signature_is_not_a_marker() {
-    for marker in [&b"\xef\xbb\xbf"[..], &b"\xfe\xff"[..], &b"\xff\xfe"[..], &b"\x00\x00\xfe\xff"[..]] {
+    for marker in MARKERS {
         for index in 0..marker.len() {
             for bit in 0..8 {
                 let mut source = marker.to_vec();

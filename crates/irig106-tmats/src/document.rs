@@ -2,7 +2,8 @@
 
 use std::collections::TryReserveError;
 
-use crate::{FramedRegions, FramingFindings, Span};
+use crate::encoding::leading_marker;
+use crate::{FramedRegions, FramingFindings, Span, UnsupportedEncodingMarker};
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///
@@ -47,6 +48,22 @@ impl TmatsDocument {
     /// decode, apply edition rules or establish a usable setup record.
     pub fn framed_regions(&self) -> FramedRegions<'_> {
         FramedRegions::new(&self.source)
+    }
+
+    /// Reject a recognized unsupported marker at original text offset zero.
+    ///
+    /// `Err` is a located INT-037 guard for future semantic access; raw bytes,
+    /// framing and replay stay available. `Ok` means only that no listed prefix
+    /// matched, not that bytes are ASCII, valid, decoded or usable TMATS.
+    /// Offset zero is the first supplied text byte, after caller assembly/CSDW
+    /// removal if this is recording text. No padding is skipped, no encoding
+    /// is guessed and no bytes are stripped or transcoded. Field qualification,
+    /// marker-aware projection and semantic lookup are not implemented yet.
+    pub fn check_leading_encoding_marker(&self) -> Result<(), UnsupportedEncodingMarker> {
+        match leading_marker(&self.source) {
+            Some(marker) => Err(marker),
+            None => Ok(()),
+        }
     }
 
     /// Traverse located framing findings without changing source or regions.
