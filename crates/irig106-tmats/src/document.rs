@@ -3,7 +3,10 @@
 use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
-use crate::{ByteProjection, FramedRegions, FramingFindings, ProjectionError, Span, UnsupportedEncodingMarker};
+use crate::{
+    ByteProjection, FramedRegions, FramingFindings, ProjectionError, Span,
+    UnsupportedEncodingMarker,
+};
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///

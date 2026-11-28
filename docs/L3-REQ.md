@@ -210,14 +210,15 @@ INT-036/037 were approved by Joey, 2026-11-22, under ADR-0033; the
 independent AI recheck concurred on PR #16 head `891f77f` (see the
 [sign-off record](research/2026-11-22-int036-int037-owner-signoff.md)).
 Existing INT-035 run findings and EOF silence are unchanged. This batch
-specifies which bytes classify as layout/nonprintables; implementation,
-full development analysis and executable tests remain outstanding.
+specifies which bytes classify as layout/nonprintables. Owner analysis
+acceptance is recorded on 2026-11-28; the generated trace and TEST-DATA notes
+distinguish implemented primitive arms from remaining intensive tests.
 
 **L3-READ-011** · Parent: L2-READ-007 · Verification: T
 *For interpretation only, the reader SHALL omit bytes `0x00..=0x1F` and `0x7F` from a field projection while retaining all original bytes; it SHALL NOT reinterpret an omitted byte as a space, delimiter or missing value, and CR/LF SHALL NOT terminate attributes.*
 
-This is the approved INT-036 mapping, not an implemented filter. High bytes
-are outside this omission set. Recognized leading encoding-marker handling
+This is the approved INT-036 mapping. Implementation coverage is recorded
+in the generated trace; high bytes are outside this omission set. Recognized leading encoding-marker handling
 under INT-037 precedes semantic projection, so BOM-marked input is not converted by
 merely discarding its zero bytes.
 

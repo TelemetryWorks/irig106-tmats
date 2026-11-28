@@ -46,7 +46,10 @@ impl<'a> ByteProjection<'a> {
         // INT-037: no usable projection from an affected high-byte field;
         // do not strip high bytes or implicitly decode UTF-8/Latin-1.
         if let Some(index) = raw.iter().position(|&byte| byte >= 0x80) {
-            let offset = raw_span.start().checked_add(index).ok_or(ProjectionError::OutOfBounds)?;
+            let offset = raw_span
+                .start()
+                .checked_add(index)
+                .ok_or(ProjectionError::OutOfBounds)?;
             let span = Span::new(offset, 1, source.len()).ok_or(ProjectionError::OutOfBounds)?;
             return Err(ProjectionError::NonAsciiByte(span));
         }
@@ -65,8 +68,16 @@ impl<'a> ByteProjection<'a> {
             (0, raw.len())
         };
         let window = raw.get(begin..end).ok_or(ProjectionError::OutOfBounds)?;
-        let window_start = raw_span.start().checked_add(begin).ok_or(ProjectionError::OutOfBounds)?;
-        Ok(Self { raw_span, raw, window, window_start })
+        let window_start = raw_span
+            .start()
+            .checked_add(begin)
+            .ok_or(ProjectionError::OutOfBounds)?;
+        Ok(Self {
+            raw_span,
+            raw,
+            window,
+            window_start,
+        })
     }
 
     /// Entire original field range, including omitted bytes and name-edge SP.
@@ -89,7 +100,9 @@ impl<'a> ByteProjection<'a> {
             }
             // The selected window fits the checked raw span, so this sum fits
             // the actual source. Keep checked arithmetic as a defensive guard.
-            self.window_start.checked_add(index).map(|offset| (offset, byte))
+            self.window_start
+                .checked_add(index)
+                .map(|offset| (offset, byte))
         })
     }
 }
