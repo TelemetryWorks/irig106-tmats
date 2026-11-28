@@ -6,6 +6,8 @@ owned source-only `TmatsDocument` storage. `copy_source()` retains arbitrary
 bytes with fallible allocation; it is not a parse or validation result.
 `write_to()` replays that original source through a supplied writer without
 normalization, flushing or a conformance claim.
+`eq_ascii_case_insensitive()` compares supplied byte sequences only, with no
+trimming, decoding or field interpretation.
 Parser, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

@@ -183,6 +183,24 @@ are deliberately nonconforming recovery cases, not valid configurations.
 | `framing_retains_findings_and_source` | Malformed and well-framed regions interleaved | Every raw byte retained; findings point inside source and do not erase retained material | L3-READ-007 |
 | `framing_cursor_terminates` | Empty source, runs of semicolons, missing-colon runs, unterminated suffix and generated arbitrary bytes | Cursor advances or finishes, never exceeds bounds or revisits a boundary; at most N+1 region steps | L3-ROB-003 |
 
+`tests/comparison.rs` implements the raw comparator part of L3-READ-008:
+`ascii_comparison_changes_no_source` supplies literal mixed-case, unequal-length,
+blank/control, punctuation and high-byte pairs with unchanged-input checks.
+`ascii_comparison_all_byte_pairs_match_literal_classes` checks all 65,536
+single-byte pairs against a literal 256-byte equivalence-class table, not a
+production case-conversion helper. The helper operates only on supplied bytes;
+code-name blank projection (`code_name_blanks_do_not_change_raw_comparison`),
+field validation and INT-dependent interpretation are not implemented or
+claimed by these tests. Source: 106-24R1 Ch9 section 9.4.2 p. 9-2 and the
+ASCII-only narrowing in L1-READ-004/L2-READ-005.
+
+The generated Implemented rollup for L2-READ-005/L1-READ-004 reflects the
+L3-READ-008 comparator markers only. The view-level rows
+`code_name_line_endings_require_character_policy` and
+`code_name_blanks_do_not_change_raw_comparison` remain PLANNED, not executed
+coverage. Document-level attribute-order independence in L1-READ-004 also
+remains unimplemented; comparator equality alone does not establish it.
+
 Expected byte ranges are computed from hand-written fixture positions, not
 from the scanner under test. The raw-source equality oracle is the original
 input vector. Generated arbitrary bytes test framing/termination and do not

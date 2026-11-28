@@ -13,3 +13,15 @@ mod span;
 
 pub use document::TmatsDocument;
 pub use span::Span;
+
+/// Compare byte sequences by ASCII letter case only (L3-READ-008).
+///
+/// IRIG 106-24R1 Chapter 9 section 9.4.2, p. 9-2 specifies case-insensitive
+/// alphanumeric data; L1-READ-004 limits the comparison to ASCII. This maps
+/// `a..=z` to `A..=Z` for equality and leaves every other byte unchanged.
+/// It does not trim, omit controls, decode, validate or mutate either input.
+/// Callers supply already identified sequences; equality does not establish
+/// a usable name/value, link, numeric identity or record qualification.
+pub fn eq_ascii_case_insensitive(left: &[u8], right: &[u8]) -> bool {
+    left.eq_ignore_ascii_case(right)
+}

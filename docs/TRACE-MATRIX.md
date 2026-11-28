@@ -26,7 +26,7 @@ This matrix is the single source of truth for live status; the requirement docum
 | L1-READ-001 | L2-READ-001, L2-READ-002, L2-READ-007 | _(none)_ | Partially Implemented |
 | L1-READ-002 | L2-READ-010 | _(none)_ | Draft |
 | L1-READ-003 | L2-READ-004, L2-READ-006, L2-READ-009, L2-READ-012, L2-READ-013 | _(none)_ | Draft |
-| L1-READ-004 | L2-READ-005 | _(none)_ | Draft |
+| L1-READ-004 | L2-READ-005 | _(none)_ | Implemented |
 | L1-READ-005 | L2-READ-011 | _(none)_ | Draft |
 | L1-READ-006 | L2-READ-003, L2-READ-008 | _(none)_ | Draft |
 | L1-READ-007 | L2-READ-014, L2-READ-015 | _(none)_ | Draft |
@@ -39,7 +39,7 @@ This matrix is the single source of truth for live status; the requirement docum
 | L2-READ-002 | L3-READ-003 | _(TBD)_ | Draft |
 | L2-READ-003 | L3-READ-004, L3-READ-005 | _(TBD)_ | Draft |
 | L2-READ-004 | L3-READ-006, L3-READ-007 | _(TBD)_ | Draft |
-| L2-READ-005 | L3-READ-008 | _(TBD)_ | Draft |
+| L2-READ-005 | L3-READ-008 | `crates/irig106-tmats/tests/comparison.rs::ascii_comparison_all_byte_pairs_match_literal_classes`<br>`crates/irig106-tmats/tests/comparison.rs::ascii_comparison_changes_no_source` | Implemented |
 | L2-READ-006 | L3-READ-009, L3-READ-010, L3-READ-014 | _(TBD)_ | Draft |
 | L2-READ-007 | L3-READ-011, L3-READ-012 | _(TBD)_ | Draft |
 | L2-READ-008 | L3-READ-013, L3-READ-017, L3-READ-018 | _(TBD)_ | Draft |
@@ -394,7 +394,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | Category | L1 | L2 | L3 | L2 tested | L3 tested | L2 verified | L3 verified |
 |----------|----|----|----|-----------|-----------|-------------|-------------|
-| READ | 7 | 15 | 39 | 0 | 1 | 0 | 1 |
+| READ | 7 | 15 | 39 | 0 | 2 | 0 | 2 |
 | CH10 | 8 | 9 | 29 | 0 | 0 | 0 | 0 |
 | EDN | 6 | 4 | 13 | 0 | 0 | 0 | 0 |
 | REG | 8 | 7 | 16 | 0 | 0 | 0 | 0 |
@@ -409,13 +409,13 @@ This matrix is the single source of truth for live status; the requirement docum
 | ROB | 3 | 7 | 19 | 0 | 2 | 0 | 2 |
 | PERF | 2 | 3 | 9 | 0 | 0 | 0 | 0 |
 | REL | 6 | 6 | 16 | 0 | 0 | 0 | 0 |
-| **Total** | **85** | **108** | **352** | **0** | **4** | **0** | **4** |
+| **Total** | **85** | **108** | **352** | **0** | **5** | **0** | **5** |
 
 The countable requirement set is every L2 and L3 requirement plus the 27 L1 *leaf* requirement(s) (L1s with no L2 decomposition yet). Composite L1s are verified through their children.
 
-**Tested by at least one test marker**: 4 of 487 (0.8%).
+**Tested by at least one test marker**: 5 of 487 (1.0%).
 
-**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 4 of 487 (0.8%).
+**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 5 of 487 (1.0%).
 
 ### Orphan check
 
