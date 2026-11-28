@@ -1,6 +1,6 @@
 # Printable space acceptance — 2026-11-28
 
-Relayed owner acceptance, verbatim:
+Relayed acceptance, verbatim:
 
 > SP-as-printable per RFC 20 is accepted (it matches INT-036's citation).
 
