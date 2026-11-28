@@ -1309,7 +1309,7 @@ blanks under L1-READ-006 and preserves the original span.
 
 **Design**: approved (Joey, owner sign-off, 2026-11-21) · **Review**: approved under ADR-0033; draft author: maintainer agent; owner sign-off: Joey, 2026-11-21; independent AI check: CONCURS on PR #13 at e622311, relayed by the owner 2026-11-21 · **Origin**: family 2 batch 2
 
-**Test**: `missing_colon_recovers_at_semicolon`, `unterminated_suffix_is_retained`, `code_like_value_text_does_not_split`, `empty_region_run_has_one_information_finding`, `unterminated_layout_at_eof_is_silent` (planned, not yet written)
+**Test**: `missing_colon_recovers_at_semicolon`, `unterminated_suffix_is_retained`, `code_like_value_text_does_not_split`, `empty_region_run_has_one_information_finding`, `unterminated_layout_at_eof_is_silent` (implemented literal framing/findings slices; full name/character validation and intensive coverage remain pending)
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 

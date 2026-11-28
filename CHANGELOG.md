@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: located missing-colon/terminator and empty-name framing findings,
+  merged empty/layout-run information notices and silent EOF layout retention.
+
 - Library: borrowed literal framing regions with raw name/value/delimiter
   spans and bounded cursor progress, without findings or semantic lookup.
 

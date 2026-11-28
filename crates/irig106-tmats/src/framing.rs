@@ -65,6 +65,10 @@ impl Iterator for FramedRegions<'_> {
     type Item = FramedRegion;
 
     fn next(&mut self) -> Option<Self::Item> {
+        debug_assert!(
+            self.cursor <= self.source.len(),
+            "cursor must remain in source"
+        );
         let remaining = self.source.get(self.cursor..)?;
         if remaining.is_empty() {
             return None;
@@ -73,6 +77,10 @@ impl Iterator for FramedRegions<'_> {
         let body_len = semicolon.unwrap_or(remaining.len());
         let region_len = body_len.checked_add(usize::from(semicolon.is_some()))?;
         let end = self.cursor.checked_add(region_len)?;
+        debug_assert!(
+            end > self.cursor && end <= self.source.len(),
+            "region must advance within source"
+        );
         let mut region = FramedRegion {
             raw: Span::new(self.cursor, region_len, self.source.len())?,
             name: None,

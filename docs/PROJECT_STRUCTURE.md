@@ -166,12 +166,14 @@ irig106-tmats/
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
+│   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source, raw-range access and supplied-writer replay; no scanner results
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/framing_findings.rs Located framing/empty-run findings and exact layout oracles
 │   ├── tests/framing.rs   Literal delimiter/component spans and bounded cursor oracles
 │   ├── tests/comparison.rs Literal ASCII equivalence classes and source-immutability fixtures
 │   └── tests/replay.rs    Literal source replay and supplied-sink failure fixtures

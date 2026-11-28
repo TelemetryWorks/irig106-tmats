@@ -207,9 +207,9 @@ INT-035. `framed_regions()` is a raw borrowed traversal, not a semantic parse
 or lookup. Unterminated suffixes expose only their raw span; zero-length
 names/values in terminated regions retain present spans. The missing-colon,
 quote and empty-name fixtures here cover only physical boundaries: their
-finding arms (L3-READ-006/007), empty-run/layout/encoding policy and subsequent
-name validity remain PLANNED, not completed by these markers. In particular,
-no layout-only EOF diagnostic decision is inferred from raw suffix retention.
+finding arms are covered separately by `tests/framing_findings.rs` below;
+encoding/field-character findings and subsequent name validity remain PLANNED,
+not completed by these physical-region markers.
 
 The cursor property check enumerates 2,801 vectors of lengths 0..4 over
 semicolon, colon, CR, LF, NUL, FF and A. It compares retained bytes directly
@@ -218,6 +218,31 @@ reaches EOF within N+1 calls and stays exhausted. Literal span fixtures and
 all non-semicolon byte values provide separate oracles; no generated result
 is reused as its own expected scanner output. Intensive INT-035 coverage
 beyond this bounded slice remains pending.
+
+`tests/framing_findings.rs` implements located missing-colon and non-layout
+EOF missing-terminator findings (L3-READ-006), retained source/findings and
+empty-name locations (L3-READ-007), merged terminated empty/layout-run
+information notices (L3-READ-009), and silent retained EOF layout/padding
+(L3-READ-010/014). Missing-colon/terminator findings span the complete raw
+region; an empty-name finding spans the raw name, including a zero-length
+location when no name byte exists. NUL in a field still needs its separate
+future INT-036 field finding; layout regions are not fields.
+
+The exhaustive byte-membership oracle is a literal 34-byte table (00–1F,
+20, 7F), not the production predicate. Tests cover every byte as an EOF
+suffix and before a semicolon; only approved layout is silent/merged. Exact
+owner/reviewer spans include `;;` [0,2), CR/LF/semicolon [0,3), and
+`;;COMMENT:x;;;` [0,2) plus [12,14). Present empty values and empty names
+break runs. A silent EOF suffix never extends a run's located span. Every
+fixture checks unchanged source and byte-exact replay.
+
+These are typed library finding kinds/spans, not a serialized schema or
+rendered messages. Only the empty-run information level is fixed by INT-035;
+other default severities and wire finding codes belong to the reviewed
+finding catalogue. Full name validity, character/marker findings, semantic
+lookups and setup qualification remain separate. Intensive INT-035/036
+coverage beyond this slice stays pending.
+
 
 Expected byte ranges are computed from hand-written fixture positions, not
 from the scanner under test. The raw-source equality oracle is the original

@@ -23,6 +23,9 @@ fn span_constructor_checks_boundaries() {
         (1, usize::MAX, usize::MAX, false),
     ];
     for (start, len, source_len, expected) in cases {
+        if let Some(span) = Span::new(start, len, source_len) {
+            assert_eq!(span.start(), start);
+        }
         assert_eq!(
             Span::new(start, len, source_len).is_some(),
             expected,
