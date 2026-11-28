@@ -166,7 +166,8 @@ irig106-tmats/
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
 │   ├── src/lib.rs         VERSION and checked Span export; no TMATS parser
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
-│   └── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
+│   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
+│   └── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
 └── apps/irig106-tmats-cli/ Reusable CLI scaffold and thin executable
     ├── Cargo.toml         Inherits exact library dependency from workspace
     ├── README.md          Package status and design pointer
