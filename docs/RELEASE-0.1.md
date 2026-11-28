@@ -567,8 +567,7 @@ with discarded output on 4. No new threshold, alias, wire artifact or expanded
 0.2 resolved view is introduced by recording the policy. Schema/renderers,
 source/analysis review and executable acceptance remain implementation work.
 
-Coordinator reading of Q26 “matching irigtime” (2026-11-28), pending owner
-confirmation: ASCII-only JSON stdout with Unicode escapes/surrogate pairs
+Owner-confirmed Q26 “matching irigtime” (Joey, 2026-11-28): ASCII-only JSON stdout with Unicode escapes/surrogate pairs
 (ADR-0039; CLI section 4). Non-UTF-8 source-byte representation remains for
 schema review.
 Raw show/extract remain byte-exact; no ASCII-only text/diagnostic rule is added.

@@ -50,6 +50,7 @@ irig106-tmats/
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
+│   │                          2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md records both owner confirmations;
 │   │                          2026-11-21-scanner-framing-recovery.md is the INT-035 baseline draft;
 │   │                          2026-11-21-int035-owner-signoff.md records approval and reviewer notes;
 │   │                          2026-11-21-character-interpretation-drafts.md drafts INT-036/037;

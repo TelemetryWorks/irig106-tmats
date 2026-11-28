@@ -33,12 +33,15 @@ implementation work, not an unresolved report-format owner choice. Q25's
 INT-034 sign-off is recorded in its own PR. This ADR implements no code,
 schema artifact, dependency, release or publishing operation.
 
-Coordinator reading of the owner's "matching irigtime" (Q26 A), pending owner confirmation
-(2026-11-28): adopt the
+Owner confirmation, verbatim (Joey, 2026-11-28):
+
+> (2) 'ASCII': the owner CONFIRMS ASCII-only JSON stdout with irigtime's escaping (ADR-0039).
+
+The earlier coordinator reading of Q26 “matching irigtime” is now
+owner-confirmed: adopt the
 [irigtime ASCII-only JSON stdout rule](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L53-L54).
 Non-ASCII characters use Unicode escapes, including surrogate pairs.
-Raw show/extract remain byte-exact. This is a coordinator reading, not a
-separate quoted Joey sign-off or an additional ASCII-only text/diagnostic
+Raw show/extract remain byte-exact; this adds no ASCII-only text/diagnostic
 requirement. The original owner Q26 text above is unchanged. Non-UTF-8 TMATS
 source-byte representation inside JSON remains a schema-review item;
 Unicode escaping specifies characters, not arbitrary source-byte decoding.
