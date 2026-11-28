@@ -225,8 +225,8 @@ empty-name locations (L3-READ-007), merged terminated empty/layout-run
 information notices (L3-READ-009), and silent retained EOF layout/padding
 (L3-READ-010/014). Missing-colon/terminator findings span the complete raw
 region; an empty-name finding spans the raw name, including a zero-length
-location when no name byte exists. NUL in a field still needs its separate
-future INT-036 field finding; layout regions are not fields.
+location when no name byte exists. NUL in a field has its separate INT-036 information notice from
+`character_findings()`; layout regions are not fields.
 
 The exhaustive byte-membership oracle is a literal 34-byte table (00–1F,
 20, 7F), not the production predicate. Tests cover every byte as an EOF
@@ -334,7 +334,8 @@ decoding remain future work; intensive INT-037 coverage stays pending.
 and independent contributing offsets for CO/CR/LF/MMENT and a/TAB/b.
 Name-edge SP is trimmed only in the projected view; internal SP and all value
 SP remain. Empty projections retain their raw span and do not become absent
-fields. NUL-field and internal-omission finding arms remain PLANNED.
+fields. NUL-field and internal-omission finding arms are implemented
+separately by `tests/character_findings.rs`.
 
 A literal 33-byte omission table (00–1F, 7F; not SP) checks all byte inputs.
 2,801 generated vectors compare value/name bytes and absolute offsets with
@@ -347,12 +348,37 @@ Both projection entry points apply INT-037's whole-document leading-marker
 guard before omission. High bytes in the selected range refuse projection
 with the first original byte location, never UTF-8/Latin-1 decode or omission;
 unaffected ranges remain inspectable. These are typed guards, not the full
-non-ASCII finding catalogue/effective-field Invalid implementation. No
-L3-READ-012/015/016/017/018 markers are added: renderers, full lookup/assembly
-withholding, field qualification and character findings remain pending.
+non-ASCII finding catalogue/effective-field Invalid implementation. These projection tests do not mark L3-READ-012/015/016: renderers, full
+lookup/assembly withholding and field qualification remain pending. Separate
+character tests now cover L3-READ-017/018.
 Numeric values/codes must use INT-055 RAW bytes, not text projection; no
 numeric parser or numeric acceptance state is implemented here. A projection
 is not an explicit field result, validated name or usable/governing setup.
+
+`tests/character_findings.rs` implements L3-READ-017/018 over raw candidate
+name/value fields. Internal omission notices collect qualifying runs per
+name; NUL notices aggregate exactly once per affected field, identifying all
+NUL runs even at edges or in an empty projected value. Both kinds remain
+independent at the same location. Exact contiguous locations are distinct
+from the notice's enclosing span, which can contain unaffected gaps.
+Internal runs must lie inside the name after edge-layout removal and have
+ASCII-printable neighbouring survivors (20–7E, including SP); a high byte
+is not guessed to be printable. Value controls other than NUL add no notice.
+
+Literal oracles include CO/CR/LF/MMENT [2,4), the name's two leading NULs
+[0,2), the value NULs [11,12) and [13,14), coincident independent notices
+at [2,3), edge-only silence and multiple internal runs. A literal control
+set checks 254 byte stimuli (actual colon/semicolon delimiters are handled
+by the framing tests), and generated NUL runs of lengths 1..32 verify exact
+locations, aggregation and fused exhaustion. Repeated fields stay separate.
+Every case checks source retention and byte-exact replay.
+
+Non-field layout, missing-colon regions and raw-only EOF suffixes do not
+create fields. Marker/high-byte refusal does not erase independent raw
+notices or become a usable projection. This chooses no diagnostic wire code,
+message, report ordering, numeric acceptance or encoding. Non-ASCII finding
+collection, effective-field/record qualification and full lookup/assembly
+coverage stay pending; intensive INT-036 coverage is not claimed complete.
 
 The byte-class tests also enumerate all 256 possible byte inputs to the
 projection/comparator helpers without asserting they are conforming field

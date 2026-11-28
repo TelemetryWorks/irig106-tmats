@@ -29,7 +29,7 @@ pub struct ByteProjection<'a> {
 
 // 106-24R1 Ch9 section 9.4.1 p. 9-2, with the precise owner-approved INT-036
 // set: discard 00–1F/7F for text interpretation, never map them to SP.
-fn omitted(byte: u8) -> bool {
+pub(crate) fn omitted(byte: u8) -> bool {
     byte < 0x20 || byte == 0x7f
 }
 

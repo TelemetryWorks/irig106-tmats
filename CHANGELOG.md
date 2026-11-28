@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: internal-name omission and per-field NUL information notices with
+  complete exact source locations, independently of projection refusal.
+
 - Library: raw-backed code-name/text projections with original byte offsets,
   control omission, name-only edge-space trimming and marker/high-byte guards.
 

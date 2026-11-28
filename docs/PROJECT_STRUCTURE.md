@@ -166,6 +166,7 @@ irig106-tmats/
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
+│   ├── src/character.rs   Raw-field information notices with exact omission/NUL runs, no decoding
 │   ├── src/encoding.rs    INT-037 unsupported leading-marker guard, no decoding or inferred encoding
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
@@ -175,6 +176,7 @@ irig106-tmats/
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/character_findings.rs Internal-name omission/NUL-field notices and exact location oracles
 │   ├── tests/projection.rs Raw byte retention, control/name/value projection and source-offset oracles
 │   ├── tests/encoding_marker.rs Exact prefix/span, offset-zero and raw-retention guard oracles
 │   ├── tests/framing_findings.rs Located framing/empty-run findings and exact layout oracles
