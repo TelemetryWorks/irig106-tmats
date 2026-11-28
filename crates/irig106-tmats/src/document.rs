@@ -4,7 +4,7 @@ use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
 use crate::{
-    ByteProjection, FramedRegions, FramingFindings, ProjectionError, Span,
+    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, ProjectionError, Span,
     UnsupportedEncodingMarker,
 };
 
@@ -74,7 +74,7 @@ impl TmatsDocument {
     /// Omit INT-036 controls, trim only edge SP, and retain internal SP/case.
     /// This is a text primitive, not name recognition or semantic lookup;
     /// ranges carry no document/item identity. Marker/high-byte guards run
-    /// before projection. Separate character findings remain later work.
+    /// before projection. Character findings are available separately; no semantic validity is implied.
     pub fn code_name_projection(&self, span: Span) -> Result<ByteProjection<'_>, ProjectionError> {
         ByteProjection::new(&self.source, span, true)
     }
@@ -82,7 +82,7 @@ impl TmatsDocument {
     /// Project general text bytes, omitting controls but retaining every SP.
     ///
     /// This does not parse or qualify field/record meaning, emit character
-    /// findings or implement display rendering. Do not use it to repair numeric
+    /// findings itself or implement display rendering. Do not use it to repair numeric
     /// values/codes: INT-055 checks their RAW bytes, never this projection.
     pub fn text_value_projection(&self, span: Span) -> Result<ByteProjection<'_>, ProjectionError> {
         ByteProjection::new(&self.source, span, false)
@@ -95,6 +95,15 @@ impl TmatsDocument {
     /// separate; no finding or lack of findings establishes a usable setup.
     pub fn framing_findings(&self) -> FramingFindings<'_> {
         FramingFindings::new(&self.source)
+    }
+
+    /// Inspect raw candidate name/value fields for INT-036 information notices.
+    ///
+    /// All exact internal-omission/NUL runs remain located even if projection
+    /// refuses. This performs no decoding or qualification, chooses no report
+    /// ordering/wire codes and does not turn raw-only suffixes into fields.
+    pub fn character_findings(&self) -> CharacterFindings<'_> {
+        CharacterFindings::new(&self.source)
     }
 
     /// Replay all original bytes to the caller's writer without interpretation.

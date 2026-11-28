@@ -8,6 +8,7 @@
 /// Library version, shared with the CLI through the workspace manifest.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+mod character;
 mod document;
 mod encoding;
 mod findings;
@@ -15,6 +16,7 @@ mod framing;
 mod projection;
 mod span;
 
+pub use character::{CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings};
 pub use document::TmatsDocument;
 pub use encoding::UnsupportedEncodingMarker;
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};

@@ -25,6 +25,7 @@ fn check(source: &[u8], expected: &[Expected<'_>]) -> TmatsDocument {
         let (last, last_len) = sites[sites.len() - 1];
         assert_eq!(finding.span(), Span::new(first, last + last_len - first, source.len()).unwrap());
     }
+    drop(actual);
     assert_eq!(document.source_bytes(), source);
     let mut output = Vec::new();
     document.write_to(&mut output).unwrap();
