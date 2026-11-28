@@ -189,7 +189,9 @@ fn replay_retries_transient_interrupted_without_changing_bytes() {
         accepted: Vec::new(),
         calls: 0,
     };
-    document.write_to(&mut sink).expect("transient interruption");
+    document
+        .write_to(&mut sink)
+        .expect("transient interruption");
     assert_eq!(sink.accepted, original);
     assert_eq!(sink.calls, 6);
     assert_eq!(document.source_bytes(), original);
