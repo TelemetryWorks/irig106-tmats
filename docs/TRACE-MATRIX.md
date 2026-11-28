@@ -25,7 +25,7 @@ This matrix is the single source of truth for live status; the requirement docum
 |-------|-------------|----------------|--------|
 | L1-READ-001 | L2-READ-001, L2-READ-002, L2-READ-007 | _(none)_ | Partially Implemented |
 | L1-READ-002 | L2-READ-010 | _(none)_ | Draft |
-| L1-READ-003 | L2-READ-004, L2-READ-006, L2-READ-009, L2-READ-012, L2-READ-013 | _(none)_ | Draft |
+| L1-READ-003 | L2-READ-004, L2-READ-006, L2-READ-009, L2-READ-012, L2-READ-013 | _(none)_ | Partially Implemented |
 | L1-READ-004 | L2-READ-005 | _(none)_ | Implemented |
 | L1-READ-005 | L2-READ-011 | _(none)_ | Draft |
 | L1-READ-006 | L2-READ-003, L2-READ-008 | _(none)_ | Partially Implemented |
@@ -38,9 +38,9 @@ This matrix is the single source of truth for live status; the requirement docum
 | L2-READ-001 | L3-READ-001, L3-READ-002 | `crates/irig106-tmats/tests/source.rs::document_owns_original_bytes`<br>`crates/irig106-tmats/tests/source.rs::source_storage_retains_empty_and_every_byte_value` | Partially Implemented |
 | L2-READ-002 | L3-READ-003 | _(TBD)_ | Draft |
 | L2-READ-003 | L3-READ-004, L3-READ-005 | `crates/irig106-tmats/tests/framing.rs::code_like_value_text_does_not_split`<br>`crates/irig106-tmats/tests/framing.rs::empty_value_is_present`<br>`crates/irig106-tmats/tests/framing.rs::first_colon_and_semicolon_keep_raw_ranges`<br>`crates/irig106-tmats/tests/framing.rs::framing_missing_colon_and_unterminated_suffix_keep_raw_only`<br>`crates/irig106-tmats/tests/framing.rs::framing_retains_every_byte_without_character_projection`<br>`crates/irig106-tmats/tests/framing.rs::line_endings_are_not_terminators`<br>`crates/irig106-tmats/tests/framing.rs::quoted_semicolon_does_not_escape_framing` | Implemented |
-| L2-READ-004 | L3-READ-006, L3-READ-007 | _(TBD)_ | Draft |
+| L2-READ-004 | L3-READ-006, L3-READ-007 | `crates/irig106-tmats/tests/framing_findings.rs::empty_code_name_is_reported`<br>`crates/irig106-tmats/tests/framing_findings.rs::framing_retains_findings_and_source`<br>`crates/irig106-tmats/tests/framing_findings.rs::layout_membership_is_exact_for_every_byte`<br>`crates/irig106-tmats/tests/framing_findings.rs::missing_colon_recovers_at_semicolon`<br>`crates/irig106-tmats/tests/framing_findings.rs::unterminated_suffix_is_retained` | Implemented |
 | L2-READ-005 | L3-READ-008 | `crates/irig106-tmats/tests/comparison.rs::ascii_comparison_all_byte_pairs_match_literal_classes`<br>`crates/irig106-tmats/tests/comparison.rs::ascii_comparison_changes_no_source` | Implemented |
-| L2-READ-006 | L3-READ-009, L3-READ-010, L3-READ-014 | _(TBD)_ | Draft |
+| L2-READ-006 | L3-READ-009, L3-READ-010, L3-READ-014 | `crates/irig106-tmats/tests/framing_findings.rs::empty_region_run_has_one_information_finding`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_runs_generated_have_exact_spans`<br>`crates/irig106-tmats/tests/framing_findings.rs::layout_membership_is_exact_for_every_byte`<br>`crates/irig106-tmats/tests/framing_findings.rs::nonempty_region_separates_empty_runs`<br>`crates/irig106-tmats/tests/framing_findings.rs::unterminated_layout_at_eof_is_silent` | Implemented |
 | L2-READ-007 | L3-READ-011, L3-READ-012 | _(TBD)_ | Draft |
 | L2-READ-008 | L3-READ-013, L3-READ-017, L3-READ-018 | _(TBD)_ | Draft |
 | L2-READ-009 | L3-READ-015, L3-READ-016 | _(TBD)_ | Draft |
@@ -394,7 +394,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | Category | L1 | L2 | L3 | L2 tested | L3 tested | L2 verified | L3 verified |
 |----------|----|----|----|-----------|-----------|-------------|-------------|
-| READ | 7 | 15 | 39 | 0 | 4 | 0 | 4 |
+| READ | 7 | 15 | 39 | 0 | 9 | 0 | 9 |
 | CH10 | 8 | 9 | 29 | 0 | 0 | 0 | 0 |
 | EDN | 6 | 4 | 13 | 0 | 0 | 0 | 0 |
 | REG | 8 | 7 | 16 | 0 | 0 | 0 | 0 |
@@ -409,13 +409,13 @@ This matrix is the single source of truth for live status; the requirement docum
 | ROB | 3 | 7 | 19 | 0 | 3 | 0 | 3 |
 | PERF | 2 | 3 | 9 | 0 | 0 | 0 | 0 |
 | REL | 6 | 6 | 16 | 0 | 0 | 0 | 0 |
-| **Total** | **85** | **108** | **352** | **0** | **8** | **0** | **8** |
+| **Total** | **85** | **108** | **352** | **0** | **13** | **0** | **13** |
 
 The countable requirement set is every L2 and L3 requirement plus the 27 L1 *leaf* requirement(s) (L1s with no L2 decomposition yet). Composite L1s are verified through their children.
 
-**Tested by at least one test marker**: 8 of 487 (1.6%).
+**Tested by at least one test marker**: 13 of 487 (2.7%).
 
-**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 8 of 487 (1.6%).
+**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 13 of 487 (2.7%).
 
 ### Orphan check
 
@@ -462,8 +462,8 @@ Every entry of `docs/INTERPRETATIONS.md` with its written analysis and the tests
 | INT-031 | After a setup record that cannot be assembled, nothing governs | approved by owner (Joey, 2026-11-28) | [written development analysis](research/2026-11-28-assembly-governing-development-analysis.md) (independent analysis APPROVE: [#99 at `98d0b8a`](https://github.com/TelemetryWorks/irig106-tmats/pull/99/commits/98d0b8a359ecce27fac79786559d70d47e930642); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
 | INT-032 | Packets that no setup record governs | approved by owner (Joey, 2026-11-28) | [written development analysis](research/2026-11-28-assembly-governing-development-analysis.md) (independent analysis APPROVE: [#99 at `98d0b8a`](https://github.com/TelemetryWorks/irig106-tmats/pull/99/commits/98d0b8a359ecce27fac79786559d70d47e930642); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
 | INT-033 | Fragment positions that default to the same value | approved by owner (Joey, 2026-11-28) | [written development analysis](research/2026-11-28-final-interpretation-development-analysis.md) (independent analysis APPROVE: [#100 at `7619cb0`](https://github.com/TelemetryWorks/irig106-tmats/pull/100/commits/7619cb0fed0fb93916655f27e7c9a95bca212b31); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
-| INT-035 | Recover malformed framing only at an actual semicolon | approved (Joey, owner sign-off, 2026-11-21) | [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | `crates/irig106-tmats/tests/framing.rs::code_like_value_text_does_not_split`<br>`crates/irig106-tmats/tests/framing.rs::empty_value_is_present`<br>`crates/irig106-tmats/tests/framing.rs::first_colon_and_semicolon_keep_raw_ranges`<br>`crates/irig106-tmats/tests/framing.rs::framing_cursor_terminates`<br>`crates/irig106-tmats/tests/framing.rs::framing_missing_colon_and_unterminated_suffix_keep_raw_only`<br>`crates/irig106-tmats/tests/framing.rs::framing_retains_every_byte_without_character_projection`<br>`crates/irig106-tmats/tests/framing.rs::line_endings_are_not_terminators`<br>`crates/irig106-tmats/tests/framing.rs::quoted_semicolon_does_not_escape_framing` |
-| INT-036 | Omit ASCII nonprintables only from semantic projections | approved (Joey, owner sign-off, 2026-11-22) | [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
+| INT-035 | Recover malformed framing only at an actual semicolon | approved (Joey, owner sign-off, 2026-11-21) | [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | `crates/irig106-tmats/tests/framing.rs::code_like_value_text_does_not_split`<br>`crates/irig106-tmats/tests/framing.rs::empty_value_is_present`<br>`crates/irig106-tmats/tests/framing.rs::first_colon_and_semicolon_keep_raw_ranges`<br>`crates/irig106-tmats/tests/framing.rs::framing_cursor_terminates`<br>`crates/irig106-tmats/tests/framing.rs::framing_missing_colon_and_unterminated_suffix_keep_raw_only`<br>`crates/irig106-tmats/tests/framing.rs::framing_retains_every_byte_without_character_projection`<br>`crates/irig106-tmats/tests/framing.rs::line_endings_are_not_terminators`<br>`crates/irig106-tmats/tests/framing.rs::quoted_semicolon_does_not_escape_framing`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_code_name_is_reported`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_region_run_has_one_information_finding`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_runs_generated_have_exact_spans`<br>`crates/irig106-tmats/tests/framing_findings.rs::framing_retains_findings_and_source`<br>`crates/irig106-tmats/tests/framing_findings.rs::layout_membership_is_exact_for_every_byte`<br>`crates/irig106-tmats/tests/framing_findings.rs::missing_colon_recovers_at_semicolon`<br>`crates/irig106-tmats/tests/framing_findings.rs::nonempty_region_separates_empty_runs`<br>`crates/irig106-tmats/tests/framing_findings.rs::unterminated_layout_at_eof_is_silent`<br>`crates/irig106-tmats/tests/framing_findings.rs::unterminated_suffix_is_retained` |
+| INT-036 | Omit ASCII nonprintables only from semantic projections | approved (Joey, owner sign-off, 2026-11-22) | [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | `crates/irig106-tmats/tests/framing_findings.rs::empty_code_name_is_reported`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_region_run_has_one_information_finding`<br>`crates/irig106-tmats/tests/framing_findings.rs::empty_runs_generated_have_exact_spans`<br>`crates/irig106-tmats/tests/framing_findings.rs::framing_retains_findings_and_source`<br>`crates/irig106-tmats/tests/framing_findings.rs::layout_membership_is_exact_for_every_byte`<br>`crates/irig106-tmats/tests/framing_findings.rs::unterminated_layout_at_eof_is_silent` |
 | INT-037 | Diagnose Unicode markers without automatic transcoding | approved (Joey, owner sign-off, 2026-11-22) | [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
 | INT-038 | Decimal index identity without source normalization or machine-word limits | approved (Joey, owner sign-off, 2026-11-22) | [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
 | INT-039 | Repeated scalar slots remain ambiguous even when values agree | approved (Joey, owner sign-off, 2026-11-22) | [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
@@ -496,7 +496,7 @@ Every entry of `docs/INTERPRETATIONS.md` with its written analysis and the tests
 | INT-066 | Preconditions for explicit counter recomputation | approved by owner (Joey, 2026-11-28) | [written development analysis](research/2026-11-28-extension-transform-development-analysis.md) (independent analysis APPROVE: [#97 at `372a250`](https://github.com/TelemetryWorks/irig106-tmats/pull/97/commits/372a2502529563ab1ac1399de77e2bd62cc9c1e3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending) | _(none)_ |
 
 * Entries without a written analysis: **0** of 66
-* Entries without a test: **65** of 66
+* Entries without a test: **64** of 66
 * Entries missing the development mark: **0**
 
 ### Marker reference check

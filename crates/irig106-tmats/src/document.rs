@@ -2,7 +2,7 @@
 
 use std::collections::TryReserveError;
 
-use crate::{FramedRegions, Span};
+use crate::{FramedRegions, FramingFindings, Span};
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///
@@ -47,6 +47,15 @@ impl TmatsDocument {
     /// decode, apply edition rules or establish a usable setup record.
     pub fn framed_regions(&self) -> FramedRegions<'_> {
         FramedRegions::new(&self.source)
+    }
+
+    /// Traverse located framing findings without changing source or regions.
+    ///
+    /// Findings are typed library data, not rendered text/JSON. Character and
+    /// name validity, encoding markers and semantic/record qualification remain
+    /// separate; no finding or lack of findings establishes a usable setup.
+    pub fn framing_findings(&self) -> FramingFindings<'_> {
+        FramingFindings::new(&self.source)
     }
 
     /// Replay all original bytes to the caller's writer without interpretation.

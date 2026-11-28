@@ -9,7 +9,9 @@ normalization, flushing or a conformance claim.
 `eq_ascii_case_insensitive()` compares supplied byte sequences only, with no
 trimming, decoding or field interpretation.
 `framed_regions()` borrows literal raw regions and delimiter/component spans;
-it does not emit findings, interpret names/values or establish a usable setup.
+it does not interpret names/values or establish a usable setup.
+`framing_findings()` separately exposes located framing findings and merged
+empty/layout-run information notices, without repairing source or rendering.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

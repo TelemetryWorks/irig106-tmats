@@ -12,7 +12,7 @@ Do not use the skeleton for compliance validation or rewriting telemetry.
 The virtual workspace contains:
 
 - [crates/irig106-tmats](crates/irig106-tmats): library skeleton, currently
-  exposing `VERSION`, byte-only ASCII equality, literal framing ranges, checked byte `Span` ranges and owned source-only
+  exposing `VERSION`, byte-only ASCII equality, literal framing ranges/findings, checked byte `Span` ranges and owned source-only
   `TmatsDocument` storage with byte-exact replay to a supplied writer;
   parsing is not implemented.
 - [apps/irig106-tmats-cli](apps/irig106-tmats-cli): reusable help/version CLI

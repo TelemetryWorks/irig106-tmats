@@ -20,6 +20,11 @@ impl Span {
         Some(Self { start, len })
     }
 
+    /// Original byte offset, including for an empty range at source end.
+    pub fn start(self) -> usize {
+        self.start
+    }
+
     /// Borrow the raw range, or reject it if this actual source is too short.
     ///
     /// No source bytes are allocated, normalized, clamped or decoded.

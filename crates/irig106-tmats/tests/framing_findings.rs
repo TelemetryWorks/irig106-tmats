@@ -141,3 +141,21 @@ fn framing_retains_findings_and_source() {
     assert!(findings.next().is_none());
     assert!(findings.next().is_none());
 }
+
+/// Requirements: L3-READ-009, L3-READ-010, L3-READ-014
+/// Interpretations: INT-035, INT-036
+#[test]
+fn empty_runs_generated_have_exact_spans() {
+    for repeats in 1..=32 {
+        let run = b";\r\n;".repeat(repeats);
+        let mut source = run.clone();
+        source.extend_from_slice(b"COMMENT:x;");
+        source.extend_from_slice(&run);
+        source.extend_from_slice(b" \0");
+        check(
+            &source,
+            &[(EmptyRegionRunInformation, 0, 4 * repeats),
+              (EmptyRegionRunInformation, 4 * repeats + 10, 4 * repeats)],
+        );
+    }
+}
