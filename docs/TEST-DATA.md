@@ -363,7 +363,10 @@ independent at the same location. Exact contiguous locations are distinct
 from the notice's enclosing span, which can contain unaffected gaps.
 Internal runs must lie inside the name after edge-layout removal and have
 ASCII-printable neighbouring survivors (20–7E, including SP); a high byte
-is not guessed to be printable. Value controls other than NUL add no notice.
+is not guessed to be printable. The SP-as-printable reading has coordinator
+acceptance (2026-11-28; not an owner sign-off), recorded in the
+[coordinator record](research/2026-11-28-printable-space-acceptance.md).
+Value controls other than NUL add no notice.
 
 Literal oracles include CO/CR/LF/MMENT [2,4), the name's two leading NULs
 [0,2), the value NULs [11,12) and [13,14), coincident independent notices

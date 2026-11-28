@@ -1346,9 +1346,6 @@ except that NUL anywhere in a code-name or value field emits one located
 information finding per affected field, identifying all its NUL locations.
 The NUL rule also applies at field edges and when the projected value is empty;
 it does not replace an independently applicable internal-name finding.
-Acceptance relayed 2026-11-28 confirms SP as printable (20–7E) for
-these neighbours, matching the existing RFC 20 citation and #115 reading;
-see the [verbatim relay](research/2026-11-28-printable-space-acceptance.md).
 
 TAB and other controls in text values (COMMENT, descriptions) disappear from
 the interpreted view: `a\tb` becomes `ab`, never `a b`. Human-display
@@ -1370,6 +1367,11 @@ Retain independent findings and unchanged raw bytes. Code-name/general text
 projection remains unchanged. INT-055 has final independent CONCUR at #51 ebd5c98; development gates remain.
 
 **Reason**: Chapter 9 requires nonprintable discard for meaning and intentional blanks, while product policy retains bytes. The precise set and separate raw/projected operations need a reviewable interpretation rather than locale/Unicode whitespace heuristics.
+
+**Coordinator acceptance note**: Coordinator acceptance relayed 2026-11-28
+(not an owner sign-off) confirms SP as printable (20–7E) for these neighbours,
+matching the existing RFC 20 citation and #115 reading; see the
+[verbatim coordinator record](research/2026-11-28-printable-space-acceptance.md).
 
 **Design**: approved (Joey, owner sign-off, 2026-11-22) · **Review**: approved under ADR-0033; draft author: maintainer agent; owner sign-off: Joey, 2026-11-22; independent AI recheck: CONCURRED on PR #16 at `891f77f`, relayed by the owner 2026-11-22 · **Origin**: family 2 batch 3; review amendments requested 2026-11-21
 
