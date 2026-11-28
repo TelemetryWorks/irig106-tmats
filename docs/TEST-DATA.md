@@ -94,6 +94,8 @@ prove no hidden environment, file, network or process access exists.
 
 Source-storage fixtures now live in `crates/irig106-tmats/tests/source.rs`.
 `document_owns_original_bytes` and the all-byte-value fixture mark L3-READ-001.
+The latter covers empty input plus one-, two- and four-byte sources for every
+byte value; two-byte pairs have distinct bytes to expose short-input errors.
 `raw_access_preserves_non_utf8` exercises raw ranges and caller-side standard
 UTF-8/display attempts only: it does not yet mark L3-READ-002 complete,
 whose code-name/value access and library decoded views remain later work.
