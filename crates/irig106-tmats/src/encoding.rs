@@ -86,11 +86,18 @@ impl Iterator for NonAsciiFindings<'_> {
             return None;
         };
         let start = self.cursor.checked_add(relative)?;
-        let len = self.source.get(start..)?.iter().take_while(|&&byte| byte >= 0x80).count();
+        let len = self
+            .source
+            .get(start..)?
+            .iter()
+            .take_while(|&&byte| byte >= 0x80)
+            .count();
         let end = start.checked_add(len)?;
         debug_assert!(end > start && end <= self.source.len());
         self.cursor = end;
-        Some(NonAsciiFinding { span: Span::new(start, len, self.source.len())? })
+        Some(NonAsciiFinding {
+            span: Span::new(start, len, self.source.len())?,
+        })
     }
 }
 

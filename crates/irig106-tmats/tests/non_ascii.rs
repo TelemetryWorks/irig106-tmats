@@ -5,12 +5,19 @@ use irig106_tmats::{ProjectionError, Span, TmatsDocument};
 fn check(source: &[u8], expected: &[(usize, usize)]) -> TmatsDocument {
     let document = TmatsDocument::copy_source(source).unwrap();
     let actual: Vec<_> = document.non_ascii_findings().map(|f| f.span()).collect();
-    let expected: Vec<_> = expected.iter().map(|&(at, len)| {
-        Span::new(at, len, source.len()).unwrap()
-    }).collect();
+    let expected: Vec<_> = expected
+        .iter()
+        .map(|&(at, len)| Span::new(at, len, source.len()).unwrap())
+        .collect();
     assert_eq!(actual, expected);
     for span in actual {
-        assert!(document.raw_bytes(span).unwrap().iter().all(|&byte| byte >= 128));
+        assert!(
+            document
+                .raw_bytes(span)
+                .unwrap()
+                .iter()
+                .all(|&byte| byte >= 128)
+        );
     }
     let mut output = Vec::new();
     document.write_to(&mut output).unwrap();
@@ -29,9 +36,17 @@ fn non_ascii_runs_keep_every_original_location() {
         document.text_value_projection(raw).unwrap_err(),
         ProjectionError::NonAsciiByte(Span::new(2, 1, 7).unwrap())
     );
-    assert!(document.code_name_projection(Span::new(0, 1, 7).unwrap()).is_ok());
+    assert!(
+        document
+            .code_name_projection(Span::new(0, 1, 7).unwrap())
+            .is_ok()
+    );
     let document = check(b"\xff;X:v;\xfe", &[(0, 1), (6, 1)]);
-    assert!(document.code_name_projection(Span::new(2, 1, 7).unwrap()).is_ok());
+    assert!(
+        document
+            .code_name_projection(Span::new(2, 1, 7).unwrap())
+            .is_ok()
+    );
 }
 
 /// Interpretations: INT-037
@@ -39,12 +54,16 @@ fn non_ascii_runs_keep_every_original_location() {
 fn latin1_and_valid_utf8_are_not_semantic_decoding() {
     let document = check(b"COMMENT:Temp \xb0C;", &[(13, 1)]);
     assert_eq!(
-        document.text_value_projection(Span::new(8, 7, 16).unwrap()).unwrap_err(),
+        document
+            .text_value_projection(Span::new(8, 7, 16).unwrap())
+            .unwrap_err(),
         ProjectionError::NonAsciiByte(Span::new(13, 1, 16).unwrap())
     );
     let document = check(b"X:\xc3\xa9;", &[(2, 2)]);
     assert_eq!(
-        document.text_value_projection(Span::new(2, 2, 5).unwrap()).unwrap_err(),
+        document
+            .text_value_projection(Span::new(2, 2, 5).unwrap())
+            .unwrap_err(),
         ProjectionError::NonAsciiByte(Span::new(2, 1, 5).unwrap())
     );
 }
@@ -124,7 +143,9 @@ fn generated_runs_match_independent_literal_membership() {
                 word /= 7;
                 if HIGH.contains(&byte) {
                     let position = source.len();
-                    if let Some((_, size)) = expected.last_mut().filter(|(at, n)| *at + *n == position) {
+                    if let Some((_, size)) =
+                        expected.last_mut().filter(|(at, n)| *at + *n == position)
+                    {
                         *size += 1;
                     } else {
                         expected.push((position, 1));
@@ -135,7 +156,9 @@ fn generated_runs_match_independent_literal_membership() {
             source.push(b';');
             let document = check(&source, &expected);
             let mut findings = document.non_ascii_findings();
-            for _ in 0..expected.len() { assert!(findings.next().is_some()); }
+            for _ in 0..expected.len() {
+                assert!(findings.next().is_some());
+            }
             assert!(findings.next().is_none());
             assert!(findings.next().is_none());
         }
