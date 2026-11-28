@@ -32,7 +32,10 @@ fn missing_colon_recovers_at_semicolon() {
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 3);
     assert!(regions[0].value_span().is_none());
-    assert_eq!(document.raw_bytes(regions[1].value_span().unwrap()), Some(&b"ok"[..]));
+    assert_eq!(
+        document.raw_bytes(regions[1].value_span().unwrap()),
+        Some(&b"ok"[..])
+    );
 }
 
 /// Requirements: L3-READ-006, L3-READ-007
@@ -76,15 +79,26 @@ fn empty_region_run_has_one_information_finding() {
 fn nonempty_region_separates_empty_runs() {
     check(
         b";;COMMENT:x;;;",
-        &[(EmptyRegionRunInformation, 0, 2), (EmptyRegionRunInformation, 12, 2)],
+        &[
+            (EmptyRegionRunInformation, 0, 2),
+            (EmptyRegionRunInformation, 12, 2),
+        ],
     );
     check(
         b";BROKEN;;",
-        &[(EmptyRegionRunInformation, 0, 1), (MissingColon, 1, 7), (EmptyRegionRunInformation, 8, 1)],
+        &[
+            (EmptyRegionRunInformation, 0, 1),
+            (MissingColon, 1, 7),
+            (EmptyRegionRunInformation, 8, 1),
+        ],
     );
     check(
         b";;:v;;;",
-        &[(EmptyRegionRunInformation, 0, 2), (EmptyCodeName, 2, 0), (EmptyRegionRunInformation, 5, 2)],
+        &[
+            (EmptyRegionRunInformation, 0, 2),
+            (EmptyCodeName, 2, 0),
+            (EmptyRegionRunInformation, 5, 2),
+        ],
     );
 }
 
@@ -92,7 +106,12 @@ fn nonempty_region_separates_empty_runs() {
 /// Interpretations: INT-035, INT-036
 #[test]
 fn unterminated_layout_at_eof_is_silent() {
-    for source in [&b""[..], &b"\r\n"[..], &b"\0\x1a \x7f"[..], &b"X:;\0\x1a "[..]] {
+    for source in [
+        &b""[..],
+        &b"\r\n"[..],
+        &b"\0\x1a \x7f"[..],
+        &b"X:;\0\x1a "[..],
+    ] {
         check(source, &[]);
     }
     check(b";;\r\n\0\x1a ", &[(EmptyRegionRunInformation, 0, 2)]);
@@ -114,7 +133,11 @@ fn layout_membership_is_exact_for_every_byte() {
             check(&[byte, b';'], &[(EmptyRegionRunInformation, 0, 2)]);
         } else {
             check(&[byte], &[(MissingTerminator, 0, 1)]);
-            let expected = if byte == b':' { (EmptyCodeName, 0, 0) } else { (MissingColon, 0, 2) };
+            let expected = if byte == b':' {
+                (EmptyCodeName, 0, 0)
+            } else {
+                (MissingColon, 0, 2)
+            };
             check(&[byte, b';'], &[expected]);
         }
     }
@@ -127,7 +150,12 @@ fn framing_retains_findings_and_source() {
     let source = b";;BROKEN;:v;X:;cut";
     let document = check(
         source,
-        &[(EmptyRegionRunInformation, 0, 2), (MissingColon, 2, 7), (EmptyCodeName, 9, 0), (MissingTerminator, 15, 3)],
+        &[
+            (EmptyRegionRunInformation, 0, 2),
+            (MissingColon, 2, 7),
+            (EmptyCodeName, 9, 0),
+            (MissingTerminator, 15, 3),
+        ],
     );
     let mut reconstructed = Vec::new();
     for region in document.framed_regions() {
@@ -154,8 +182,10 @@ fn empty_runs_generated_have_exact_spans() {
         source.extend_from_slice(b" \0");
         check(
             &source,
-            &[(EmptyRegionRunInformation, 0, 4 * repeats),
-              (EmptyRegionRunInformation, 4 * repeats + 10, 4 * repeats)],
+            &[
+                (EmptyRegionRunInformation, 0, 4 * repeats),
+                (EmptyRegionRunInformation, 4 * repeats + 10, 4 * repeats),
+            ],
         );
     }
 }
