@@ -38,4 +38,14 @@ impl TmatsDocument {
     pub fn raw_bytes(&self, span: Span) -> Option<&[u8]> {
         span.get(&self.source)
     }
+
+    /// Replay all original bytes to the caller's writer without interpretation.
+    ///
+    /// Success means `Write::write_all` accepted the full sequence. Partial
+    /// acceptance is handled by that contract; terminal errors are returned
+    /// without rolling back accepted bytes or changing this source. This does
+    /// not flush, select a destination or claim validation/completeness.
+    pub fn write_to(&self, writer: &mut dyn std::io::Write) -> std::io::Result<()> {
+        writer.write_all(&self.source)
+    }
 }

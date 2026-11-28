@@ -13,7 +13,8 @@ The virtual workspace contains:
 
 - [crates/irig106-tmats](crates/irig106-tmats): library skeleton, currently
   exposing `VERSION`, checked byte `Span` ranges and owned source-only
-  `TmatsDocument` storage; parsing is not implemented.
+  `TmatsDocument` storage with byte-exact replay to a supplied writer;
+  parsing is not implemented.
 - [apps/irig106-tmats-cli](apps/irig106-tmats-cli): reusable help/version CLI
   scaffold and thin `tmats` executable. TMATS commands are not implemented.
 

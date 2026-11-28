@@ -77,7 +77,8 @@ fn default_write_propagates_sink_failure() {
         };
         let error = document.write_to(&mut sink).expect_err("terminal sink failure");
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
-        assert!(error.get_ref().unwrap().downcast_ref::<StopReason>().is_some());
+        let cause = error.get_ref().expect("original sink cause");
+        assert!(cause.downcast_ref::<StopReason>().is_some());
         assert_eq!(sink.accepted, original[..prefix]);
         assert_eq!(sink.failures, 1);
         assert_eq!(document.source_bytes(), original);

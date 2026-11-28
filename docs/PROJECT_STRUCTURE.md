@@ -166,7 +166,7 @@ irig106-tmats/
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
 │   ├── src/lib.rs         VERSION, checked Span and source-storage TmatsDocument exports
-│   ├── src/document.rs    Owned immutable-source access; no scanner/interpretation results
+│   ├── src/document.rs    Owned source, raw-range access and supplied-writer replay; no scanner results
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
