@@ -15,6 +15,10 @@ empty/layout-run information notices, without repairing source or rendering.
 `check_leading_encoding_marker()` guards against the INT-037 leading
 signatures without stripping or decoding bytes. A successful guard check
 means only no listed prefix, not valid ASCII or usable semantic data.
+`code_name_projection()` / `text_value_projection()` borrow raw ranges,
+omit controls for text and retain source offsets; only name-edge spaces are
+trimmed. Marker/high-byte guards refuse without decoding. Projections are
+not validated field results, numeric parsing or display rendering.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

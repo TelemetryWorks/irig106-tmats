@@ -51,7 +51,10 @@ without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/
 merged empty/layout-run information notices and silent EOF layout. Field
 character findings and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
-result only, with no decoding or positive semantic qualification. Both libraries and
+result only, with no decoding or positive semantic qualification. Raw-backed
+code-name/text-value projections use it before control omission and retain
+original offsets; numeric parsing, character findings and semantic field/record
+qualification remain separate. Both libraries and
 the binary crate root forbid unsafe code.
 W2 prototype removal is complete. W3 has a reusable help/version runner
 and thin main only; no TMATS command or semantic API is implemented.

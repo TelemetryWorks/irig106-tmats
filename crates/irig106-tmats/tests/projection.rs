@@ -47,6 +47,8 @@ fn code_name_and_value_blanks_differ() {
     let document = TmatsDocument::copy_source(source).unwrap();
     let name = document.code_name_projection(span(source, 0, 10)).unwrap();
     let value = document.text_value_projection(span(source, 11, 9)).unwrap();
+    assert_eq!(name.raw_span(), span(source, 0, 10));
+    assert_eq!(value.raw_span(), span(source, 11, 9));
     assert_eq!(name.raw_bytes(), b"  COMMENT ");
     assert_eq!(name.located_bytes().map(|(_, byte)| byte).collect::<Vec<_>>(), b"COMMENT");
     assert_eq!(value.located_bytes().map(|(_, byte)| byte).collect::<Vec<_>>(), b"  value  ");
@@ -94,6 +96,7 @@ fn projected_empty_value_is_still_present() {
     let source = b" \t:v;";
     let document = TmatsDocument::copy_source(source).unwrap();
     let name = document.code_name_projection(span(source, 0, 2)).unwrap();
+    assert_eq!(name.raw_span(), span(source, 0, 2));
     assert!(name.located_bytes().next().is_none());
     assert!(document.framing_findings().any(|f| f.kind() == FramingFindingKind::EmptyCodeName));
     // READ-018's per-field NUL finding is not implemented by this primitive.
@@ -190,5 +193,22 @@ fn generated_projections_preserve_independent_source_offsets() {
             assert_eq!(name.located_bytes().collect::<Vec<_>>(), expected);
             unchanged(&document, &source);
         }
+    }
+}
+
+/// Interpretations: INT-037
+#[test]
+fn projection_refuses_high_bytes_without_decoding_text() {
+    for (source, start, len, bad) in [
+        (&b"X:ab\xffcd;"[..], 2, 5, 4),
+        (&b"X:\xc3\xa9;"[..], 2, 2, 2),
+        (&b"COMMENT:Temp \xb0C;"[..], 8, 7, 13),
+    ] {
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let raw = span(source, start, len);
+        let expected = ProjectionError::NonAsciiByte(span(source, bad, 1));
+        assert_eq!(document.text_value_projection(raw).unwrap_err(), expected);
+        assert_eq!(document.code_name_projection(raw).unwrap_err(), expected);
+        unchanged(&document, source);
     }
 }

@@ -12,12 +12,14 @@ mod document;
 mod encoding;
 mod findings;
 mod framing;
+mod projection;
 mod span;
 
 pub use document::TmatsDocument;
 pub use encoding::UnsupportedEncodingMarker;
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
+pub use projection::{ByteProjection, ProjectionError};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).

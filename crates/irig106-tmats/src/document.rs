@@ -1,9 +1,9 @@
-//! Owned source storage and literal framing, without interpretation results.
+//! Owned source, literal framing and raw-backed projection primitives.
 
 use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
-use crate::{FramedRegions, FramingFindings, Span, UnsupportedEncodingMarker};
+use crate::{ByteProjection, FramedRegions, FramingFindings, ProjectionError, Span, UnsupportedEncodingMarker};
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///
@@ -58,12 +58,31 @@ impl TmatsDocument {
     /// Offset zero is the first supplied text byte, after caller assembly/CSDW
     /// removal if this is recording text. No padding is skipped, no encoding
     /// is guessed and no bytes are stripped or transcoded. Field qualification,
-    /// marker-aware projection and semantic lookup are not implemented yet.
+    /// semantic lookup and complete field qualification are not implemented yet.
     pub fn check_leading_encoding_marker(&self) -> Result<(), UnsupportedEncodingMarker> {
         match leading_marker(&self.source) {
             Some(marker) => Err(marker),
             None => Ok(()),
         }
+    }
+
+    /// Project a caller-selected raw name range, retaining source coordinates.
+    ///
+    /// Omit INT-036 controls, trim only edge SP, and retain internal SP/case.
+    /// This is a text primitive, not name recognition or semantic lookup;
+    /// ranges carry no document/item identity. Marker/high-byte guards run
+    /// before projection. Separate character findings remain later work.
+    pub fn code_name_projection(&self, span: Span) -> Result<ByteProjection<'_>, ProjectionError> {
+        ByteProjection::new(&self.source, span, true)
+    }
+
+    /// Project general text bytes, omitting controls but retaining every SP.
+    ///
+    /// This does not parse or qualify field/record meaning, emit character
+    /// findings or implement display rendering. Do not use it to repair numeric
+    /// values/codes: INT-055 checks their RAW bytes, never this projection.
+    pub fn text_value_projection(&self, span: Span) -> Result<ByteProjection<'_>, ProjectionError> {
+        ByteProjection::new(&self.source, span, false)
     }
 
     /// Traverse located framing findings without changing source or regions.

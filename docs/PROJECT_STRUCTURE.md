@@ -170,7 +170,8 @@ irig106-tmats/
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
-│   ├── src/document.rs    Owned source, raw-range access and supplied-writer replay; no scanner results
+│   ├── src/document.rs    Owned source, framing/guard/projection entry points and supplied-writer replay
+│   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
