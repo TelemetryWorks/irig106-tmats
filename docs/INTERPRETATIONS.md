@@ -1368,8 +1368,8 @@ projection remains unchanged. INT-055 has final independent CONCUR at #51 ebd5c9
 
 **Reason**: Chapter 9 requires nonprintable discard for meaning and intentional blanks, while product policy retains bytes. The precise set and separate raw/projected operations need a reviewable interpretation rather than locale/Unicode whitespace heuristics.
 
-**Coordinator acceptance note**: Coordinator acceptance relayed 2026-11-28
-(not an owner sign-off) confirms SP as printable (20–7E) for these neighbours,
+**Coordinator acceptance (2026-11-28; not an owner sign-off)**: SP is
+printable (20–7E) for these neighbours,
 matching the existing RFC 20 citation and #115 reading; see the
 [verbatim coordinator record](research/2026-11-28-printable-space-acceptance.md).
 
