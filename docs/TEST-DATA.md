@@ -92,6 +92,12 @@ prove no hidden environment, file, network or process access exists.
 | `unedited_output_is_original_source` | Compare default output to the original byte vector, including retained separators, gaps and a malformed suffix | Exact byte equality, including final-newline presence or absence | L3-WRT-001 |
 | `default_write_propagates_sink_failure` | Supply a writer that fails after a chosen prefix of a nonempty source | Error returned; no false successful completion or retry that changes the output bytes | L3-WRT-001 |
 
+Source-storage fixtures now live in `crates/irig106-tmats/tests/source.rs`.
+`document_owns_original_bytes` and the all-byte-value fixture mark L3-READ-001.
+`raw_access_preserves_non_utf8` exercises raw ranges and caller-side standard
+UTF-8/display attempts only: it does not yet mark L3-READ-002 complete,
+whose code-name/value access and library decoded views remain later work.
+
 Ownership and raw-range checks can first use storage fixtures constructed
 without parsing. Parser round trips and item classification remain blocked
 on the next scanner requirements/interpretation batch; do not invent a

@@ -20,5 +20,5 @@ The two things most likely to trip an agent up, in short:
 
 The virtual workspace sources live in `crates/irig106-tmats/` and
 `apps/irig106-tmats-cli/`. The retired prototype is available at `prototype-0`;
-the current code has version/help skeletons and checked byte spans, not a
-TMATS parser or semantic interpretation.
+the current code has version/help skeletons, checked byte spans and owned
+source-only storage, not a TMATS parser or semantic interpretation.

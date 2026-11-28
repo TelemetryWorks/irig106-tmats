@@ -43,7 +43,9 @@ The owner-decided target (2026-11-21, ADR-0035) is a virtual workspace:
 CLI, shared workspace version and an exact-version library path dependency
 in `[workspace.dependencies]`. Family 3 now supplies this mechanical layout
 at version 0.1.0; the library currently exposes its version constant and
-checked raw Span. The parser is not implemented.
+checked raw Span plus source-only TmatsDocument storage. `copy_source` does
+not parse or validate; the parser is not implemented. Both libraries forbid
+unsafe code.
 W2 prototype removal is complete. W3 has a reusable help/version runner
 and thin main only; no TMATS command or semantic API is implemented.
 
