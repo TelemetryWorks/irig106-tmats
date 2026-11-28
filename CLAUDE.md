@@ -49,7 +49,9 @@ not parse or validate; `write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,
 merged empty/layout-run information notices and silent EOF layout. Field
-character findings and semantic parsing are not implemented. Both libraries and
+character findings and semantic parsing are not implemented. The
+`check_leading_encoding_marker()` guard returns a located unsupported-prefix
+result only, with no decoding or positive semantic qualification. Both libraries and
 the binary crate root forbid unsafe code.
 W2 prototype removal is complete. W3 has a reusable help/version runner
 and thin main only; no TMATS command or semantic API is implemented.

@@ -12,6 +12,9 @@ trimming, decoding or field interpretation.
 it does not interpret names/values or establish a usable setup.
 `framing_findings()` separately exposes located framing findings and merged
 empty/layout-run information notices, without repairing source or rendering.
+`check_leading_encoding_marker()` guards against the INT-037 leading
+signatures without stripping or decoding bytes. A successful guard check
+means only no listed prefix, not valid ASCII or usable semantic data.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

@@ -311,6 +311,24 @@ to the parser. Raw and interpreted expectations must be independently set.
 | `split_marker_is_recognised_after_assembly` | Every recognized marker split at each internal byte boundary across Format 1 fragment packets, each with its own CSDW | Remove packet framing/CSDWs and assemble text first; same located unsupported-marker finding and blocked semantic lookup as unsplit text, with fragment provenance | L3-READ-015 |
 | `marker_after_padding_is_midstream` | `\r\n\xEF\xBB\xBFCOMMENT:v;` and `\x00\xEF\xBB\xBFCOMMENT:v;` | High-byte findings and Invalid affected field, not a leading-marker finding or document-wide marker gate; NUL variant additionally has one NUL-field information finding; no padding skip/retry | L3-READ-015, L3-READ-016, L3-READ-018 |
 
+`tests/encoding_marker.rs` supplies only the INT-037 leading-prefix guard
+prerequisite. `check_leading_encoding_marker()` returns a typed located
+unsupported-marker result while raw/framing/replay access remains available.
+`Ok` means no listed prefix at offset zero, never ASCII validity, a chosen
+encoding, semantic eligibility or an absence of high-byte/NUL findings.
+The guard must precede future projections/semantic access; it does not
+implement those operations or the full planned rows above.
+
+The tests use literal signature/span lengths (3, 2, 2, 4; FF FE 00 00 uses
+its two-byte prefix), complete/incomplete/offset-zero cases, every one-bit
+signature mutation, all 256 following bytes, no padding skip, unmarked zero
+patterns and unchanged source/replay. Caller-concatenated text checks only
+the guard on an assembled buffer, not actual packet/CSDW assembly or fragment
+provenance. No L3-READ-015 marker is added until its complete semantic-access
+and assembly contract is covered; requirement coverage remains 13/487.
+High-byte field Invalid results, character findings, projections and labelled
+display decoding remain future work; intensive INT-037 coverage stays pending.
+
 The byte-class tests also enumerate all 256 possible byte inputs to the
 projection/comparator helpers without asserting they are conforming field
 values; actual colon/semicolon framing remains a separate operation. Check
