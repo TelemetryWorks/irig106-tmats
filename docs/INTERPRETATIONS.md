@@ -1368,6 +1368,11 @@ projection remains unchanged. INT-055 has final independent CONCUR at #51 ebd5c9
 
 **Reason**: Chapter 9 requires nonprintable discard for meaning and intentional blanks, while product policy retains bytes. The precise set and separate raw/projected operations need a reviewable interpretation rather than locale/Unicode whitespace heuristics.
 
+**Coordinator acceptance (2026-11-28; not an owner sign-off)**: SP is
+printable (20–7E) for these neighbours,
+matching the existing RFC 20 citation and #115 reading; see the
+[verbatim coordinator record](research/2026-11-28-printable-space-acceptance.md).
+
 **Design**: approved (Joey, owner sign-off, 2026-11-22) · **Review**: approved under ADR-0033; draft author: maintainer agent; owner sign-off: Joey, 2026-11-22; independent AI recheck: CONCURRED on PR #16 at `891f77f`, relayed by the owner 2026-11-22 · **Origin**: family 2 batch 3; review amendments requested 2026-11-21
 
 **Test**: `control_projection_preserves_raw_spans` and `code_name_and_value_blanks_differ` implement projection primitive arms; `internal_name_control_is_located`, `nul_fields_have_one_information_finding_each` and `internal_name_nul_rules_both_apply` implement information-notice arms; the run/layout subset is covered by `layout_membership_is_exact_for_every_byte`. Rendering, full field/record qualification and intensive coverage remain pending

@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-28-printable-space-acceptance.md](2026-11-28-printable-space-acceptance.md) | Verbatim coordinator acceptance (not an owner sign-off) of SP as printable for internal-name omission evidence; existing INT-036/RFC 20 reading unchanged |
 | [2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md](2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md) | Verbatim owner acceptance of all 66 analyses and ASCII-only JSON confirmation; intensive tests remain pending |
 | [2026-11-28-independent-analysis-approvals.md](2026-11-28-independent-analysis-approvals.md) | Independent analysis APPROVEs for all INT entries, exact #84/#86/#90/#93–100 heads and #94 checksum delta; owner analysis acceptance/tests remain pending; no family-3 start |
 | [2026-11-28-family2-completion-audit.md](2026-11-28-family2-completion-audit.md) | Current documentary closure recommendation: scoped parent/descendant audit, all analysis links, component versus layout/release gates; exact-head and owner review still required |

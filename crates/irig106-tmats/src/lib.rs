@@ -20,7 +20,7 @@ pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
 pub use document::TmatsDocument;
-pub use encoding::UnsupportedEncodingMarker;
+pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use projection::{ByteProjection, ProjectionError};

@@ -4,8 +4,8 @@ use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
 use crate::{
-    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, ProjectionError, Span,
-    UnsupportedEncodingMarker,
+    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, NonAsciiFindings,
+    ProjectionError, Span, UnsupportedEncodingMarker,
 };
 
 /// Owns the original source bytes without borrowing the caller's input.
@@ -95,6 +95,16 @@ impl TmatsDocument {
     /// separate; no finding or lack of findings establishes a usable setup.
     pub fn framing_findings(&self) -> FramingFindings<'_> {
         FramingFindings::new(&self.source)
+    }
+
+    /// Locate every high-byte run outside the recognized leading-marker prefix.
+    ///
+    /// All original bytes remain, including malformed/non-field material.
+    /// This does not decode, choose a severity or implement effective-field
+    /// Invalid results. Affected projections remain refused by their guards;
+    /// unaffected raw data stays available. It establishes no usable record.
+    pub fn non_ascii_findings(&self) -> NonAsciiFindings<'_> {
+        NonAsciiFindings::new(&self.source)
     }
 
     /// Inspect raw candidate name/value fields for INT-036 information notices.

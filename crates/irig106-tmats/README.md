@@ -22,6 +22,9 @@ not validated field results, numeric parsing or display rendering.
 `character_findings()` adds internal-name omission and per-field NUL
 information notices with exact locations, without guessing encoding or
 qualifying fields. Raw-only regions and EOF suffixes remain non-fields.
+`non_ascii_findings()` locates all retained high-byte runs except the
+recognized leading-marker prefix; no bytes are removed or decoded and
+field qualification remains separate.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 
