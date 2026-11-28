@@ -4,7 +4,9 @@ Library scaffold for the documentation-first TMATS redesign. Current
 APIs are the workspace version constant, checked raw byte `Span` ranges and
 owned source-only `TmatsDocument` storage. `copy_source()` retains arbitrary
 bytes with fallible allocation; it is not a parse or validation result.
-Parser, writer, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
+`write_to()` replays that original source through a supplied writer without
+normalization, flushing or a conformance claim.
+Parser, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 
 The `std` feature is default-on and required; disabling it is unsupported,

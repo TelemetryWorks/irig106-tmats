@@ -1,4 +1,4 @@
-//! TMATS library foundations; parsing and other TMATS APIs are not implemented.
+//! TMATS source-storage/replay foundations; parsing is not implemented.
 //!
 //! The retired prototype is preserved at the repository's `prototype-0` tag.
 //! The required `std` feature is on by default; this is not a `no_std` promise.

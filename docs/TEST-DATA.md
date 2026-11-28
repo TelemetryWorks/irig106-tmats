@@ -100,6 +100,22 @@ byte value; two-byte pairs have distinct bytes to expose short-input errors.
 UTF-8/display attempts only: it does not yet mark L3-READ-002 complete,
 whose code-name/value access and library decoded views remain later work.
 
+`crates/irig106-tmats/tests/replay.rs` implements the two named L3-WRT-001
+source-replay checks, with literal-byte, short-write, terminal-error and
+zero-progress oracles. Caller source mutation/drop, every byte value and
+pre-existing sink bytes are exercised. These source-only fixtures do not
+mark broader qualification/read-only-view output clauses or L3-READ-002 as
+complete; scanner and interpreted views remain separate work.
+
+`replay_retries_transient_interrupted_without_changing_bytes` (L3-WRT-001
+only) injects three `Interrupted` errors before one-byte progress: literal
+`ab;` is delivered in six calls with source unchanged. Perpetual
+`Interrupted` follows std `write_all` and can retry without bound. Thus
+L3-WRT-007's no-unbounded-retry clause is NOT yet satisfied; L3-WRT-007/008
+remain deferred. That slice needs a reviewed policy (a bounded consecutive
+interruption count or treating interruption as terminal); neither is chosen
+here, and this finite fixture does not claim perpetual-interruption coverage.
+
 Ownership and raw-range checks can first use storage fixtures constructed
 without parsing. Parser round trips and item classification remain blocked
 on the next scanner requirements/interpretation batch; do not invent a

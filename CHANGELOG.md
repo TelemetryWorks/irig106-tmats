@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: unedited source replay through a caller-supplied writer, with
+  byte-exact output and observable partial-write/output failures.
+
 - Library: owned source-only `TmatsDocument` storage with fallible copying
   and borrowed raw ranges. Both libraries now forbid unsafe code.
 

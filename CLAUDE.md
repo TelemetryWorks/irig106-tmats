@@ -44,7 +44,8 @@ CLI, shared workspace version and an exact-version library path dependency
 in `[workspace.dependencies]`. Family 3 now supplies this mechanical layout
 at version 0.1.0; the library currently exposes its version constant and
 checked raw Span plus source-only TmatsDocument storage. `copy_source` does
-not parse or validate; the parser is not implemented. Both libraries and
+not parse or validate; `write_to` replays source through a supplied writer
+without flushing/normalizing. The parser is not implemented. Both libraries and
 the binary crate root forbid unsafe code.
 W2 prototype removal is complete. W3 has a reusable help/version runner
 and thin main only; no TMATS command or semantic API is implemented.
