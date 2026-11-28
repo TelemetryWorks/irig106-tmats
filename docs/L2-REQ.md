@@ -1622,7 +1622,7 @@ configuration timeline or validate/diff commands. All verification is planned.
 
 **Statement**: Report commands SHALL default to readable text, select JSON with --format json and explicit text with --format text, using the same semantic results/findings in both representations; results SHALL use stdout and operational diagnostics stderr without corrupting JSON or byte-exact payload streams, and representation selection SHALL NOT alter interpretation, record access, caller assumptions or command outcome.
 
-**Rationale**: Owner Q26 A/ADR-0039 and the pinned irigtime parser establish this spelling. The ASCII-only JSON/Unicode-escape arm is the coordinator reading of Q26 “matching irigtime” (2026-11-28), pending owner confirmation, not a separate owner sign-off. No new alias, severity threshold or implicit source choice is introduced. Raw/extract payload delivery remains its separate byte contract; mode/format applicability must be explicit in the reviewed request table, never silently ignored or converted to a different payload.
+**Rationale**: Owner Q26 A/ADR-0039 and the pinned irigtime parser establish this spelling. The ASCII-only JSON/Unicode-escape arm is owner-confirmed (Joey, 2026-11-28), following Q26 “matching irigtime”. No new alias, severity threshold or implicit source choice is introduced. Raw/extract payload delivery remains its separate byte contract; mode/format applicability must be explicit in the reviewed request table, never silently ignored or converted to a different payload.
 
 **Verification Method**: Test (T)
 
