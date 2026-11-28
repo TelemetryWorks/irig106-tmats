@@ -1,14 +1,15 @@
-//! Owned source storage, without scanner or interpretation results.
+//! Owned source storage and literal framing, without interpretation results.
 
 use std::collections::TryReserveError;
 
-use crate::Span;
+use crate::{FramedRegions, Span};
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///
 /// The current constructor only retains source; it does not parse attributes,
 /// validate encoding, classify record completeness or establish a usable setup.
-/// Items and interpreted views will be introduced in their reviewed slices.
+/// Literal framing is available separately; findings, items and interpreted
+/// views will be introduced in their reviewed slices.
 #[derive(Debug)]
 pub struct TmatsDocument {
     source: Vec<u8>,
@@ -37,6 +38,15 @@ impl TmatsDocument {
     /// A span identifies coordinates only, not an item, document or revision.
     pub fn raw_bytes(&self, span: Span) -> Option<&[u8]> {
         span.get(&self.source)
+    }
+
+    /// Traverse literal raw regions without findings or semantic interpretation.
+    ///
+    /// This is not a parse/validation result or a semantic lookup. It retains
+    /// malformed/empty regions and EOF suffixes; it does not classify layout,
+    /// decode, apply edition rules or establish a usable setup record.
+    pub fn framed_regions(&self) -> FramedRegions<'_> {
+        FramedRegions::new(&self.source)
     }
 
     /// Replay all original bytes to the caller's writer without interpretation.

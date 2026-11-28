@@ -1,4 +1,4 @@
-//! TMATS source-storage/replay foundations; parsing is not implemented.
+//! TMATS source storage, literal framing and replay; semantic parsing is not implemented.
 //!
 //! The retired prototype is preserved at the repository's `prototype-0` tag.
 //! The required `std` feature is on by default; this is not a `no_std` promise.
@@ -9,9 +9,11 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod document;
+mod framing;
 mod span;
 
 pub use document::TmatsDocument;
+pub use framing::{FramedRegion, FramedRegions};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).

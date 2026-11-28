@@ -201,6 +201,24 @@ L3-READ-008 comparator markers only. The view-level rows
 coverage. Document-level attribute-order independence in L1-READ-004 also
 remains unimplemented; comparator equality alone does not establish it.
 
+`tests/framing.rs` implements literal region/component bounds (L3-READ-004),
+value-byte retention (L3-READ-005) and cursor advancement (L3-ROB-003) under
+INT-035. `framed_regions()` is a raw borrowed traversal, not a semantic parse
+or lookup. Unterminated suffixes expose only their raw span; zero-length
+names/values in terminated regions retain present spans. The missing-colon,
+quote and empty-name fixtures here cover only physical boundaries: their
+finding arms (L3-READ-006/007), empty-run/layout/encoding policy and subsequent
+name validity remain PLANNED, not completed by these markers. In particular,
+no layout-only EOF diagnostic decision is inferred from raw suffix retention.
+
+The cursor property check enumerates 2,801 vectors of lengths 0..4 over
+semicolon, colon, CR, LF, NUL, FF and A. It compares retained bytes directly
+to the independent input, requires contiguous positive-length ranges,
+reaches EOF within N+1 calls and stays exhausted. Literal span fixtures and
+all non-semicolon byte values provide separate oracles; no generated result
+is reused as its own expected scanner output. Intensive INT-035 coverage
+beyond this bounded slice remains pending.
+
 Expected byte ranges are computed from hand-written fixture positions, not
 from the scanner under test. The raw-source equality oracle is the original
 input vector. Generated arbitrary bytes test framing/termination and do not

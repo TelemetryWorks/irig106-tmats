@@ -8,7 +8,9 @@ bytes with fallible allocation; it is not a parse or validation result.
 normalization, flushing or a conformance claim.
 `eq_ascii_case_insensitive()` compares supplied byte sequences only, with no
 trimming, decoding or field interpretation.
-Parser, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
+`framed_regions()` borrows literal raw regions and delimiter/component spans;
+it does not emit findings, interpret names/values or establish a usable setup.
+Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 
 The `std` feature is default-on and required; disabling it is unsupported,
