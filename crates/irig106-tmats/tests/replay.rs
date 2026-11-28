@@ -75,7 +75,9 @@ fn default_write_propagates_sink_failure() {
             remaining: prefix,
             failures: 0,
         };
-        let error = document.write_to(&mut sink).expect_err("terminal sink failure");
+        let error = document
+            .write_to(&mut sink)
+            .expect_err("terminal sink failure");
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
         let cause = error.get_ref().expect("original sink cause");
         assert!(cause.downcast_ref::<StopReason>().is_some());
@@ -83,7 +85,9 @@ fn default_write_propagates_sink_failure() {
         assert_eq!(sink.failures, 1);
         assert_eq!(document.source_bytes(), original);
         let mut fresh_sink = Vec::new();
-        document.write_to(&mut fresh_sink).expect("caller retries to fresh sink");
+        document
+            .write_to(&mut fresh_sink)
+            .expect("caller retries to fresh sink");
         assert_eq!(fresh_sink, original);
     }
 }
@@ -118,7 +122,9 @@ fn replay_handles_short_acceptance_and_zero_progress() {
             maximum,
             writes: 0,
         };
-        document.write_to(&mut sink).expect("complete partial writes");
+        document
+            .write_to(&mut sink)
+            .expect("complete partial writes");
         assert_eq!(sink.accepted, original);
         assert!(sink.writes > 1);
     }
@@ -144,7 +150,9 @@ fn replay_retains_every_byte_value_and_the_callers_existing_prefix() {
         let original = [byte, !byte];
         let document = TmatsDocument::copy_source(&original).expect("copy fixture");
         let mut output = b"prefix:".to_vec();
-        document.write_to(&mut output).expect("write into caller sink");
+        document
+            .write_to(&mut output)
+            .expect("write into caller sink");
         assert_eq!(&output[..7], b"prefix:");
         assert_eq!(&output[7..], &original);
         assert_eq!(document.source_bytes(), original);
