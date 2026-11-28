@@ -41,7 +41,11 @@ fn source_storage_retains_empty_and_every_byte_value() {
     let empty = TmatsDocument::copy_source(b"").expect("empty source");
     assert!(empty.source_bytes().is_empty());
     for byte in 0..=u8::MAX {
-        for expected in [&[byte][..], &[byte, !byte][..], &[byte, byte, b'\r', b'\n'][..]] {
+        for expected in [
+            &[byte][..],
+            &[byte, !byte][..],
+            &[byte, byte, b'\r', b'\n'][..],
+        ] {
             let document = {
                 let input = expected.to_vec();
                 TmatsDocument::copy_source(&input).expect("copy arbitrary bytes")
