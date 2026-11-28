@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: byte-only ASCII case-insensitive equality, with no trimming or
+  character/field interpretation.
+
 - Library: unedited source replay through a caller-supplied writer, with
   byte-exact output and observable partial-write/output failures.
 

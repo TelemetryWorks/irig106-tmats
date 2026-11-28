@@ -180,8 +180,20 @@ are deliberately nonconforming recovery cases, not valid configurations.
 | `unterminated_layout_at_eof_is_silent` | `\r\n` alone, then `;;;;\r\n` | Layout-only input has no finding; second input has one information finding over `[0, 4)` only; EOF suffix retained silently | L3-READ-009, L3-READ-010 |
 | `code_name_blanks_do_not_change_raw_comparison` | `C-6\DCN :DMC;` (isolated attribute derived from Appendix 9-E section E.9.c, not the annotated example block) | Code-name view ignores surrounding blanks per L1-READ-006, then compares; raw span and comparator input behavior stay unchanged | L3-READ-008 |
 | `ascii_comparison_changes_no_source` | Mixed ASCII letter case, spaces, punctuation and high bytes as comparator inputs | Only ASCII letters fold for comparison; lengths and all source bytes unchanged; no semantic-validity assertion | L3-READ-008 |
+
 | `framing_retains_findings_and_source` | Malformed and well-framed regions interleaved | Every raw byte retained; findings point inside source and do not erase retained material | L3-READ-007 |
 | `framing_cursor_terminates` | Empty source, runs of semicolons, missing-colon runs, unterminated suffix and generated arbitrary bytes | Cursor advances or finishes, never exceeds bounds or revisits a boundary; at most N+1 region steps | L3-ROB-003 |
+
+`tests/comparison.rs` implements the raw comparator part of L3-READ-008:
+`ascii_comparison_changes_no_source` supplies literal mixed-case, unequal-length,
+blank/control, punctuation and high-byte pairs with unchanged-input checks.
+`ascii_comparison_all_byte_pairs_match_literal_classes` checks all 65,536
+single-byte pairs against a literal 256-byte equivalence-class table, not a
+production case-conversion helper. The helper operates only on supplied bytes;
+code-name blank projection (`code_name_blanks_do_not_change_raw_comparison`),
+field validation and INT-dependent interpretation are not implemented or
+claimed by these tests. Source: 106-24R1 Ch9 section 9.4.2 p. 9-2 and the
+ASCII-only narrowing in L1-READ-004/L2-READ-005.
 
 Expected byte ranges are computed from hand-written fixture positions, not
 from the scanner under test. The raw-source equality oracle is the original

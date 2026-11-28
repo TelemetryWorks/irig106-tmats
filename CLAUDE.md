@@ -43,7 +43,8 @@ The owner-decided target (2026-11-21, ADR-0035) is a virtual workspace:
 CLI, shared workspace version and an exact-version library path dependency
 in `[workspace.dependencies]`. Family 3 now supplies this mechanical layout
 at version 0.1.0; the library currently exposes its version constant and
-checked raw Span plus source-only TmatsDocument storage. `copy_source` does
+checked raw Span, byte-only `eq_ascii_case_insensitive`, and source-only
+TmatsDocument storage. `copy_source` does
 not parse or validate; `write_to` replays source through a supplied writer
 without flushing/normalizing. The parser is not implemented. Both libraries and
 the binary crate root forbid unsafe code.
