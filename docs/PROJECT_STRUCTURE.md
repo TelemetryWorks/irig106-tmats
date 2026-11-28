@@ -171,6 +171,7 @@ irig106-tmats/
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/framing.rs   Literal delimiter/component spans and bounded cursor oracles
 │   ├── tests/comparison.rs Literal ASCII equivalence classes and source-immutability fixtures
 │   └── tests/replay.rs    Literal source replay and supplied-sink failure fixtures
 └── apps/irig106-tmats-cli/ Reusable CLI scaffold and thin executable
