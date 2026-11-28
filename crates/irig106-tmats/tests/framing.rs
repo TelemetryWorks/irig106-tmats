@@ -29,12 +29,22 @@ fn first_colon_and_semicolon_keep_raw_ranges() {
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 2);
     check(
-        &document, &regions[0], (0, 12), Some((0, 7)), Some((8, 3)),
-        Some((7, 1)), Some((11, 1)),
+        &document,
+        &regions[0],
+        (0, 12),
+        Some((0, 7)),
+        Some((8, 3)),
+        Some((7, 1)),
+        Some((11, 1)),
     );
     check(
-        &document, &regions[1], (12, 10), Some((12, 7)), Some((20, 1)),
-        Some((19, 1)), Some((21, 1)),
+        &document,
+        &regions[1],
+        (12, 10),
+        Some((12, 7)),
+        Some((20, 1)),
+        Some((19, 1)),
+        Some((21, 1)),
     );
     assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&b"a:b"[..]));
 }
@@ -46,12 +56,33 @@ fn framing_missing_colon_and_unterminated_suffix_keep_raw_only() {
     let document = TmatsDocument::copy_source(b"BROKEN;COMMENT:ok;X:cut").unwrap();
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 3);
-    check(&document, &regions[0], (0, 7), None, None, None, Some((6, 1)));
     check(
-        &document, &regions[1], (7, 11), Some((7, 7)), Some((15, 2)),
-        Some((14, 1)), Some((17, 1)),
+        &document,
+        &regions[0],
+        (0, 7),
+        None,
+        None,
+        None,
+        Some((6, 1)),
     );
-    check(&document, &regions[2], (18, 5), None, None, None, None);
+    check(
+        &document,
+        &regions[1],
+        (7, 11),
+        Some((7, 7)),
+        Some((15, 2)),
+        Some((14, 1)),
+        Some((17, 1)),
+    );
+    check(
+        &document,
+        &regions[2],
+        (18, 5),
+        None,
+        None,
+        None,
+        None,
+    );
     assert_eq!(document.raw_bytes(regions[2].raw_span()), Some(&b"X:cut"[..]));
 }
 
@@ -63,12 +94,22 @@ fn empty_value_is_present() {
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 2);
     check(
-        &document, &regions[0], (0, 3), Some((0, 1)), Some((2, 0)),
-        Some((1, 1)), Some((2, 1)),
+        &document,
+        &regions[0],
+        (0, 3),
+        Some((0, 1)),
+        Some((2, 0)),
+        Some((1, 1)),
+        Some((2, 1)),
     );
     check(
-        &document, &regions[1], (3, 3), Some((3, 0)), Some((4, 1)),
-        Some((3, 1)), Some((5, 1)),
+        &document,
+        &regions[1],
+        (3, 3),
+        Some((3, 0)),
+        Some((4, 1)),
+        Some((3, 1)),
+        Some((5, 1)),
     );
     assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&b""[..]));
 }
@@ -81,10 +122,18 @@ fn code_like_value_text_does_not_split() {
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 1);
     check(
-        &document, &regions[0], (0, 20), Some((0, 7)), Some((8, 11)),
-        Some((7, 1)), Some((19, 1)),
+        &document,
+        &regions[0],
+        (0, 20),
+        Some((0, 7)),
+        Some((8, 11)),
+        Some((7, 1)),
+        Some((19, 1)),
     );
-    assert_eq!(document.raw_bytes(regions[0].value_span().unwrap()), Some(&b"a COMMENT:b"[..]));
+    assert_eq!(
+        document.raw_bytes(regions[0].value_span().unwrap()),
+        Some(&b"a COMMENT:b"[..])
+    );
 }
 
 /// Requirements: L3-READ-004, L3-READ-005
@@ -95,10 +144,23 @@ fn quoted_semicolon_does_not_escape_framing() {
     let regions: Vec<_> = document.framed_regions().collect();
     assert_eq!(regions.len(), 2);
     check(
-        &document, &regions[0], (0, 11), Some((0, 7)), Some((8, 2)),
-        Some((7, 1)), Some((10, 1)),
+        &document,
+        &regions[0],
+        (0, 11),
+        Some((0, 7)),
+        Some((8, 2)),
+        Some((7, 1)),
+        Some((10, 1)),
     );
-    check(&document, &regions[1], (11, 3), None, None, None, Some((13, 1)));
+    check(
+        &document,
+        &regions[1],
+        (11, 3),
+        None,
+        None,
+        None,
+        Some((13, 1)),
+    );
 }
 
 /// Requirements: L3-READ-005
@@ -152,10 +214,15 @@ fn framing_cursor_terminates() {
             loop {
                 calls += 1;
                 assert!(calls <= original.len() + 1);
-                let Some(region) = regions.next() else { break };
+                let Some(region) = regions.next() else {
+                    break;
+                };
                 let bytes = document.raw_bytes(region.raw_span()).unwrap();
                 assert!(!bytes.is_empty());
-                assert_eq!(region.raw_span(), Span::new(offset, bytes.len(), original.len()).unwrap());
+                assert_eq!(
+                    region.raw_span(),
+                    Span::new(offset, bytes.len(), original.len()).unwrap()
+                );
                 offset += bytes.len();
                 reconstructed.extend_from_slice(bytes);
             }

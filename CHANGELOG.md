@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: borrowed literal framing regions with raw name/value/delimiter
+  spans and bounded cursor progress, without findings or semantic lookup.
+
 - Library: byte-only ASCII case-insensitive equality, with no trimming or
   character/field interpretation.
 

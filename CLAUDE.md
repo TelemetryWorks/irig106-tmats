@@ -46,7 +46,8 @@ at version 0.1.0; the library currently exposes its version constant and
 checked raw Span, byte-only `eq_ascii_case_insensitive`, and source-only
 TmatsDocument storage. `copy_source` does
 not parse or validate; `write_to` replays source through a supplied writer
-without flushing/normalizing. The parser is not implemented. Both libraries and
+without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
+framing findings and semantic parsing are not implemented. Both libraries and
 the binary crate root forbid unsafe code.
 W2 prototype removal is complete. W3 has a reusable help/version runner
 and thin main only; no TMATS command or semantic API is implemented.
