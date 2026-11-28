@@ -34,17 +34,26 @@ pub struct CharacterFinding<'a> {
 
 impl CharacterFinding<'_> {
     /// Information kind; independent kinds are never coalesced by location.
-    pub fn kind(&self) -> CharacterFindingKind { self.kind }
+    pub fn kind(&self) -> CharacterFindingKind {
+        self.kind
+    }
     /// Physical name/value role, not a registry type.
-    pub fn field_kind(&self) -> CharacterFieldKind { self.field_kind }
+    pub fn field_kind(&self) -> CharacterFieldKind {
+        self.field_kind
+    }
     /// Entire original field, including unaffected bytes.
-    pub fn field_span(&self) -> Span { self.field }
+    pub fn field_span(&self) -> Span {
+        self.field
+    }
     /// Enclosing location; gaps may contain unaffected bytes. Use locations for exact runs.
-    pub fn span(&self) -> Span { self.envelope }
+    pub fn span(&self) -> Span {
+        self.envelope
+    }
     /// Every exact contiguous affected run, in original source coordinates.
     pub fn locations(&self) -> impl Iterator<Item = Span> + '_ {
         Locations::new(self.raw, self.field.start(), self.source_len, self.kind)
-            .into_iter().flatten()
+            .into_iter()
+            .flatten()
     }
 }
 
@@ -58,7 +67,12 @@ struct Locations<'a> {
 }
 
 impl<'a> Locations<'a> {
-    fn new(raw: &'a [u8], base: usize, source_len: usize, kind: CharacterFindingKind) -> Option<Self> {
+    fn new(
+        raw: &'a [u8],
+        base: usize,
+        source_len: usize,
+        kind: CharacterFindingKind,
+    ) -> Option<Self> {
         // Ch9 9.4.1/9.4.2 (106-24R1 p. 9-2), precise INT-036 policy:
         // name-edge controls/SP are layout; internal SP remains printable.
         let (cursor, limit) = if kind == CharacterFindingKind::InternalNameOmissionInformation {
@@ -69,8 +83,17 @@ impl<'a> Locations<'a> {
                 None => first,
             };
             (first, last)
-        } else { (0, raw.len()) };
-        Some(Self { raw, base, source_len, kind, cursor, limit })
+        } else {
+            (0, raw.len())
+        };
+        Some(Self {
+            raw,
+            base,
+            source_len,
+            kind,
+            cursor,
+            limit,
+        })
     }
     fn affected(&self, byte: u8) -> bool {
         match self.kind {
@@ -88,8 +111,12 @@ impl Iterator for Locations<'_> {
             let remaining = self.raw.get(self.cursor..self.limit)?;
             let relative = remaining.iter().position(|&byte| self.affected(byte))?;
             let start = self.cursor.checked_add(relative)?;
-            let len = self.raw.get(start..self.limit)?.iter()
-                .take_while(|&&byte| self.affected(byte)).count();
+            let len = self
+                .raw
+                .get(start..self.limit)?
+                .iter()
+                .take_while(|&&byte| self.affected(byte))
+                .count();
             let end = start.checked_add(len)?;
             debug_assert!(end > start && end <= self.limit);
             self.cursor = end;
@@ -109,7 +136,10 @@ impl Iterator for Locations<'_> {
 }
 
 fn finding<'a>(
-    source: &'a [u8], field: Span, field_kind: CharacterFieldKind, kind: CharacterFindingKind,
+    source: &'a [u8],
+    field: Span,
+    field_kind: CharacterFieldKind,
+    kind: CharacterFindingKind,
 ) -> Option<CharacterFinding<'a>> {
     let raw = field.get(source)?;
     let mut sites = Locations::new(raw, field.start(), source.len(), kind)?;
@@ -120,7 +150,11 @@ fn finding<'a>(
         end = site.start().checked_add(site.get(source)?.len())?;
     }
     Some(CharacterFinding {
-        kind, field_kind, field, raw, source_len: source.len(),
+        kind,
+        field_kind,
+        field,
+        raw,
+        source_len: source.len(),
         envelope: Span::new(start, end.checked_sub(start)?, source.len())?,
     })
 }
@@ -140,7 +174,11 @@ pub struct CharacterFindings<'a> {
 
 impl<'a> CharacterFindings<'a> {
     pub(crate) fn new(source: &'a [u8]) -> Self {
-        Self { source, regions: FramedRegions::new(source), pending: [None, None, None] }
+        Self {
+            source,
+            regions: FramedRegions::new(source),
+            pending: [None, None, None],
+        }
     }
 }
 

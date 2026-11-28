@@ -16,7 +16,9 @@ mod framing;
 mod projection;
 mod span;
 
-pub use character::{CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings};
+pub use character::{
+    CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
+};
 pub use document::TmatsDocument;
 pub use encoding::UnsupportedEncodingMarker;
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
