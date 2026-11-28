@@ -238,7 +238,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | L2 ID | L3 Children | Test Artifacts | Status |
 |-------|-------------|----------------|--------|
-| L2-WRT-001 | L3-WRT-001 | `crates/irig106-tmats/tests/replay.rs::default_write_propagates_sink_failure`<br>`crates/irig106-tmats/tests/replay.rs::replay_handles_short_acceptance_and_zero_progress`<br>`crates/irig106-tmats/tests/replay.rs::replay_retains_every_byte_value_and_the_callers_existing_prefix`<br>`crates/irig106-tmats/tests/replay.rs::unedited_output_is_original_source` | Implemented |
+| L2-WRT-001 | L3-WRT-001 | `crates/irig106-tmats/tests/replay.rs::default_write_propagates_sink_failure`<br>`crates/irig106-tmats/tests/replay.rs::replay_handles_short_acceptance_and_zero_progress`<br>`crates/irig106-tmats/tests/replay.rs::replay_retains_every_byte_value_and_the_callers_existing_prefix`<br>`crates/irig106-tmats/tests/replay.rs::replay_retries_transient_interrupted_without_changing_bytes`<br>`crates/irig106-tmats/tests/replay.rs::unedited_output_is_original_source` | Implemented |
 | L2-WRT-002 | L3-WRT-002, L3-WRT-003 | _(TBD)_ | Draft |
 | L2-WRT-003 | L3-WRT-004, L3-WRT-005, L3-WRT-006, L3-WRT-007, L3-WRT-008, L3-WRT-009 | _(TBD)_ | Draft |
 | L2-WRT-004 | L3-WRT-010, L3-WRT-011 | _(TBD)_ | Draft |

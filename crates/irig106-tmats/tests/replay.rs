@@ -158,3 +158,39 @@ fn replay_retains_every_byte_value_and_the_callers_existing_prefix() {
         assert_eq!(document.source_bytes(), original);
     }
 }
+
+struct TransientInterrupted {
+    accepted: Vec<u8>,
+    calls: usize,
+}
+
+impl Write for TransientInterrupted {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.calls += 1;
+        assert!(self.calls <= 6, "finite fixture must finish in six calls");
+        if self.calls <= 3 {
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        self.accepted.push(bytes[0]);
+        Ok(1)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        panic!("flushing belongs to the caller")
+    }
+}
+
+/// Requirements: L3-WRT-001
+#[test]
+fn replay_retries_transient_interrupted_without_changing_bytes() {
+    let original = b"ab;";
+    let document = TmatsDocument::copy_source(original).expect("copy fixture");
+    let mut sink = TransientInterrupted {
+        accepted: Vec::new(),
+        calls: 0,
+    };
+    document.write_to(&mut sink).expect("transient interruption");
+    assert_eq!(sink.accepted, original);
+    assert_eq!(sink.calls, 6);
+    assert_eq!(document.source_bytes(), original);
+}

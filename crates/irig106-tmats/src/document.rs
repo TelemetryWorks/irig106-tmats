@@ -45,6 +45,12 @@ impl TmatsDocument {
     /// acceptance is handled by that contract; terminal errors are returned
     /// without rolling back accepted bytes or changing this source. This does
     /// not flush, select a destination or claim validation/completeness.
+    ///
+    /// `Interrupted` errors follow std `write_all`: transient interruptions are
+    /// retried, and a perpetually interrupted writer can retry without bound.
+    /// L3-WRT-007's no-unbounded-retry clause is not yet satisfied. Its policy
+    /// (a consecutive-interruption bound or terminal interruption) is deferred
+    /// to the reviewed L3-WRT-007/008 slice; no policy is selected here.
     pub fn write_to(&self, writer: &mut dyn std::io::Write) -> std::io::Result<()> {
         writer.write_all(&self.source)
     }
