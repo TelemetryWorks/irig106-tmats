@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: owned source-only `TmatsDocument` storage with fallible copying
+  and borrowed raw ranges. Both libraries now forbid unsafe code.
+
 - Library: checked `Span` construction and borrowed raw-byte access, with
   integer-boundary, shorter-source and bounded interval tests.
 

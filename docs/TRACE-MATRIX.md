@@ -23,7 +23,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | L1 ID | L2 Children | Test Artifacts | Status |
 |-------|-------------|----------------|--------|
-| L1-READ-001 | L2-READ-001, L2-READ-002, L2-READ-007 | _(none)_ | Draft |
+| L1-READ-001 | L2-READ-001, L2-READ-002, L2-READ-007 | _(none)_ | Partially Implemented |
 | L1-READ-002 | L2-READ-010 | _(none)_ | Draft |
 | L1-READ-003 | L2-READ-004, L2-READ-006, L2-READ-009, L2-READ-012, L2-READ-013 | _(none)_ | Draft |
 | L1-READ-004 | L2-READ-005 | _(none)_ | Draft |
@@ -35,7 +35,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | L2 ID | L3 Children | Test Artifacts | Status |
 |-------|-------------|----------------|--------|
-| L2-READ-001 | L3-READ-001, L3-READ-002 | _(TBD)_ | Draft |
+| L2-READ-001 | L3-READ-001, L3-READ-002 | `crates/irig106-tmats/tests/source.rs::document_owns_original_bytes`<br>`crates/irig106-tmats/tests/source.rs::source_storage_retains_empty_and_every_byte_value` | Partially Implemented |
 | L2-READ-002 | L3-READ-003 | _(TBD)_ | Draft |
 | L2-READ-003 | L3-READ-004, L3-READ-005 | _(TBD)_ | Draft |
 | L2-READ-004 | L3-READ-006, L3-READ-007 | _(TBD)_ | Draft |
@@ -336,7 +336,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | L2 ID | L3 Children | Test Artifacts | Status |
 |-------|-------------|----------------|--------|
-| L2-ROB-001 | L3-ROB-001, L3-ROB-002 | `crates/irig106-tmats/tests/spans.rs::every_small_valid_interval_returns_the_original_bytes`<br>`crates/irig106-tmats/tests/spans.rs::span_access_rechecks_actual_source`<br>`crates/irig106-tmats/tests/spans.rs::span_constructor_checks_boundaries` | Implemented |
+| L2-ROB-001 | L3-ROB-001, L3-ROB-002 | `crates/irig106-tmats/tests/source.rs::document_range_access_uses_its_actual_source`<br>`crates/irig106-tmats/tests/spans.rs::every_small_valid_interval_returns_the_original_bytes`<br>`crates/irig106-tmats/tests/spans.rs::span_access_rechecks_actual_source`<br>`crates/irig106-tmats/tests/spans.rs::span_constructor_checks_boundaries` | Implemented |
 | L2-ROB-002 | L3-ROB-003 | _(TBD)_ | Draft |
 | L2-ROB-003 | L3-ROB-004, L3-ROB-005, L3-ROB-006 | _(TBD)_ | Draft |
 | L2-ROB-004 | L3-ROB-007, L3-ROB-008, L3-ROB-009 | _(TBD)_ | Draft |
@@ -394,7 +394,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | Category | L1 | L2 | L3 | L2 tested | L3 tested | L2 verified | L3 verified |
 |----------|----|----|----|-----------|-----------|-------------|-------------|
-| READ | 7 | 15 | 39 | 0 | 0 | 0 | 0 |
+| READ | 7 | 15 | 39 | 0 | 1 | 0 | 1 |
 | CH10 | 8 | 9 | 29 | 0 | 0 | 0 | 0 |
 | EDN | 6 | 4 | 13 | 0 | 0 | 0 | 0 |
 | REG | 8 | 7 | 16 | 0 | 0 | 0 | 0 |
@@ -409,13 +409,13 @@ This matrix is the single source of truth for live status; the requirement docum
 | ROB | 3 | 7 | 19 | 0 | 2 | 0 | 2 |
 | PERF | 2 | 3 | 9 | 0 | 0 | 0 | 0 |
 | REL | 6 | 6 | 16 | 0 | 0 | 0 | 0 |
-| **Total** | **85** | **108** | **352** | **0** | **2** | **0** | **2** |
+| **Total** | **85** | **108** | **352** | **0** | **3** | **0** | **3** |
 
 The countable requirement set is every L2 and L3 requirement plus the 27 L1 *leaf* requirement(s) (L1s with no L2 decomposition yet). Composite L1s are verified through their children.
 
-**Tested by at least one test marker**: 2 of 487 (0.4%).
+**Tested by at least one test marker**: 3 of 487 (0.6%).
 
-**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 2 of 487 (0.4%).
+**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 3 of 487 (0.6%).
 
 ### Orphan check
 

@@ -53,8 +53,14 @@ fn source_storage_retains_empty_and_every_byte_value() {
 #[test]
 fn document_range_access_uses_its_actual_source() {
     let document = TmatsDocument::copy_source(b"abc").expect("copy fixture");
-    assert_eq!(document.raw_bytes(Span::new(1, 2, 32).unwrap()), Some(&b"bc"[..]));
-    assert_eq!(document.raw_bytes(Span::new(3, 0, 32).unwrap()), Some(&b""[..]));
+    assert_eq!(
+        document.raw_bytes(Span::new(1, 2, 32).unwrap()),
+        Some(&b"bc"[..])
+    );
+    assert_eq!(
+        document.raw_bytes(Span::new(3, 0, 32).unwrap()),
+        Some(&b""[..])
+    );
     assert_eq!(document.raw_bytes(Span::new(3, 1, 32).unwrap()), None);
     assert_eq!(document.raw_bytes(Span::new(4, 0, 32).unwrap()), None);
     let huge = Span::new(usize::MAX, 0, usize::MAX).expect("integer-only range");

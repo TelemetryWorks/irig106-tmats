@@ -1,5 +1,7 @@
 //! Reusable help/version scaffold; no TMATS command behavior is implemented.
 
+#![forbid(unsafe_code)]
+
 use std::io::{self, Write};
 use std::process::ExitCode;
 

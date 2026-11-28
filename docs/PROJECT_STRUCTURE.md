@@ -8,7 +8,8 @@ kept here.
 The project is in a documentation-first redesign (see `docs/ROADMAP.md`).
 The prototype code is retired to git tag `prototype-0`; retained prototype-era
 documents are historical, not a specification. Current Rust code supplies version/help
-scaffolds and checked byte spans; no TMATS parser is implemented.
+scaffolds, checked byte spans and owned source-only storage; no TMATS parser
+is implemented.
 
 ```text
 irig106-tmats/
@@ -164,7 +165,8 @@ irig106-tmats/
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
-│   ├── src/lib.rs         VERSION and checked Span export; no TMATS parser
+│   ├── src/lib.rs         VERSION, checked Span and source-storage TmatsDocument exports
+│   ├── src/document.rs    Owned immutable-source access; no scanner/interpretation results
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   └── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures

@@ -1,0 +1,41 @@
+//! Owned source storage, without scanner or interpretation results.
+
+use std::collections::TryReserveError;
+
+use crate::Span;
+
+/// Owns the original source bytes without borrowing the caller's input.
+///
+/// The current constructor only retains source; it does not parse attributes,
+/// validate encoding, classify record completeness or establish a usable setup.
+/// Items and interpreted views will be introduced in their reviewed slices.
+#[derive(Debug)]
+pub struct TmatsDocument {
+    source: Vec<u8>,
+}
+
+impl TmatsDocument {
+    /// Copy caller bytes into one private source buffer using fallible allocation.
+    ///
+    /// This is a source-storage constructor, not a parse or validation result.
+    /// Allocation failure leaves the caller's bytes untouched. No resource cap
+    /// or whole-parser memory bound is implied by successful reservation.
+    pub fn copy_source(source: &[u8]) -> Result<Self, TryReserveError> {
+        let mut owned = Vec::new();
+        owned.try_reserve_exact(source.len())?;
+        owned.extend_from_slice(source);
+        Ok(Self { source: owned })
+    }
+
+    /// Borrow all original bytes without mutable source access or decoding.
+    pub fn source_bytes(&self) -> &[u8] {
+        &self.source
+    }
+
+    /// Borrow a raw range from this source, rejecting out-of-bounds descriptors.
+    ///
+    /// A span identifies coordinates only, not an item, document or revision.
+    pub fn raw_bytes(&self, span: Span) -> Option<&[u8]> {
+        span.get(&self.source)
+    }
+}
