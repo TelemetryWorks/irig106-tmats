@@ -169,7 +169,8 @@ irig106-tmats/
 │   ├── src/document.rs    Owned immutable-source access; no scanner/interpretation results
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
-│   └── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   └── tests/replay.rs    Literal source replay and supplied-sink failure fixtures
 └── apps/irig106-tmats-cli/ Reusable CLI scaffold and thin executable
     ├── Cargo.toml         Inherits exact library dependency from workspace
     ├── README.md          Package status and design pointer
