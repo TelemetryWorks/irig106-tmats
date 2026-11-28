@@ -50,8 +50,9 @@ without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/
 `framing_findings()` supplies located malformed-region/empty-name findings,
 merged empty/layout-run information notices and silent EOF layout.
 `character_findings()` supplies per-name internal-omission and per-field NUL
-information notices with every exact source run. Non-ASCII finding collection
-and semantic parsing are not implemented. The
+information notices with every exact source run. `non_ascii_findings()`
+locates raw high-byte runs outside a recognized leading-marker prefix.
+Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
 code-name/text-value projections use it before control omission and retain

@@ -50,6 +50,7 @@ irig106-tmats/
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
+│   │                          2026-11-28-printable-space-acceptance.md records the accepted RFC 20 neighbour reading;
 │   │                          2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md records both owner confirmations;
 │   │                          2026-11-21-scanner-framing-recovery.md is the INT-035 baseline draft;
 │   │                          2026-11-21-int035-owner-signoff.md records approval and reviewer notes;
@@ -167,7 +168,7 @@ irig106-tmats/
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
 │   ├── src/character.rs   Raw-field information notices with exact omission/NUL runs, no decoding
-│   ├── src/encoding.rs    INT-037 unsupported leading-marker guard, no decoding or inferred encoding
+│   ├── src/encoding.rs    INT-037 leading-marker guard and raw high-byte runs, no decoding/inferred encoding
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports

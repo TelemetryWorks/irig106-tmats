@@ -1346,6 +1346,9 @@ except that NUL anywhere in a code-name or value field emits one located
 information finding per affected field, identifying all its NUL locations.
 The NUL rule also applies at field edges and when the projected value is empty;
 it does not replace an independently applicable internal-name finding.
+Owner acceptance relayed 2026-11-28 confirms SP as printable (20–7E) for
+these neighbours, matching the existing RFC 20 citation and #115 reading;
+see the [verbatim relay](research/2026-11-28-printable-space-acceptance.md).
 
 TAB and other controls in text values (COMMENT, descriptions) disappear from
 the interpreted view: `a\tb` becomes `ab`, never `a b`. Human-display

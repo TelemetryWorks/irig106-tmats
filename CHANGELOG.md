@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: raw non-ASCII run locations outside a recognized leading marker,
+  including malformed/non-field material, without decoding or byte changes.
+
 - Library: internal-name omission and per-field NUL information notices with
   complete exact source locations, independently of projection refusal.
 

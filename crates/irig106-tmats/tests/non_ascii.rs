@@ -30,8 +30,8 @@ fn non_ascii_runs_keep_every_original_location() {
         ProjectionError::NonAsciiByte(Span::new(2, 1, 7).unwrap())
     );
     assert!(document.code_name_projection(Span::new(0, 1, 7).unwrap()).is_ok());
-    let document = check(b"\xff;X:v;\xfe", &[(0, 1), (7, 1)]);
-    assert!(document.code_name_projection(Span::new(2, 1, 8).unwrap()).is_ok());
+    let document = check(b"\xff;X:v;\xfe", &[(0, 1), (6, 1)]);
+    assert!(document.code_name_projection(Span::new(2, 1, 7).unwrap()).is_ok());
 }
 
 /// Interpretations: INT-037
@@ -124,8 +124,7 @@ fn generated_runs_match_independent_literal_membership() {
                 word /= 7;
                 if HIGH.contains(&byte) {
                     let position = source.len();
-                    if let Some((start, size)) = expected.last_mut().filter(|(at, n)| *at + *n == position) {
-                        let _ = start;
+                    if let Some((_, size)) = expected.last_mut().filter(|(at, n)| *at + *n == position) {
                         *size += 1;
                     } else {
                         expected.push((position, 1));

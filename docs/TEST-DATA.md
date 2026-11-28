@@ -376,9 +376,31 @@ Every case checks source retention and byte-exact replay.
 Non-field layout, missing-colon regions and raw-only EOF suffixes do not
 create fields. Marker/high-byte refusal does not erase independent raw
 notices or become a usable projection. This chooses no diagnostic wire code,
-message, report ordering, numeric acceptance or encoding. Non-ASCII finding
-collection, effective-field/record qualification and full lookup/assembly
-coverage stay pending; intensive INT-036 coverage is not claimed complete.
+message, report ordering, numeric acceptance or encoding. Effective-field/record qualification and full lookup/assembly coverage stay
+pending; non-ASCII raw evidence is implemented separately below. Intensive
+INT-036 coverage is not claimed complete.
+
+`tests/non_ascii.rs` supplies the remaining raw-evidence part of INT-037:
+`non_ascii_findings()` yields exact contiguous 80–FF runs across all retained
+text, including malformed/non-field regions and EOF suffixes. Only the
+recognized offset-zero marker prefix is excluded from these generic findings;
+its own located guard remains. Prefix bytes are retained in raw/replay, not
+removed from source, and following high bytes are still reported. FF FE
+excludes exactly two bytes, including when followed by 00 00.
+
+Literal tests pin Latin-1 B0, valid-looking UTF-8 C3 A9, all complete/partial
+marker prefixes, CR/LF or NUL before a marker, midstream markers, raw non-fields
+and unaffected projections. A complete 256-byte sweep pins 7-bit ASCII and
+the 128-byte high run. 2,801 generated inputs use independent literal-set
+membership and exact run positions, with source/replay retention and fused
+exhaustion. NUL/internal-omission notices remain independent; unmarked zero
+patterns never choose an encoding.
+
+Projection guards still refuse affected ranges without decoding; this adds
+no effective-field Invalid state/model, decoder, renderer, severity, wire
+code or semantic lookup. L3-READ-016 remains unmarked until the full field
+qualification contract is covered; requirement coverage stays 17/487.
+Intensive INT-037 coverage remains pending.
 
 The byte-class tests also enumerate all 256 possible byte inputs to the
 projection/comparator helpers without asserting they are conforming field
