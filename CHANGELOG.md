@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: raw-backed code-name/text projections with original byte offsets,
+  control omission, name-only edge-space trimming and marker/high-byte guards.
+
 - Library: typed INT-037 unsupported leading-marker guard with original
   signature spans; no padding skip, decoding or positive validity claim.
 

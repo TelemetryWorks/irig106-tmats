@@ -1370,7 +1370,7 @@ projection remains unchanged. INT-055 has final independent CONCUR at #51 ebd5c9
 
 **Design**: approved (Joey, owner sign-off, 2026-11-22) · **Review**: approved under ADR-0033; draft author: maintainer agent; owner sign-off: Joey, 2026-11-22; independent AI recheck: CONCURRED on PR #16 at `891f77f`, relayed by the owner 2026-11-22 · **Origin**: family 2 batch 3; review amendments requested 2026-11-21
 
-**Test**: `control_projection_preserves_raw_spans`, `nul_fields_have_one_information_finding_each`, `code_name_and_value_blanks_differ`, `character_classes_keep_int035_run_policy` (planned, not yet written)
+**Test**: `control_projection_preserves_raw_spans` and `code_name_and_value_blanks_differ` implement the projection primitive arms; `nul_fields_have_one_information_finding_each`, character finding/rendering arms and intensive coverage remain planned; the run/layout subset is implemented in `layout_membership_is_exact_for_every_byte`
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-framing-character-development-analysis.md) (independent analysis APPROVE: [#84 at `195c491`](https://github.com/TelemetryWorks/irig106-tmats/pull/84/commits/195c4913e215b46c6b05ca342d96a3d6a3ec8b1f); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 

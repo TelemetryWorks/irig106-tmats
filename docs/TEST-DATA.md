@@ -316,8 +316,8 @@ prerequisite. `check_leading_encoding_marker()` returns a typed located
 unsupported-marker result while raw/framing/replay access remains available.
 `Ok` means no listed prefix at offset zero, never ASCII validity, a chosen
 encoding, semantic eligibility or an absence of high-byte/NUL findings.
-The guard must precede future projections/semantic access; it does not
-implement those operations or the full planned rows above.
+The guard precedes the projection primitives below; it does not implement
+semantic access or the full planned rows above.
 
 The tests use literal signature/span lengths (3, 2, 2, 4; FF FE 00 00 uses
 its two-byte prefix), complete/incomplete/offset-zero cases, every one-bit
@@ -326,8 +326,33 @@ patterns and unchanged source/replay. Caller-concatenated text checks only
 the guard on an assembled buffer, not actual packet/CSDW assembly or fragment
 provenance. No L3-READ-015 marker is added until its complete semantic-access
 and assembly contract is covered; requirement coverage remains 13/487.
-High-byte field Invalid results, character findings, projections and labelled
-display decoding remain future work; intensive INT-037 coverage stays pending.
+Effective-field Invalid results, character findings and labelled display
+decoding remain future work; intensive INT-037 coverage stays pending.
+
+`tests/projection.rs` now supplies the L3-READ-011/013 projection primitives:
+`control_projection_preserves_raw_spans` pins raw name [0,9), value [10,13),
+and independent contributing offsets for CO/CR/LF/MMENT and a/TAB/b.
+Name-edge SP is trimmed only in the projected view; internal SP and all value
+SP remain. Empty projections retain their raw span and do not become absent
+fields. NUL-field and internal-omission finding arms remain PLANNED.
+
+A literal 33-byte omission table (00–1F, 7F; not SP) checks all byte inputs.
+2,801 generated vectors compare value/name bytes and absolute offsets with
+an independent build-then-trim oracle. Every fixture checks unchanged raw
+source/default replay. Selected spans are rechecked against actual source,
+including empty-at-end and usize::MAX descriptors. Original raw spans and
+borrowed bytes remain available; these primitives do not render display text.
+
+Both projection entry points apply INT-037's whole-document leading-marker
+guard before omission. High bytes in the selected range refuse projection
+with the first original byte location, never UTF-8/Latin-1 decode or omission;
+unaffected ranges remain inspectable. These are typed guards, not the full
+non-ASCII finding catalogue/effective-field Invalid implementation. No
+L3-READ-012/015/016/017/018 markers are added: renderers, full lookup/assembly
+withholding, field qualification and character findings remain pending.
+Numeric values/codes must use INT-055 RAW bytes, not text projection; no
+numeric parser or numeric acceptance state is implemented here. A projection
+is not an explicit field result, validated name or usable/governing setup.
 
 The byte-class tests also enumerate all 256 possible byte inputs to the
 projection/comparator helpers without asserting they are conforming field
