@@ -117,3 +117,12 @@ Slice 2's implementation is recorded in
 Its borrowed slots preserve unusable positions after fresh exact shape proof.
 Parent roles/managed retention, prefix proofs and scoped outcomes remain later
 slices; wrong-arity/high-byte names expose no aligned source positions here.
+
+Slice 3's implementation is recorded in
+[the managed aligned evidence note](2026-11-29-admitted-ascii-indices.md).
+It admits ONE actual physical item's slots, preserving its RawItem/ordinal;
+there is no hidden whole-reader collection. Explicit caller-reviewed syntactic
+parent selection validates all positions and reuses the canonical guard, without
+inferring semantic roles or record association. Actual slot capacity plus owner
+inline is charged atomically; all token storage is embedded/borrowed. Scoped
+prefix proofs, unassigned evidence retention and presence remain slices 4/5.

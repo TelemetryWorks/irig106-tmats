@@ -311,6 +311,17 @@ Raw token spans keep controls inside the whole-name window, and whole-name edge
 layout stays in the original raw name. Position labels do not assign parent roles.
 No allocation, managed collection, usable full key or scoped verdict is added;
 retention, prefix proofs and presence/counters remain later slices.
+Source-alignment slice 3 adds `TmatsDocument::admit_ascii_indices` for ONE
+explicit physical ordinal: count actual slots, reserve inline/slot capacity,
+privately build with no excess-count growth, and reconcile actual capacity.
+Retained evidence borrows the document (not the pattern), preserves RawItem and
+ordinal, and keeps unusable positions. There is no nested token heap/source copy.
+The parent guard takes caller-reviewed syntactic positions and query identities;
+all selected positions must exist before comparing canonical facts. Unknown
+values impose no restriction, missing positions are request errors, and no roles
+or record association are inferred. Drop does not refund; explicit relief/retry
+and one shared ledger remain required. Whole-reader collection, wrong-arity
+prefix proofs and scoped membership/presence remain separate.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

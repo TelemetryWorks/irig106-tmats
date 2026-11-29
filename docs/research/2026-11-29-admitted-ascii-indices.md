@@ -40,8 +40,18 @@ arity/high-byte/EOF source exposes no aligned collection; readable-prefix proofs
 and unassigned/scoped composition remain slices 4/5. All registry/human-review
 and #157 gates remain held. No L3 acceptance or intensive-completion claim.
 
-Verification planned: literal source ordinals/spans/pointers; signed bad-m versus
+Verification: literal source ordinals/spans/pointers; signed bad-m versus
 e; canonical zero/control/>u64 facts; both request-shape errors; exact inline/slot
 charge, preflight before builder, overflow, real reserve CapacityOverflow,
 short/excess counts with a tripwire, spare capacity reconciliation, rollback with
 prior evidence intact, explicit relief/retry and bounded Debug.
+
+Local checks: four integration and three private admission tests; all 346 workspace
+tests pass. Fmt, Clippy/rustdoc with warnings denied, trace and diff checks pass.
+Sixteen compiled mutants are killed: builder before reserve, omitted slot/inline
+charge, commit planned, actual/inventory from length, removed pre-push/post-count
+checks, reserve zero, overflow mapped to zero, shifted physical ordinal, missing
+position treated as unknown, removed arity check, ignored declared parent order,
+unknown treated as contradiction and payload Debug. The existing required i686
+job runs the new integer-only overflow/admission cases; MSRV/cross-width results
+are recorded on the PR, not inferred from the native checks.

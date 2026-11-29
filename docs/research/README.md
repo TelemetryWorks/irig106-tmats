@@ -181,3 +181,5 @@ dated record.
 - [Complete ASCII name shape probe](2026-11-29-ascii-name-shape-probe.md): source-driven literal/delimiter classification independent of index validity or parent assignment.
 
 - [Aligned ASCII index slots](2026-11-29-aligned-ascii-index-slots.md): source-alignment slice 2, raw positioned usable/unusable slots after a fresh exact shape proof; no parent roles or collection.
+
+- [Managed aligned ASCII evidence](2026-11-29-admitted-ascii-indices.md): slice 3, one physical item's admitted slots and explicit caller-selected parent guard; no scoped membership/presence.
