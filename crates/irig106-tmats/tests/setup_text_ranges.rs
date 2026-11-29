@@ -32,12 +32,15 @@ fn sequence(parts: &[&[u8]], budget: &mut ManagedBudget) -> OwnedSetupSequence {
             packet_span: text_span,
             block: None,
         }];
-        let mut pair = Some(ProvenancedSetupFragment::admit(
-            &Format1Data::new(&spans).unwrap(),
-            observation,
-            &pieces,
-            budget,
-        ).unwrap());
+        let mut pair = Some(
+            ProvenancedSetupFragment::admit(
+                &Format1Data::new(&spans).unwrap(),
+                observation,
+                &pieces,
+                budget,
+            )
+            .unwrap(),
+        );
         sequence.try_adopt(&mut pair, budget).unwrap();
     }
     sequence
@@ -67,9 +70,16 @@ fn every_range_of_every_partition_borrows_the_original_owned_bytes() {
         let inventory = sequence.managed_bytes();
         // Independent per-byte identity oracle from immutable owner buffers,
         // before the range API is called. No intersection/rebasing algorithm.
-        let addresses = sequence.pairs().iter().flat_map(|pair| {
-            pair.fragment().text_bytes().iter().map(|byte| byte as *const u8)
-        }).collect::<Vec<_>>();
+        let addresses = sequence
+            .pairs()
+            .iter()
+            .flat_map(|pair| {
+                pair.fragment()
+                    .text_bytes()
+                    .iter()
+                    .map(|byte| byte as *const u8)
+            })
+            .collect::<Vec<_>>();
         for start in 0..=10 {
             for end in start..=10 {
                 let request = Span::new(start, end - start, 10).unwrap();
@@ -82,9 +92,10 @@ fn every_range_of_every_partition_borrows_the_original_owned_bytes() {
                     pointers.extend(piece.iter().map(|byte| byte as *const u8));
                     // Every chunk stays within a single ORIGINAL text buffer.
                     assert!(sequence.pairs().iter().any(|pair| {
-                        pair.fragment().text_bytes().windows(piece.len()).any(|window| {
-                            std::ptr::eq(window, piece)
-                        })
+                        pair.fragment()
+                            .text_bytes()
+                            .windows(piece.len())
+                            .any(|window| std::ptr::eq(window, piece))
                     }));
                 }
                 assert_eq!(bytes, raw[start..end], "mask {mask}, {start}..{end}");
@@ -113,7 +124,9 @@ fn actual_sequence_bounds_empty_ranges_and_debug_are_explicit() {
         assert_eq!(error.text_len, 4);
     }
     for start in 0..=4 {
-        let mut ranges = sequence.text_range(Span::new(start, 0, 4).unwrap()).unwrap();
+        let mut ranges = sequence
+            .text_range(Span::new(start, 0, 4).unwrap())
+            .unwrap();
         assert_eq!(ranges.next(), None);
         assert_eq!(ranges.next(), None);
     }
@@ -122,6 +135,12 @@ fn actual_sequence_bounds_empty_ranges_and_debug_are_explicit() {
     assert_eq!(ranges.collect::<Vec<_>>(), [b"b".as_slice(), b"c"]);
     assert_eq!(budget.charged(), before);
     let empty = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
-    assert_eq!(empty.text_range(Span::new(0, 0, 0).unwrap()).unwrap().next(), None);
+    assert_eq!(
+        empty
+            .text_range(Span::new(0, 0, 0).unwrap())
+            .unwrap()
+            .next(),
+        None
+    );
     assert!(empty.text_range(Span::new(0, 1, 1).unwrap()).is_err());
 }

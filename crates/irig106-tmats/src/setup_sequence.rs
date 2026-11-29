@@ -74,9 +74,15 @@ impl OwnedSetupSequence {
     /// Invalid bounds refuse instead of clamping. No allocation/ledger change;
     /// retained iterator/result control needs separate owner accounting.
     pub fn text_range(&self, requested: Span) -> Result<SetupTextRanges<'_>, SetupTextRangeError> {
-        let error = SetupTextRangeError { requested, text_len: self.text_len };
+        let error = SetupTextRangeError {
+            requested,
+            text_len: self.text_len,
+        };
         Span::new(requested.start(), requested.len(), self.text_len).ok_or(error)?;
-        let end = requested.start().checked_add(requested.len()).ok_or(error)?;
+        let end = requested
+            .start()
+            .checked_add(requested.len())
+            .ok_or(error)?;
         Ok(SetupTextRanges {
             pairs: self.pairs.iter(),
             base: 0,
@@ -220,7 +226,9 @@ pub struct SetupTextRanges<'a> {
 impl<'a> Iterator for SetupTextRanges<'a> {
     type Item = &'a [u8];
     fn next(&mut self) -> Option<Self::Item> {
-        if self.start == self.end { return None; }
+        if self.start == self.end {
+            return None;
+        }
         for pair in self.pairs.by_ref() {
             let bytes = pair.fragment().text_bytes();
             let base = self.base;
@@ -228,7 +236,9 @@ impl<'a> Iterator for SetupTextRanges<'a> {
             self.base = base.checked_add(bytes.len())?;
             let start = self.start.max(base);
             let end = self.end.min(self.base);
-            if start >= end { continue; }
+            if start >= end {
+                continue;
+            }
             return bytes.get(start.checked_sub(base)?..end.checked_sub(base)?);
         }
         None
