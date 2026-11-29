@@ -189,3 +189,84 @@ fn index_tokens_keep_marker_and_actual_source_bounds_guards() {
             .is_none()
     );
 }
+
+/// Interpretations: INT-038
+#[test]
+fn noncanonical_index_is_visible_on_the_original_token_span() {
+    // 106-24R1 Ch9 Table 9-4 TRACK NUMBER/CHANNEL ID, p. 9-48.
+    let source = b"R-00\\TK1-01:v;";
+    let document = TmatsDocument::copy_source(source).unwrap();
+    for (start, expected) in [(2, &b"0"[..]), (9, &b"1"[..])] {
+        let span = Span::new(start, 2, 14).unwrap();
+        let token = document.index_token(span).unwrap().unwrap();
+        assert_eq!(token.noncanonical_finding().unwrap().span(), span);
+        assert_eq!(token.canonical_digits().collect::<Vec<_>>(), expected);
+        assert_eq!(token.raw_bytes(), &source[start..start + 2]);
+    }
+    for raw in [&b"0"[..], b"1", b"10", b"1\r\n0"] {
+        let document = TmatsDocument::copy_source(raw).unwrap();
+        assert!(whole_token(&document).noncanonical_finding().is_none());
+    }
+    let mut replay = Vec::new();
+    document.write_to(&mut replay).unwrap();
+    assert_eq!(replay, source);
+}
+
+/// Interpretations: INT-036, INT-038
+#[test]
+fn index_spelling_notice_keeps_controls_and_character_notices_independent() {
+    let source = b"R-0\r\n1\\TK1-1:v;";
+    let document = TmatsDocument::copy_source(source).unwrap();
+    let span = Span::new(2, 4, source.len()).unwrap();
+    let token = document.index_token(span).unwrap().unwrap();
+    assert_eq!(token.noncanonical_finding().unwrap().span(), span);
+    assert_eq!(token.raw_bytes(), b"0\r\n1");
+    assert_eq!(token.checked_u64(), Some(1));
+    let findings: Vec<_> = document.character_findings().collect();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].span(), Span::new(3, 2, source.len()).unwrap());
+    let mut replay = Vec::new();
+    document.write_to(&mut replay).unwrap();
+    assert_eq!(replay, source);
+}
+
+/// Interpretations: INT-038
+#[test]
+fn checked_index_conversion_never_wraps_clips_or_invalidates_identity() {
+    let cases: &[(&[u8], Option<u64>)] = &[
+        (b"0", Some(0)),
+        (b"00", Some(0)),
+        (b"00000000000", Some(0)),
+        (b"00042", Some(42)),
+        (b"18446744073709551614", Some(18_446_744_073_709_551_614)),
+        (b"18446744073709551615", Some(u64::MAX)),
+        (b"0018446744073709551615", Some(u64::MAX)),
+        (b"18446744073709551616", None),
+        (b"18446744073709551617", None),
+        (b"99999999999999999999", None),
+        (b"1234567890123456789012345678901234567890", None),
+        (b"001234567890123456789012345678901234567890", None),
+    ];
+    for &(raw, expected) in cases {
+        let document = TmatsDocument::copy_source(raw).unwrap();
+        let token = whole_token(&document);
+        let before = token.canonical_digits().collect::<Vec<_>>();
+        let notice = token.noncanonical_finding();
+        assert_eq!(token.checked_u64(), expected);
+        assert_eq!(token.canonical_digits().collect::<Vec<_>>(), before);
+        assert_eq!(token.noncanonical_finding(), notice);
+        assert_eq!(token.raw_bytes(), raw);
+    }
+}
+
+/// Interpretations: INT-038
+#[test]
+fn checked_index_conversion_matches_an_independent_small_counter() {
+    for expected in 0_u64..1000 {
+        // std formatting is independent of the checked decimal accumulation.
+        let raw = format!("{expected:04}");
+        let document = TmatsDocument::copy_source(raw.as_bytes()).unwrap();
+        assert_eq!(whole_token(&document).checked_u64(), Some(expected));
+        assert_eq!(document.source_bytes(), raw.as_bytes());
+    }
+}
