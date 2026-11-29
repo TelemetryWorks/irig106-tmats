@@ -219,3 +219,32 @@ fn raw_tuple_boundaries_survive_all_zero_spellings() {
         IndexSpellingRelation::DistinctTuples
     );
 }
+
+#[test]
+fn equal_length_index_spellings_compare_bytes_not_lengths() {
+    let parts = [NamePartPattern::new(b"TK1", 1).unwrap()];
+    let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
+    let padded = TmatsDocument::copy_source(b"R-0010\\TK1-1:a;").unwrap();
+    let control = TmatsDocument::copy_source(b"R-1\r\n0\\TK1-1:a;").unwrap();
+    let left = name(&padded, pattern);
+    let right = name(&control, pattern);
+    assert_eq!(left, right); // Canonical occurrence 10, entry 1.
+    assert_eq!(
+        left.raw_index_spellings().collect::<Vec<_>>(),
+        [&b"0010"[..], &b"1"[..]]
+    );
+    assert_eq!(
+        right.raw_index_spellings().collect::<Vec<_>>(),
+        [&b"1\r\n0"[..], &b"1"[..]]
+    );
+    assert_eq!(
+        left.compare_index_spellings(&right),
+        IndexSpellingRelation::DistinctTuples
+    );
+    assert_eq!(
+        right.compare_index_spellings(&left),
+        IndexSpellingRelation::DistinctTuples
+    );
+    assert_eq!(padded.source_bytes(), b"R-0010\\TK1-1:a;");
+    assert_eq!(control.source_bytes(), b"R-1\r\n0\\TK1-1:a;");
+}
