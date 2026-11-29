@@ -286,6 +286,11 @@ alignment. Compatible is not bound/complete/pass, including all-unknown facts.
 Literal-family checks, same-record evidence, wrong-arity source mapping and scoped
 presence/counters remain separate. Counter families still need exact literals;
 INT-042's damaged-literal matching does not create counter membership.
+The next diagnostic source-alignment work is planned in
+`docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: exact ASCII shape
+probe, aligned source slots, budgeted retention/parent guard, unassigned damage
+proofs, then scoped presence. A bad parent never shifts a later governed index
+into its slot. The plan adds no implementation, owner choice or activation gate.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

@@ -383,3 +383,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/diagnostic_parent.rs`: allocation-free canonical parent compatibility over caller-aligned facts, with typed arity refusal.
 - `crates/irig106-tmats/tests/diagnostic_parent_compatibility.rs`: signed supplied-position example, independent known/unknown tuple matrix, canonical/large identities and arity refusal oracles.
 - `docs/research/2026-11-29-diagnostic-parent-compatibility.md`: aligned fact contract, unassigned evidence and remaining scope/counter gates.
+
+- `docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: five reviewed source-evidence slices, explicit alignment/provenance/budget boundaries and independent oracle requirements.
