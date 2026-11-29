@@ -307,7 +307,7 @@ fn all_readings_and_supplied_scalar_witnesses_survive_a_failed_assessment() {
             no_same_channel_intervener: Some(false),
         }
     );
-    assert_eq!(check.verdict(), SetupJoinVerdict::Unavailable);
+    assert_eq!(check.verdict(), SetupJoinVerdict::NotJoinable);
     assert_eq!(check.before(), before);
     assert_eq!(check.after(), after);
     assert_eq!(check.context(), supplied_context);
@@ -327,4 +327,58 @@ fn all_readings_and_supplied_scalar_witnesses_survive_a_failed_assessment() {
             no_same_channel_intervener: Some(true),
         }
     );
+}
+
+#[test]
+fn each_known_failed_guard_decides_against_joining_with_another_guard_unknown() {
+    for failed in 0..7 {
+        for missing in 0..7 {
+            if failed == missing {
+                continue;
+            }
+            let before = fields(0);
+            let mut after = fields(1);
+            let mut supplied = context();
+            match failed {
+                0 => after.data_type = Some(0),
+                1 => after.sequence = Some(7),
+                2 => after.format = Some(true),
+                3 => after.rccver = Some(0x0d),
+                4 => supplied.same_reviewed_binding = Some(false),
+                5 => supplied.same_candidate_phase = Some(false),
+                6 => supplied.no_same_channel_intervener = Some(false),
+                _ => unreachable!(),
+            }
+            match missing {
+                0 => after.data_type = None,
+                1 => after.sequence = None,
+                2 => after.format = None,
+                3 => after.rccver = None,
+                4 => supplied.same_reviewed_binding = None,
+                5 => supplied.same_candidate_phase = None,
+                6 => supplied.no_same_channel_intervener = None,
+                _ => unreachable!(),
+            }
+            let check = check_setup_join(before, after, supplied);
+            assert_eq!(check.verdict(), SetupJoinVerdict::NotJoinable);
+            let p = check.predicates();
+            assert_eq!(p.same_channel, Some(true));
+            let readings = [
+                p.both_format1,
+                p.sequence_successor,
+                p.format_agreement,
+                p.rccver_agreement,
+                p.same_reviewed_binding,
+                p.same_candidate_phase,
+                p.no_same_channel_intervener,
+            ];
+            assert_eq!(readings[failed], Some(false));
+            assert_eq!(readings[missing], None);
+            assert_eq!(readings.iter().filter(|r| **r == Some(false)).count(), 1);
+            assert_eq!(readings.iter().filter(|r| r.is_none()).count(), 1);
+            assert_eq!(check.before(), before);
+            assert_eq!(check.after(), after);
+            assert_eq!(check.context(), supplied);
+        }
+    }
 }
