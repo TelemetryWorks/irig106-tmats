@@ -159,6 +159,16 @@ fn admit_with_builder(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Test-only sibling-module seam: spare owned text capacity without changing
+    // the production exact-copy path or the public fragment API.
+    impl OwnedSetupFragment {
+        pub(crate) fn from_test_text(text: Vec<u8>) -> Self {
+            Self {
+                csdw: [1, 2, 3, 4],
+                text,
+            }
+        }
+    }
     #[test]
     fn preflight_overflow_and_limit_refuse_before_copy() {
         let mut budget = ManagedBudget::new(usize::MAX);

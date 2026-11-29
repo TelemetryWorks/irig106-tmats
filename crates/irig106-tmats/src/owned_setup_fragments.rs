@@ -318,4 +318,115 @@ mod tests {
         assert_eq!(retained.text_len, 12);
         assert_eq!(budget.charged(), retained.managed_bytes().unwrap());
     }
+    #[test]
+    fn preflight_charges_text_and_growth_independently_before_building() {
+        let mut budget = ManagedBudget::new(4096);
+        let mut retained = OwnedSetupFragments::admit_empty(&mut budget).unwrap();
+        retained.try_append(&data(), &mut budget).unwrap();
+        let before = budget.charged();
+        let capacity = retained.fragments.capacity();
+        let slot_pointer = retained.fragments.as_ptr();
+        let text_pointer = retained.fragments[0].text_bytes().as_ptr();
+        let new_slot_bytes = 2 * size_of::<OwnedSetupFragment>();
+        // First limit pays only for text; second pays only for replacement slots.
+        // Either missing preflight component reaches the tripwire builder.
+        for allowance in [4, new_slot_bytes] {
+            budget.try_set_limit(before + allowance).unwrap();
+            assert!(matches!(
+                retained.append_with(4, &mut budget, |_| panic!("unfunded builder")),
+                Err(SetupFragmentsAdmissionError::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    charged,
+                    limit,
+                    requested: Some(requested),
+                    overflowed: false,
+                }) if charged == before && limit == before + allowance
+                    && requested == 4 + new_slot_bytes
+            ));
+            assert_eq!(budget.charged(), before);
+            assert_eq!(retained.fragments.capacity(), capacity);
+            assert_eq!(retained.fragments.as_ptr(), slot_pointer);
+            assert_eq!(retained.fragments.len(), 1);
+            assert_eq!(retained.text_len, 4);
+            assert_eq!(retained.fragments[0].text_bytes().as_ptr(), text_pointer);
+            assert_eq!(retained.fragments[0].text_bytes(), b"X:a;");
+            assert_eq!(retained.fragments[0].csdw_bytes(), *b"1234");
+        }
+    }
+    #[test]
+    fn undersized_replacement_slots_refuse_before_an_infallible_push() {
+        let mut budget = ManagedBudget::new(4096);
+        let mut retained = OwnedSetupFragments::admit_empty(&mut budget).unwrap();
+        retained.try_append(&data(), &mut budget).unwrap();
+        let before = budget.charged();
+        let capacity = retained.fragments.capacity();
+        let slot_pointer = retained.fragments.as_ptr();
+        let text_pointer = retained.fragments[0].text_bytes().as_ptr();
+        let error = retained.append_with(4, &mut budget, |request| {
+            assert_eq!(request, Some(2));
+            let mut slots = Vec::new();
+            slots.try_reserve_exact(request.unwrap() - 1)?;
+            assert_eq!(slots.capacity(), 1);
+            Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
+        }).unwrap_err();
+        assert!(matches!(error, SetupFragmentsAdmissionError::InconsistentBuild));
+        assert_eq!(budget.charged(), before);
+        assert_eq!(retained.fragments.capacity(), capacity);
+        assert_eq!(retained.fragments.as_ptr(), slot_pointer);
+        assert_eq!(retained.fragments.len(), 1);
+        assert_eq!(retained.text_len, 4);
+        assert_eq!(retained.fragments[0].text_bytes().as_ptr(), text_pointer);
+        assert_eq!(retained.fragments[0].text_bytes(), b"X:a;");
+        assert_eq!(retained.fragments[0].csdw_bytes(), *b"1234");
+    }
+    #[test]
+    fn spare_text_capacity_refuses_at_actual_capacity_then_reconciles_on_retry() {
+        let mut budget = ManagedBudget::new(4096);
+        let mut retained = OwnedSetupFragments::admit_empty(&mut budget).unwrap();
+        retained.try_append(&data(), &mut budget).unwrap();
+        let before = budget.charged();
+        let capacity = retained.fragments.capacity();
+        let slot_pointer = retained.fragments.as_ptr();
+        let text_pointer = retained.fragments[0].text_bytes().as_ptr();
+        let new_slot_bytes = 2 * size_of::<OwnedSetupFragment>();
+        let build = |request: Option<usize>| {
+            let mut slots = Vec::new();
+            slots.try_reserve_exact(request.unwrap())?;
+            let mut text = Vec::new();
+            text.try_reserve_exact(12)?;
+            text.extend_from_slice(b"X:a;");
+            assert_eq!(text.capacity(), 12);
+            Ok((slots, OwnedSetupFragment::from_test_text(text)))
+        };
+        budget.try_set_limit(before + new_slot_bytes + 4).unwrap();
+        assert!(matches!(
+            retained.append_with(4, &mut budget, build),
+            Err(SetupFragmentsAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::ActualCapacity,
+                charged,
+                limit,
+                requested: Some(requested),
+                overflowed: false,
+            }) if charged == before && limit == before + new_slot_bytes + 4
+                && requested == new_slot_bytes + 12
+        ));
+        assert_eq!(budget.charged(), before);
+        assert_eq!(retained.fragments.capacity(), capacity);
+        assert_eq!(retained.fragments.as_ptr(), slot_pointer);
+        assert_eq!(retained.fragments.len(), 1);
+        assert_eq!(retained.text_len, 4);
+        assert_eq!(retained.fragments[0].text_bytes().as_ptr(), text_pointer);
+        assert_eq!(retained.fragments[0].text_bytes(), b"X:a;");
+        budget.try_set_limit(before + new_slot_bytes + 12).unwrap();
+        retained.append_with(4, &mut budget, build).unwrap();
+        assert_eq!(retained.fragments.len(), 2);
+        assert_eq!(retained.text_len, 8);
+        assert_eq!(retained.fragments[0].text_bytes().as_ptr(), text_pointer);
+        assert_eq!(retained.fragments[1].text_bytes(), b"X:a;");
+        assert_eq!(retained.fragments[1].storage_inventory().text_capacity(), 12);
+        let expected = size_of::<OwnedSetupFragments>() + new_slot_bytes + 4 + 12;
+        assert_eq!(retained.managed_bytes(), Some(expected));
+        assert_eq!(budget.charged(), expected);
+    }
+
 }
