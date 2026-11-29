@@ -14,6 +14,7 @@ mod encoding;
 mod findings;
 mod framing;
 mod projection;
+mod raw_items;
 mod span;
 
 pub use character::{
@@ -24,6 +25,7 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use projection::{ByteProjection, ProjectionError};
+pub use raw_items::{RawItem, RawItems};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).

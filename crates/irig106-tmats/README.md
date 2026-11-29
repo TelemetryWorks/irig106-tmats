@@ -25,6 +25,10 @@ qualifying fields. Raw-only regions and EOF suffixes remain non-fields.
 `non_ascii_findings()` locates all retained high-byte runs except the
 recognized leading-marker prefix; no bytes are removed or decoded and
 field qualification remains separate.
+`raw_items()` borrows physical regions and original name/value slices.
+Its explicitly named lossy/Latin-1 decoders are diagnostic display requests,
+not semantic acceptance; guards, raw bytes and replay remain unchanged.
+The retained parsed item/key/index store is not implemented by this view.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

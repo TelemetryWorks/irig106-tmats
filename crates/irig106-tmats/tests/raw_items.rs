@@ -85,7 +85,7 @@ fn explicit_decoding_never_upgrades_semantic_projection() {
     let document = TmatsDocument::copy_source(source).unwrap();
     let item = document.raw_items().next().unwrap();
     let view = item.value_as_str_lossy().unwrap();
-    assert!(matches!(view, Cow::Borrowed(_)));
+    assert!(matches!(&view, Cow::Borrowed(_)));
     assert_eq!(view, "\u{e9}");
     assert_eq!(item.value_as_latin1().unwrap(), "\u{c3}\u{a9}");
     assert_eq!(item.raw_value(), Some(&b"\xc3\xa9"[..]));

@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: borrowed raw item/field views and explicit lossy UTF-8/Latin-1
+  diagnostic display decoding, preserving source bytes and all candidates.
+
 - Library: raw non-ASCII run locations outside a recognized leading marker,
   including malformed/non-field material, without decoding or byte changes.
 
