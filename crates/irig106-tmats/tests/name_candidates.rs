@@ -178,3 +178,40 @@ fn candidate_order_follows_source_permutations_and_scope_is_document_local() {
         assert_eq!(document.source_bytes(), bytes);
     }
 }
+
+#[test]
+fn foreign_group_high_bytes_remain_errors_in_every_scan() {
+    let source = b"T-1\\T\xffK1-3:v;G\\P\xffN:v;\xffX:v;R-1\\TK1-3:a;G\\PN:b;";
+    let document = TmatsDocument::copy_source(source).unwrap();
+    let r_parts = tk1_parts();
+    // 106-24R1 Ch9 Table 9-2 PROGRAM NAME G\PN, p. 9-10.
+    let g_parts = [NamePartPattern::new(b"PN", 0).unwrap()];
+    let patterns = [
+        (NamePattern::new(Group::R, true, &r_parts).unwrap(), 3),
+        (NamePattern::new(Group::G, false, &g_parts).unwrap(), 4),
+    ];
+    for (pattern, matched_ordinal) in patterns {
+        let mut scan = document.name_candidates(pattern).unwrap();
+        let expected_errors = [(0, 0, 13, 5), (1, 13, 8, 16), (2, 21, 5, 21)];
+        for (ordinal, start, len, high_byte) in expected_errors {
+            let candidate = scan.next().unwrap();
+            assert_eq!(candidate.physical_ordinal(), ordinal);
+            assert_eq!(candidate.raw_item().raw_bytes(), &source[start..start + len]);
+            match candidate.matched_name().unwrap_err() {
+                NameMatchError::Projection(ProjectionError::NonAsciiByte(span)) => {
+                    assert_eq!((span.start(), span.len()), (high_byte, 1));
+                }
+                error => panic!("unexpected matching error {error:?}"),
+            }
+        }
+        let matched = scan.next().unwrap();
+        assert_eq!(matched.physical_ordinal(), matched_ordinal);
+        assert!(matched.matched_name().is_ok());
+        assert!(scan.next().is_none());
+        assert!(scan.next().is_none());
+    }
+    assert_eq!(document.source_bytes(), source);
+    let mut replay = Vec::new();
+    document.write_to(&mut replay).unwrap();
+    assert_eq!(replay, source);
+}

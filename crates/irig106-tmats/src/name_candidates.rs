@@ -60,6 +60,9 @@ impl TmatsDocument {
     /// never empty success. Whole matches and matching errors retain their raw
     /// item and physical ordinal; nonmatching names are skipped. Values do not
     /// select candidates. Raw-only suffixes do not acquire fabricated names.
+    /// Errors include names whose group cannot be safely projected, even when
+    /// their visible prefix suggests another group; they are scan diagnostics,
+    /// not evidence that the requested definition has an erroneous value.
     ///
     /// All duplicate spellings/values remain in source order. No record/field
     /// qualification is computed or upgraded; this diagnostic scan does not
