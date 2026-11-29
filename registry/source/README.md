@@ -100,3 +100,10 @@ tool approval or a source-only PR merge do not fabricate that evidence. Generate
 source cells remain immutable; interpretations and reviews form a separate
 layer under ADR-0022/0033. Static Rust generation and readiness enforcement
 follow in their own small reviewed slices.
+
+Initial baseline origin: [CI 46281587767](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/46281587767)
+at producer commit `8764ea109ac300ab1f2309cfbb5a6cf4bd7bfc3d`, artifact
+`registry-source-evidence/generated/`. Both committed baseline files were copied
+byte for byte from that artifact; producer/config/recipe/wrapper hashes were
+checked against the committed inputs. The subsequent rerun check must pass
+against these files before this PR is ready for review.

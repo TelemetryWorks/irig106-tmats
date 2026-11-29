@@ -1,0 +1,111 @@
+{
+  "bbox_sha256": "a7d3e4af7eef98e13fd64bf075bcfde2beadde214cbb8267e72327e26ac89f92",
+  "commands": [
+    [
+      "pdftotext",
+      "-raw",
+      "/input/Chapter9.pdf",
+      "/output/Chapter9.raw.txt"
+    ],
+    [
+      "pdftotext",
+      "-bbox-layout",
+      "/input/Chapter9.pdf",
+      "/output/Chapter9.bbox.html"
+    ]
+  ],
+  "container_base": "debian:bookworm-slim@sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f",
+  "dockerfile_sha256": "eebecc0b012e27fd52bb4cea087f557916f647b9860d1e1d948265c4c8b1b08c",
+  "format": 1,
+  "human_comparison": "pending",
+  "locale": "C",
+  "package": "22.12.0-2+deb12u3",
+  "packages_sha256": "7f97aa951f8f3b31c5ebcf3702751ecc5a8824040af202b870537ea114ceabe4",
+  "pdf_sha256": "dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb",
+  "pdf_url": "https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf",
+  "producer_sha256": "5095155b7413ceadcc34f0d5dac9cee1a87377bd0a1e68078bd4554a2821594e",
+  "raw_text_sha256": "c241e660d4cab5c21bad47ec9bae61e36e0a5e80426b96ed76dbe024d81c58fb",
+  "row_count": 40,
+  "rows_sha256": "694504587b9d96cc57b6daea35439e58d59256dff9e715fe2b1d84775b974ff2",
+  "runtime_ready": false,
+  "scope_sha256": "e87f4a6490b291ca22ec86ed1f052d69566eb98d2aecd99681c5f64855bbaa07",
+  "selected_rows": 37,
+  "snapshot": "20261101T000000Z",
+  "table_context": [
+    [
+      16,
+      "364.730000",
+      "174.584000",
+      "427.430000",
+      "185.384000",
+      "Information"
+    ],
+    [
+      16,
+      "354.050000",
+      "492.184000",
+      "437.954000",
+      "502.984000",
+      "Point of Contact"
+    ],
+    [
+      17,
+      "328.370000",
+      "202.214000",
+      "463.622000",
+      "213.014000",
+      "Data Source Identification"
+    ],
+    [
+      18,
+      "41.520000",
+      "212.534000",
+      "327.212000",
+      "223.334000",
+      "NOTE: Provide the above three items for each data source."
+    ],
+    [
+      18,
+      "352.130000",
+      "227.774000",
+      "439.778000",
+      "238.574000",
+      "Test Information"
+    ],
+    [
+      19,
+      "346.130000",
+      "115.424000",
+      "445.838000",
+      "126.224000",
+      "TMATS Checksum"
+    ],
+    [
+      19,
+      "368.330000",
+      "241.574000",
+      "423.758000",
+      "252.374000",
+      "Comments"
+    ],
+    [
+      101,
+      "367.850000",
+      "229.814000",
+      "424.250000",
+      "240.614000",
+      "Input Data"
+    ],
+    [
+      103,
+      "376.730000",
+      "274.694000",
+      "415.394000",
+      "285.494000",
+      "Format"
+    ]
+  ],
+  "tool_binary": "c2436a4d970c0801f269e5505be674bdc02f8a8c48195b09b62500a25a6eb0e6  /usr/bin/pdftotext",
+  "tool_script_sha256": "afee95bee3cc6de379859472385b373035f04d591eb5ae1a760bd2c73893febe",
+  "tool_version": "pdftotext version 22.12.0"
+}
