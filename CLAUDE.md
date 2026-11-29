@@ -89,7 +89,10 @@ ordinals and matching errors. It is diagnostic structural retrieval only,
 not a registry/wildcard query or qualified-record/field result.
 `with_exact_key` filters that scan by the existing complete canonical identity,
 with a typed key/pattern-shape refusal and scan errors preserved; scalar states,
-ANY-name raw literal lookup and qualified access remain separate.
+qualified access remains separate. `literal_name_candidates()` supplies Q5
+raw-name retrieval without registry/private grammar, using approved name
+projection and ASCII case equality but no index interpretation. It returns
+original items and observable name errors, not effective field/record states.
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.
