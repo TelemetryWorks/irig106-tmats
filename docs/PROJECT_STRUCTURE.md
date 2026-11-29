@@ -348,3 +348,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/raw_decimal.rs`: caller-selected INT-055 raw decimal lexical tokens, canonical borrowing and warning evidence; no registry dispatch or field-state resolution.
 - `crates/irig106-tmats/tests/raw_decimal_tokens.rs`: independent raw-byte/ten-digit/u64/warning/bounds/marker and retained-damage oracles for the kernel only.
 - `docs/research/2026-11-29-raw-decimal-token-grammar.md`: approved source/policy basis, lexical-versus-field-state boundary and remaining INT-055 gates.
+
+- `crates/irig106-tmats/tests/decimal_nonmatch_reasons.rs`: typed simultaneous raw reason/span/digit-count tables, independent ASCII class oracle and unchanged token/guard behavior.
+- `docs/research/2026-11-29-decimal-nonmatch-reasons.md`: bounded lexical evidence for later INT-041 composition, with legacy/API and finding-scope limits.

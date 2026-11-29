@@ -81,6 +81,111 @@ impl fmt::Debug for RawDecimalToken<'_> {
             .finish_non_exhaustive()
     }
 }
+/// Lexical source facts, not field states or a finding/severity catalogue.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DecimalNoTokenReasonKind {
+    Empty,
+    /// More than ten ASCII digits BEFORE zero stripping. This is a digit count,
+    /// not merely a byte-length check that could count leading SP as a digit.
+    TooLong,
+    /// The complete contiguous raw SP prefix; controls are not omitted to find it.
+    LeadingBlank,
+    Control,
+    Sign,
+    /// Other ASCII nondigit, including SP after the initial SP prefix.
+    NonDigit,
+    HighByte,
+}
+impl DecimalNoTokenReasonKind {
+    fn index(self) -> usize {
+        match self {
+            Self::Empty => 0,
+            Self::TooLong => 1,
+            Self::LeadingBlank => 2,
+            Self::Control => 3,
+            Self::Sign => 4,
+            Self::NonDigit => 5,
+            Self::HighByte => 6,
+        }
+    }
+}
+/// First representative location for one reason category. Empty uses the empty
+/// requested span; TooLong uses the entire raw span; LeadingBlank uses its SP
+/// prefix. Other categories locate their first original BYTE, not a decoded char.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DecimalNoTokenReason {
+    kind: DecimalNoTokenReasonKind,
+    span: Span,
+}
+impl DecimalNoTokenReason {
+    pub fn kind(self) -> DecimalNoTokenReasonKind {
+        self.kind
+    }
+    pub fn span(self) -> Span {
+        self.span
+    }
+}
+/// Bounded complete category summary, including simultaneous defects. It retains
+/// first representatives only, not every offending byte/run or report finding.
+/// Existing source/character/high-byte diagnostics remain independently readable.
+/// No absence/default, Invalid/unavailable precedence or registry readiness is
+/// selected here. Retained summary/result control needs its own owner accounting.
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub struct DecimalNoTokenEvidence {
+    span: Span,
+    representation: DecimalRepresentation,
+    digits: usize,
+    reasons: [Option<Span>; 7],
+}
+impl DecimalNoTokenEvidence {
+    pub fn raw_span(&self) -> Span {
+        self.span
+    }
+    pub fn representation(&self) -> DecimalRepresentation {
+        self.representation
+    }
+    pub fn ascii_digit_count(&self) -> usize {
+        self.digits
+    }
+    pub fn reason(&self, kind: DecimalNoTokenReasonKind) -> Option<DecimalNoTokenReason> {
+        self.reasons
+            .get(kind.index())
+            .copied()
+            .flatten()
+            .map(|span| DecimalNoTokenReason { kind, span })
+    }
+    /// Fixed category order only; NOT report ordering or a wire format.
+    pub fn reasons(&self) -> impl Iterator<Item = DecimalNoTokenReason> + '_ {
+        use DecimalNoTokenReasonKind::*;
+        [
+            Empty,
+            TooLong,
+            LeadingBlank,
+            Control,
+            Sign,
+            NonDigit,
+            HighByte,
+        ]
+        .into_iter()
+        .filter_map(|kind| self.reason(kind))
+    }
+}
+impl fmt::Debug for DecimalNoTokenEvidence {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DecimalNoTokenEvidence")
+            .field("raw_span", &self.span)
+            .field("representation", &self.representation)
+            .field("ascii_digit_count", &self.digits)
+            .field("reason_count", &self.reasons().count())
+            .finish_non_exhaustive()
+    }
+}
+/// Typed raw grammar outcome, never an effective-field state.
+#[derive(Debug)]
+pub enum RawDecimalRead<'a> {
+    Token(RawDecimalToken<'a>),
+    NoToken(DecimalNoTokenEvidence),
+}
 impl TmatsDocument {
     /// Read a caller-selected raw value span AFTER representation selection.
     ///
@@ -100,30 +205,111 @@ impl TmatsDocument {
     /// INT-037 marker guard runs first; actual source bounds are rechecked. All
     /// bytes/character findings remain available. No allocation, source change,
     /// lexical truncation, raw numeric warning suppression or qualification upgrade.
+    /// Use inspect_raw_decimal for typed reasons instead of discarding nonmatch facts.
     pub fn raw_decimal_token(
         &self,
         span: Span,
         representation: DecimalRepresentation,
     ) -> Result<Option<RawDecimalToken<'_>>, DecimalTokenError> {
-        let source = self.source_bytes();
-        if let Some(marker) = leading_marker(source) {
-            return Err(DecimalTokenError::DocumentEncodingMarker(marker));
-        }
-        let error = DecimalTokenError::OutOfBounds {
-            requested: span,
-            source_len: source.len(),
-        };
-        let raw = span.get(source).ok_or(error)?;
-        if raw.is_empty() || raw.len() > 10 || !raw.iter().all(u8::is_ascii_digit) {
+        let raw = checked_raw(self.source_bytes(), span)?;
+        // Preserve the legacy constant-time long-span rejection. Call the
+        // detailed API when all defect categories are required.
+        if raw.len() > 10 {
             return Ok(None);
         }
-        let first = raw.iter().position(|&b| b != b'0').unwrap_or(raw.len() - 1);
-        let canonical = raw.get(first..).ok_or(error)?;
-        Ok(Some(RawDecimalToken {
-            raw,
-            canonical,
-            span,
-            representation,
-        }))
+        Ok(
+            match inspect(raw, span, representation, self.source_bytes().len())? {
+                RawDecimalRead::Token(token) => Some(token),
+                RawDecimalRead::NoToken(_) => None,
+            },
+        )
     }
+    /// Inspect all raw lexical reasons in one pass, without allocation/repair.
+    /// Leading SP never hides a control, sign, high byte or other nondigit.
+    /// More than ten ASCII digits is recorded even with other defects; leading
+    /// SP does not itself count toward that digit limit. Categories/locations
+    /// are facts for later INT-041/055 composition, not Invalid/unavailable.
+    /// Uses the same representation-selection preconditions/guards as the
+    /// token API. Diagnostics traverse the entire selected span, O(raw length).
+    pub fn inspect_raw_decimal(
+        &self,
+        span: Span,
+        representation: DecimalRepresentation,
+    ) -> Result<RawDecimalRead<'_>, DecimalTokenError> {
+        let raw = checked_raw(self.source_bytes(), span)?;
+        inspect(raw, span, representation, self.source_bytes().len())
+    }
+}
+fn checked_raw(source: &[u8], span: Span) -> Result<&[u8], DecimalTokenError> {
+    if let Some(marker) = leading_marker(source) {
+        return Err(DecimalTokenError::DocumentEncodingMarker(marker));
+    }
+    span.get(source).ok_or(DecimalTokenError::OutOfBounds {
+        requested: span,
+        source_len: source.len(),
+    })
+}
+fn inspect(
+    raw: &[u8],
+    span: Span,
+    representation: DecimalRepresentation,
+    source_len: usize,
+) -> Result<RawDecimalRead<'_>, DecimalTokenError> {
+    use DecimalNoTokenReasonKind::*;
+    let error = DecimalTokenError::OutOfBounds {
+        requested: span,
+        source_len,
+    };
+    let mut evidence = DecimalNoTokenEvidence {
+        span,
+        representation,
+        digits: 0,
+        reasons: [None; 7],
+    };
+    let mut leading = 0usize;
+    for (index, &byte) in raw.iter().enumerate() {
+        if byte.is_ascii_digit() {
+            evidence.digits = evidence.digits.checked_add(1).ok_or(error)?;
+            continue;
+        }
+        if byte == b' ' && index == leading {
+            leading = leading.checked_add(1).ok_or(error)?;
+            continue;
+        }
+        let kind = match byte {
+            0..=0x1f | 0x7f => Control,
+            b'+' | b'-' => Sign,
+            0x80..=0xff => HighByte,
+            _ => NonDigit,
+        };
+        let offset = span.start().checked_add(index).ok_or(error)?;
+        let location = Span::new(offset, 1, source_len).ok_or(error)?;
+        evidence
+            .reasons
+            .get_mut(kind.index())
+            .ok_or(error)?
+            .get_or_insert(location);
+    }
+    if raw.is_empty() {
+        evidence.reasons[Empty.index()] = Some(span);
+    }
+    if evidence.digits > 10 {
+        evidence.reasons[TooLong.index()] = Some(span);
+    }
+    if leading > 0 {
+        evidence.reasons[LeadingBlank.index()] =
+            Some(Span::new(span.start(), leading, source_len).ok_or(error)?);
+    }
+    if evidence.reasons().next().is_some() {
+        return Ok(RawDecimalRead::NoToken(evidence));
+    }
+    // Absence of reasons establishes 1–10 raw digits; retain the canonical borrow.
+    let first = raw.iter().position(|&b| b != b'0').unwrap_or(raw.len() - 1);
+    let canonical = raw.get(first..).ok_or(error)?;
+    Ok(RawDecimalRead::Token(RawDecimalToken {
+        raw,
+        canonical,
+        span,
+        representation,
+    }))
 }

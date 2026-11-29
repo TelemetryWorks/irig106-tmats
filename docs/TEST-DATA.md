@@ -4031,3 +4031,17 @@ range context, not a new library range implementation. Eleven local compiled
 mutants were killed. No L3 marker: field states, dispatch/exclusions, blanks,
 ranges/enums, warning reporting, multiplicity/defaults/conditions remain planned.
 INT-055's intensive gate stays pending; no registry activation or #157 build.
+
+### Typed decimal nonmatch evidence for later field composition
+
+`tests/decimal_nonmatch_reasons.rs` pins all present raw reason categories,
+original first-representative/prefix/whole/empty spans and ASCII digit counts.
+Leading blank never erases a later control/sign/high-byte/nondigit or eleven-
+digit fact. Ten digits plus a blank/control is not falsely eleven digits;
+controls are not omitted to discover a prefix. A literal 256-entry ASCII class
+table pins every byte reason, with successful token/guard/borrowing/warning
+regressions retained. NoToken is a lexical summary, not a field state; first
+representatives are not all error locations/report findings. Ten compiled local
+mutants were killed; #161's five tests still pass. Legacy long-span rejection
+stays fast; opt-in detailed inspection scans the full raw span without allocation.
+No L3 marker, INT-041 field-state implementation, registry activation or #157 build.

@@ -225,6 +225,10 @@ or CLI truncation rule; raw access/replay and explicit decoding remain unchanged
 lexical kernel, canonical borrowed suffix, u64 conversion and warning span.
 It does not dispatch registry representations or decide field states: None is
 not Missing/Invalid/unavailable, and accepted syntax is not field validity.
+`inspect_raw_decimal` adds typed no-token evidence: all present category flags,
+first representative/prefix spans and raw ASCII digit count. It scans the full
+selected span without allocating; legacy long-span rejection stays fast.
+Leading SP never hides other defects; reasons remain facts, not field states.
 Leading-blank/error/range/enum/default/condition composition remains separate.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
