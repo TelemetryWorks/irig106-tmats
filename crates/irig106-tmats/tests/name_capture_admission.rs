@@ -1,8 +1,7 @@
 //! Standalone capture admission; legacy lookups and backing owners are separate.
 use irig106_tmats::{
-    AdmissionPhase, Group, IndexToken, ManagedBudget, NameCaptureAdmissionError,
-    NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment,
-    ProjectionError, TmatsDocument,
+    AdmissionPhase, Group, IndexToken, ManagedBudget, NameCaptureAdmissionError, NameMatch,
+    NameMatchError, NamePartPattern, NamePattern, NameSegment, ProjectionError, TmatsDocument,
 };
 use std::mem::size_of;
 fn parts() -> [NamePartPattern<'static>; 1] {
@@ -22,7 +21,10 @@ fn exact_fit_matches_literal_spans_and_existing_identity_without_auto_refund() {
     let item = document.raw_items().next().unwrap();
     let mut budget = ManagedBudget::new(7 + planned());
     budget.try_add(7).unwrap();
-    let matched = item.admit_name_match(&pattern, &mut budget).unwrap().unwrap();
+    let matched = item
+        .admit_name_match(&pattern, &mut budget)
+        .unwrap()
+        .unwrap();
     assert_eq!(matched, item.match_name(&pattern).unwrap().unwrap());
     assert_eq!(matched.occurrence().unwrap().raw_bytes(), b"01");
     assert_eq!(matched.segments()[0].indices()[0].raw_bytes(), b"003");
@@ -47,10 +49,19 @@ fn refusal_preserves_prior_capture_and_explicit_retry_after_relief_succeeds() {
     let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
     let item = document.raw_items().next().unwrap();
     let mut budget = ManagedBudget::new(planned());
-    let prior = item.admit_name_match(&pattern, &mut budget).unwrap().unwrap();
+    let prior = item
+        .admit_name_match(&pattern, &mut budget)
+        .unwrap()
+        .unwrap();
     let before = (budget.limit(), budget.charged());
     match item.admit_name_match(&pattern, &mut budget).unwrap_err() {
-        NameCaptureAdmissionError::BudgetExhausted { phase, charged, requested, overflowed, .. } => {
+        NameCaptureAdmissionError::BudgetExhausted {
+            phase,
+            charged,
+            requested,
+            overflowed,
+            ..
+        } => {
             assert_eq!(phase, AdmissionPhase::Preflight);
             assert_eq!(charged, planned());
             assert_eq!(requested, Some(planned()));
@@ -65,7 +76,10 @@ fn refusal_preserves_prior_capture_and_explicit_retry_after_relief_succeeds() {
     assert_eq!(budget.charged(), charge);
     budget.try_release(charge).unwrap();
     assert_eq!(budget.charged(), 0); // No automatic retry/buffering.
-    let retried = item.admit_name_match(&pattern, &mut budget).unwrap().unwrap();
+    let retried = item
+        .admit_name_match(&pattern, &mut budget)
+        .unwrap()
+        .unwrap();
     assert_eq!(retried, item.match_name(&pattern).unwrap().unwrap());
     assert_eq!(budget.charged(), charge);
     assert_eq!(document.source_bytes(), b"R-1\\TK1-3:a;");
@@ -75,10 +89,21 @@ fn refusal_preserves_prior_capture_and_explicit_retry_after_relief_succeeds() {
 fn nonmatches_and_hostile_metadata_do_not_debit_even_a_zero_budget() {
     let parts = parts();
     let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
-    for source in [&b"R-1\\TK1-3\\X:a;"[..], b"R-1/TK1-3:a;", b"R-1\\TK1-3", b"BROKEN;", b"T-1\\TK1-3:a;"] {
+    for source in [
+        &b"R-1\\TK1-3\\X:a;"[..],
+        b"R-1/TK1-3:a;",
+        b"R-1\\TK1-3",
+        b"BROKEN;",
+        b"T-1\\TK1-3:a;",
+    ] {
         let document = TmatsDocument::copy_source(source).unwrap();
         let mut budget = ManagedBudget::new(0);
-        let result = document.raw_items().next().unwrap().admit_name_match(&pattern, &mut budget).unwrap();
+        let result = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .admit_name_match(&pattern, &mut budget)
+            .unwrap();
         assert!(result.is_none());
         assert_eq!((budget.limit(), budget.charged()), (0, 0));
         assert_eq!(document.source_bytes(), source);
@@ -87,7 +112,15 @@ fn nonmatches_and_hostile_metadata_do_not_debit_even_a_zero_budget() {
     let hostile = [NamePartPattern::new(b"TK1", usize::MAX).unwrap()];
     let hostile = NamePattern::new(Group::R, true, &hostile).unwrap();
     let mut budget = ManagedBudget::new(0);
-    assert!(document.raw_items().next().unwrap().admit_name_match(&hostile, &mut budget).unwrap().is_none());
+    assert!(
+        document
+            .raw_items()
+            .next()
+            .unwrap()
+            .admit_name_match(&hostile, &mut budget)
+            .unwrap()
+            .is_none()
+    );
     assert_eq!(budget.charged(), 0);
 }
 
@@ -99,10 +132,19 @@ fn projection_refusal_keeps_cause_source_and_ledger() {
         let document = TmatsDocument::copy_source(source).unwrap();
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
-        let error = document.raw_items().next().unwrap().admit_name_match(&pattern, &mut budget).unwrap_err();
+        let error = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .admit_name_match(&pattern, &mut budget)
+            .unwrap_err();
         match error {
-            NameCaptureAdmissionError::Match(NameMatchError::Projection(ProjectionError::NonAsciiByte(span))) => assert_eq!((span.start(), span.len()), (5, 1)),
-            NameCaptureAdmissionError::Match(NameMatchError::Projection(ProjectionError::UnsupportedLeadingMarker(marker))) => assert_eq!((marker.span().start(), marker.span().len()), (0, 3)),
+            NameCaptureAdmissionError::Match(NameMatchError::Projection(
+                ProjectionError::NonAsciiByte(span),
+            )) => assert_eq!((span.start(), span.len()), (5, 1)),
+            NameCaptureAdmissionError::Match(NameMatchError::Projection(
+                ProjectionError::UnsupportedLeadingMarker(marker),
+            )) => assert_eq!((marker.span().start(), marker.span().len()), (0, 3)),
             error => panic!("unexpected projection error {error:?}"),
         }
         assert_eq!(budget.charged(), 7);

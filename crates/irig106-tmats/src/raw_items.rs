@@ -101,8 +101,12 @@ impl<'a> RawItem<'a> {
         pattern: &NamePattern<'_>,
         budget: &mut crate::ManagedBudget,
     ) -> Result<Option<NameMatch<'a>>, crate::NameCaptureAdmissionError> {
-        let Some(span) = self.region.code_name_span() else { return Ok(None) };
-        if self.group()? != Some(pattern.group()) { return Ok(None); }
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(None);
+        };
+        if self.group()? != Some(pattern.group()) {
+            return Ok(None);
+        }
         NameMatch::admit(self.source, span, pattern, budget)
     }
 
