@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>All Chapter 9 attribute tables — owner comparison</title>
+<style>
+body{margin:0;background:#f3f5f7;color:#162534;font:16px system-ui}header,main{max-width:1800px;margin:auto;padding:22px}header,article{background:white}h1{font-size:26px;margin:0 0 10px}.notice{background:#fff0cf;padding:12px;border-left:4px solid #ad7400}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:15px 0}input,select,textarea,button{font:inherit;padding:7px}button{cursor:pointer}textarea{width:95%}#results{max-height:130px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px}#results button{font-size:12px}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.labels,.cells{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 monospace}svg{width:100%;height:auto;background:white}svg text{white-space:pre;font-family:"Times New Roman",serif}article{border:1px solid #ccd6df;border-radius:8px;padding:20px}.review{background:#eef3f8;padding:12px;margin:16px 0}.error{color:#b00020}small{font-weight:400}details{margin:12px 0}#status{font-size:14px}#count{font-weight:bold}#source{font-size:12px;overflow-wrap:anywhere}@media(max-width:1000px){.pair{grid-template-columns:1fr}}
+</style>
+<header><h1>All Chapter 9 attribute tables — owner comparison</h1><p class="notice"><b>All rows are inactive. Human comparison is pending.</b> Marking or exporting this sheet never activates a row. The exported owner review must be committed with its hashes; AI and CI do not replace it.</p>
+<p>Left: complete rendered PDF row band. Right: extracted source cells, with usage/definition line coordinates preserved. Wrapped names remain wrapped; cross-cell headings and other unassigned source lines are labelled context. H/V/X pages are context, not private vocabulary. Check continuation bands and full pages. No source cell has been hand-patched.</p>
+<div class="toolbar"><label>Reviewer <input id="reviewer"></label><label>Date <input id="date" type="date"></label><span id="count"></span></div>
+<div class="toolbar"><label>Table <select id="table"><option value="">All tables</option></select></label><label>Find <input id="search" placeholder="Code or row ID"></label><button id="previous">Previous</button><button id="next">Next</button></div>
+<div id="results"></div>
+<div class="toolbar"><label>Bind this HTML file for exact export SHA-256 <input type="file" accept=".html" id="sheet"></label><button id="export">Export checkpoint</button><label>Import checkpoint <input type="file" accept=".json" id="import"></label><button id="clear">Clear saved progress</button></div>
+<p id="status" role="status">Autosave uses this browser's local storage. Export checkpoints as a backup. Bind this exact HTML file once before exporting/importing; the manifest hash is embedded without a circular HTML hash.</p><p id="source"></p></header><main><article id="card"></article></main>
+<script>
+'use strict';
+const DATA = /*PAYLOAD*/;
+const MANIFEST_SHA = DATA.manifest_sha256;
+const KEY = 'tmats-owner-review-v1:'+DATA.manifest.pdf_sha256+':'+DATA.manifest.rows_sha256+':'+MANIFEST_SHA;
+const $=s=>document.querySelector(s);
+const states=new Map(DATA.rows.map(r=>[r.id,{comparison:'not-reviewed',notes:''}]));
+const allowed=new Set(['not-reviewed','compared','correction-needed']);
+let current=0, sheetHash=null;
+const enc=new TextEncoder();
+async function sha(bytes){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function status(text,error=false){$('#status').textContent=text;$('#status').className=error?'error':'';}
+function esc(text){return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function checkpoint(){return {format:1,manifest_sha256:MANIFEST_SHA,html_sha256:sheetHash,pdf_sha256:DATA.manifest.pdf_sha256,rows_sha256:DATA.manifest.rows_sha256,human_gate:'pending_owner_record',reviewer:$('#reviewer').value,date:$('#date').value,current_row:DATA.rows[current].id,rows:DATA.manifest.rows.map(r=>({...r,...states.get(r.id)}))};}
+function validate(value,requireSheet){
+ if(value.format!==1||value.manifest_sha256!==MANIFEST_SHA||value.pdf_sha256!==DATA.manifest.pdf_sha256||value.rows_sha256!==DATA.manifest.rows_sha256||value.human_gate!=='pending_owner_record')throw Error('Checkpoint belongs to different source/rows/manifest. Nothing imported.');
+ if(requireSheet&&(!sheetHash||value.html_sha256!==sheetHash))throw Error('Bind this HTML first; checkpoint HTML hash must match.');
+ if(!Array.isArray(value.rows)||value.rows.length!==states.size)throw Error('Incomplete checkpoint row inventory.');
+ const seen=new Set(); const expected=new Map(DATA.manifest.rows.map(r=>[r.id,r.row_sha256]));
+ for(const r of value.rows){if(seen.has(r.id)||expected.get(r.id)!==r.row_sha256||!allowed.has(r.comparison)||typeof r.notes!=='string')throw Error('Invalid/duplicate row, verdict or hash. Nothing imported.');seen.add(r.id);}
+ if(typeof value.reviewer!=='string'||typeof value.date!=='string'||!states.has(value.current_row))throw Error('Invalid checkpoint fields.');
+ return value;
+}
+function apply(value){for(const r of value.rows)states.set(r.id,{comparison:r.comparison,notes:r.notes});$('#reviewer').value=value.reviewer;$('#date').value=value.date;current=DATA.rows.findIndex(r=>r.id===value.current_row);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(checkpoint()));status('Progress autosaved in this browser. Export a backup checkpoint.');}catch(e){status('Autosave unavailable: '+e.message+'. Keep this page open and export a checkpoint.',true);}count();}
+function count(){const n=[...states.values()].filter(s=>s.comparison==='compared').length;const bad=[...states.values()].filter(s=>s.comparison==='correction-needed').length;$('#count').textContent=`${n}/${states.size} compared; ${bad} need correction. Gate pending.`;}
+function image(page,box){return `<svg role="img" aria-label="Rendered PDF page ${page}" viewBox="${box.join(' ')}"><image width="${DATA.pages[page].width}" height="${DATA.pages[page].height}" href="data:image/png;base64,${DATA.images[page]}"/></svg>`;}
+function cell(lines,bounds,box){const [x0,x1]=bounds;const [,top,,height]=box;return `<svg viewBox="${x0} ${top} ${x1-x0} ${height}" aria-label="Extracted cell at PDF coordinates">`+lines.map(l=>`<text x="${l[1]}" y="${Number(l[4])-2}" font-size="12" textLength="${Number(l[3])-Number(l[1])}" lengthAdjust="spacingAndGlyphs"><title>${esc(JSON.stringify(l.slice(0,5)))}</title>${esc(l[5])}</text>`).join('')+'</svg>';}
+function render(){const row=DATA.rows[current],state=states.get(row.id);let content=`<h2>${current+1}. ${esc(row.label)} <small>Table ${esc(row.table)}</small></h2><p>${esc(row.id)} · ${esc(row.status)}</p>`;
+ for(const band of row.bands){const page=String(band.page),c=band.columns;content+=`<h3>Printed 9-${band.page-6} · PDF page ${page}</h3><div class="pair"><div>${image(page,band.box)}</div><div>`;
+ if(c){content+='<div class="labels">';for(const f of ['parameter','code_name'])content+=`<div><b>${f}</b><pre>${esc(row.cells[f].filter(l=>String(l[0])===page).map(l=>l[5]).join('\n'))}</pre></div>`;content+='</div><div class="cells">';for(const [f,b]of [['usage',c.slice(2,4)],['definition',c.slice(3,5)]]){const l=row.cells[f].filter(l=>String(l[0])===page);content+=`<div><b>${f}</b>${cell(l,b,band.box)}</div>`;}content+='</div>';}else content+=`<pre>${esc(row.cells.context.map(l=>l[5]).join('\n'))}</pre>`;
+ const context=DATA.pages[page].context.filter(l=>Number(l[2])>=band.box[1]&&Number(l[2])<band.box[1]+band.box[3]);if(context.length)content+=`<details><summary>Source table context / cross-cell lines (not assigned cells)</summary><pre>${esc(context.map(l=>JSON.stringify(l)).join('\n'))}</pre></details>`;
+ content+='</div></div>'+`<details><summary>Full source page ${page}, including boundaries</summary>${image(page,[0,0,DATA.pages[page].width,DATA.pages[page].height])}<pre>${esc(DATA.pages[page].context.map(l=>JSON.stringify(l)).join('\n'))}</pre></details>`;
+ }content+='<div class="review"><label>Verdict <select id="verdict"><option value="not-reviewed">Not reviewed</option><option value="compared">Compared — no discrepancy</option><option value="correction-needed">Needs correction</option></select></label><p><label>Notes <textarea id="notes" rows="3"></textarea></label></p></div>';
+ $('#card').innerHTML=content;$('#verdict').value=state.comparison;$('#notes').value=state.notes;
+ $('#verdict').onchange=()=>{state.comparison=$('#verdict').value;save();};$('#notes').oninput=()=>{state.notes=$('#notes').value;save();};count();}
+function filtered(){return DATA.rows.map((r,i)=>[r,i]).filter(([r])=>(!$('#table').value||r.table===$('#table').value)&&(!$('#search').value||(r.label+' '+r.id).toLowerCase().includes($('#search').value.toLowerCase())));}
+function results(){const items=filtered();$('#results').replaceChildren();for(const[r,i]of items){const b=document.createElement('button');b.textContent=`${i+1} ${r.label}`;b.onclick=()=>{current=i;render();save();};$('#results').append(b);}}
+for(const table of new Set(DATA.rows.map(r=>r.table))){const o=document.createElement('option');o.value=table;o.textContent=table;$('#table').append(o);}
+$('#table').onchange=results;$('#search').oninput=results;
+for(const [id,delta]of [['#previous',-1],['#next',1]])$(id).onclick=()=>{const list=filtered().map(v=>v[1]);const at=list.indexOf(current);const next=list[at+delta];if(next!==undefined){current=next;render();save();}};
+$('#reviewer').oninput=save;$('#date').onchange=save;
+$('#sheet').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const bytes=await f.arrayBuffer();const text=new TextDecoder().decode(bytes);if(!text.includes('"manifest_sha256":"'+MANIFEST_SHA+'"')||!text.includes('const DATA = '))throw Error('Selected HTML has a different manifest.');sheetHash=await sha(bytes);save();status('HTML bound: '+sheetHash+'. Export/import now available.');}catch(e){status(e.message,true);}};
+$('#export').onclick=()=>{if(!sheetHash){status('Select this exact HTML file to bind its SHA-256 before export.',true);return;}const value=checkpoint();const blob=new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tmats-all-tables-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('#import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const value=validate(JSON.parse(await f.text()),true);apply(value);render();save();status('Checkpoint imported; no rows activated.');}catch(e){status(e.message,true);}};
+$('#clear').onclick=()=>{if(!confirm('Clear saved progress for this exact document? Export a checkpoint first.'))return;localStorage.removeItem(KEY);for(const id of states.keys())states.set(id,{comparison:'not-reviewed',notes:''});$('#reviewer').value='';$('#date').value='';current=0;render();status('Saved progress cleared.');};
+$('#source').textContent=`PDF ${DATA.manifest.pdf_sha256} · rows ${DATA.manifest.rows_sha256} · manifest ${MANIFEST_SHA}. ${DATA.manifest.page_count} pages; ${DATA.rows.length-2} attribute rows plus two H/V/X context cards.`;
+try{const saved=localStorage.getItem(KEY);if(saved){const v=validate(JSON.parse(saved),false);apply(v);status('Restored matching saved progress; bind HTML to export/import.');}}catch(e){status('Saved progress not applied: '+e.message,true);}
+results();render();
+</script></html>

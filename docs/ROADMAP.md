@@ -475,8 +475,8 @@ and human rendered-cell comparison; source cells are never hand-patched.
 Later owner direction (2026-11-29) supersedes per-batch/per-table sheets:
 ONE all-tables comparison document, preserved under a reviewed size/storage
 plan, with progress across sittings and a committed exported owner review.
-Single-document plan PENDING: assess row coverage/embedded size and propose
-before building. Fixed CI artifact links and source/row/sheet/manifest/export
+Owner build-it approval (2026-11-29): build the single document, committing
+HTML only below 25 MB; otherwise stop and ask. Fixed CI artifact links and source/row/sheet/manifest/export
 hash bindings remain required; no row activation before recorded human review.
 AI checks and passing CI do not replace it.
 

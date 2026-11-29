@@ -332,3 +332,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/setup_sequence_ranges.rs`: literal per-byte global-to-packet source geometry oracles across every range, including empty/duplicate entries and block seams.
 - `docs/research/2026-11-29-sequence-source-ranges.md`: allocation-free sequence range mapping and unchanged qualification/owner holds.
+
+- `scripts/registry/all-tables.py`: source-coordinate all-table comparison producer and lossless PNG compression; no vocabulary activation.
+- `scripts/registry/all-tables-ui.html`: offline single-document review UI, hash-bound autosave and checkpoint import/export.
+- `scripts/registry/test_all_tables.py`: independent PNG filter/color and source-coordinate retention/refusal oracles.
