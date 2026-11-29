@@ -153,3 +153,49 @@ fn projection_refusal_keeps_cause_source_and_ledger() {
         assert_eq!(replay, source);
     }
 }
+
+#[test]
+fn nested_and_unindexed_admission_use_exact_source_validated_counts() {
+    // 106-24R1 Tables 9-2 p. 9-10 and 9-7 p. 9-117.
+    let g_parts = [NamePartPattern::new(b"PN", 0).unwrap()];
+    let d_parts = [
+        NamePartPattern::new(b"MNF", 0).unwrap(),
+        NamePartPattern::new(b"N", 3).unwrap(),
+    ];
+    for (source, pattern, segments, indices, occurrence) in [
+        (
+            &b"G\\PN:;"[..],
+            NamePattern::new(Group::G, false, &g_parts).unwrap(),
+            1,
+            0,
+            false,
+        ),
+        (
+            &b"D-01\\MNF\\N-002-3-0004:v;"[..],
+            NamePattern::new(Group::D, true, &d_parts).unwrap(),
+            2,
+            3,
+            true,
+        ),
+    ] {
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let expected = size_of::<NameMatch<'_>>()
+            + segments * size_of::<NameSegment<'_>>()
+            + indices * size_of::<IndexToken<'_>>();
+        let mut budget = ManagedBudget::new(7 + expected);
+        budget.try_add(7).unwrap();
+        let item = document.raw_items().next().unwrap();
+        let admitted = item
+            .admit_name_match(&pattern, &mut budget)
+            .unwrap()
+            .unwrap();
+        assert_eq!(admitted, item.match_name(&pattern).unwrap().unwrap());
+        let inventory = admitted.storage_inventory();
+        assert_eq!(inventory.segment_count(), segments);
+        assert_eq!(inventory.path_index_count(), Some(indices));
+        assert_eq!(inventory.has_occurrence(), occurrence);
+        assert_eq!(inventory.managed_capture_bytes(), Some(expected));
+        assert_eq!(budget.charged(), 7 + expected);
+        assert_eq!(document.source_bytes(), source);
+    }
+}
