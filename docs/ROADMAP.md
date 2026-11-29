@@ -467,6 +467,10 @@ Owner PDF A (2026-11-29) approves the CI-only pinned Poppler pdftotext tool,
 no project dependency. The source-producing first slice must deliver PDF-to-row
 extraction provenance and --check with tool-version refusal, PDF/raw/row hashes
 and human rendered-cell comparison; source cells are never hand-patched.
+Standing owner compare A (2026-11-29) applies to every registry-table/vocabulary
+batch: reproducible, reasonably sized CI comparison sheets (per batch/table),
+fixed artifact links and recorded exported owner reviews with their hashes
+before row activation. AI checks and passing CI do not replace human review.
 
 ## Queued for the next release (`[Unreleased]`)
 

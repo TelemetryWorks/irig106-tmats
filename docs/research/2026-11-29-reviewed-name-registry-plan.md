@@ -174,3 +174,35 @@ This is a scheduled human review, not acceptance or a timer-based activation.
 Keep every row inactive until the exported review tied to the sheet/manifest
 hashes is recorded; AI review and passing CI do not replace it. Setup copy A
 implementation proceeds independently under its own plan/ADR-0036 amendment.
+
+
+## Standing owner direction — compare A for every batch (2026-11-29)
+
+Relayed owner direction, verbatim:
+
+> OWNER 2026-11-29: he likes the HTML comparison sheet and intends to personally review ALL tmats registry tables, not just batch 1 (compare A for every batch). For each future vocabulary batch: produce the same reproducible sheet as a CI artifact with a stable link, keep the rows inactive until his exported review is recorded with its hashes, and keep the sheets reasonably sized (one per batch or per table). Record this as standing owner direction in the registry plan.
+
+Apply this to every subsequent registry-table/vocabulary batch, not only the
+initial G/P source slice. Each batch must:
+
+- Generate its reproducible rendered-cell/extracted-text HTML sheet in CI,
+  following PDF A's pinned tool, source provenance and never-hand-patched rows.
+  Keep each sheet reasonably sized: one per batch or per table, with every
+  row in that declared scope accounted for. The first sheet's 40 rows are not
+  a new universal row-count limit.
+- Record a fixed CI run/artifact link tied to the exact producer head and
+  sheet/manifest hashes in the batch evidence, not a moving latest-artifact
+  reference. CI artifacts have retention limits; preserve the review and hash
+  bindings in the repository so the evidence does not depend on a moving URL.
+- Keep new rows inactive until the owner's exported human review is recorded
+  with the reviewed source/row, sheet and manifest hashes. Record the export's
+  own hash alongside those bindings. Review marks inside HTML, AI inspection,
+  a planned review time or passing CI do not substitute for that record.
+- Continue to apply the separate source-freshness, interpretation/analysis,
+  independent-review and executable-test gates. Human source-cell comparison
+  does not by itself approve value semantics or enable an unready rule.
+
+The initial 40-row comparison and every later batch remain pending until
+their own exported review is recorded; this direction is not a comparison
+acceptance and activates no rows. Other independent implementation work may
+continue while those human comparisons are pending.

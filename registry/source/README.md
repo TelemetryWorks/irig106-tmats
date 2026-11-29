@@ -152,3 +152,12 @@ Owner compare A (2026-11-29) schedules the human review later that day; it does
 not pass the gate. Rows remain inactive until the owner's exported review is
 recorded with the sheet/manifest hashes. Setup-text ownership work is independent
 of this pending source comparison and does not activate the catalogue.
+
+
+Standing owner compare A (2026-11-29) extends this workflow to ALL registry
+tables and every future vocabulary batch, not just these first 40 records.
+Each batch/table gets a reasonably sized reproducible CI sheet and a fixed
+run/artifact link. Record the owner's export and its hash with the reviewed
+source/row, sheet and manifest hashes before activation. The registry plan
+contains the verbatim direction; no current or future comparison is deemed
+accepted merely by generating or merging its sheet.
