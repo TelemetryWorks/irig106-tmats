@@ -139,9 +139,8 @@ mod tests {
     fn overflow_and_preflight_refuse_before_build() {
         let slot = size_of::<NameCandidate<'_>>();
         let near = usize::MAX / slot;
-        let cases = [(near + 1, 0, Some(0)), (0, 2, Some(usize::MAX)), (near, 1, Some(slot)), (near, 0, Some(0)), (0, 0, None)];
-        // MAX % slot is smaller than inline on supported native/i686 layouts.
-        assert!(usize::MAX % slot < size_of::<AdmittedNameCandidates<'_>>());
+        let cases = [(near + 1, 0, Some(0)), (0, 2, Some(usize::MAX)), (near, 1, Some(slot)), (near, 1, Some(usize::MAX % slot)), (0, 0, None)];
+        // The fourth case reaches MAX exactly before the inline add.
         for (entries, matched, heap) in cases {
             let mut budget = ManagedBudget::new(usize::MAX);
             budget.try_add(7).unwrap();
