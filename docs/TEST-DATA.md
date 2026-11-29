@@ -3822,3 +3822,23 @@ Owner setup copy A (2026-11-29, ADR-0036) supersedes historical Q22 holds in
 not a retained-core-block assembly strategy. Actual adapter integration still
 needs tests, but does not wait on core credit/reserve features. Setup text is
 copied/charged as fragments arrive; all other data payloads stay zero-copy.
+
+### Setup copy A: atomic single-fragment ownership (first code slice)
+
+`tests/owned_setup.rs` tests every one of the 512 partitions of a ten-byte
+DATA fixture, including split CSDW and split leading marker, against literal
+prefix/text oracles. All 256 byte values, empty text, source mutation/drop,
+exact bounded Debug and Send+Sync are pinned. The paired-span fixture drops
+its synthetic packet owner while owned text remains valid and explicitly
+releases temporary list metadata. This is not a real core BlockPool test.
+
+The independent charge oracle is text capacity plus inline fragment size.
+Exact fit, refused second add with prior data/ledger unchanged, drop without
+refund and explicit relief/retry are pinned. Private unit builders test real
+fallible-reserve CapacityOverflow, inconsistent length, preflight-before-copy
+and oversized actual capacity with rollback/reconciliation. Integer-only
+planning/inventory overflow runs in the existing native/i686 library job.
+No large allocation, new dependency, decoder, joining, retained provenance,
+actual core adapter or full Q22/ROB acceptance marker is claimed. Trace stays
+26/487. The constructor returns owned data only; packet-integrity/record
+qualifications are neither produced nor upgraded by a byte copy.

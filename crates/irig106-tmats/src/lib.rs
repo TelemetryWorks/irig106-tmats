@@ -21,6 +21,7 @@ mod index_token;
 mod literal_name_candidates;
 mod name_candidates;
 mod name_pattern;
+mod owned_setup;
 mod paired_spans;
 mod projection;
 mod raw_items;
@@ -52,6 +53,7 @@ pub use name_pattern::{
     IndexSpellingRelation, NameCaptureAdmissionError, NameCaptureStorage, NameIndexStorage,
     NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment,
 };
+pub use owned_setup::{OwnedSetupFragment, SetupFragmentAdmissionError, SetupFragmentStorage};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
