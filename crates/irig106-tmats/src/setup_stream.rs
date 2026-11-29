@@ -184,6 +184,10 @@ impl SetupStream {
             return Ok(self.observe_intervening(incoming));
         }
         let check = self.last.map(|last| {
+            let sequence_continuous = matches!(
+                (last.fields.sequence, incoming.fields.sequence),
+                (Some(before), Some(after)) if before.wrapping_add(1) == after
+            );
             check_setup_join(
                 last.fields,
                 incoming.fields,
@@ -192,11 +196,8 @@ impl SetupStream {
                     same_candidate_phase: scope.same_candidate_phase,
                     no_same_channel_intervener: if self.first_stop.is_some() {
                         Some(false)
-                    } else if self.unavailable_join {
-                        None
-                    } else if self.first_unavailable.is_some()
-                        && !matches!((last.fields.sequence, incoming.fields.sequence),
-                            (Some(before), Some(after)) if before.wrapping_add(1) == after)
+                    } else if self.unavailable_join
+                        || (self.first_unavailable.is_some() && !sequence_continuous)
                     {
                         None
                     } else {
