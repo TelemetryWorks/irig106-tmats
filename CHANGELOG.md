@@ -18,6 +18,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Changed
 
+- Library: compact physical frames to three usize words and pre-count metadata
+  for one fallible reservation; no aggregate memory bound is implied.
+
 - Both: virtual workspace layout, with the library in `crates/irig106-tmats`
   and the CLI in `apps/irig106-tmats-cli`, still version 0.1.0 in lockstep.
 - CLI: existing help/version scaffold moved behind reusable `run()` with
@@ -31,6 +34,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
   contains only the two crate skeletons.
 
 ### Added
+
+- Library: checked document source/metadata capacity inventory for budget-model
+  review; aggregate charging and enforcement remain separate work.
 
 - Library: retained ordered physical item spans beside the owned source buffer;
   raw-item enumeration borrows metadata without rescanning or allocation.

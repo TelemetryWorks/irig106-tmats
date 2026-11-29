@@ -159,6 +159,14 @@ Choose numeric defaults, shared/caller/allocator accounting and failure
 atomicity/recovery separately; typed source-disposition evidence must not
 silently choose those policies or manufacture closure on resource exhaustion.
 
+**Priority after the #124 resource review:** review the [compact-region and
+capacity-budget proposal](research/2026-11-29-compact-regions-and-budget-model.md),
+then charge metadata CAPACITY alongside all other retained owners/state before
+acceptance. A compact layout or a per-document capacity inventory alone does
+not implement the aggregate budget. The proposed managed-capacity model A
+(no heap/RSS claim) versus allocator-inclusive model B remains for review;
+no numeric default or failure/resume policy is chosen here.
+
 **Owner Q22, 2026-11-28 — reader progress:** cap retained core BlockPool
 credits to leave verified progress capacity; an over-cap run fails/reports a
 typed assembly budget exhausted error while the reader continues. Early copy

@@ -25,6 +25,16 @@ impl Span {
         self.start
     }
 
+    /// Number of original bytes in this range.
+    pub fn len(self) -> usize {
+        self.len
+    }
+
+    /// Whether this is a valid zero-length range.
+    pub fn is_empty(self) -> bool {
+        self.len == 0
+    }
+
     /// Borrow the raw range, or reject it if this actual source is too short.
     ///
     /// No source bytes are allocated, normalized, clamped or decoded.

@@ -50,6 +50,7 @@ irig106-tmats/
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
+│   │                          2026-11-29-compact-regions-and-budget-model.md proposes the accounting model after compact layout/capacity evidence; no aggregate budget approval;
 │   │                          2026-11-28-printable-space-acceptance.md records coordinator acceptance of the RFC 20 neighbour reading (not an owner sign-off);
 │   │                          2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md records both owner confirmations;
 │   │                          2026-11-21-scanner-framing-recovery.md is the INT-035 baseline draft;
@@ -170,9 +171,9 @@ irig106-tmats/
 │   ├── src/character.rs   Raw-field information notices with exact omission/NUL runs, no decoding
 │   ├── src/encoding.rs    INT-037 leading-marker guard and raw high-byte runs, no decoding/inferred encoding
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
-│   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
+│   ├── src/framing.rs     Compact start/length/syntax facts, checked component spans and raw-region cursor
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
-│   ├── src/document.rs    Owned source/ordered item spans, framing/guard/projection and supplied-writer replay
+│   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
 │   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards

@@ -10,10 +10,10 @@ use crate::Span;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct FramedRegion {
     raw: Span,
-    name: Option<Span>,
-    value: Option<Span>,
-    colon: Option<Span>,
-    semicolon: Option<Span>,
+    // 0 = unterminated; 1 = terminated without colon; >=2 = colon offset + 2.
+    // A colon in a terminated body satisfies offset + 2 <= raw.len(), so this
+    // tag fits usize without narrowing source offsets or imposing a size cap.
+    syntax: usize,
 }
 
 impl FramedRegion {
@@ -22,24 +22,35 @@ impl FramedRegion {
         self.raw
     }
 
+    fn end(&self) -> Option<usize> {
+        self.raw.start().checked_add(self.raw.len())
+    }
+
     /// Raw name before the first colon of a terminated region, without trimming.
     pub fn code_name_span(&self) -> Option<Span> {
-        self.name
+        let len = self.syntax.checked_sub(2)?;
+        Span::new(self.raw.start(), len, self.end()?)
     }
 
     /// Raw value after that colon, excluding the semicolon; possibly empty.
     pub fn value_span(&self) -> Option<Span> {
-        self.value
+        let start = self.colon_span()?.start().checked_add(1)?;
+        let end = self.semicolon_span()?.start();
+        Span::new(start, end.checked_sub(start)?, self.end()?)
     }
 
     /// The first colon of a terminated region, if present.
     pub fn colon_span(&self) -> Option<Span> {
-        self.colon
+        let offset = self.syntax.checked_sub(2)?;
+        let start = self.raw.start().checked_add(offset)?;
+        Span::new(start, 1, self.end()?)
     }
 
     /// The actual semicolon, never an invented terminator at EOF.
     pub fn semicolon_span(&self) -> Option<Span> {
-        self.semicolon
+        if self.syntax == 0 { return None; }
+        let end = self.end()?;
+        Span::new(end.checked_sub(1)?, 1, end)
     }
 }
 
@@ -81,27 +92,18 @@ impl Iterator for FramedRegions<'_> {
             end > self.cursor && end <= self.source.len(),
             "region must advance within source"
         );
-        let mut region = FramedRegion {
-            raw: Span::new(self.cursor, region_len, self.source.len())?,
-            name: None,
-            value: None,
-            colon: None,
-            semicolon: None,
-        };
-        // Every sum is bounded by source.len(): these spans partition an actual
-        // nonempty subslice, not caller-provided integer coordinates.
-        if semicolon.is_some() {
-            region.semicolon = Some(Span::new(end.checked_sub(1)?, 1, self.source.len())?);
-            let body = remaining.get(..body_len)?;
-            if let Some(colon) = body.iter().position(|&byte| byte == b':') {
-                let colon_start = self.cursor.checked_add(colon)?;
-                let value_start = colon_start.checked_add(1)?;
-                let value_len = body_len.checked_sub(colon)?.checked_sub(1)?;
-                region.name = Some(Span::new(self.cursor, colon, self.source.len())?);
-                region.colon = Some(Span::new(colon_start, 1, self.source.len())?);
-                region.value = Some(Span::new(value_start, value_len, self.source.len())?);
+        let syntax = if semicolon.is_some() {
+            match remaining.get(..body_len)?.iter().position(|&byte| byte == b':') {
+                Some(colon) => colon.checked_add(2)?,
+                None => 1,
             }
-        }
+        } else {
+            0
+        };
+        let region = FramedRegion {
+            raw: Span::new(self.cursor, region_len, self.source.len())?,
+            syntax,
+        };
         // Every Some consumes >=1 source byte. At EOF every later call is None;
         // a length-N source therefore needs at most N+1 calls to reach None.
         self.cursor = end;
