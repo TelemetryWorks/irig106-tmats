@@ -102,6 +102,12 @@ text capacity and metadata capacities without duplicate child headers. It does
 not adopt/re-copy already admitted bodies or change held stream recovery/types/
 document work. Core facts, real source association and multi-fragment stream/
 history pairing remain separate; no full assembler/record-use claim.
+`OwnedSetupSequence` explicitly adopts already charged text/map owners in
+caller order without copying their buffers or deciding joins. Growth checks
+old/new slot peak before retiring standalone/old-slot control charges, reported
+in a receipt; source stays Some on refusal and becomes None only on success.
+Do not refund adopted payload/map charges. Raw text/maps remain separate;
+framing/semantic use still needs assembled-text scope and qualification.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

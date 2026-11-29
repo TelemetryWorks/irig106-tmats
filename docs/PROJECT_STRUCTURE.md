@@ -325,3 +325,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/provenanced_setup.rs`: atomic single-fragment owned text/source-map pair with aggregate preflight, rollback and actual-capacity reconciliation; no stream-state decisions.
 - `crates/irig106-tmats/tests/provenanced_setup.rs`: independent raw partition/byte/range and capacity/ownership/refusal/retry oracles.
 - `docs/research/2026-11-29-atomic-setup-fragment-provenance-pair.md`: enclosing ownership/accounting transaction and held integration boundaries.
+
+- `crates/irig106-tmats/src/setup_sequence.rs`: explicit adoption of admitted text/map owners with peak metadata accounting and ownership receipts; no join/parser/qualification decision.
+- `crates/irig106-tmats/tests/setup_sequence.rs`: independent pointer/order/inventory, peak-refusal and explicit adoption/release oracles.
+- `docs/research/2026-11-29-explicit-setup-pair-adoption.md`: ownership and control-charge replacement contract plus held integration boundaries.

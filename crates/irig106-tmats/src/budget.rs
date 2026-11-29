@@ -148,6 +148,13 @@ fn checked_total(limit: usize, charged: usize, requested: usize) -> Result<usize
     Ok(next)
 }
 
+// Explicit enclosing-owner transfer; private so existing add/release APIs are unchanged.
+#[derive(Debug)]
+pub(crate) enum BudgetReplacementError {
+    Budget(BudgetExhausted),
+    RetirementExceedsCharge { charged: usize, requested: usize },
+}
+
 // Exclusive borrow prevents other ledger operations during private construction.
 // Dropping any unsuccessful transaction restores the exact prior charge.
 pub(crate) struct BudgetReservation<'a> {
@@ -163,6 +170,27 @@ impl BudgetReservation<'_> {
     pub(crate) fn check_actual(&self, actual: usize) -> Result<(), BudgetExhausted> {
         checked_total(self.budget.limit, self.before, actual).map(|_| ())
     }
+    // Validate the whole simultaneous peak BEFORE retiring already charged storage.
+    // Callers must have no fallible operations left before moving/freeing old owners.
+    pub(crate) fn commit_replacing(
+        mut self,
+        actual_peak: usize,
+        retired: usize,
+    ) -> Result<(), BudgetReplacementError> {
+        checked_total(self.budget.limit, self.before, actual_peak)
+            .map_err(BudgetReplacementError::Budget)?;
+        let remaining = self.before.checked_sub(retired).ok_or(
+            BudgetReplacementError::RetirementExceedsCharge {
+                charged: self.before,
+                requested: retired,
+            },
+        )?;
+        let next = checked_total(self.budget.limit, remaining, actual_peak)
+            .map_err(BudgetReplacementError::Budget)?;
+        self.budget.charged = next;
+        self.committed = true;
+        Ok(())
+    }
     pub(crate) fn commit(mut self, actual: usize) -> Result<(), BudgetExhausted> {
         let next = checked_total(self.budget.limit, self.before, actual)?;
         self.budget.charged = next;
@@ -175,5 +203,47 @@ impl Drop for BudgetReservation<'_> {
         if !self.committed {
             self.budget.charged = self.before;
         }
+    }
+}
+
+#[cfg(test)]
+mod replacement_tests {
+    use super::*;
+    #[test]
+    fn replacement_checks_peak_before_retirement_and_rolls_back_all_failures() {
+        let mut budget = ManagedBudget::new(10);
+        budget.try_add(8).unwrap();
+        // Final charge 8 - 8 + 4 would fit, but simultaneous peak 8 + 4 does not.
+        assert!(matches!(
+            budget.reserve(2).unwrap().commit_replacing(4, 8),
+            Err(BudgetReplacementError::Budget(_))
+        ));
+        assert_eq!(budget.charged(), 8);
+        budget.reserve(2).unwrap().commit_replacing(2, 5).unwrap();
+        assert_eq!(budget.charged(), 5);
+        assert!(matches!(
+            budget.reserve(0).unwrap().commit_replacing(0, 6),
+            Err(BudgetReplacementError::RetirementExceedsCharge {
+                charged: 5,
+                requested: 6
+            })
+        ));
+        assert_eq!(budget.charged(), 5);
+        budget.reserve(0).unwrap().commit_replacing(0, 5).unwrap();
+        assert_eq!(budget.charged(), 0);
+    }
+    #[test]
+    fn replacement_addition_overflow_is_typed_and_never_spends_new_credit() {
+        let mut budget = ManagedBudget::new(usize::MAX);
+        budget.try_add(7).unwrap();
+        assert!(matches!(
+            budget.reserve(0).unwrap().commit_replacing(usize::MAX, 7),
+            Err(BudgetReplacementError::Budget(BudgetExhausted {
+                overflowed: true,
+                ..
+            }))
+        ));
+        assert_eq!(budget.charged(), 7);
+        println!("pointer_bits={} replacement_before=7", usize::BITS);
     }
 }
