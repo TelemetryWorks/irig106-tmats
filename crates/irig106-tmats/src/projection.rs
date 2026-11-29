@@ -19,7 +19,8 @@ pub enum ProjectionError {
 /// This does not establish a valid code, keyword, numeric value, record or
 /// governing setup, and does not emit the separate character findings. Human
 /// display must use raw bytes with labelled decoding, not this filtered view.
-#[derive(Debug)]
+/// Debug reports only raw/window coordinates. window_len is the raw trimmed
+/// window extent, including internal omitted bytes, not a projected byte count.
 pub struct ByteProjection<'a> {
     raw_span: Span,
     raw: &'a [u8],
@@ -104,5 +105,15 @@ impl<'a> ByteProjection<'a> {
                 .checked_add(index)
                 .map(|offset| (offset, byte))
         })
+    }
+}
+
+impl std::fmt::Debug for ByteProjection<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ByteProjection")
+            .field("raw_span", &self.raw_span)
+            .field("window_start", &self.window_start)
+            .field("window_len", &self.window.len())
+            .finish_non_exhaustive()
     }
 }

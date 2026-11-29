@@ -341,3 +341,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/admitted_literals.rs`: atomic managed retention of Q5 raw-name scan entries; capacity/inline accounting, no nested capture heap or qualification.
 - `crates/irig106-tmats/tests/admitted_literal_candidates.rs`: literal source/error/order, query lifetime, refusal/release/retry and capacity inventory oracles.
 - `docs/research/2026-11-29-admitted-literal-candidates.md`: guarded literal-scan retention, source/backing boundary and held scanner/registry integration.
+
+- `crates/irig106-tmats/tests/bounded_raw_debug.rs`: exact Debug metadata and capped-sink payload/region-list regression oracles, preserving source/projection/scanner behavior.
+- `docs/research/2026-11-29-bounded-raw-debug.md`: reproduced Debug amplification, nine bounded formatters and verification scope; no report-format policy.

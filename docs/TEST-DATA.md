@@ -4002,3 +4002,16 @@ checked overflow, real fallible reserve failure, first-excess tripwire/no growth
 missing-count rollback and excess actual capacity reconciliation. This reuses
 existing Q5 matching; no registry readiness, scalar/record qualification or
 positive-absence claim, no L3 marker. #157 stays held; no setup scanner handoff.
+
+### Bounded Debug metadata for raw document and scanner wrappers
+
+`tests/bounded_raw_debug.rs` reproduces the former derived-Debug payload/region
+list dumps, then pins nine fixed-metadata implementations with exact strings.
+The 11-byte oracle includes raw-only material, edge-omitted name coordinates,
+scanner cursor preservation and pending per-field NUL notices. A 1 MiB raw
+value plus 4,096 empty regions passes both normal/alternate Debug through a
+512-byte capped test sink for every changed type, including a finding borrowing
+the large field. Raw pointers/bytes, projections, locations and replay stay
+unchanged. The sink size is a test oracle, not a product truncation policy.
+Nine local compiled payload-leak mutations were killed; no independent-review
+claim, new L3 marker, report/escaping decision or #157 build/activation change.

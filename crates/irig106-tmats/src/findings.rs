@@ -42,7 +42,6 @@ impl FramingFinding {
 /// malformed regions stay raw, empty/layout runs get one information notice,
 /// and unterminated layout/padding stays silent. This supplies no character
 /// findings, encoding-marker recognition, semantic lookup or usable setup.
-#[derive(Debug)]
 pub struct FramingFindings<'a> {
     source: &'a [u8],
     regions: Peekable<FramedRegions<'a>>,
@@ -120,3 +119,11 @@ impl Iterator for FramingFindings<'_> {
 }
 
 impl std::iter::FusedIterator for FramingFindings<'_> {}
+
+impl std::fmt::Debug for FramingFindings<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FramingFindings")
+            .field("source_len", &self.source.len())
+            .finish_non_exhaustive()
+    }
+}

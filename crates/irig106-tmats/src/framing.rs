@@ -62,7 +62,6 @@ impl FramedRegion {
 /// owner-approved INT-035 specifies literal partitioning and suffix retention.
 /// This cursor exposes every physical region, including empty/layout regions,
 /// without interpreting it or emitting the later framing/character findings.
-#[derive(Debug)]
 pub struct FramedRegions<'a> {
     source: &'a [u8],
     cursor: usize,
@@ -118,3 +117,12 @@ impl Iterator for FramedRegions<'_> {
 }
 
 impl std::iter::FusedIterator for FramedRegions<'_> {}
+
+impl std::fmt::Debug for FramedRegions<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FramedRegions")
+            .field("source_len", &self.source.len())
+            .field("cursor", &self.cursor)
+            .finish_non_exhaustive()
+    }
+}

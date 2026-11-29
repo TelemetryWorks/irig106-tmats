@@ -217,6 +217,10 @@ information notices with every exact source run. The SP-as-printable reading
 has coordinator acceptance (2026-11-28; not an owner sign-off), recorded in
 `docs/research/2026-11-28-printable-space-acceptance.md`. `non_ascii_findings()`
 locates raw high-byte runs outside a recognized leading-marker prefix.
+Raw document/item/projection and scanner/finding Debug implementations now
+show fixed scalar/count/span metadata, not source bytes or region/pending arrays.
+This is Rust diagnostic formatting, not a schema, labelled raw display request
+or CLI truncation rule; raw access/replay and explicit decoding remain unchanged.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

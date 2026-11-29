@@ -60,7 +60,6 @@ impl NonAsciiFinding {
 /// retains/locates 80–FF without Unicode/Latin-1 decoding. Only the recognized
 /// offset-zero marker is excluded here: its own guard already locates it.
 /// No leading padding is skipped and no field is fabricated from raw material.
-#[derive(Debug)]
 pub struct NonAsciiFindings<'a> {
     source: &'a [u8],
     cursor: usize,
@@ -102,3 +101,12 @@ impl Iterator for NonAsciiFindings<'_> {
 }
 
 impl std::iter::FusedIterator for NonAsciiFindings<'_> {}
+
+impl std::fmt::Debug for NonAsciiFindings<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NonAsciiFindings")
+            .field("source_len", &self.source.len())
+            .field("cursor", &self.cursor)
+            .finish_non_exhaustive()
+    }
+}
