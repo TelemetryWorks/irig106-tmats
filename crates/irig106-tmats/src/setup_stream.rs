@@ -54,9 +54,15 @@ pub struct SetupStreamEvent {
     check: Option<SetupJoinCheck>,
 }
 impl SetupStreamEvent {
-    pub fn kind(self) -> SetupStreamEventKind { self.kind }
-    pub fn observation(self) -> SetupPacketObservation { self.observation }
-    pub fn check(self) -> Option<SetupJoinCheck> { self.check }
+    pub fn kind(self) -> SetupStreamEventKind {
+        self.kind
+    }
+    pub fn observation(self) -> SetupPacketObservation {
+        self.observation
+    }
+    pub fn check(self) -> Option<SetupJoinCheck> {
+        self.check
+    }
 }
 #[derive(Debug)]
 pub enum SetupStreamAdmissionError {
@@ -91,24 +97,52 @@ pub struct SetupStream {
 }
 impl SetupStream {
     /// Charge ALL inline control/witness slots before publishing an empty stream.
-    pub fn admit(channel: u16, budget: &mut ManagedBudget) -> Result<Self, SetupStreamAdmissionError> {
-        budget.try_add(size_of::<Self>()).map_err(SetupStreamAdmissionError::BudgetExhausted)?;
+    pub fn admit(
+        channel: u16,
+        budget: &mut ManagedBudget,
+    ) -> Result<Self, SetupStreamAdmissionError> {
+        budget
+            .try_add(size_of::<Self>())
+            .map_err(SetupStreamAdmissionError::BudgetExhausted)?;
         Ok(Self {
-            channel, fragments: OwnedSetupFragments::empty_embedded(),
-            first: None, last: None, first_stop: None, first_unavailable: None,
+            channel,
+            fragments: OwnedSetupFragments::empty_embedded(),
+            first: None,
+            last: None,
+            first_stop: None,
+            first_unavailable: None,
         })
     }
-    pub fn channel(&self) -> u16 { self.channel }
-    pub fn first_fragment(&self) -> Option<SetupPacketObservation> { self.first }
-    pub fn last_fragment(&self) -> Option<SetupPacketObservation> { self.last }
-    pub fn first_stop(&self) -> Option<SetupStreamEvent> { self.first_stop }
-    pub fn first_unavailable(&self) -> Option<SetupStreamEvent> { self.first_unavailable }
-    pub fn fragments(&self) -> &[OwnedSetupFragment] { self.fragments.fragments() }
-    pub fn fragment_capacity(&self) -> usize { self.fragments.fragment_capacity() }
-    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> { self.fragments.text_spans() }
+    pub fn channel(&self) -> u16 {
+        self.channel
+    }
+    pub fn first_fragment(&self) -> Option<SetupPacketObservation> {
+        self.first
+    }
+    pub fn last_fragment(&self) -> Option<SetupPacketObservation> {
+        self.last
+    }
+    pub fn first_stop(&self) -> Option<SetupStreamEvent> {
+        self.first_stop
+    }
+    pub fn first_unavailable(&self) -> Option<SetupStreamEvent> {
+        self.first_unavailable
+    }
+    pub fn fragments(&self) -> &[OwnedSetupFragment] {
+        self.fragments.fragments()
+    }
+    pub fn fragment_capacity(&self) -> usize {
+        self.fragments.fragment_capacity()
+    }
+    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
+        self.fragments.text_spans()
+    }
     pub fn managed_bytes(&self) -> Option<usize> {
         // Embedded collection inline bytes are already covered by Self.
-        self.fragments.managed_bytes()?.checked_sub(size_of::<OwnedSetupFragments>())?.checked_add(size_of::<Self>())
+        self.fragments
+            .managed_bytes()?
+            .checked_sub(size_of::<OwnedSetupFragments>())?
+            .checked_add(size_of::<Self>())
     }
     /// Observe a packet consumed outside this candidate's setup-fragment path.
     /// Host routing/classification is the contract, not re-derived from headers.
@@ -121,7 +155,11 @@ impl SetupStream {
             Some(_) if self.last.is_none() => SetupStreamEventKind::BeforeFirstFragment,
             Some(_) => SetupStreamEventKind::Interrupted,
         };
-        self.record_event(SetupStreamEvent { kind, observation: incoming, check: None })
+        self.record_event(SetupStreamEvent {
+            kind,
+            observation: incoming,
+            check: None,
+        })
     }
     /// Admit only after all joining checks. A copy/allocation/budget or reported
     /// prefix/length inconsistency leaves text AND scalar state unchanged. No
@@ -131,18 +169,32 @@ impl SetupStream {
     /// Original origin association is the host's responsibility: comparing the
     /// optional raw prefix/length is not authentication of a packet/file identity.
     pub fn try_append_fragment(
-        &mut self, incoming: SetupPacketObservation, scope: SetupJoinScope,
-        data: &Format1Data<'_>, budget: &mut ManagedBudget,
+        &mut self,
+        incoming: SetupPacketObservation,
+        scope: SetupJoinScope,
+        data: &Format1Data<'_>,
+        budget: &mut ManagedBudget,
     ) -> Result<SetupStreamEvent, SetupStreamAdmissionError> {
         if incoming.fields.channel != Some(self.channel) {
             return Ok(self.observe_intervening(incoming));
         }
-        let check = self.last.map(|last| check_setup_join(last.fields, incoming.fields, SetupJoinContext {
-            same_reviewed_binding: scope.same_reviewed_binding,
-            same_candidate_phase: scope.same_candidate_phase,
-            no_same_channel_intervener: if self.first_stop.is_some() { Some(false) }
-                else if self.first_unavailable.is_some() { None } else { Some(true) },
-        }));
+        let check = self.last.map(|last| {
+            check_setup_join(
+                last.fields,
+                incoming.fields,
+                SetupJoinContext {
+                    same_reviewed_binding: scope.same_reviewed_binding,
+                    same_candidate_phase: scope.same_candidate_phase,
+                    no_same_channel_intervener: if self.first_stop.is_some() {
+                        Some(false)
+                    } else if self.first_unavailable.is_some() {
+                        None
+                    } else {
+                        Some(true)
+                    },
+                },
+            )
+        });
         let kind = match check.map(SetupJoinCheck::verdict) {
             Some(SetupJoinVerdict::Joinable) => SetupStreamEventKind::Joined,
             Some(SetupJoinVerdict::NotJoinable) => SetupStreamEventKind::NotJoinable,
@@ -154,21 +206,39 @@ impl SetupStream {
                 None => SetupStreamEventKind::Unavailable,
             },
         };
-        let event = SetupStreamEvent { kind, observation: incoming, check };
-        if !matches!(kind, SetupStreamEventKind::Started | SetupStreamEventKind::Joined) {
+        let event = SetupStreamEvent {
+            kind,
+            observation: incoming,
+            check,
+        };
+        if !matches!(
+            kind,
+            SetupStreamEventKind::Started | SetupStreamEventKind::Joined
+        ) {
             return Ok(self.record_event(event));
         }
         if let Some(reported) = incoming.raw_csdw {
             let actual = data.csdw_bytes();
-            if reported != actual { return Err(SetupStreamAdmissionError::PrefixMismatch { reported, actual }); }
+            if reported != actual {
+                return Err(SetupStreamAdmissionError::PrefixMismatch { reported, actual });
+            }
         }
         if let Some(reported) = incoming.text_span {
             let actual = data.text_len();
-            if reported.len() != actual { return Err(SetupStreamAdmissionError::TextLengthMismatch { reported: reported.len(), actual }); }
+            if reported.len() != actual {
+                return Err(SetupStreamAdmissionError::TextLengthMismatch {
+                    reported: reported.len(),
+                    actual,
+                });
+            }
         }
-        self.fragments.try_append(data, budget).map_err(SetupStreamAdmissionError::Fragment)?;
+        self.fragments
+            .try_append(data, budget)
+            .map_err(SetupStreamAdmissionError::Fragment)?;
         // No fallible operation remains after the reviewed text transaction commits.
-        if self.first.is_none() { self.first = Some(incoming); }
+        if self.first.is_none() {
+            self.first = Some(incoming);
+        }
         self.last = Some(incoming);
         Ok(event)
     }
@@ -190,11 +260,13 @@ impl SetupStream {
 }
 impl fmt::Debug for SetupStream {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("SetupStream").field("channel", &self.channel)
+        f.debug_struct("SetupStream")
+            .field("channel", &self.channel)
             .field("fragment_count", &self.fragments.fragments().len())
             .field("stopped", &self.first_stop.is_some())
             .field("unavailable", &self.first_unavailable.is_some())
-            .field("managed_bytes", &self.managed_bytes()).finish_non_exhaustive()
+            .field("managed_bytes", &self.managed_bytes())
+            .finish_non_exhaustive()
     }
 }
 
