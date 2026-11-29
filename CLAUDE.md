@@ -299,9 +299,18 @@ lengths; WrongShape is only bad occurrence/index-slot arity in the exact literal
 family. ASCII slot content is not validated: bad/empty slots
 can have exact delimiter arity without a key. High-byte analysis precedes any
 literal/group exclusion, with no scoped verdict; later proved prefix exclusions
-must still apply. EOF evidence stays separate. Source slots, parents, membership
+must still apply. EOF evidence stays separate. Parents, membership
 and presence remain unassigned. The probe allocates nothing and never loops or
 allocates up to a declared arity/index value; no registry row activates.
+Source-alignment slice 2 adds `RawItem::aligned_ascii_indices`: a fresh exact
+ASCII shape proof exposes a borrowed iterator of occurrence/path index slots.
+Empty/bad slots remain explicit Unusable positions, never removed or shifted;
+readable slots use INT-038 canonical tokens without range approval. Wrong shape,
+high-byte damage and raw-only EOF stay Unaligned with the probe evidence.
+Raw token spans keep controls inside the whole-name window, and whole-name edge
+layout stays in the original raw name. Position labels do not assign parent roles.
+No allocation, managed collection, usable full key or scoped verdict is added;
+retention, prefix proofs and presence/counters remain later slices.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

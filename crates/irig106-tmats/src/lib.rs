@@ -11,6 +11,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod admission;
 mod admitted_literals;
 mod admitted_names;
+mod ascii_indices;
 mod ascii_shape;
 mod budget;
 mod character;
@@ -46,6 +47,9 @@ pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
+};
+pub use ascii_indices::{
+    AsciiIndexPosition, AsciiIndexRead, AsciiIndexSlot, AsciiIndexSlots, AsciiIndexValue,
 };
 pub use ascii_shape::{AsciiNameShape, AsciiNameShapeProbe};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
