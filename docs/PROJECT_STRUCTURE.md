@@ -364,3 +364,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/decimal_local.rs`: explicit local rule and raw syntax/constraint composition; no registry/basis/cardinality/default/record resolution.
 - `crates/irig106-tmats/tests/decimal_local_read.rs`: literal local range/code-set reads, retained raw/warnings/evidence, rule lifetimes and guard/request oracles.
 - `docs/research/2026-11-29-decimal-local-read.md`: composed local decimal contract, verification and remaining effective-field gates.
+
+- `crates/irig106-tmats/src/diagnostic_literal.rs`: bounded INT-042 component compatibility kernel; no source projection, parent alignment, key repair or presence evaluation.
+- `crates/irig106-tmats/tests/diagnostic_literals.rs`: owner literal cases, independent reachability-grid oracle, long high-run cases and request validation.
+- `docs/research/2026-11-29-diagnostic-literal-kernel.md`: approved basis, algorithm bounds and scoped evidence still required.
