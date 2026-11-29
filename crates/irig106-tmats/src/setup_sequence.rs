@@ -1,8 +1,8 @@
 //! Explicit ownership grouping only; no joins, parsing or record qualification.
 use crate::budget::BudgetReplacementError;
 use crate::{AdmissionPhase, BudgetExhausted, ManagedBudget, ProvenancedSetupFragment};
-use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of};
 use crate::{SetupMappedRange, SetupProvenanceRangeError, Span};
+use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of};
 
 /// Caller-selected order of already admitted setup text/provenance owners.
 ///
@@ -75,12 +75,22 @@ impl OwnedSetupSequence {
         &self,
         requested: Span,
     ) -> Result<SetupSequenceMappedRanges<'_>, SetupProvenanceRangeError> {
-        let error = SetupProvenanceRangeError { requested, text_len: self.text_len };
+        let error = SetupProvenanceRangeError {
+            requested,
+            text_len: self.text_len,
+        };
         Span::new(requested.start(), requested.len(), self.text_len).ok_or(error)?;
-        let end = requested.start().checked_add(requested.len()).ok_or(error)?;
+        let end = requested
+            .start()
+            .checked_add(requested.len())
+            .ok_or(error)?;
         Ok(SetupSequenceMappedRanges {
-            sequence: self, pair: 0, piece: 0, base: 0,
-            start: requested.start(), end,
+            sequence: self,
+            pair: 0,
+            piece: 0,
+            base: 0,
+            start: requested.start(),
+            end,
         })
     }
     pub fn managed_bytes(&self) -> Option<usize> {
@@ -187,7 +197,9 @@ pub struct SetupSequenceMappedRanges<'a> {
 impl<'a> Iterator for SetupSequenceMappedRanges<'a> {
     type Item = SetupMappedRange<'a>;
     fn next(&mut self) -> Option<Self::Item> {
-        if self.start == self.end { return None; }
+        if self.start == self.end {
+            return None;
+        }
         while let Some(pair) = self.sequence.pairs.get(self.pair) {
             let map = pair.provenance();
             while let Some(piece) = map.pieces().get(self.piece) {
@@ -199,12 +211,19 @@ impl<'a> Iterator for SetupSequenceMappedRanges<'a> {
                 let piece_end = piece_start.checked_add(text.len())?;
                 let start = self.start.max(piece_start);
                 let end = self.end.min(piece_end);
-                if start >= end { continue; }
+                if start >= end {
+                    continue;
+                }
                 let len = end.checked_sub(start)?;
                 let source = piece.source();
-                let packet_start = source.packet_span.start()
+                let packet_start = source
+                    .packet_span
+                    .start()
                     .checked_add(start.checked_sub(piece_start)?)?;
-                let packet_end = source.packet_span.start().checked_add(source.packet_span.len())?;
+                let packet_end = source
+                    .packet_span
+                    .start()
+                    .checked_add(source.packet_span.len())?;
                 let fragment = map.fragments().get(piece.fragment_ordinal())?;
                 return Some(SetupMappedRange {
                     observation: fragment.observation_ref(),
@@ -225,7 +244,8 @@ impl<'a> Iterator for SetupSequenceMappedRanges<'a> {
 impl FusedIterator for SetupSequenceMappedRanges<'_> {}
 impl fmt::Debug for SetupSequenceMappedRanges<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("SetupSequenceMappedRanges").finish_non_exhaustive()
+        f.debug_struct("SetupSequenceMappedRanges")
+            .finish_non_exhaustive()
     }
 }
 impl fmt::Debug for OwnedSetupSequence {
