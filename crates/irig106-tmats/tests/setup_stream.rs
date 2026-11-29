@@ -100,13 +100,20 @@ fn known_interruption_survives_full_wrap_and_unknown_observations() {
     let stop = stream.observe_intervening(ordinary);
     assert_eq!(stop.kind(), SetupStreamEventKind::Interrupted);
     assert_eq!(stop.observation(), ordinary);
-    for ordinal in 3..259 {
+    // 255 more ordinary packets finish one full 256-packet wrap after q=10.
+    for (index, sequence) in (12u8..=255).chain(0..=10).enumerate() {
         let mut packet = ordinary;
+        let ordinal = 3 + u64::try_from(index).unwrap();
         packet.origin.packet_ordinal = Some(ordinal);
+        packet.origin.packet_offset = Some(1000 + ordinal * 100);
+        packet.fields.sequence = Some(sequence);
         stream.observe_intervening(packet);
     }
     let mut unknown = ordinary;
+    unknown.origin.packet_ordinal = Some(258);
+    unknown.origin.packet_offset = None;
     unknown.fields.channel = None;
+    unknown.fields.sequence = None;
     stream.observe_intervening(unknown);
     assert_eq!(stream.first_stop(), Some(stop));
     let mut unclear_scope = scope();
