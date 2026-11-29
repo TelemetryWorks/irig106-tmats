@@ -121,7 +121,7 @@ def chunk(kind,data):
 
 def compress_png(data):
     """Lossless grayscale ONLY when every R=G=B. Otherwise preserve original PNG.
-    Validate CRC/filter/size; unfilter RGB, then encode gray with no pixel change.
+    Validate CRC/filter/size; retain equal channel residuals and filters unchanged.
     Metadata is not evidence; manifest retains original and compressed file hashes.
     """
     if data[:8]!=b'\x89PNG\r\n\x1a\n': raise ValueError('not PNG')
@@ -138,29 +138,19 @@ def compress_png(data):
     if (depth,color,method,filt,interlace)!=(8,2,0,0,0): raise ValueError('unexpected raster encoding')
     decoded=zlib.decompress(b''.join(payload)); stride=w*3
     if len(decoded)!=(stride+1)*h: raise ValueError('PNG pixel length mismatch')
-    previous=bytearray(stride); gray=bytearray(); gray_up=bytearray(); previous_gray=bytes(w)
-    all_gray=True
+    gray=bytearray()
     for y in range(h):
-        off=y*(stride+1); filter_type=decoded[off]; row=bytearray(decoded[off+1:off+1+stride])
+        off=y*(stride+1); filter_type=decoded[off]; row=decoded[off+1:off+1+stride]
         if filter_type>4: raise ValueError('unknown PNG filter')
-        if filter_type:
-            for i in range(stride):
-                a=row[i-3] if i>=3 else 0; b=previous[i]; c=previous[i-3] if i>=3 else 0
-                if filter_type==1: predictor=a
-                elif filter_type==2: predictor=b
-                elif filter_type==3: predictor=(a+b)//2
-                else:
-                    p=a+b-c; da,db,dc=abs(p-a),abs(p-b),abs(p-c)
-                    predictor=a if da<=db and da<=dc else b if db<=dc else c
-                row[i]=(row[i]+predictor)&255
-        if not row[0::3]==row[1::3]==row[2::3]: all_gray=False
-        g=bytes(row[0::3]); gray.append(0); gray.extend(g)
-        gray_up.append(2); gray_up.extend(bytes((a-b)&255 for a,b in zip(g,previous_gray)))
-        previous=row; previous_gray=g
-    if not all_gray: return data, [w,h], 'original RGB (color retained)'
+        # Induction over rows/pixels: equal channel residuals and equal
+        # initial/preceding channel samples give equal reconstructions for all
+        # five PNG predictors. BPP 3 RGB -> BPP 1 gray keeps the SAME filter.
+        # A color residual proves this lossless conversion is unavailable.
+        if not row[0::3]==row[1::3]==row[2::3]:
+            return data, [w,h], 'original RGB (color retained)'
+        gray.append(filter_type); gray.extend(row[0::3])
     prefix=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,0,0,0,0))
-    outputs=[prefix+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'') for raw in [gray,gray_up]]
-    return min(outputs,key=len), [w,h], 'lossless grayscale; all R=G=B'
+    return prefix+chunk(b'IDAT',zlib.compress(gray,9))+chunk(b'IEND',b''), [w,h], 'lossless grayscale; all R=G=B'
 
 
 def build(evidence, output, check=False):
@@ -193,7 +183,10 @@ def build(evidence, output, check=False):
                        'unified_row_id':new['id'],'cell_relation':'identical' if equal else 'expanded boundary row'})
     manifest={'format':1,'pdf_sha256':sha(pdf),'bbox_sha256':sha(bbox),'raw_sha256':sha(raw),
               'rows_sha256':sha(row_bytes),'batch1_rows_sha256':sha(baseline),'batch1_correspondence':bridge,
-              'scope_sha256':sha((ROOT/'scope.json').read_bytes()),'generator_sha256':sha(Path(__file__).read_bytes()),
+              'scope_sha256':sha((ROOT/'scope.json').read_bytes()),
+              'source_driver_sha256':sha((ROOT/'extract-source.py').read_bytes()),
+              'tool_script_sha256':sha((ROOT/'tool.sh').read_bytes()),
+              'dockerfile_sha256':sha((ROOT/'Dockerfile').read_bytes()),'generator_sha256':sha(Path(__file__).read_bytes()),
               'ui_sha256':sha((ROOT/'all-tables-ui.html').read_bytes()),
               'container':cfg['container_base'],'snapshot':cfg['snapshot'],'package':cfg['package'],'tool_version':cfg['version'],
               'tool_binary':(evidence/'tool-binary.txt').read_text().strip(),

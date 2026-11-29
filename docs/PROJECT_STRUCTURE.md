@@ -336,3 +336,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `scripts/registry/all-tables.py`: source-coordinate all-table comparison producer and lossless PNG compression; no vocabulary activation.
 - `scripts/registry/all-tables-ui.html`: offline single-document review UI, hash-bound autosave and checkpoint import/export.
 - `scripts/registry/test_all_tables.py`: independent PNG filter/color and source-coordinate retention/refusal oracles.
+
+- `registry/comparison/`: owner-approved single-document HTML, generated source rows/manifest/hashes, and offline checkpoint instructions; every row remains inactive until the recorded owner review.

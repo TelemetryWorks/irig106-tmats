@@ -32,7 +32,8 @@ class AllTablesTests(unittest.TestCase):
                 if packed[pos+4:pos+8]==b'IDAT':parts.append(packed[pos+8:pos+8+n])
                 pos+=n+12
             raw=zlib.decompress(b''.join(parts))
-            self.assertIn(raw,[b'\0\x7f\0\x7f',b'\2\x7f\2\0'])
+            expected=[b'\0\x7f\0\x7f',b'\1\x7f\1\x7f',b'\2\x7f\2\0',b'\3\x7f\3\x40',b'\4\x7f\4\0']
+            self.assertEqual(raw,expected[f])
             color=png(b'\x7f\x80\x7f',f)
             self.assertEqual(A.compress_png(color)[0],color)
         broken=bytearray(png(b'\0\0\0'));broken[-1]^=1

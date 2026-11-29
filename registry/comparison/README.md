@@ -1,0 +1,55 @@
+# Single owner comparison document — 106-24R1 Chapter 9
+
+All rows are **inactive; human comparison pending**. The owner-approved build
+is an aid, not a vocabulary activation or semantic interpretation. The owner's
+exported review will be committed later with its file hash and bindings. No
+placeholder verdicts are signed, and AI/CI cannot pass this gate.
+
+Open `comparison.html` in a current browser. It is self-contained: no network
+requests, external fonts, scripts or images. It covers all ten attribute tables
+(9-2 through 9-11), 714 source row starts on 133 pages, plus two complete H/V/X
+context pages (716 review cards / 135 pages). These are source rows, not a count
+of executable definitions. Wrapped code-cell lines remain wrapped, and context
+is never promoted to private vocabulary. The earlier ~731 count was an estimate.
+
+Use Table/Find and Previous/Next, then compare every rendered row band and its
+continuations with all four extracted cells. Full-page disclosures expose
+borders, notes and unassigned/cross-cell context. Usage/definition placement
+retains original line coordinates; flattened lines are not parsed enumerations.
+Unknown, malformed-looking or repeated source spellings are never repaired.
+
+Progress autosaves under the exact PDF/rows/manifest identity in this browser.
+Keep exported checkpoints as backups: file:// browser storage policies vary,
+and another browser/computer will need an import. Enter reviewer/date and bind
+this exact HTML file with the file picker before exporting/importing; this lets
+the offline page compute its actual file SHA-256 without a circular embedded
+self-hash. Import validates the ENTIRE row-ID/hash inventory, source/manifest/
+HTML identity and verdicts before applying anything. A mismatch refuses without
+replacing current progress. Notes are text, never HTML. Checkpoints retain the
+pending-owner-record gate; UI marks cannot activate sources.
+
+`comparison-manifest.json` records PDF/raw/bbox/row, tool/environment, producer/UI
+and original/compressed image hashes, plus every row ID/hash and batch-1 source
+correspondence. `comparison-hashes.json` records actual HTML/manifest/row-file
+SHA-256s. All 37 selected batch-1 rows must have identical cells; of all 40 old
+rows, 39 match and the partial out-of-scope CRC boundary row expands. No prior
+or new review is inferred from that correspondence.
+
+Reproduce only with CI-produced evidence from the pinned PDF A environment:
+
+```
+python3 scripts/registry/all-tables.py --evidence EVIDENCE --output registry/comparison --check
+```
+
+`--check` re-parses the pinned-tool evidence, recompresses all rasters and
+byte-compares all four generated files. CI re-fetches/verifies the PDF and
+re-runs the pinned extraction/raster tool before this check. The only PNG
+conversion is lossless grayscale where EVERY R=G=B pixel; color pages retain
+original RGB. Original and encoded file hashes stay in the manifest. Generator
+changes require regeneration and new hash bindings; never patch generated rows.
+No LFS, Cargo/Python-library dependency or local PDF-tool install is needed.
+
+The producer refuses HTML at or above 25,000,000 bytes before writing. This is
+the owner's preservation threshold, not a runtime TMATS input limit. The fixed
+CI artifact link and exact file size are recorded in the PR after reproduction.
+Artifacts alone expire; checked-in HTML/manifest/rows/hashes preserve this aid.
