@@ -175,3 +175,5 @@ dated record.
 - [Located diagnostic matching](2026-11-29-located-diagnostic-matching.md): borrowed checked components matched without a projected buffer or additional component trimming.
 
 - [Diagnostic parent compatibility](2026-11-29-diagnostic-parent-compatibility.md): canonical readable contradictions versus unknown positions, without source alignment or scope enumeration.
+
+- [Diagnostic source-alignment plan](2026-11-29-diagnostic-source-alignment-plan.md): complete ASCII probe through scoped presence, preserving unassigned evidence and the parent/governed-index boundary.

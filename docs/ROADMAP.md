@@ -1643,3 +1643,14 @@ forgotten; none has a committed version.
 - **Data Display Markup Language and IHAL.** Chapter 9 §9.6–9.7 define two
   further XML schemas (data displays and instrumentation hardware). Out of
   scope unless a consumer needs them.
+
+### Non-core diagnostic source alignment
+
+Continue the diagnostic primitives through the
+[source-alignment implementation plan](research/2026-11-29-diagnostic-source-alignment-plan.md):
+first an allocation-free complete-ASCII shape probe over reviewed NamePattern
+metadata, then aligned index slots and managed retention, separately reviewed
+unassigned-damage/prefix proofs, and scoped physical-presence composition. Keep
+counter exact-family evidence separate from presence's high-byte/EOF guard.
+Do not infer a parent from a governed index or discard unreadable alignment as
+unrelated/absent. This plan activates no registry rows or semantic behavior.
