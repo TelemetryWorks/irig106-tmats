@@ -3784,3 +3784,11 @@ pin the group trigger and scope. Iterators repeat independently and fuse;
 Debug is bounded without source bytes. These findings add no retained storage,
 scalar classification, semantic absence, registry discovery or record usability.
 Full L2-READ-012 diagnostics remain partial; coverage is 26/487.
+
+
+Registry discovery scope after #142: L3-READ-029's marked tests cover groups
+from explicit caller-supplied reviewed patterns only. They do not prove the
+reader automatically discovers every known name or collision. Registry-driven
+scanning and the declared vocabulary's independent coverage remain pending;
+see the [registry slice plan](research/2026-11-29-reviewed-name-registry-plan.md).
+L2-READ-012 stays partial; no coverage count changes in this planning update.

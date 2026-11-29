@@ -451,6 +451,18 @@ rather than silently losing warnings. Skip unterminated suffixes and retain
 cut/Incomplete/Ambiguous qualifications on any permitted diagnostic access;
 a suggestion never makes the record usable or bypasses owner-signed INT-031.
 
+The next enabling name-registry work follows the
+[reviewed-name registry slice plan](research/2026-11-29-reviewed-name-registry-plan.md):
+source/readiness evidence, deterministic static generation, bounded Appendix
+and release-vocabulary batches, admitted registry discovery, whole-part Q4
+selection, then suggest-only recognizer consumers. Name-only coverage does not
+advance full semantic registry work from 0.2 or edition deltas from 0.4.
+READ-029 needs registry-driven discovery before whole-reader readiness is claimed.
+The source-producing first slice is PENDING OWNER on the coordinator
+recommendation: CI-only pdftotext from pinned poppler-utils, no project
+dependency. It must deliver reproducible PDF-to-row
+extraction provenance and --check, not hand-transcribed source cells.
+
 ## Queued for the next release (`[Unreleased]`)
 
 `[Unreleased]` is emptied at each release cut; whatever sits above the most
