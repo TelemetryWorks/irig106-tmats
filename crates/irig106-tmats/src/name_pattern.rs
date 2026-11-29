@@ -293,8 +293,18 @@ impl<'a> NameMatch<'a> {
         raw_name: Span,
         pattern: &NamePattern<'_>,
     ) -> Result<Option<Self>, NameMatchError> {
+        Self::read_with_growth(source, raw_name, pattern, || 1)
+    }
+
+    // Private production path; only unit tests inject non-one requests.
+    fn read_with_growth(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        growth: impl FnMut() -> usize,
+    ) -> Result<Option<Self>, NameMatchError> {
         Ok(
-            NameRead::scan(source, raw_name, pattern, CaptureMode::Grow)?
+            NameRead::scan_with_growth(source, raw_name, pattern, CaptureMode::Grow, growth)?
                 .map(|read| read.into_match(pattern.group, raw_name)),
         )
     }
@@ -328,6 +338,16 @@ impl<'a> NameRead<'a> {
         raw_name: Span,
         pattern: &NamePattern<'_>,
         mode: CaptureMode,
+    ) -> Result<Option<Self>, NameMatchError> {
+        Self::scan_with_growth(source, raw_name, pattern, mode, || 1)
+    }
+
+    fn scan_with_growth(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        mode: CaptureMode,
+        mut growth: impl FnMut() -> usize,
     ) -> Result<Option<Self>, NameMatchError> {
         let projection = ByteProjection::new(source, raw_name, true)?;
         let last = present!(projection.located_bytes().last()).0;
@@ -392,14 +412,14 @@ impl<'a> NameRead<'a> {
                 )?);
                 if let Some(indices) = &mut indices {
                     if mode == CaptureMode::Grow {
-                        indices.try_reserve(1)?;
+                        indices.try_reserve(growth())?;
                     }
                     indices.push(token);
                 }
             }
             if let Some(indices) = indices {
                 if mode == CaptureMode::Grow {
-                    segments.try_reserve(1)?;
+                    segments.try_reserve(growth())?;
                 }
                 segments.push(NameSegment { literal, indices });
             }
@@ -914,7 +934,7 @@ mod storage_tests {
         let expected = Vec::<u8>::new().try_reserve(usize::MAX).unwrap_err().to_string();
         for fail_at in 1..=5 {
             let calls = std::cell::Cell::new(0);
-            let error = NameMatch::read_with_growth(source, span, &pattern, || {
+            let error = NameMatch::read_with_growth(document.source_bytes(), span, &pattern, || {
                 let call = calls.get() + 1;
                 calls.set(call);
                 if call == fail_at { usize::MAX } else { 1 }
@@ -932,7 +952,7 @@ mod storage_tests {
             assert_eq!(replay, source);
         }
         let calls = std::cell::Cell::new(0);
-        let matched = NameMatch::read_with_growth(source, span, &pattern, || {
+        let matched = NameMatch::read_with_growth(document.source_bytes(), span, &pattern, || {
             calls.set(calls.get() + 1);
             1
         }).unwrap().unwrap();
@@ -950,7 +970,7 @@ mod storage_tests {
         let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
         let span = document.raw_items().next().unwrap().region().code_name_span().unwrap();
         for mode in [CaptureMode::Probe, CaptureMode::Exact] {
-            let read = NameRead::scan_with_growth(source, span, &pattern, mode,
+            let read = NameRead::scan_with_growth(document.source_bytes(), span, &pattern, mode,
                 || panic!("Grow-only hook reached Probe/Exact"))
                 .unwrap().unwrap();
             if mode == CaptureMode::Probe {

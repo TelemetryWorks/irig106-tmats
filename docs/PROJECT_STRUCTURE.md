@@ -272,3 +272,6 @@ the capture-only managed inventory and remaining admission/grouping duties.
 
 Research: `research/2026-11-29-budgeted-name-capture-admission.md` records
 shared structural probing and atomic standalone capture admission boundaries.
+
+Research: `research/2026-11-29-legacy-grow-reserve-failure-seam.md` records
+private Grow request injection and real fallible-reserve error propagation.

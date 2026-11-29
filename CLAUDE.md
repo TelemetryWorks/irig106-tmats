@@ -103,6 +103,9 @@ borrowed document storage and do not admit/charge/refund captures automatically;
 allocation-free probe, exact reservations and actual-capacity reconciliation
 against the shared ledger. Refusal rolls back and retry/release remain explicit.
 Legacy lookup/match paths and group collection remain unbudgeted/separate.
+A private growth-request seam keeps production try_reserve(1) behavior while
+unit tests inject overflowing requests into the actual Grow reserves; probe/
+exact modes never consult the hook. This tests wiring, not real allocator OOM.
 `NameMatch::raw_index_spellings()` borrows the original ordered token tuple;
 `compare_index_spellings()` first gates on complete canonical key identity.
 It is a pair relation only, not a whole-group collision finding or duplicate

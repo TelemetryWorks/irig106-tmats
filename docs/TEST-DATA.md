@@ -3727,3 +3727,23 @@ need separate accounting. Old match/lookup APIs remain unbudgeted. Allocator
 overshoot is checked before publication, not claimed as an RSS/transient bound.
 Group-wide findings, registry whole-name-part wildcard and core/Q22 remain
 separate. Trace stays 25/487.
+
+### Legacy Grow fallible-reserve seam (2026-11-29)
+
+Private `name_pattern::storage_tests` fixtures pin the #139 review follow-up
+without a failing global allocator, unsafe code or dependency. The common
+production factoring accepts a request callback; production supplies one slot,
+and only tests inject other sizes. No public hook/API or policy is added.
+
+| Fixture | Independent oracle / limits |
+|---------|-----------------------------|
+| legacy_grow_reserve_failures_keep_allocation_cause_and_stop_immediately | D/MNF/N fixture has five requests: segment, three indices, segment. Inject MAX at each in turn through actual Vec::try_reserve; Allocation preserves the locally computed standard capacity-overflow cause, stops at that call, returns no partial key, keeps source/replay and allows later ordinary matching. All-one path calls five times and agrees with public match_name |
+| probe_and_exact_never_consult_the_legacy_grow_request_hook | Same complete source, panic-on-use hook: Probe has zero materialized capture capacity, Exact still builds two segments/three indices without using Grow requests |
+
+Requests are synthetic fault-wiring quantities, not real parser counts or an
+allocator-OOM simulation. Removing the actual fallible reserve cannot be hidden
+by a stub returning its own error: the hook supplies a size, and the production
+Vec operation must fail. The existing i686 --lib job runs both fixtures.
+Legacy behavior stays try_reserve(1); admitted Exact/probe paths, source/key
+identity and ledger semantics are unchanged. No L3 acceptance marker/whole
+budget claim; trace stays 25/487. Core/Q22 and group collection stay separate.
