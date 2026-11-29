@@ -17,9 +17,42 @@ reported consistency with core 0.2; that review is not the owner's signature.
 
 ## Remaining owner brief — recommendations, NOT decisions
 
-- **Numeric default:** 256 MiB aggregate managed capacity (configurable), a different finite default, or require an explicit limit; **recommend 256 MiB**, aligning numerically with core's B while charging metadata and all in-scope retained state across channels.
-- **Failure atomicity:** reject the entire incoming operation or accept a reported prefix; **recommend all-or-nothing per admission operation**, leaving prior accepted state unchanged and the rejected input/provenance with the caller.
-- **Resume:** explicit caller retry after freeing capacity/raising the limit, or make failure terminal for the affected run; **recommend explicit retry**, with no hidden retry/buffer and no requirement to rewind the reader.
+- **Numeric default:** 256 MiB (core's number, but short-attribute maximum-size setups may be refused), a larger finite default such as at least 384 MiB plus headroom (fewer refusals, more memory), or explicit-only (no surprise default, more caller work); **recommend configurable 256 MiB**, with that refusal tradeoff visible.
+- **Failure atomicity:** all-or-nothing admission (prior state unchanged, caller must retain/retry rejected input) or reported prefix (keeps some progress but leaves a partial run under INT-034/045 cut rules); **recommend all-or-nothing per operation**.
+- **Resume:** explicit retry after capacity relief (recoverable, but caller retains input/provenance and coordinates recovery) or terminal failure for the affected run (simpler lifecycle, but a transient squeeze loses that channel's run); **recommend explicit caller retry**.
+
+## Numeric tradeoff: matching core's number is not matching its charge
+
+Review input from #126's independent check: core 0.2 defaults P = H = 128 MiB
+and B = 256 MiB. Core's B charges packet blocks; the TMATS domain additionally
+charges region metadata over retained text/backing owners. For a simplified
+128 MiB setup-text example with mean physical attribute length L (including
+its semicolon), nominal managed charge is approximately
+`128 MiB * (1 + 24 / L)` on the measured 64-bit region layout.
+
+| Mean bytes per attribute L | Nominal text + region metadata |
+| --- | --- |
+| 48 | 192 MiB |
+| 32 | 224 MiB |
+| 24 | 256 MiB |
+| 20 | 281.6 MiB (about 282) |
+| 16 | 320 MiB |
+| 12 | 384 MiB |
+
+These illustrative charges exclude other open channels, provenance,
+snapshots, inline state, spare capacity and additional retained owners/copies.
+Thus a 256 MiB TMATS default can refuse a legal, core-accepted maximum-size
+setup with attributes averaging under roughly 24 bytes; at 24 bytes the
+nominal model already leaves no headroom. This is an operational resource
+refusal, not a claim that the TMATS or recording is malformed.
+
+A larger finite default sized from H, for example at least `3 * H` (about
+384 MiB), accommodates the nominal 12-byte case for one channel, but needs
+additional headroom for other retained state. It reduces refusals at the
+cost of more permitted memory, and does not guarantee admission for every
+legal maximum-size setup or all concurrent channels. Explicit-only limits
+avoid a surprising built-in refusal threshold but add configuration work for
+callers. The 256 MiB recommendation stays unsigned, with these costs exposed.
 
 ## Boundaries needed to understand the choices
 
@@ -29,6 +62,11 @@ a whole file, the core reader or an external stream. A rejected fragment may
 not silently leave a prefix in a run. Source disposition and ownership must
 be explicit and bounded on failure; keeping rejected input with the caller
 is a recommendation here, not an implemented API promise.
+Prefix acceptance would leave a partial run requiring the existing INT-034/045
+cut/completeness safeguards; it cannot silently become usable or be rejoined
+across a closure boundary. A terminal-run policy would give up assembly
+continuity after a possibly transient budget squeeze, not authorize silent
+byte/provenance loss, eviction or invented EOF/finality.
 
 The proposed 256 MiB is a resource-policy default, not a standard maximum or
 permission to allocate that much metadata before checking. Under any chosen
