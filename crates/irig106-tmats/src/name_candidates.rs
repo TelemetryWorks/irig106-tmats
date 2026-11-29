@@ -122,7 +122,7 @@ pub struct ExactNameCandidates<'d, 'p, 'k> {
     key: &'k NameMatch<'k>,
 }
 impl<'d, 'p> NameCandidates<'d, 'p> {
-    /// Keep complete canonical-key matches, plus every existing scan refusal.
+    /// Filter the remaining scan by complete key, keeping every scan refusal.
     ///
     /// INT-036/038/039; L3-VIEW-001/002 and L3-VIEW-059/060. Before iteration,
     /// require the key's group, occurrence presence, ordered literals and index
@@ -143,7 +143,10 @@ impl<'d, 'p> NameCandidates<'d, 'p> {
         if !self.pattern.accepts_key(key) {
             return Err(KeyPatternMismatch);
         }
-        Ok(ExactNameCandidates { candidates: self, key })
+        Ok(ExactNameCandidates {
+            candidates: self,
+            key,
+        })
     }
 }
 impl<'d> Iterator for ExactNameCandidates<'d, '_, '_> {
@@ -161,6 +164,7 @@ impl<'d> Iterator for ExactNameCandidates<'d, '_, '_> {
 impl FusedIterator for ExactNameCandidates<'_, '_, '_> {}
 impl fmt::Debug for ExactNameCandidates<'_, '_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ExactNameCandidates").finish_non_exhaustive()
+        f.debug_struct("ExactNameCandidates")
+            .finish_non_exhaustive()
     }
 }

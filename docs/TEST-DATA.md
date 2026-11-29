@@ -3590,6 +3590,7 @@ No new L3 acceptance markers or full qualified-query/registry claims are added.
 | exact_identity_never_wraps_above_u64_or_defaults_an_occurrence | 2^64 and 2^64+1 stay distinct from 0/1; zero-prefix identity agrees; missing occurrence never defaults |
 | source_permutations_keep_exact_repeat_multiplicity | Six literal source permutations and independently listed matching physical ordinals keep adjacent/nonadjacent identical copies |
 | marker_gating_cannot_be_bypassed_to_construct_an_exact_scan | Existing INT-037 document gate refuses before an exact filter can be constructed, with raw source unchanged |
+| nested_path_order_and_attached_index_positions_are_preserved | Reviewed D/MNF/N shape retains all three ordered attached indices, rejects wrong index tuples and swapped pattern path order without selecting another candidate |
 
 A separate query document supplies only the complete key, not returned values
 or candidate ownership. Results borrow the scanned document; its physical
