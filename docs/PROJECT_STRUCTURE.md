@@ -317,3 +317,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/setup_stream.rs`: explicit per-channel/candidate state, bounded owned source witnesses and charged atomic text integration; no full core-facts/range-history or completeness engine.
 - `crates/irig106-tmats/tests/setup_stream.rs`: independent interleaving, barrier/unknown, byte/source retention, admission/refusal/retry and embedding-charge oracles.
 - `docs/research/2026-11-29-setup-channel-stream-state.md`: state/ownership boundaries, scalar provenance and remaining recording-assembler acceptance.
+
+- `crates/irig106-tmats/src/setup_provenance.rs`: charged flat owned source history and half-open range mapping; no continuity/recovery or record qualification decisions.
+- `crates/irig106-tmats/tests/setup_provenance.rs`: independent packet-byte/range oracles, boundary/error/history ownership and metadata admission tests.
+- `docs/research/2026-11-29-owned-setup-provenance-map.md`: source geometry/admission contract, pending stream-recovery hold and remaining integration.

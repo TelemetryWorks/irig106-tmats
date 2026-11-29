@@ -151,3 +151,66 @@ fn admission_refuses_atomically_then_explicit_retry_and_release_work() {
     budget.try_release(planned).unwrap();
     assert_eq!(budget.charged(), 7);
 }
+
+#[test]
+fn owned_history_keeps_middle_and_duplicate_metadata_and_never_fills_unknowns() {
+    let mut budget = ManagedBudget::new(16384);
+    let map;
+    let mut middle = observation(2, 28, 2);
+    middle.fields.channel = None;
+    middle.origin.recording = None;
+    middle.origin.input = Some(0);
+    middle.origin.packet_offset = None;
+    middle.raw_csdw = None;
+    let original_middle = middle;
+    {
+        let mut pieces = [piece(40, 2, 1), piece(28, 2, 2)];
+        let mut input = [
+            SetupProvenanceInput { observation: observation(1, 40, 2), text_len: 2, pieces: &pieces[..1] },
+            SetupProvenanceInput { observation: middle, text_len: 2, pieces: &pieces[1..] },
+            SetupProvenanceInput { observation: observation(1, 40, 2), text_len: 2, pieces: &pieces[..1] },
+        ];
+        map = SetupProvenance::admit(&input, &mut budget).unwrap();
+        input[1].observation.origin.input = Some(999);
+        pieces[1].block = Some(999);
+    }
+    middle.origin.input = Some(999);
+    assert_eq!(map.fragments().len(), 3);
+    assert_eq!(map.fragments()[1].observation(), original_middle);
+    assert_eq!(map.fragments()[0].observation(), map.fragments()[2].observation());
+    let ranges = map.map_range(Span::new(0, 6, 6).unwrap()).unwrap().collect::<Vec<_>>();
+    assert_eq!(ranges.iter().map(|r| r.fragment_ordinal).collect::<Vec<_>>(), [0, 1, 2]);
+    assert_eq!(*ranges[1].observation, original_middle);
+    assert_eq!(ranges[1].block, Some(2));
+    assert_eq!(map.fragment_pieces(1).unwrap()[0].source(), piece(28, 2, 2));
+    assert!(map.fragment_pieces(3).is_none());
+    assert_eq!(middle.origin.input, Some(999));
+    fn assert_send_sync<T: Send + Sync>() {}
+    assert_send_sync::<SetupProvenance>();
+}
+
+#[test]
+fn unavailable_or_inconsistent_source_geometry_refuses_without_charging() {
+    let mut budget = ManagedBudget::new(0);
+    let good = [piece(40, 4, 1)];
+    let mut row = SetupProvenanceInput { observation: observation(1, 40, 4), text_len: 4, pieces: &good };
+    row.observation.text_span = None;
+    assert!(matches!(SetupProvenance::admit(&[row], &mut budget), Err(SetupProvenanceAdmissionError::UnavailableTextSpan { fragment: 0 })));
+    row.observation.text_span = Span::new(40, 3, 80);
+    assert!(matches!(SetupProvenance::admit(&[row], &mut budget), Err(SetupProvenanceAdmissionError::TextLengthMismatch { fragment: 0, text_len: 4, span_len: 3 })));
+    let valid = SetupProvenanceInput { observation: observation(1, 40, 4), text_len: 4, pieces: &good };
+    for start in [36, 39, 41, 44] {
+        let incorrect = [piece(start, 4, 1)];
+        let row = SetupProvenanceInput { pieces: &incorrect, ..valid };
+        assert!(matches!(SetupProvenance::admit(&[row], &mut budget), Err(SetupProvenanceAdmissionError::SourceGap { fragment: 0, piece: 0, expected_start: 40, actual_start }) if actual_start == start));
+    }
+    for pieces in [&[piece(40, 3, 1)][..], &[piece(40, 5, 1)][..], &[][..]] {
+        let row = SetupProvenanceInput { pieces, ..valid };
+        assert!(matches!(SetupProvenance::admit(&[row], &mut budget), Err(SetupProvenanceAdmissionError::PieceLengthMismatch { fragment: 0, text_len: 4, .. })));
+    }
+    let gap = [piece(40, 1, 1), piece(42, 3, 2)];
+    let row = SetupProvenanceInput { pieces: &gap, ..valid };
+    assert!(matches!(SetupProvenance::admit(&[row], &mut budget), Err(SetupProvenanceAdmissionError::SourceGap { fragment: 0, piece: 1, expected_start: 41, actual_start: 42 })));
+    assert_eq!(budget.charged(), 0);
+    assert_eq!(good, [piece(40, 4, 1)]);
+}

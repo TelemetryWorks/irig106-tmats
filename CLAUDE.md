@@ -88,6 +88,14 @@ refusal does not terminate/taint a run. Complete per-fragment source history,
 core PacketInfo, range maps, EOF/phase finalization and actual reader proof
 remain separate. Charge inline stream state once, including the embedded
 collection header; external event/history/error retention is also in-domain.
+Coordinator hold after #151 (2026-11-29): unknown-channel continuity/recovery
+is PENDING OWNER. Do not add undecidable-stream handling or recovery until the
+answer is relayed. Independent source-geometry work does not clear this hold.
+`SetupProvenance` separately admits ordered fragment/block source descriptors,
+including middle/empty/duplicate metadata, and maps raw ranges without payload
+copies or stream decisions. Source spans are caller-supplied/validated geometry,
+not authenticated core identity; missing source coordinates remain explicit.
+Payload/history atomic pairing and full PacketInfo integration remain pending.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

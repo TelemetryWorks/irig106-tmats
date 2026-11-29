@@ -29,6 +29,7 @@ mod raw_items;
 mod setup_data;
 mod setup_join;
 mod setup_stream;
+mod setup_provenance;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
@@ -69,6 +70,11 @@ pub use setup_join::{
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
+};
+pub use setup_provenance::{
+    SetupMappedRange, SetupMappedRanges, SetupProvenance, SetupProvenanceAdmissionError,
+    SetupProvenanceFragment, SetupProvenanceInput, SetupProvenancePiece,
+    SetupProvenanceRangeError, SetupSourcePiece,
 };
 pub use span::Span;
 
