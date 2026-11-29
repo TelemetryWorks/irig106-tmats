@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-budgeted-name-capture-admission.md](2026-11-29-budgeted-name-capture-admission.md) | Shared structural probe and standalone capture admission with exact allocation, actual capacity reconciliation, atomic rollback and explicit retry; group/core budgets remain separate |
 | [2026-11-29-name-capture-capacity-inventory.md](2026-11-29-name-capture-capacity-inventory.md) | Checked actual inline/segment/index capacity inventory for NameMatch before retained grouping; no admission, owner-release or whole-parser bound claim |
 | [2026-11-29-raw-index-spelling-relation.md](2026-11-29-raw-index-spelling-relation.md) | Allocation-free original index tuple access/relation gated by complete canonical keys; prerequisite for group-wide INT-038 collision information |
 | [2026-11-29-partial-index-binding-scan.md](2026-11-29-partial-index-binding-scan.md) | Explicit partial index bindings with canonical identity, typed request refusal and ordered raw/error candidates; no registry wildcard or qualified-record claim |
