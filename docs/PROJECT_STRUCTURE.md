@@ -185,6 +185,7 @@ irig106-tmats/
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/document_admission.rs Actual capacity charges, atomic refusal/retry and externally synchronized admissions
 │   ├── tests/budget.rs      Literal and exhaustive ledger refusal/release/limit/retry oracles; no full inventory claim
 │   ├── tests/region_storage.rs Before/after layout measurement and actual retained-capacity inventory fixtures
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
