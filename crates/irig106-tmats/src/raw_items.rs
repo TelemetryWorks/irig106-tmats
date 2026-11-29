@@ -2,7 +2,10 @@
 
 use std::borrow::Cow;
 
-use crate::{ByteProjection, FramedRegion, FramedRegions, NameMatch, NameMatchError, NamePattern, ProjectionError};
+use crate::{
+    ByteProjection, FramedRegion, FramedRegions, NameMatch, NameMatchError, NamePattern,
+    ProjectionError,
+};
 
 /// Baseline group identifiers from 106-24R1 Ch9 Table 9-1, p. 9-5.
 ///
@@ -68,9 +71,16 @@ impl<'a> RawItem<'a> {
     /// supplied pattern arity. No parser-wide resource budget is implied.
     /// A match constructs structural identity only, never field/record validity,
     /// a default occurrence, duplicate winner, counter or extension association.
-    pub fn match_name(&self, pattern: &NamePattern<'_>) -> Result<Option<NameMatch<'a>>, NameMatchError> {
-        let Some(span) = self.region.code_name_span() else { return Ok(None); };
-        if self.group()? != Some(pattern.group()) { return Ok(None); }
+    pub fn match_name(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<NameMatch<'a>>, NameMatchError> {
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(None);
+        };
+        if self.group()? != Some(pattern.group()) {
+            return Ok(None);
+        }
         NameMatch::read(self.source, span, pattern)
     }
 

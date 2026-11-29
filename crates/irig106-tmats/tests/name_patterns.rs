@@ -5,17 +5,34 @@ use std::hash::{Hash, Hasher};
 
 use irig106_tmats::{Group, NameMatch, NamePartPattern, NamePattern, Span, TmatsDocument};
 
-fn matched<'a>(document: &'a TmatsDocument, group: Group, occurrence: bool, parts: &[(&[u8], usize)]) -> Option<NameMatch<'a>> {
-    let parts: Vec<_> = parts.iter().map(|&(literal, count)| NamePartPattern::new(literal, count).unwrap()).collect();
+fn matched<'a>(
+    document: &'a TmatsDocument,
+    group: Group,
+    occurrence: bool,
+    parts: &[(&[u8], usize)],
+) -> Option<NameMatch<'a>> {
+    let parts: Vec<_> = parts
+        .iter()
+        .map(|&(literal, count)| NamePartPattern::new(literal, count).unwrap())
+        .collect();
     let pattern = NamePattern::new(group, occurrence, &parts).unwrap();
-    document.raw_items().next().unwrap().match_name(&pattern).unwrap()
+    document
+        .raw_items()
+        .next()
+        .unwrap()
+        .match_name(&pattern)
+        .unwrap()
 }
 
 #[derive(Default)]
 struct HashInput(Vec<u8>);
 impl Hasher for HashInput {
-    fn write(&mut self, bytes: &[u8]) { self.0.extend_from_slice(bytes); }
-    fn finish(&self) -> u64 { 0 }
+    fn write(&mut self, bytes: &[u8]) {
+        self.0.extend_from_slice(bytes);
+    }
+    fn finish(&self) -> u64 {
+        0
+    }
 }
 
 /// Requirements: L3-READ-021
@@ -29,12 +46,24 @@ fn literal_digits_are_not_indices_and_occurrence_is_not_defaulted() {
     assert!(name.segments()[0].indices().is_empty());
     let document = TmatsDocument::copy_source(b"R-1\\TK1-3:42;").unwrap();
     let name = matched(&document, Group::R, true, &[(b"TK1", 1)]).unwrap();
-    assert_eq!(name.occurrence().unwrap().raw_span(), Span::new(2, 1, 13).unwrap());
+    assert_eq!(
+        name.occurrence().unwrap().raw_span(),
+        Span::new(2, 1, 13).unwrap()
+    );
     assert_eq!(name.segments()[0].literal().raw_bytes(), b"TK1");
-    assert_eq!(name.segments()[0].indices()[0].raw_span(), Span::new(8, 1, 13).unwrap());
+    assert_eq!(
+        name.segments()[0].indices()[0].raw_span(),
+        Span::new(8, 1, 13).unwrap()
+    );
     let layout = TmatsDocument::copy_source(b" \tr-1\\tK1-3 \r\n:v;").unwrap();
     assert!(matched(&layout, Group::R, true, &[(b"TK1", 1)]).is_some());
-    for raw in [&b"R\\TK1-3:42;"[..], b"R-1\\TK1:42;", b"R-1\\TK1-3-4:42;", b"R-1\\TK1-3\\X:42;", b"R-1\\TK-3:42;"] {
+    for raw in [
+        &b"R\\TK1-3:42;"[..],
+        b"R-1\\TK1:42;",
+        b"R-1\\TK1-3-4:42;",
+        b"R-1\\TK1-3\\X:42;",
+        b"R-1\\TK-3:42;",
+    ] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(matched(&document, Group::R, true, &[(b"TK1", 1)]).is_none());
     }
@@ -86,7 +115,11 @@ fn matched_keys_use_canonical_strings_without_losing_originals() {
     a.hash(&mut ah);
     b.hash(&mut bh);
     assert_eq!(ah.0, bh.0);
-    for raw in [&b"D-1\\MN-2-1:a;"[..], b"D-1\\MN-1-23:a;", b"D-1\\MN-12-3:a;"] {
+    for raw in [
+        &b"D-1\\MN-2-1:a;"[..],
+        b"D-1\\MN-1-23:a;",
+        b"D-1\\MN-12-3:a;",
+    ] {
         let other = TmatsDocument::copy_source(raw).unwrap();
         let other = matched(&other, Group::D, true, &[(b"MN", 2)]).unwrap();
         assert_ne!(a, other);
@@ -98,13 +131,29 @@ fn matched_keys_use_canonical_strings_without_losing_originals() {
     let name = matched(&controlled, Group::R, true, &[(b"TK1", 1)]).unwrap();
     let token = name.occurrence().unwrap();
     assert_eq!(token.raw_span(), Span::new(2, 4, 15).unwrap());
-    assert_eq!(token.located_digits().collect::<Vec<_>>(), [(2, b'1'), (5, b'0')]);
-    assert_eq!(controlled.character_findings().next().unwrap().span(), Span::new(3, 2, 15).unwrap());
-    for index in ["1234567890123456789012345678901234567890", "18446744073709551616", "0"] {
+    assert_eq!(
+        token.located_digits().collect::<Vec<_>>(),
+        [(2, b'1'), (5, b'0')]
+    );
+    assert_eq!(
+        controlled.character_findings().next().unwrap().span(),
+        Span::new(3, 2, 15).unwrap()
+    );
+    for index in [
+        "1234567890123456789012345678901234567890",
+        "18446744073709551616",
+        "0",
+    ] {
         let raw = format!("D-{index}\\MN-1-2:a;");
         let doc = TmatsDocument::copy_source(raw.as_bytes()).unwrap();
         let name = matched(&doc, Group::D, true, &[(b"MN", 2)]).unwrap();
-        assert_eq!(name.occurrence().unwrap().canonical_digits().collect::<Vec<_>>(), index.as_bytes());
+        assert_eq!(
+            name.occurrence()
+                .unwrap()
+                .canonical_digits()
+                .collect::<Vec<_>>(),
+            index.as_bytes()
+        );
     }
 }
 
@@ -113,13 +162,22 @@ fn matched_keys_use_canonical_strings_without_losing_originals() {
 #[test]
 fn structural_key_boundaries_and_large_identities_never_flatten() {
     let docs: Vec<_> = [
-        &b"D-1\\MN-1-23:v;"[..], b"D-1\\MN-12-3:v;",
-        b"D-1\\MN-123:v;", b"D-18446744073709551616\\MN-1-23:v;",
+        &b"D-1\\MN-1-23:v;"[..],
+        b"D-1\\MN-12-3:v;",
+        b"D-1\\MN-123:v;",
+        b"D-18446744073709551616\\MN-1-23:v;",
         b"D-1234567890123456789012345678901234567890\\MN-1-23:v;",
-    ].iter().map(|raw| TmatsDocument::copy_source(raw).unwrap()).collect();
-    let keys: Vec<_> = docs.iter().enumerate().map(|(i, doc)|
-        matched(doc, Group::D, true, &[(b"MN", if i == 2 { 1 } else { 2 })]).unwrap()
-    ).collect();
+    ]
+    .iter()
+    .map(|raw| TmatsDocument::copy_source(raw).unwrap())
+    .collect();
+    let keys: Vec<_> = docs
+        .iter()
+        .enumerate()
+        .map(|(i, doc)| {
+            matched(doc, Group::D, true, &[(b"MN", if i == 2 { 1 } else { 2 })]).unwrap()
+        })
+        .collect();
     for (i, left) in keys.iter().enumerate() {
         for (j, right) in keys.iter().enumerate() {
             assert_eq!(left == right, i == j);
@@ -145,7 +203,17 @@ fn structural_key_boundaries_and_large_identities_never_flatten() {
 
 #[test]
 fn malformed_names_never_expose_a_prefix_match_or_repair() {
-    for raw in [&b"R- 1\\TK1-3:v;"[..], b"R-1 \\TK1-3:v;", b"R-+1\\TK1-3:v;", b"R-1.0\\TK1-3:v;", b"R-1\\TK1-:v;", b"R-1\\\\TK1-3:v;", b"R-1\\TK1-3X:v;", b"R-1\\TK1-3", b"COMMENT:v;"] {
+    for raw in [
+        &b"R- 1\\TK1-3:v;"[..],
+        b"R-1 \\TK1-3:v;",
+        b"R-+1\\TK1-3:v;",
+        b"R-1.0\\TK1-3:v;",
+        b"R-1\\TK1-:v;",
+        b"R-1\\\\TK1-3:v;",
+        b"R-1\\TK1-3X:v;",
+        b"R-1\\TK1-3",
+        b"COMMENT:v;",
+    ] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(matched(&document, Group::R, true, &[(b"TK1", 1)]).is_none());
         assert_eq!(document.source_bytes(), raw);
@@ -163,5 +231,13 @@ fn malformed_names_never_expose_a_prefix_match_or_repair() {
     let huge = [NamePartPattern::new(b"TK1", usize::MAX).unwrap()];
     let pattern = NamePattern::new(Group::R, true, &huge).unwrap();
     let document = TmatsDocument::copy_source(b"R-1\\TK1-3:v;").unwrap();
-    assert!(document.raw_items().next().unwrap().match_name(&pattern).unwrap().is_none());
+    assert!(
+        document
+            .raw_items()
+            .next()
+            .unwrap()
+            .match_name(&pattern)
+            .unwrap()
+            .is_none()
+    );
 }
