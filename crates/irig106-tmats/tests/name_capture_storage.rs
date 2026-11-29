@@ -1,11 +1,17 @@
 //! Capture-only managed capacity, not admission, backing ownership or RSS.
 use irig106_tmats::{
-    Group, IndexToken, ManagedBudget, NameMatch, NamePartPattern, NamePattern,
-    NameSegment, TmatsDocument,
+    Group, IndexToken, ManagedBudget, NameMatch, NamePartPattern, NamePattern, NameSegment,
+    TmatsDocument,
 };
 use std::mem::size_of;
 fn name<'d>(document: &'d TmatsDocument, pattern: NamePattern<'_>) -> NameMatch<'d> {
-    document.raw_items().next().unwrap().match_name(&pattern).unwrap().unwrap()
+    document
+        .raw_items()
+        .next()
+        .unwrap()
+        .match_name(&pattern)
+        .unwrap()
+        .unwrap()
 }
 fn verify(name: &NameMatch<'_>) {
     let inventory = name.storage_inventory();
@@ -32,7 +38,10 @@ fn verify(name: &NameMatch<'_>) {
     assert!(rows.next().is_none());
     assert_eq!(inventory.path_index_count(), Some(expected_count));
     assert_eq!(inventory.path_index_capacity(), Some(expected_capacity));
-    assert_eq!(inventory.path_index_capacity_bytes(), Some(expected_index_bytes));
+    assert_eq!(
+        inventory.path_index_capacity_bytes(),
+        Some(expected_index_bytes)
+    );
     assert_eq!(
         inventory.managed_capture_bytes(),
         Some(size_of::<NameMatch<'_>>() + expected_segments + expected_index_bytes)
@@ -44,7 +53,10 @@ fn public_inventory_covers_nested_captures_without_mutating_identity_or_ledger()
     // 106-24R1 Ch9 Table 9-7 D-x\MNF\N-y-n-m, p. 9-117.
     let source = b"D-01\\MNF\\N-002-3-0004:v;";
     let document = TmatsDocument::copy_source(source).unwrap();
-    let parts = [NamePartPattern::new(b"MNF", 0).unwrap(), NamePartPattern::new(b"N", 3).unwrap()];
+    let parts = [
+        NamePartPattern::new(b"MNF", 0).unwrap(),
+        NamePartPattern::new(b"N", 3).unwrap(),
+    ];
     let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
     let matched = name(&document, pattern);
     let mut ledger = ManagedBudget::default();
@@ -79,7 +91,10 @@ fn absent_occurrence_uses_the_same_inline_type_without_extra_heap_charge() {
     assert_eq!(inventory.path_index_capacity_bytes(), Some(0));
     assert_eq!(
         inventory.managed_capture_bytes(),
-        Some(size_of::<NameMatch<'_>>() + inventory.segment_capacity() * size_of::<NameSegment<'_>>())
+        Some(
+            size_of::<NameMatch<'_>>()
+                + inventory.segment_capacity() * size_of::<NameSegment<'_>>()
+        )
     );
 }
 
@@ -95,6 +110,9 @@ fn long_token_storage_remains_borrowed_not_a_digit_sized_allocation() {
     assert_eq!(matched.storage_inventory().path_index_count(), Some(1));
     let token = &matched.segments()[0].indices()[0];
     assert_eq!(token.raw_bytes().len(), 40);
-    assert_eq!(token.raw_bytes().as_ptr(), document.source_bytes()[8..].as_ptr());
+    assert_eq!(
+        token.raw_bytes().as_ptr(),
+        document.source_bytes()[8..].as_ptr()
+    );
     assert_eq!(document.source_bytes(), source);
 }

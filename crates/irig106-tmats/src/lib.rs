@@ -43,7 +43,8 @@ pub use name_candidates::{
     NameCandidates,
 };
 pub use name_pattern::{
-    IndexSpellingRelation, NameCaptureStorage, NameIndexStorage, NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment,
+    IndexSpellingRelation, NameCaptureStorage, NameIndexStorage, NameMatch, NameMatchError,
+    NamePartPattern, NamePattern, NameSegment,
 };
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
