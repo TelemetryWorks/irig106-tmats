@@ -56,8 +56,9 @@ selects managed-capacity accounting, with allocator overhead outside the budget
 and reported as uncertainty, no RSS claim. Owner budget decisions (2026-11-28) select a configurable aggregate 512 MiB
 default, all-or-nothing add refusal with prior state unchanged, and explicit
 caller retry after relief, without buffering/automatic retry/run termination.
-The first checked ledger slice does not yet budget document construction or
-assembler retention; Q22 integration and actual charge evidence remain required.
+`ManagedBudget` supplies the first checked aggregate ledger/default with
+atomic typed refusal and explicit release/retry. It does not yet budget
+document construction or assembler retention; Q22 integration and actual charge evidence remain required.
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with

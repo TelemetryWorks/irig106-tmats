@@ -35,6 +35,10 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: owner-selected 512 MiB configurable aggregate ledger with checked
+  all-or-nothing charge refusal and explicit release/retry; actual document
+  and assembler charging integration remains separate.
+
 - Library: checked document source/metadata capacity inventory for budget-model
   review; aggregate charging and enforcement remain separate work.
 

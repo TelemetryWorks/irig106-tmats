@@ -3639,7 +3639,9 @@ A budget for open-run state is not a bound on the caller's entire heap/RSS.
 
 Selected policies must cover their claimed domain, including metadata-only
 streams, backing retention and failure/snapshot state. This does not decide
-allocator overhead or shared/caller charging. An unavailable required quantity
+shared/caller charging by itself. Owner memory A separately places allocator
+private overhead outside the budget, reported as uncertainty, with no RSS
+claim. An unavailable required quantity
 is a readiness limitation, not zero charge or a fabricated successful proof.
 Owner Q9 selects the zero-allocation steady-state non-setup host rule;
 L1-PERF-002/L2-PERF-003 carry its separate measured acceptance.
@@ -3658,8 +3660,9 @@ numeric default is invented; actual core APIs/accounting require evidence.
 
 Tests may provide a small independent integer domain and charges. Equality
 with the byte limit does not exceed that limit, though another declared
-constraint may still reject. This fixes no default, fragment-size cap or
-atomicity: a future selected policy must still define actual acceptance.
+constraint may still reject. Apply the signed 512 MiB configurable default
+and all-or-nothing operation policy under L3-ROB-004; no fragment-size cap is
+invented here. Production source acceptance still needs concrete evidence.
 No integer-sized source allocation is needed to test arithmetic boundaries.
 
 **L3-ROB-018** · Parent: L2-ROB-007 · Verification: T
@@ -3667,7 +3670,8 @@ No integer-sized source allocation is needed to test arithmetic boundaries.
 
 Source disposition must be truthful under whichever reviewed failure contract
 is eventually selected. Do not infer all-or-nothing rollback, partial-prefix
-support or safe retry/resume from this ledger; those remain review items.
+support or proven source-retry safety from this ledger. The signed explicit
+retry policy still needs concrete source/ownership/API evidence.
 Failure reporting itself is retained state if the assembler owns it, not an
 escape from the existing budget. No spill I/O, forced eviction or renderer
 format is authorized. Missing input cannot be repaired with an empty record.

@@ -1564,8 +1564,10 @@ keeps the full 0.1 library obligation distinct from the later CLI clean-up.
 
 ## Open-run retention and limit evidence (family 2, batch 42)
 
-These refine L2-ROB-003's finite aggregate budget under ADR-0036 without
-choosing numeric defaults, a charging formula or failure atomicity/resume.
+These refine L2-ROB-003's finite aggregate budget under ADR-0036. Owner
+memory A and the signed budget note above now select the accounting basis,
+512 MiB configurable default, atomic refusal and explicit retry; concrete
+production charging/ownership and progress evidence remain required.
 The [contract/gate note](research/2026-11-27-retention-limit-evidence.md)
 separates an observable retained-resource inventory from a policy that turns
 that inventory into charges. Production accounting and API evidence remain
@@ -1577,7 +1579,7 @@ required; synthetic policy inputs do not certify a hard memory bound.
 
 **Statement**: The assembler SHALL retain a testable inventory of its in-scope retained text/owners, span/fragment/run metadata, provenance, retained snapshots and error-path state across all open channels, identifying shared ownership and known size/capacity or unavailable quantity, with core BlockPool credits held by retained DATA spans inside the budget domain; it SHALL bind accounting claims to the declared budget domain and selected reviewed model rather than infer memory use from logical text length or zero payload copies.
 
-**Rationale**: ADR-0036 requires borrowed blocks to stay alive and accounts for retained block owners/span metadata; L3-ROB-004 already covers aggregate text/metadata/snapshots with no hard-bound claim from an incomplete model. Owner identity/reference facts are distinct from the still-open charging/overhead and caller-owned accounting choices. This adds no packet metadata field, numeric limit or allocation threshold. Retained pool credits are not excluded as caller-owned storage. Owner Q22 (ADR-0038, 2026-11-28) requires a retained-credit cap that leaves the reader able to progress; an over-cap run fails/reports a typed assembly budget exhausted error and the reader continues. Verified reserve/accounting/API evidence is still required, not a guessed cap or early-copy policy.
+**Rationale**: ADR-0036 requires borrowed blocks to stay alive and accounts for retained block owners/span metadata; L3-ROB-004 already covers aggregate text/metadata/snapshots with no hard-bound claim from an incomplete model. Owner identity/reference facts still need concrete charging and caller-ownership evidence. Owner memory A places allocator-private overhead outside the budget and requires reporting it as uncertainty, with no RSS claim. This adds no packet metadata field, numeric limit or allocation threshold. Retained pool credits are not excluded as caller-owned storage. Owner Q22 (ADR-0038, 2026-11-28) requires a retained-credit cap that leaves the reader able to progress; an over-cap run fails/reports a typed assembly budget exhausted error and the reader continues. Verified reserve/accounting/API evidence is still required, not a guessed cap or early-copy policy.
 
 **Verification Method**: Test (T)
 

@@ -59,3 +59,10 @@ Semantic parsing, normalization, registry, time-view and checksum APIs are not i
 The `std` feature is default-on and required; disabling it is unsupported,
 not a no_std promise. The library and CLI retain version 0.1.0 in lockstep.
 See the [release contract](https://github.com/TelemetryWorks/irig106-tmats/blob/main/docs/RELEASE-0.1.md).
+
+`ManagedBudget` provides the owner-selected configurable 512 MiB default and
+checked aggregate charge/release/limit operations. A refused add leaves every
+ledger field unchanged; capacity relief never automatically retries it.
+It owns no input/run state and is not yet connected to document construction
+or the assembler. Actual capacity/owner charging and Q22 progress evidence
+remain required; neither this ledger nor inventory alone is an RSS bound.

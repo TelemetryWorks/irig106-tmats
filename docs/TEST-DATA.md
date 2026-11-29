@@ -471,6 +471,21 @@ No annotated Appendix 9-E text is a conforming-file fixture here.
 Keep the future line-break hint on original bytes: losing CR/LF from an
 interpreted value must not lose its raw location or implement that hint now.
 
+## Managed-budget mechanism: owner decisions, 2026-11-28
+
+`tests/budget.rs` exercises the actual `ManagedBudget` ledger against literal
+small-number oracles: default 536,870,912 bytes (512 MiB), custom/zero finite
+limits, exact fit, repeated refusal with both fields unchanged, invalid release
+and limit-lowering refusal, explicit retry after relief, no replay merely on
+release/limit change, and usize overflow without allocation proportional to
+limit. An exhaustive 0..8 limit/initial-charge and 0..10 request matrix checks
+all-or-nothing arithmetic independently. The ledger holds no bytes or run
+state and never buffers/retries/terminates. These tests are prerequisites,
+**not full L3-ROB-004/005/006 coverage**: actual component capacities, aggregate
+owner identity/control state, run/source atomicity and Q22 core-credit progress
+are not proven by supplied numerical charges. `copy_source()` remains unbudgeted
+until a reviewed document-admission slice connects its actual capacity inventory.
+
 ## Family 2 batch 4: code-name acceptance specifications
 
 Family 4's `tests/comment.rs` implements L3-READ-019 via
