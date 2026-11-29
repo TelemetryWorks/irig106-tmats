@@ -126,6 +126,10 @@ slice uses owner-approved PDF A (2026-11-29): CI-only pinned Poppler pdftotext,
 no project dependency. The registry plan records the verbatim direction and
 conditions; actual extraction/hashes, version refusal and human rendered-cell
 comparison remain implementation/readiness evidence, not waived by approval.
+Registry source slice 1 adds a CI-only pinned extractor and source-only G/P D/F
+artifacts under `registry/source/`; it is not runtime registry activation.
+Never hand-patch generated rows. Human rendered-cell comparison remains pending;
+source-to-Rust generation and name-readiness gates follow separately.
 
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping

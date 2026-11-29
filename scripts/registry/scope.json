@@ -1,0 +1,245 @@
+{
+  "edition": "106-24R1",
+  "pdf_sha256": "dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb",
+  "container_base": "debian:bookworm-slim@sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f",
+  "package": "22.12.0-2+deb12u3",
+  "version": "pdftotext version 22.12.0",
+  "snapshot": "20261101T000000Z",
+  "pages": [
+    {
+      "pdf_page": 16,
+      "printed_page": "9-10",
+      "table": "9-2",
+      "columns": [
+        40,
+        150,
+        225,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "174.584000",
+          "Information"
+        ],
+        [
+          "492.184000",
+          "Point of Contact"
+        ]
+      ],
+      "expected_codes": [
+        "G\\PN",
+        "G\\TA",
+        "G\\FN",
+        "G\\OD",
+        "G\\UN",
+        "G\\TN",
+        "G\\POC\\N",
+        "G\\POC1-n",
+        "G\\106",
+        "G\\RN",
+        "G\\RD",
+        "G\\UD"
+      ]
+    },
+    {
+      "pdf_page": 17,
+      "printed_page": "9-11",
+      "table": "9-2",
+      "columns": [
+        40,
+        150,
+        225,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "202.214000",
+          "Data Source Identification"
+        ]
+      ],
+      "expected_codes": [
+        "G\\POC2-n",
+        "G\\POC3-n",
+        "G\\POC4-n",
+        "G\\DSI\\N",
+        "G\\DSI-n",
+        "G\\DST-n"
+      ]
+    },
+    {
+      "pdf_page": 18,
+      "printed_page": "9-12",
+      "table": "9-2",
+      "columns": [
+        40,
+        150,
+        225,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "227.774000",
+          "Test Information"
+        ],
+        [
+          "212.534000",
+          "NOTE: Provide the above three items for each data source."
+        ]
+      ],
+      "expected_codes": [
+        "G\\DSC-n",
+        "G\\TI1",
+        "G\\TI2",
+        "G\\TI3",
+        "G\\SC"
+      ]
+    },
+    {
+      "pdf_page": 19,
+      "printed_page": "9-13",
+      "table": "9-2",
+      "columns": [
+        40,
+        150,
+        225,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "115.424000",
+          "TMATS Checksum"
+        ],
+        [
+          "241.574000",
+          "Comments"
+        ]
+      ],
+      "expected_codes": [
+        "G\\SHA",
+        "G\\COM"
+      ]
+    },
+    {
+      "pdf_page": 101,
+      "printed_page": "9-95",
+      "table": "9-6",
+      "columns": [
+        40,
+        150,
+        250,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "229.814000",
+          "Input Data"
+        ]
+      ],
+      "expected_codes": [
+        "P-d\\DLN",
+        "P-d\\D1",
+        "P-d\\D2",
+        "P-d\\D3"
+      ]
+    },
+    {
+      "pdf_page": 102,
+      "printed_page": "9-96",
+      "table": "9-6",
+      "columns": [
+        40,
+        150,
+        250,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [],
+      "expected_codes": [
+        "P-d\\D4",
+        "P-d\\D5",
+        "P-d\\D6",
+        "P-d\\D7"
+      ]
+    },
+    {
+      "pdf_page": 103,
+      "printed_page": "9-97",
+      "table": "9-6",
+      "columns": [
+        40,
+        150,
+        250,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [
+        [
+          "274.694000",
+          "Format"
+        ]
+      ],
+      "expected_codes": [
+        "P-d\\D8",
+        "P-d\\TF",
+        "P-d\\F1"
+      ]
+    },
+    {
+      "pdf_page": 104,
+      "printed_page": "9-98",
+      "table": "9-6",
+      "columns": [
+        40,
+        150,
+        250,
+        480,
+        752
+      ],
+      "body_y": [
+        112,
+        550
+      ],
+      "headings": [],
+      "expected_codes": [
+        "P-d\\F2",
+        "P-d\\F3",
+        "P-d\\F4",
+        "P-d\\CRC"
+      ]
+    }
+  ],
+  "row_top_padding_points": 3
+}

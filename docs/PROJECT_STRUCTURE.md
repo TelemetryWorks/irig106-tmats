@@ -288,3 +288,11 @@ the borrowed document-local INT-038 collision notices and comparison costs.
 
 Research: `research/2026-11-29-reviewed-name-registry-plan.md` plans the
 reviewed baseline name catalogue and staged registry discovery/selection gates.
+
+Registry source slice 1 (PDF A, CI only):
+
+- `scripts/registry/Dockerfile`, `tool.sh`: digest/snapshot/package-pinned PDF extraction and rendering, with version refusal.
+- `scripts/registry/extract-source.py`: independent PDF re-extraction, cell provenance, hashes and source drift check; never a runtime registry.
+- `scripts/registry/scope.json`: explicit G/P D/F source scope, printed pages, column/heading geometry and independent code-cell inventory.
+- `scripts/registry/test_extractor.py`: synthetic cell/continuation/version/drift oracles and source-fixed baseline checks.
+- `registry/source/`: CI-produced row/provenance artifacts and reproduction/review instructions; human comparison pending.

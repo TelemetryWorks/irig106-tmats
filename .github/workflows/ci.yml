@@ -150,3 +150,35 @@ jobs:
       # deny.toml: known vulnerabilities, unmaintained or yanked crates,
       # licences, duplicate versions, and sources.
       - uses: EmbarkStudios/cargo-deny-action@70f81531115945ba6eb6b941ec9d39d063438eb9 # v2.1.2
+
+  registry-source:
+    name: Registry source extraction
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build pinned PDF A maintenance environment
+        run: docker build --platform linux/amd64 -t tmats-pdf-source scripts/registry
+      - name: Fetch and verify archived Chapter 9
+        run: |
+          mkdir -p "$RUNNER_TEMP/registry-pdf"
+          curl --fail --location --retry 3 'https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf' -o "$RUNNER_TEMP/registry-pdf/Chapter9.pdf"
+          printf '%s  %s\n' 'dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb' "$RUNNER_TEMP/registry-pdf/Chapter9.pdf" | sha256sum --check
+      - name: Extract source text with version refusal
+        run: |
+          docker run --rm --platform linux/amd64 --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/input,readonly" --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/output" tmats-pdf-source extract
+          docker run --rm --platform linux/amd64 --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/input,readonly" --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/output" tmats-pdf-source render
+      - name: Test source-cell and driver refusal oracles
+        run: python3 -m unittest discover -s scripts/registry -p 'test_*.py' -v
+      - name: Produce source rows and provenance
+        run: python3 scripts/registry/extract-source.py --output "$RUNNER_TEMP/registry-pdf/generated"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: registry-source-evidence
+          path: ${{ runner.temp }}/registry-pdf
+          if-no-files-found: error
+      - name: Re-extract and compare checked-in source rows
+        run: python3 scripts/registry/extract-source.py --check --output registry/source
