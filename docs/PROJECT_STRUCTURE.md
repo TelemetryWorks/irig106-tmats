@@ -181,6 +181,7 @@ irig106-tmats/
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
 │   ├── tests/name_patterns.rs Cited literal/occurrence/nested-index patterns, canonical keys and refusal oracles
 │   ├── tests/index_tokens.rs Canonical index-token identity/hash, source correspondence and refusal oracles
 │   ├── tests/groups.rs    Literal group vocabulary, unknown retention and encoding-guard oracles
