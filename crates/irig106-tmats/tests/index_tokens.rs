@@ -36,6 +36,9 @@ fn canonical_string_equality_and_hashing() {
         (b"10", b"10"),
         (b"010", b"10"),
         (b"100", b"100"),
+        // Distinct from 0/1 despite colliding under a wrapping u64 conversion.
+        (b"18446744073709551616", b"18446744073709551616"),
+        (b"18446744073709551617", b"18446744073709551617"),
         (
             b"1234567890123456789012345678901234567890",
             b"1234567890123456789012345678901234567890",
@@ -65,6 +68,9 @@ fn canonical_string_equality_and_hashing() {
             right.hash(&mut right_hash);
             if left_identity == right_identity {
                 assert_eq!(hash.0, right_hash.0);
+            } else {
+                // Compare recorded Hash INPUT, not a collision-free digest promise.
+                assert_ne!(hash.0, right_hash.0);
             }
         }
     }
