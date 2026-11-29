@@ -83,7 +83,55 @@ pub enum DecimalRangeVerdict {
     Within,
     Above,
 }
+/// Relation to an explicit caller-supplied numeric code set only. Member does
+/// not prove definition/basis, code meaning, applicability or an Explicit field.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DecimalMembershipVerdict {
+    Member,
+    NotMember,
+}
+/// Invalid membership request/checked conversion, never a data finding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DecimalMembershipError {
+    RepresentationMismatch {
+        actual: DecimalRepresentation,
+    },
+    /// An explicit nonempty code set is required; absent metadata is not a
+    /// universal nonmembership verdict. This does not validate table provenance.
+    EmptyCodeSet,
+    /// Defensive: privately constructed 1–10 raw ASCII digits always fit u64.
+    UnrepresentableToken,
+}
 impl RawDecimalToken<'_> {
+    /// Compare an accepted numeric-enumeration token with explicit numeric codes.
+    /// The caller must supply the correct reviewed member set and basis; the tag
+    /// and nonempty set are not evidence of that review. DecimalInteger refuses.
+    /// Code order/repetition do not affect set membership; no meaning or winner
+    /// is selected. Sparse holes remain nonmembers, never an enclosing range.
+    /// Borrows token/set without allocation or retention. Raw bytes and warnings
+    /// remain available on either verdict; no field/record authorization follows.
+    /// Work is linear in code count; no throughput/resource-limit claim is made.
+    pub fn check_membership(
+        &self,
+        codes: &[u64],
+    ) -> Result<DecimalMembershipVerdict, DecimalMembershipError> {
+        if self.representation != DecimalRepresentation::NumericEnumerationCode {
+            return Err(DecimalMembershipError::RepresentationMismatch {
+                actual: self.representation,
+            });
+        }
+        if codes.is_empty() {
+            return Err(DecimalMembershipError::EmptyCodeSet);
+        }
+        let value = self
+            .checked_u64()
+            .ok_or(DecimalMembershipError::UnrepresentableToken)?;
+        Ok(if codes.contains(&value) {
+            DecimalMembershipVerdict::Member
+        } else {
+            DecimalMembershipVerdict::NotMember
+        })
+    }
     /// INT-055: compare canonical digits against caller-supplied inclusive bounds.
     /// Only a syntactically accepted token can enter this method. It borrows the
     /// token unchanged, retaining its raw bytes and any noncanonical warning even

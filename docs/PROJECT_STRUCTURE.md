@@ -357,3 +357,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/decimal_ranges.rs`: cited NSB/TK1/R\N bounds, raw/warning retention, full-width integer and invalid-request oracles.
 - `docs/research/2026-11-29-decimal-range-checks.md`: inclusive caller-bounds mechanism and the remaining effective-field/registry gates.
+
+- `crates/irig106-tmats/tests/decimal_membership.rs`: cited SHTF numeric code-set fixtures, sparse/full-width sets, request refusals and raw/warning retention.
+- `docs/research/2026-11-29-decimal-membership.md`: caller-supplied numeric membership mechanism and field/registry boundaries.

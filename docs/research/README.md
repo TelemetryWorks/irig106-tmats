@@ -161,3 +161,5 @@ dated record.
 - [Decimal local syntax composition](2026-11-29-decimal-syntax-composition.md): existing raw evidence to leading-blank unavailable versus proved Invalid, without field-state/default/record claims.
 
 - [Decimal range checks](2026-11-29-decimal-range-checks.md): inclusive caller bounds on accepted tokens with raw/warnings retained; no field definition activation.
+
+- [Decimal numeric membership](2026-11-29-decimal-membership.md): explicit numeric code sets on accepted enum tokens, preserving warnings without field-definition activation.
