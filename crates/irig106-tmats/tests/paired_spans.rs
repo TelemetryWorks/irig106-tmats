@@ -125,11 +125,12 @@ fn first_excess_span_refuses_before_pulling_any_further_item() {
         let factory = || {
             let second_pass = calls.get() != 0;
             calls.set(calls.get() + 1);
-            std::iter::repeat_n(&b"x"[..], count + usize::from(second_pass))
-                .chain(std::iter::from_fn(move || {
+            std::iter::repeat_n(&b"x"[..], count + usize::from(second_pass)).chain(
+                std::iter::from_fn(move || {
                     assert!(!second_pass, "pulled past first excess span");
                     None
-                }))
+                }),
+            )
         };
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
