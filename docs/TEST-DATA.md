@@ -4230,3 +4230,9 @@ for every scope; later proved readable-prefix contradictions must still exclude
 their scope. No parent, member, presence, usable key or record state is returned.
 EOF suffixes stay raw-only with their separate evidence path. No L3 marker or
 registry activation; source alignment and intensive completion remain pending.
+
+Slice-1 review correction: `ascii_name_shape.rs` now treats a different complete
+ASCII literal-path length as LiteralMismatch, including D/ID and D/WP versus
+MNF/N and R/EV/E versus TK1. The partition oracle uses the same family definition
+independently. WrongShape remains exact literal group/path with bad occurrence
+or index-slot arity; unrelated paths never become unassigned counter evidence.

@@ -1611,6 +1611,8 @@ counters or missing entries are repaired.
 `tests/ascii_name_shape.rs` now pins an allocation-free complete-ASCII shape
 probe over actual framed names, explicit literal/arity metadata and raw spans.
 Bad/empty index slots are not removed, but no index/parent/key is constructed.
+Different complete ASCII path lengths are literal-family mismatches, not
+unassigned wrong-arity evidence. WrongShape requires the exact literal group/path.
 High bytes produce interim needs-analysis metadata, never scoped absence or a
 final cannot-evaluate decision for provably excluded scopes. See the
 [shape probe record](research/2026-11-29-ascii-name-shape-probe.md).

@@ -70,9 +70,11 @@ fn readable_literals_and_declared_delimiter_counts_are_whole_and_positioned() {
         (b"R--1\\TK1-3:v;", S::WrongShape),
         (b"R-1\\TK1:v;", S::WrongShape),
         (b"R-1\\TK1-3-4:v;", S::WrongShape),
-        (b"R-1/TK1-3:v;", S::WrongShape),
-        (b"R-1XTK1-3:v;", S::WrongShape),
-        (b"R-1\\TK1-3\\X:v;", S::WrongShape),
+        (b"R-1/TK1-3:v;", S::LiteralMismatch),
+        (b"R-1XTK1-3:v;", S::LiteralMismatch),
+        (b"R-1\\TK1-3\\X:v;", S::LiteralMismatch),
+        (b"R-1\\EV\\E:v;", S::LiteralMismatch),
+        (b"R-1\\ID:v;", S::LiteralMismatch),
         (b"COMMENT:R-1\\TK1-3;", S::LiteralMismatch),
     ];
     for &(source, expected) in cases {
@@ -109,7 +111,11 @@ fn signed_and_nested_families_keep_literal_digits_and_raw_spans() {
         (b"D-01\\MNF\\N-002-3-0004:v;", nested, S::ExactShape),
         (b"D-1\\MNF\\N--3-4:v;", nested, S::ExactShape),
         (b"D-1\\MNF-1\\N-2-3-4:v;", nested, S::WrongShape),
-        (b"D-1\\MNF-2-3-4:v;", nested, S::WrongShape),
+        (b"D-1\\MNF-2-3-4:v;", nested, S::LiteralMismatch),
+        // Different ASCII paths are unrelated to this exact MNF/N family.
+        (b"D-1\\ID:v;", nested, S::LiteralMismatch),
+        (b"D-1\\WP-1-1-1-1:v;", nested, S::LiteralMismatch),
+        (b"D-1\\MML\\N-1-1:v;", nested, S::LiteralMismatch),
         (b"G\\106:24;", g, S::ExactShape),
         (b"G\\00106:24;", g, S::LiteralMismatch),
         (b"G-1\\106:24;", g, S::WrongShape),
@@ -310,10 +316,10 @@ fn generated_ascii_shapes_match_independent_projection_and_partition_oracle() {
                     let components = projected.split(|&byte| byte == b'\\').collect::<Vec<_>>();
                     let mut group = components[0].split(|&byte| byte == b'-');
                     let group_literal = group.next().unwrap();
-                    let expected = if group_literal != b"R" && group_literal != b"r" {
+                    let expected = if (group_literal != b"R" && group_literal != b"r")
+                        || components.len() != 2
+                    {
                         S::LiteralMismatch
-                    } else if components.len() != 2 {
-                        S::WrongShape
                     } else {
                         let mut path = components[1].split(|&byte| byte == b'-');
                         let literal = path.next().unwrap();

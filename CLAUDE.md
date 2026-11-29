@@ -294,7 +294,9 @@ into its slot. The plan adds no owner choice or activation gate.
 Source-alignment slice 1 now supplies `RawItem::probe_ascii_name_shape` over
 actual framed names and explicit reviewed NamePattern metadata. It reports
 raw/name spans plus NoFramedName, interim NeedsDamageAnalysis, LiteralMismatch,
-WrongShape or ExactShape. ASCII slot content is not validated: bad/empty slots
+WrongShape or ExactShape. LiteralMismatch includes unequal complete ASCII path
+lengths; WrongShape is only bad occurrence/index-slot arity in the exact literal
+family. ASCII slot content is not validated: bad/empty slots
 can have exact delimiter arity without a key. High-byte analysis precedes any
 literal/group exclusion, with no scoped verdict; later proved prefix exclusions
 must still apply. EOF evidence stays separate. Source slots, parents, membership

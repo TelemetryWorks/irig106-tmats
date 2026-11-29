@@ -9,10 +9,10 @@ pub enum AsciiNameShape {
     NoFramedName,
     /// INTERIM whole-name damage result. This does not assert cannot-evaluate for
     /// every scope: later proved readable-prefix exclusions must still apply.
-    NeedsDamageAnalysis {
-        first_high_byte: Span,
-    },
+    NeedsDamageAnalysis { first_high_byte: Span },
+    /// Different complete ASCII literal group/path, including path length.
     LiteralMismatch,
+    /// Exact literal group/path with wrong occurrence/index-slot delimiter arity.
     WrongShape,
     /// Literal/delimiter arity only; slots may be empty or unusable/non-numeric.
     ExactShape,
@@ -78,7 +78,8 @@ pub(crate) fn probe(
         .count();
     let parts = pattern.diagnostic_parts();
     if paths != parts.len() {
-        return result(AsciiNameShape::WrongShape);
+        // Unequal complete ASCII path lengths cannot be the exact literal family.
+        return result(AsciiNameShape::LiteralMismatch);
     }
     let mut bytes = name.located_bytes().map(|(_, byte)| byte).peekable();
     let _ = bytes.next(); // Existing group recognition proved its single-byte head.
@@ -92,7 +93,9 @@ pub(crate) fn probe(
         }
         wrong_arity |= count_slots(&mut bytes)? != part.diagnostic_arity();
     }
-    result(if wrong_arity || bytes.peek().is_some() {
+    // Equal path counts and the component scanners consume the entire name.
+    debug_assert!(bytes.peek().is_none());
+    result(if wrong_arity {
         AsciiNameShape::WrongShape
     } else {
         AsciiNameShape::ExactShape

@@ -25,11 +25,15 @@ scope. This slice never emits scoped presence/absence/counter results.
 For ASCII names use INT-036 projection, retaining internal SP. Reuse the existing
 reviewed group recognition. A readable different/nonmatching whole group gives
 LiteralMismatch. With matching group, count actual path separators before aligning
-path components; wrong component count gives WrongShape, without a guessed zip.
+path components; unequal complete ASCII path lengths give LiteralMismatch.
+They are different literal families, not exact-family wrong-arity evidence;
+this needs no guessed zip or parent alignment.
 With matching path count, compare whole literal portions before their first '-'
 case-insensitively, and count actual '-' slot delimiters per component. Readable
 literal mismatch wins over index-arity mismatch. Otherwise actual occurrence/path
 slot counts must equal the declared metadata or the outcome is WrongShape.
+WrongShape is reserved for occurrence/index delimiter arity within the exact
+literal group/path; unrelated D/ID or D/WP paths must not block an MNF/N counter.
 
 No index value is parsed: x, +1, blanks or empty token content can occupy a
 lexically delimited slot without becoming a valid IndexToken. Literal digits
@@ -68,3 +72,11 @@ extended into value, relative/last damage location and hidden literal mismatch.
 These are maintainer stable-aarch64 probes, not independent review or intensive
 completion. Allocation freedom is established by the borrowed implementation,
 not an allocator-failure experiment. No L3 marker; requirements stay 26/487.
+
+Review correction: literal path-count mismatch previously used WrongShape. The
+updated literal fixtures and independent partition oracle now require LiteralMismatch
+for missing/extra complete ASCII paths, including D/ID and D/WP against MNF/N,
+R/EV/E against TK1, and MNF without the declared N path. Genuine exact-family
+occurrence/index-arity failures remain WrongShape. This follows existing INT-040,
+not a new owner choice. The unreachable final cursor condition is a debug assert
+after the path-count gate and complete component scans.
