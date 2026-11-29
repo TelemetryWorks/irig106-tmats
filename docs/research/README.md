@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-budget-default-atomicity-resume-owner-decision.md](2026-11-29-budget-default-atomicity-resume-owner-decision.md) | Verbatim owner 512 MiB/atomic-refusal/explicit-retry decisions, composed with memory A/Q22; first ledger versus remaining production integration |
 | [2026-11-29-memory-a-owner-decision-and-budget-brief.md](2026-11-29-memory-a-owner-decision-and-budget-brief.md) | Verbatim owner memory A accounting choice and three unsigned numeric-default/atomicity/resume recommendations; enforcement held |
 | [2026-11-29-compact-regions-and-budget-model.md](2026-11-29-compact-regions-and-budget-model.md) | Compact region layout/capacity evidence and historical A/B proposal (basis superseded by memory A); enforcement remains pending |
 | [2026-11-28-printable-space-acceptance.md](2026-11-28-printable-space-acceptance.md) | Verbatim coordinator acceptance (not an owner sign-off) of SP as printable for internal-name omission evidence; existing INT-036/RFC 20 reading unchanged |

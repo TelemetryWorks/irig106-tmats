@@ -1469,19 +1469,34 @@ The model must bound retention, including empty-fragment/empty-text metadata
 and copies, not just concatenate-length totals or one run at a time. Owner
 "memory A" (Joey, 2026-11-28; verbatim L2-ROB-003 note) selects managed-capacity
 accounting: allocator overhead is outside the budget, reported as uncertainty,
-with no RSS claim. Numeric defaults, failure atomicity and resume remain
-owner-pending; caller-held snapshot/ownership and concrete charge evidence
-still need review. Enforcement waits for the three owner answers; no hard
-byte bound may be advertised from an incomplete model. A fixture-provided accounting model tests the contract,
+with no RSS claim. Owner budget decisions (Joey, 2026-11-28, quoted below)
+select the configurable aggregate 512 MiB default, all-or-nothing add refusal
+with unchanged prior state, and explicit retry after relief without buffering,
+automatic retry or run termination. Concrete retained-owner/charge evidence
+and Q22 progress integration still need review; no hard byte bound may be
+advertised from an incomplete model. A fixture-provided accounting model tests the contract,
 not a production model's accuracy. No Chapter 9 maximum is invented.
+
+**Owner budget decisions — Joey, 2026-11-28; verbatim relay:**
+
+> (1) default = 512 MiB aggregate managed-capacity budget, configurable;
+> (2) atomicity = all-or-nothing per operation: a refused add leaves the prior state exactly unchanged, with a typed 'budget exhausted' result;
+> (3) resume = explicit caller retry after capacity relief; no automatic buffering or retry, and the run is not terminated by a refusal.
+
+These apply together with memory A and Q22; a refusal never fabricates a
+joining stop, EOF, finality or run termination. Numeric defaults are resource
+policy, not a TMATS/record-size maximum. Full aggregate production evidence
+remains required beyond arithmetic/ledger tests.
 
 **L3-ROB-005** · Parent: L2-ROB-003 · Verification: T
 *Budget exhaustion SHALL return a typed limit error identifying the configured limit, charged state and rejected operation's channel/run evidence, retaining or returning accepted/rejected bytes and provenance through an explicit failure path rather than silently dropping data; arithmetic overflow SHALL report a typed limit failure rather than wrap or panic.*
 
 The operation may not silently evict another channel, truncate its text,
-reclassify a run as complete or pretend an error was EOF. Detailed failure
-atomicity, resumability and caller ownership need review before code; the
-caller must be able to identify what was accepted versus rejected. This
+reclassify a run as complete or pretend an error was EOF. Owner budget
+policy selects all-or-nothing per operation and explicit retry after capacity
+relief, with prior state exactly unchanged and no automatic buffering/retry
+or run termination. Concrete caller-ownership/API evidence still needs review;
+the caller must identify what was accepted versus rejected. This
 requirement does not permit unlimited error-buffer retention or local spill
 I/O (ADR-0010). It selects no concrete Rust error name or numeric threshold.
 

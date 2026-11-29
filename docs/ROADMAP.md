@@ -166,10 +166,14 @@ acceptance. A compact layout or a per-document capacity inventory alone does
 not implement the aggregate budget. Owner "memory A" (Joey, 2026-11-28;
 verbatim L2-ROB-003 note) selects managed-capacity accounting, with allocator
 overhead outside the budget, reported as uncertainty, and no RSS claim.
-The [three remaining choices](research/2026-11-29-memory-a-owner-decision-and-budget-brief.md)
-(numeric defaults, failure atomicity, resume) stay owner-pending; do not
-implement enforcement until those answers arrive. Concrete ownership,
-charging/reservation and Q22 progress evidence remain review gates.
+Owner [budget decisions](research/2026-11-29-budget-default-atomicity-resume-owner-decision.md)
+(Joey, 2026-11-28) select a configurable 512 MiB aggregate default,
+all-or-nothing refused adds with prior state unchanged, and explicit retry
+after relief, with no buffering/automatic retry/run termination. Continue
+reviewed enforcement slices: document admission with actual capacity charges
+and construction rollback, then aggregate run/provenance/snapshot/error
+ownership and Q22 credit/progress evidence. Arithmetic ledger tests alone
+must not be called full budget enforcement.
 
 **Owner Q22, 2026-11-28 — reader progress:** cap retained core BlockPool
 credits to leave verified progress capacity; an over-cap run fails/reports a

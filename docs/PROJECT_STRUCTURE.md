@@ -50,7 +50,8 @@ irig106-tmats/
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
-│   │                          2026-11-29-memory-a-owner-decision-and-budget-brief.md records signed memory A basis and unsigned remaining choices; enforcement held;
+│   │                          2026-11-29-budget-default-atomicity-resume-owner-decision.md records signed 512 MiB, atomic refusal and explicit retry, with ledger/production scope;
+│   │                          2026-11-29-memory-a-owner-decision-and-budget-brief.md records memory A and the historical unsigned remaining choices, superseded by the budget decision record;
 │   │                          2026-11-29-compact-regions-and-budget-model.md records compact layout/capacity evidence and the historical A/B proposal, superseded on basis by memory A; enforcement pending;
 │   │                          2026-11-28-printable-space-acceptance.md records coordinator acceptance of the RFC 20 neighbour reading (not an owner sign-off);
 │   │                          2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md records both owner confirmations;
