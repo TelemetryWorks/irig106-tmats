@@ -179,3 +179,5 @@ dated record.
 - [Diagnostic source-alignment plan](2026-11-29-diagnostic-source-alignment-plan.md): complete ASCII probe through scoped presence, preserving unassigned evidence and the parent/governed-index boundary.
 
 - [Complete ASCII name shape probe](2026-11-29-ascii-name-shape-probe.md): source-driven literal/delimiter classification independent of index validity or parent assignment.
+
+- [Aligned ASCII index slots](2026-11-29-aligned-ascii-index-slots.md): source-alignment slice 2, raw positioned usable/unusable slots after a fresh exact shape proof; no parent roles or collection.

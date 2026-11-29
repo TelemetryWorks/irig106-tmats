@@ -109,5 +109,11 @@ activation gates remain held; no core/types dependency is added here.
 
 Slice 1's first implementation is recorded separately in
 [the complete-ASCII shape probe note](2026-11-29-ascii-name-shape-probe.md).
-Its results are source observations only; source slots, scoped prefix proofs and
-presence/counter outcomes remain the later slices above.
+Its results are source observations only; slice 2 supplies source slots below,
+while scoped prefix proofs and presence/counter outcomes remain later slices.
+
+Slice 2's implementation is recorded in
+[the aligned ASCII index-slot note](2026-11-29-aligned-ascii-index-slots.md).
+Its borrowed slots preserve unusable positions after fresh exact shape proof.
+Parent roles/managed retention, prefix proofs and scoped outcomes remain later
+slices; wrong-arity/high-byte names expose no aligned source positions here.

@@ -4236,3 +4236,29 @@ ASCII literal-path length as LiteralMismatch, including D/ID and D/WP versus
 MNF/N and R/EV/E versus TK1. The partition oracle uses the same family definition
 independently. WrongShape remains exact literal group/path with bad occurrence
 or index-slot arity; unrelated paths never become unassigned counter evidence.
+
+
+### Aligned ASCII diagnostic index slots (source-alignment slice 2)
+
+`tests/aligned_ascii_indices.rs` uses caller-reviewed R-x\TK1-n (106-24R1
+Table 9-4 p.9-48), D-x\WP-y-n-m-e / D-x\MNF\N-y-n-m (Table 9-7 p.9-117)
+and G\106 (Table 9-2 p.9-10), plus labelled API-only structural metadata.
+A fresh ExactShape proof gates a borrowed iterator; every other probe result is
+explicitly Unaligned. No transferred probe can authorize positions.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `signed_bad_parent_keeps_every_slot_and_never_shifts_the_governed_index` | Literal positions/spans for D-1\WP-1-1-x-2, unknown m kept separate from e=2; caller-selected parent guard stays compatible for both supplied m scopes |
+| `empty_controls_and_name_edge_layout_have_literal_source_spans` | Literal raw spans, empty slots, control-bearing canonical digits and internal SP refusal; whole-name edge layout stays in raw name |
+| `nested_parts_literal_digits_large_values_and_duplicates_are_preserved` | Nested part labels, G\106 digits not indices, >u64 canonical identity and independent duplicate absolute offsets |
+| `only_fresh_exact_shape_exposes_an_iterator` | Wrong arity/family, high-byte damage and EOF remain unaligned; document marker refuses |
+| `independent_raw_slot_and_canonical_oracle_with_edge_layout` | 100 token pairs, independent literal control set and raw boundary/canonical construction; source-pointer identity |
+| `control_only_slots_stay_in_place_and_each_part_restarts_its_index_position` | Literal empty-projection/control-only and sign slots retained, zero readable, each path part's index numbering restarts |
+| `iterator_and_slot_debug_are_metadata_only_and_exhaustion_is_fused` | Exact Debug strings and fused exhaustion; no payload formatting |
+
+No allocation or ledger mutation is introduced. Test Vecs are caller-owned
+collections, not budget-admitted evidence. Readable is syntax only, never a
+legal-domain/parent/field judgment. Unusable means an existing slot, not a missing
+position. Parent-role selection, managed evidence retention, wrong-arity/prefix
+proofs, scoped membership/presence and intensive coverage remain pending. No L3
+acceptance marker or registry row activation; coverage stays 26/487.

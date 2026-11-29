@@ -55,6 +55,23 @@ impl<'a> RawItem<'a> {
         crate::ascii_shape::probe(self, pattern)
     }
 
+    /// INT-040 diagnostic slots after freshly proving exact ASCII literal path
+    /// and slot arity against caller-reviewed metadata. Empty/bad slots stay in
+    /// position; no parent role, key, presence or field state is assigned.
+    /// Wrong shape/damage/raw-only EOF stays explicitly Unaligned. The borrowed
+    /// iterator allocates nothing and does not borrow the pattern or this view.
+    pub fn aligned_ascii_indices(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<crate::AsciiIndexRead<'a>, ProjectionError> {
+        let probe = self.probe_ascii_name_shape(pattern)?;
+        if probe.shape() != crate::AsciiNameShape::ExactShape {
+            return Ok(crate::AsciiIndexRead::Unaligned(probe));
+        }
+        let span = probe.name_span().ok_or(ProjectionError::OutOfBounds)?;
+        crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
+    }
+
     /// INT-042 diagnostic evidence from an actual substantive unterminated EOF
     /// suffix only. This never alters the raw-only region or fabricates fields.
     /// Whole-document marker guard precedes terminated/padding-only None results.

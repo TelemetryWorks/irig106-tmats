@@ -5,7 +5,7 @@ and accepted #84/#86/#90 analyses. Fixtures reuse 106-24R1 Chapter 9 Table 9-4
 R-x\TK1-n p.9-48, Table 9-7 D-x\WP-y-n-m-e / D-x\MNF\N-y-n-m p.9-117,
 and Table 9-2 G\106 p.9-10. No registry rows or new interpretation activate.
 
-Planned interface: RawItem::aligned_ascii_indices re-probes the CURRENT immutable
+Implemented interface: RawItem::aligned_ascii_indices re-probes the CURRENT immutable
 name/pattern. Only ExactShape creates a private borrowed slot iterator. Every
 other shape returns an explicit Unaligned(probe), not an empty successful iterator;
 marker errors still refuse. Public probe metadata cannot authorize construction.
@@ -36,9 +36,17 @@ outputs is caller storage, not automatically admitted; slice 3 adds managed
 retention before production aggregate consumption. No key, field state, member,
 parent assignment, presence or record authority is returned.
 
-Verification plan: signed bad-m example with e preserved, empty/control-only/sign
+Verification: signed bad-m example with e preserved, empty/control-only/sign
 and internal-SP slots, canonical controls/zeros/above-u64 tokens, nested parts and
 literal digits, duplicates/absolute offsets, raw borrowing and source preservation,
-non-exact/marker refusal, fused iteration and exact Debug. Independent generated
-raw-token span/canonical oracles will check edge layout without using production
+non-exact/marker refusal, fused iteration and exact Debug. A 100-case independent generated
+raw-token span/canonical oracle checks edge layout without using production
 projection helpers. No L3 acceptance marker or intensive-completion claim.
+
+Local verification: seven focused tests, including the 100-case independent
+oracle; 339 workspace tests pass, fmt/Clippy with warnings denied, trace check
+and diff check pass. Nine compiled mutants are killed by the focused suite:
+skip unusable, skip empty, wrong part number, no per-part index reset, raw start
++1, untrimmed name window, token crossing a path separator, bypass fresh shape
+gate, and Debug payload instead of metadata. No allocation fault seam is needed
+for this borrowing-only iterator. Cross-width/MSRV checks remain in CI.
