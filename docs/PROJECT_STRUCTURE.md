@@ -379,3 +379,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/located_diagnostic_matching.rs`: checked component ranges, internal-SP handling, actual EOF modes, independent raw projection/DP oracles and request refusals.
 - `docs/research/2026-11-29-located-diagnostic-matching.md`: shared borrowed-cursor matcher, source-range contract and remaining family/parent/presence gates.
+
+- `crates/irig106-tmats/src/diagnostic_parent.rs`: allocation-free canonical parent compatibility over caller-aligned facts, with typed arity refusal.
+- `crates/irig106-tmats/tests/diagnostic_parent_compatibility.rs`: signed supplied-position example, independent known/unknown tuple matrix, canonical/large identities and arity refusal oracles.
+- `docs/research/2026-11-29-diagnostic-parent-compatibility.md`: aligned fact contract, unassigned evidence and remaining scope/counter gates.

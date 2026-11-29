@@ -1607,6 +1607,15 @@ counters or missing entries are repaired.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
+**Implementation scope (aligned parent guard only)**:
+`tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
+positions unconstrained and known contradictions decisive. This helper validates
+array shape, not source-position mapping or membership; malformed/wrong-arity
+source remains unassigned and is not repaired by this helper. Counter family,
+member discovery, distinct counts/domain coverage and counter usability are not
+implemented. No L3 acceptance; intensive tests remain pending. See the
+[parent guard record](research/2026-11-29-diagnostic-parent-compatibility.md).
+
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-22-counter-membership-draft.md)
 
 
@@ -1771,7 +1780,9 @@ Layout-only EOF material stays silent. `tests/located_diagnostic_matching.rs`
 now pins checked raw component ranges matched through a borrowed iterator without
 collecting bytes or re-trimming internal component spaces. Source end mode and
 component selection remain caller-established; family/parent alignment and
-scoped presence remain separate. See the
+scoped presence remain separate. `tests/diagnostic_parent_compatibility.rs`
+separately pins the no-contradictory-readable-parent primitive over caller-aligned
+facts; it does not discover or align those facts from a damaged name. See the
 [located matching record](research/2026-11-29-located-diagnostic-matching.md). See the
 [EOF evidence record](research/2026-11-29-diagnostic-eof-name.md). No L3 acceptance;
 intensive tests remain pending. See the
