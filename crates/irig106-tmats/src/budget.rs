@@ -87,10 +87,17 @@ impl ManagedBudget {
         Ok(())
     }
 
-    pub(crate) fn reserve(&mut self, requested: usize) -> Result<BudgetReservation<'_>, BudgetExhausted> {
+    pub(crate) fn reserve(
+        &mut self,
+        requested: usize,
+    ) -> Result<BudgetReservation<'_>, BudgetExhausted> {
         let before = self.charged;
         self.try_add(requested)?;
-        Ok(BudgetReservation { budget: self, before, committed: false })
+        Ok(BudgetReservation {
+            budget: self,
+            before,
+            committed: false,
+        })
     }
 
     /// Record relief only AFTER the corresponding in-domain retention is released.
@@ -121,13 +128,22 @@ impl ManagedBudget {
     }
 }
 
-
 fn checked_total(limit: usize, charged: usize, requested: usize) -> Result<usize, BudgetExhausted> {
     let Some(next) = charged.checked_add(requested) else {
-        return Err(BudgetExhausted { limit, charged, requested, overflowed: true });
+        return Err(BudgetExhausted {
+            limit,
+            charged,
+            requested,
+            overflowed: true,
+        });
     };
     if next > limit {
-        return Err(BudgetExhausted { limit, charged, requested, overflowed: false });
+        return Err(BudgetExhausted {
+            limit,
+            charged,
+            requested,
+            overflowed: false,
+        });
     }
     Ok(next)
 }
@@ -140,7 +156,9 @@ pub(crate) struct BudgetReservation<'a> {
     committed: bool,
 }
 impl BudgetReservation<'_> {
-    pub(crate) fn before_state(&self) -> (usize, usize) { (self.budget.limit, self.before) }
+    pub(crate) fn before_state(&self) -> (usize, usize) {
+        (self.budget.limit, self.before)
+    }
     pub(crate) fn commit(mut self, actual: usize) -> Result<(), BudgetExhausted> {
         let next = checked_total(self.budget.limit, self.before, actual)?;
         self.budget.charged = next;
@@ -150,6 +168,8 @@ impl BudgetReservation<'_> {
 }
 impl Drop for BudgetReservation<'_> {
     fn drop(&mut self) {
-        if !self.committed { self.budget.charged = self.before; }
+        if !self.committed {
+            self.budget.charged = self.before;
+        }
     }
 }

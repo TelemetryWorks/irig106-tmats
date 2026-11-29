@@ -1,8 +1,10 @@
 //! Owner budget policy: actual document capacity/atomicity, not full assembler proof.
 
+use irig106_tmats::{
+    AdmissionPhase, DocumentAdmissionError, FramedRegion, ManagedBudget, TmatsDocument,
+};
 use std::mem::size_of;
 use std::sync::Mutex;
-use irig106_tmats::{AdmissionPhase, DocumentAdmissionError, FramedRegion, ManagedBudget, TmatsDocument};
 
 fn actual_charge(document: &TmatsDocument) -> usize {
     let inventory = document.storage_inventory();
@@ -22,7 +24,15 @@ fn semicolon_metadata_is_refused_before_admission_without_state_change() {
     let before = (budget.limit(), budget.charged());
     let error = TmatsDocument::admit_source(&source, &mut budget).unwrap_err();
     match error {
-        DocumentAdmissionError::BudgetExhausted { phase, limit, charged, requested, overflowed, source_len, region_count } => {
+        DocumentAdmissionError::BudgetExhausted {
+            phase,
+            limit,
+            charged,
+            requested,
+            overflowed,
+            source_len,
+            region_count,
+        } => {
             assert_eq!(phase, AdmissionPhase::Preflight);
             assert_eq!((limit, charged, requested), (planned - 1, 7, Some(planned)));
             assert_eq!((source_len, region_count, overflowed), (4096, 4096, false));
@@ -42,10 +52,16 @@ fn refused_second_document_preserves_first_and_explicit_retry_after_relief_succe
     let planned = 4 + size_of::<FramedRegion>() + size_of::<TmatsDocument>();
     budget.try_set_limit(charge + planned - 1).unwrap();
     let before = (budget.limit(), budget.charged());
-    assert!(matches!(TmatsDocument::admit_source(source, &mut budget), Err(DocumentAdmissionError::BudgetExhausted { .. })));
+    assert!(matches!(
+        TmatsDocument::admit_source(source, &mut budget),
+        Err(DocumentAdmissionError::BudgetExhausted { .. })
+    ));
     assert_eq!((budget.limit(), budget.charged()), before);
     assert_eq!(first.source_bytes(), source);
-    assert_eq!(first.raw_items().next().unwrap().raw_value(), Some(&b"v"[..]));
+    assert_eq!(
+        first.raw_items().next().unwrap().raw_value(),
+        Some(&b"v"[..])
+    );
     drop(first);
     assert_eq!(budget.charged(), charge); // No hidden ledger refund/retry.
     budget.try_release(charge).unwrap();

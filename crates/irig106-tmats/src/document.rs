@@ -47,7 +47,8 @@ impl DocumentStorage {
     /// Document admission charge: both vector capacities plus inline headers.
     /// Excludes allocator-private overhead and the aggregate owner's other state.
     pub fn managed_document_bytes(self) -> Option<usize> {
-        self.vector_capacity_bytes()?.checked_add(self.inline_document_bytes())
+        self.vector_capacity_bytes()?
+            .checked_add(self.inline_document_bytes())
     }
 }
 
@@ -78,14 +79,20 @@ impl TmatsDocument {
 
     // Both callers count the same immutable input before any allocation. The
     // exact metadata reservation cannot be sized from an untrusted TMATS count.
-    pub(crate) fn copy_source_counted(source: &[u8], count: usize) -> Result<Self, TryReserveError> {
+    pub(crate) fn copy_source_counted(
+        source: &[u8],
+        count: usize,
+    ) -> Result<Self, TryReserveError> {
         let mut owned = Vec::new();
         owned.try_reserve_exact(source.len())?;
         owned.extend_from_slice(source);
         let mut items = Vec::new();
         items.try_reserve_exact(count)?;
         items.extend(FramedRegions::new(&owned));
-        Ok(Self { source: owned, items })
+        Ok(Self {
+            source: owned,
+            items,
+        })
     }
 
     /// Observe actual retained capacities without claiming a memory limit.
@@ -259,6 +266,14 @@ mod storage_tests {
             ..usage
         };
         assert_eq!(overflow.vector_capacity_bytes(), None);
+        let inline_overflow = DocumentStorage {
+            source_capacity: usize::MAX,
+            region_count: 0,
+            region_capacity: 0,
+            ..usage
+        };
+        assert_eq!(inline_overflow.vector_capacity_bytes(), Some(usize::MAX));
+        assert_eq!(inline_overflow.managed_document_bytes(), None);
     }
 }
 
@@ -279,7 +294,13 @@ mod admission_tests {
             called.set(true);
             TmatsDocument::copy_source_counted(source, count)
         });
-        assert!(matches!(result, Err(DocumentAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, .. })));
+        assert!(matches!(
+            result,
+            Err(DocumentAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
         assert!(!called.get());
         assert_eq!((budget.limit(), budget.charged()), (1, 1));
     }
@@ -303,13 +324,25 @@ mod admission_tests {
             let actual = Cell::new(0);
             let result = admit_with_builder(b"X:v;", &mut budget, |source, count| {
                 let mut document = TmatsDocument::copy_source_counted(source, count)?;
-                if extra_source { document.source.try_reserve_exact(64)?; }
-                else { document.items.try_reserve_exact(4)?; }
-                actual.set(document.source.capacity() + document.items.capacity() * size_of::<FramedRegion>() + size_of::<TmatsDocument>());
+                if extra_source {
+                    document.source.try_reserve_exact(64)?;
+                } else {
+                    document.items.try_reserve_exact(4)?;
+                }
+                actual.set(
+                    document.source.capacity()
+                        + document.items.capacity() * size_of::<FramedRegion>()
+                        + size_of::<TmatsDocument>(),
+                );
                 Ok(document)
             });
             match result.unwrap_err() {
-                DocumentAdmissionError::BudgetExhausted { phase, charged, requested, .. } => {
+                DocumentAdmissionError::BudgetExhausted {
+                    phase,
+                    charged,
+                    requested,
+                    ..
+                } => {
                     assert_eq!(phase, AdmissionPhase::ActualCapacity);
                     assert_eq!((charged, requested), (7, Some(actual.get())));
                 }
@@ -319,7 +352,10 @@ mod admission_tests {
             assert_eq!((budget.limit(), budget.charged()), (7 + planned, 7));
             budget.try_set_limit(4096).unwrap();
             let retry = TmatsDocument::admit_source(b"X:v;", &mut budget).unwrap();
-            assert_eq!(budget.charged(), 7 + retry.storage_inventory().managed_document_bytes().unwrap());
+            assert_eq!(
+                budget.charged(),
+                7 + retry.storage_inventory().managed_document_bytes().unwrap()
+            );
             assert_eq!(retry.source_bytes(), b"X:v;");
         }
     }
@@ -333,11 +369,19 @@ mod admission_tests {
             let mut document = TmatsDocument::copy_source_counted(source, count)?;
             document.source.try_reserve_exact(64)?;
             document.items.try_reserve_exact(4)?;
-            actual.set(document.source.capacity() + document.items.capacity() * size_of::<FramedRegion>() + size_of::<TmatsDocument>());
+            actual.set(
+                document.source.capacity()
+                    + document.items.capacity() * size_of::<FramedRegion>()
+                    + size_of::<TmatsDocument>(),
+            );
             Ok(document)
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(budget.charged(), 7 + actual.get());
-        assert_eq!(document.storage_inventory().managed_document_bytes(), Some(actual.get()));
+        assert_eq!(
+            document.storage_inventory().managed_document_bytes(),
+            Some(actual.get())
+        );
         drop(document);
         assert_eq!(budget.charged(), 7 + actual.get());
         budget.try_release(actual.get()).unwrap();
