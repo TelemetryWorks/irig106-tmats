@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-setup-join-predicate-evidence.md](2026-11-29-setup-join-predicate-evidence.md) | Explicit INT-011 scalar join-predicate witnesses with unavailable/other-channel distinction; per-channel state, source provenance and phase/owned-text integration remain separate |
 | [2026-11-29-owned-setup-fragment-collection.md](2026-11-29-owned-setup-fragment-collection.md) | Atomic explicit owned-fragment collection, peak metadata-overlap charging and retry; joining/provenance/core adapter remain separate |
 | [2026-11-29-setup-text-copy-plan.md](2026-11-29-setup-text-copy-plan.md) | Owner setup-copy-A boundary: atomic owned setup fragments, run/provenance retention, zero core credits, adapter proof and measured copy costs; registry comparison still pending |
 | [2026-11-29-reviewed-name-registry-plan.md](2026-11-29-reviewed-name-registry-plan.md) | Sequential source/readiness, static generation, bounded vocabulary, discovery and selection plan; explicit reproducible extractor/tool-approval gate and READ-029 scope |

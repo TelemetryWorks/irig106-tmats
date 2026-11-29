@@ -3860,3 +3860,21 @@ oracle is inline collection + slot capacity * fragment size + text capacities,
 without a second embedded-header charge. This is explicit ordered retention,
 not joining, source/provenance pairing, qualification, snapshot/error admission
 or actual core/Q22 progress proof; no new marker, trace remains 26/487.
+
+
+### Setup copy A: explicit INT-011 join-evidence prerequisite
+
+`tests/setup_join.rs` checks all 65,536 sequence pairs against a literal
+256-entry successor table, every data-type byte on either side, literal
+FRMT/RCCVER agreement, known same-channel interruption (including apparent
+continuity after wrap), and explicit binding/phase boundaries. Missing fields
+or context never become equal defaults, including two missing operands.
+Other-channel observations are distinct from a failed same-channel join;
+nonzero channels can join at the predicate level. An independent full-predicate
+oracle keeps multiple failed/unavailable readings and original scalar tuples.
+All 42 distinct known-false/unknown guard pairs give NotJoinable: unavailable
+evidence never erases an established INT-011 barrier. Cases without a known
+failure remain Unavailable if a required guard is unknown.
+No stream tracking, decoded-field/source authentication, provenance retention,
+closure/EOF/completeness, governing adoption or L3 acceptance marker is claimed.
+The planned assembly/governing integration fixtures remain planned; 26/487.
