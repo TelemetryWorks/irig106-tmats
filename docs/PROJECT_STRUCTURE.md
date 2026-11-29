@@ -182,7 +182,7 @@ irig106-tmats/
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
 │   ├── src/literal_name_candidates.rs Any-name literal raw lookup, name-projection/error context, no registry/index grammar
-│   ├── src/name_candidates.rs Document-local structural/exact-key match/error scans, raw item/ordinal pairing
+│   ├── src/name_candidates.rs Document-local structural/exact-key/partial-binding match/error scans, raw item/ordinal pairing
 │   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
@@ -198,6 +198,7 @@ irig106-tmats/
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
 │   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
+│   ├── tests/bound_name_candidates.rs Partial/full/unbound index identities, typed request errors, duplicate/error/tuple oracles
 │   ├── tests/literal_name_candidates.rs Unknown/vendor raw names, literal punctuation, projection/error/scope/byte oracles
 │   ├── tests/exact_name_candidates.rs Canonical exact-key/shape refusal/ordered duplicate/error and >u64 identity oracles
 │   ├── tests/name_candidates.rs Ordered ordinal/range/duplicate/error/marker/projection and permutation oracles
@@ -256,3 +257,6 @@ canonical exact-key diagnostic filter and remaining full query/access gates.
 
 Research: `research/2026-11-29-any-name-literal-raw-lookup.md` records Q5
 raw-name comparison/access boundaries and the lowercase-pattern follow-up.
+
+Research: `research/2026-11-29-partial-index-binding-scan.md` records explicit
+partial bindings and their remaining registry/qualified-query boundaries.

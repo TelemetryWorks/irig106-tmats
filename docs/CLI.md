@@ -149,6 +149,13 @@ ADR-0038 records Q4/5: exact literal raw lookup for ANY name, including
 vendor/unknown; wildcard patterns use only reviewed registry metadata.
 Each * matches one whole name part or index, e.g. R-*\TK1-*; no partial
 wildcards or regex in 0.1. No other query/CLI escaping form is invented.
+The library distinguishes literal raw names from interpreted canonical keys.
+Literal lookup keeps digit spelling: R-01\TK1-003 does not match R-1\TK1-3.
+The explicit-pattern canonical-key/binding path applies INT-038, so those
+index spellings agree. Both keep original raw text and duplicates. CLI help
+must explain this distinction when it exposes both modes; no mode-selection
+flag or additional argument/escaping syntax is selected here.
+
 Q23 permits stdin only through an explicit '-' operand, never an implicit
 fallback. Q14 confirms first-fragment inventory order, separately from
 closure/takeover. Report layout, schema/labels/exit mapping follow owner Q26/ADR-0039; implementation remains reviewed work.

@@ -87,6 +87,9 @@ equality/hash. It is not a registry, wildcard query or universal private grammar
 NamePattern metadata, preserving source order, duplicate raw items, physical
 ordinals and matching errors. It is diagnostic structural retrieval only,
 not a registry/wildcard query or qualified-record/field result.
+`with_bindings` filters explicit occurrence/path index positions by borrowed
+canonical tokens; None is explicitly unbound, with typed shape/arity refusal.
+This is not a registry wildcard parser or qualified-record access wrapper.
 `with_exact_key` filters that scan by the existing complete canonical identity,
 with a typed key/pattern-shape refusal and scan errors preserved; scalar states,
 qualified access remains separate. `literal_name_candidates()` supplies Q5

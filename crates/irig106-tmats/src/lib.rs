@@ -38,7 +38,7 @@ pub use index_token::{IndexToken, NoncanonicalIndexFinding};
 pub use literal_name_candidates::{
     LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError,
 };
-pub use name_candidates::{ExactNameCandidates, KeyPatternMismatch, NameCandidate, NameCandidates};
+pub use name_candidates::{BoundNameCandidates, ExactNameCandidates, KeyPatternMismatch, NameBindingError, NameCandidate, NameCandidates};
 pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
