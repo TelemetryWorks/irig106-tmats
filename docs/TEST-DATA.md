@@ -3806,3 +3806,12 @@ not a local Poppler installation. CI also performs actual independent production
 and rerun comparison against the committed rows. No REG completeness/freshness
 marker or runtime capability is claimed; human rendered-cell comparison stays
 pending. See `registry/source/README.md` for exact scope and reproduction.
+
+Registry comparison-sheet fixtures independently pin PDF image bands from
+original Code Name anchors (including an omitted tail not in extracted cells),
+all-row coverage, escaped source text, retained coordinates, hash/raster
+refusal, fragment labels and pending human-gate metadata. Browser verification
+checks the actual standalone sheet, continuations and draft review export;
+this is agent QA, never the required human comparison. #145's summary counts
+now come from actual row/status data, and usage enumeration interpretation must
+use retained spatial coordinates rather than flattened line order.

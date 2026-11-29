@@ -15,7 +15,7 @@ case "${1:-extract}" in
     pdftotext -raw /input/Chapter9.pdf /output/Chapter9.raw.txt
     pdftotext -bbox-layout /input/Chapter9.pdf /output/Chapter9.bbox.html ;;
   render)
-    pdftoppm -f 16 -l 21 -r 90 -png /input/Chapter9.pdf /output/G
-    pdftoppm -f 101 -l 104 -r 90 -png /input/Chapter9.pdf /output/P-DF ;;
+    pdftoppm -f 16 -l 19 -r 144 -png /input/Chapter9.pdf /output/G
+    pdftoppm -f 101 -l 104 -r 144 -png /input/Chapter9.pdf /output/P-DF ;;
   *) echo 'unknown extraction-tool operation' >&2; exit 2 ;;
 esac

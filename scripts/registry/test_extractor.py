@@ -103,13 +103,15 @@ class ExtractionTests(unittest.TestCase):
             (root/"scope.json").write_text(json.dumps({"pdf_sha256":M.sha(b"pdf")}))
             calls=[]
             def run(argv,**kwargs): calls.append(argv)
-            with patch.object(M,"ROOT",root),patch.object(M,"validate_pins"),patch.dict(os.environ,{"GITHUB_ACTIONS":"true"}),patch("sys.argv",["extract","--check","--output",str(target)]),patch.object(M.urllib.request,"urlopen",side_effect=lambda *a,**k:io.BytesIO(b"pdf")),patch.object(M.subprocess,"run",side_effect=run),patch.object(M,"produce",return_value={"rows":b"new"}):
+            with patch.object(M,"ROOT",root),patch.object(M,"validate_pins"),patch.dict(os.environ,{"GITHUB_ACTIONS":"true"}),patch("sys.argv",["extract","--check","--output",str(target)]),patch.object(M.urllib.request,"urlopen",side_effect=lambda *a,**k:io.BytesIO(b"pdf")),patch.object(M.subprocess,"run",side_effect=run),patch.object(M,"produce",return_value={"rows":b"new"}),patch.object(M,"count_summary",return_value="synthetic count"):
                 with self.assertRaisesRegex(ValueError,"drift"):
                     M.main()
                 self.assertEqual(len(calls),1)
                 self.assertEqual(calls[0][-1],"extract")
                 self.assertEqual((target/"rows").read_bytes(),b"old")
-                with patch.object(M,"produce",return_value={"rows":b"old"}): M.main()
+                with patch.object(M,"produce",return_value={"rows":b"old","g-p-df.rows.jsonl":b"[]"}):
+                    (target/"g-p-df.rows.jsonl").write_bytes(b"[]")
+                    M.main()
                 self.assertEqual(len(calls),2) # no cached extraction on retry/check
 
     def test_pdf_digest_refuses_before_tool(self):
@@ -163,6 +165,11 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(provenance["rows_sha256"],M.sha(path.read_bytes()))
         self.assertEqual(provenance["human_comparison"],"pending")
         self.assertIs(provenance["runtime_ready"],False)
+
+    def test_summary_counts_actual_rows_including_empty_input(self):
+        self.assertEqual(M.count_summary(b''), "0 source rows, 0 selected; human comparison pending")
+        rows = b'{"status":"source-only"}\n{"status":"out-of-scope"}\n{"status":"source-only"}\n'
+        self.assertEqual(M.count_summary(rows), "3 source rows, 2 selected; human comparison pending")
 
     def test_check_missing_baseline_never_writes(self):
         with tempfile.TemporaryDirectory() as d:

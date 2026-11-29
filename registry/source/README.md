@@ -107,3 +107,42 @@ at producer commit `8764ea109ac300ab1f2309cfbb5a6cf4bd7bfc3d`, artifact
 byte for byte from that artifact; producer/config/recipe/wrapper hashes were
 checked against the committed inputs. The subsequent rerun check must pass
 against these files before this PR is ready for review.
+
+## Owner comparison sheet
+
+The CI artifact **registry-cell-comparison** contains a self-contained
+`comparison-sheet.html` and a hashed manifest. Download/unzip it and open the
+HTML file in a browser; no server, login, dependency or network request is
+needed. It covers every source record (40 initially), including the three
+explicitly out-of-scope fragments. All eight full PDF pages are embedded at
+144 dpi. Each row has rendered PDF bands beside its extracted four cells,
+continuation-page sections, full-page links and retained table-context notes.
+The image bands come from original PDF Code Name anchors, not captured cell
+extents, so omitted tail text is not cropped out by the extraction itself.
+Final-row bands extend to the table-body limit rather than the last extracted
+glyph. Crops remain navigation aids: full pages must also be checked for text
+missing from Poppler's own text layer, row boundaries and supporting notes.
+
+Usage enumeration sub-tables are **not parsed enums**. Extracted line x/y
+coordinates remain authoritative for later interpretation; flattened line
+order alone must not pair labels and descriptions. The sheet preserves spatial
+line placement for usage/definition, shows coordinates on hover, and labels
+this as extracted text rather than PDF rendering. Parameter/code text retains
+line boundaries. A line outside the image band/column refuses sheet generation.
+
+Select a comparison outcome and enter any cell/page discrepancy for each row.
+Enter the human reviewer/date and use **Save review JSON** before closing.
+Marks are not auto-saved. The exported draft binds source/row/image hashes,
+records all rows even when filtered, and always keeps human_gate pending owner
+record. It neither declares approval nor activates anything. The owner must
+relay acceptance or corrections tied to these exact hashes; any correction is
+made in the extractor/configuration and regenerated in CI, never by patching
+rows. No source-only or runtime-ready state changes in this comparison slice.
+
+The comparison slice refreshes provenance from CI run
+[46283040475](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/46283040475)
+at producer `10f0eeab08c517c96b4793f73660e2b763cbee3c`: the producer now computes
+summary counts and the rendering wrapper uses 144 dpi. Source-row bytes and
+PDF/raw/bbox hashes remain unchanged; the CI-produced provenance is copied
+without hand editing. The comparison sheet's separate manifest hashes its
+HTML, embedded rasters, generator and each source row.
