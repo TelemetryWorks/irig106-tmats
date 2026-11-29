@@ -109,6 +109,14 @@ impl NameSegment<'_> {
     }
 }
 
+/// Pair relation only, not a collision finding, duplicate scope or record state.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IndexSpellingRelation {
+    DifferentCanonicalKeys,
+    SameTuple,
+    DistinctTuples,
+}
+
 /// Complete structural match, not known-definition/value/range/record validity.
 /// All bytes stay in the original document. Equality/hash preserve group,
 /// occurrence absence, ordered path/arity and INT-038 canonical index strings;
@@ -133,6 +141,45 @@ impl NameMatch<'_> {
     }
     pub fn segments(&self) -> &[NameSegment<'_>] {
         &self.segments
+    }
+
+    /// Original index token bytes: occurrence first, then ordered part indices.
+    ///
+    /// INT-038 / L3-READ-029 uses original spelling tuples, including controls
+    /// within each token and redundant zeros. No literal/value/name-edge bytes
+    /// are tuple members. Slices borrow their existing raw spans; nothing is
+    /// copied, decoded, canonicalized or allocated by this iterator.
+    pub fn raw_index_spellings(&self) -> impl Iterator<Item = &[u8]> + '_ {
+        self.occurrence
+            .iter()
+            .chain(
+                self.segments
+                    .iter()
+                    .flat_map(|segment| segment.indices.iter()),
+            )
+            .map(IndexToken::raw_bytes)
+    }
+
+    /// Compare raw tuples only after COMPLETE canonical key identity agrees.
+    ///
+    /// INT-038 / L3-READ-029: different groups/occurrences/paths/index positions
+    /// cannot be a normalization-only full-key collision. For equal keys,
+    /// compare each original token's bytes, retaining tuple boundaries. Values,
+    /// literal case and name-edge layout cannot create another raw index tuple.
+    /// No integer conversion, hashing shortcut or allocation is performed.
+    ///
+    /// This pair relation is not a group finding, uniqueness proof, candidate
+    /// selection or authority to merge documents/duplicates or upgrade any
+    /// Ambiguous/cut state. Group reporting must retain EVERY original in its
+    /// own document with all diagnostics and reviewed retention accounting.
+    pub fn compare_index_spellings(&self, other: &Self) -> IndexSpellingRelation {
+        if self != other {
+            IndexSpellingRelation::DifferentCanonicalKeys
+        } else if self.raw_index_spellings().eq(other.raw_index_spellings()) {
+            IndexSpellingRelation::SameTuple
+        } else {
+            IndexSpellingRelation::DistinctTuples
+        }
     }
 
     /// Every INT-038 noncanonical-index information notice in raw source order.
