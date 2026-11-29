@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-borrowed-setup-data-and-core-progress-gap.md](2026-11-29-borrowed-setup-data-and-core-progress-gap.md) | Zero-copy logical CSDW/text slicing prerequisite; published core API evidence and unresolved retained-owner/progress-reserve contract |
 | [2026-11-29-budgeted-document-admission.md](2026-11-29-budgeted-document-admission.md) | Source/region/inline-capacity admission transaction, rollback/retry oracles and external synchronization; aggregate assembler/Q22 integration deferred |
 | [2026-11-29-budget-default-atomicity-resume-owner-decision.md](2026-11-29-budget-default-atomicity-resume-owner-decision.md) | Verbatim owner 512 MiB/atomic-refusal/explicit-retry decisions, composed with memory A/Q22; first ledger versus remaining production integration |
 | [2026-11-29-memory-a-owner-decision-and-budget-brief.md](2026-11-29-memory-a-owner-decision-and-budget-brief.md) | Memory A accounting choice and historical unsigned numeric-default/atomicity/resume brief; superseded by the budget decision record |
