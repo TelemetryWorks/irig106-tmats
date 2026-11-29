@@ -338,3 +338,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `scripts/registry/test_all_tables.py`: independent PNG filter/color and source-coordinate retention/refusal oracles.
 
 - `registry/comparison/`: owner-approved single-document HTML, generated source rows/manifest/hashes, and offline checkpoint instructions; every row remains inactive until the recorded owner review.
+
+- `registry/comparison/ROW-COUNT-AUDIT.md`: source-hashed per-table 714-row re-count, six broader-prefix starts, full continuation/context ledger, and the limit of the unsaved ~731 estimate; no held document build or row activation.

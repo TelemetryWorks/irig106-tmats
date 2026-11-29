@@ -11,6 +11,9 @@ requests, external fonts, scripts or images. It covers all ten attribute tables
 context pages (716 review cards / 135 pages). These are source rows, not a count
 of executable definitions. Wrapped code-cell lines remain wrapped, and context
 is never promoted to private vocabulary. The earlier ~731 count was an estimate.
+See [the row-count audit](ROW-COUNT-AUDIT.md) for per-table counts, all six
+wrapped/spaced/malformed-looking primary starts, all 72 continuation/context
+lines, and why the unsaved ~731 estimate cannot supply a 17-row deletion list.
 
 Use Table/Find and Previous/Next, then compare every rendered row band and its
 continuations with all four extracted cells. Full-page disclosures expose
