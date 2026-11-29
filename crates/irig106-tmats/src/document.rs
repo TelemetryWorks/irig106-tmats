@@ -58,7 +58,7 @@ impl DocumentStorage {
 /// It does not interpret names/values, validate encoding, classify record
 /// completeness, select definitions or establish a usable setup. Derived keys
 /// and indexes do not replace the immutable physical item sequence.
-#[derive(Debug)]
+/// Debug prints only source length/region count; it is not raw display.
 pub struct TmatsDocument {
     source: Vec<u8>,
     items: Vec<FramedRegion>,
@@ -386,5 +386,14 @@ mod admission_tests {
         assert_eq!(budget.charged(), 7 + actual.get());
         budget.try_release(actual.get()).unwrap();
         assert_eq!(budget.charged(), 7);
+    }
+}
+
+impl std::fmt::Debug for TmatsDocument {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TmatsDocument")
+            .field("source_len", &self.source.len())
+            .field("region_count", &self.items.len())
+            .finish_non_exhaustive()
     }
 }

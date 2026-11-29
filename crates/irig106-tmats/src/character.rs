@@ -22,7 +22,6 @@ pub enum CharacterFindingKind {
 }
 
 /// One field notice, retaining every exact affected run without allocation.
-#[derive(Debug)]
 pub struct CharacterFinding<'a> {
     kind: CharacterFindingKind,
     field_kind: CharacterFieldKind,
@@ -165,7 +164,6 @@ fn finding<'a>(
 /// name/value field, with every exact run retained. Non-fields (empty/layout
 /// regions, missing-colon regions and raw-only EOF suffixes) are not promoted
 /// into fields. This does not infer encoding or qualify semantic/record use.
-#[derive(Debug)]
 pub struct CharacterFindings<'a> {
     source: &'a [u8],
     regions: FramedRegions<'a>,
@@ -205,3 +203,26 @@ impl<'a> Iterator for CharacterFindings<'a> {
 }
 
 impl std::iter::FusedIterator for CharacterFindings<'_> {}
+
+impl std::fmt::Debug for CharacterFinding<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CharacterFinding")
+            .field("kind", &self.kind)
+            .field("field_kind", &self.field_kind)
+            .field("field_span", &self.field)
+            .field("span", &self.envelope)
+            .finish_non_exhaustive()
+    }
+}
+
+impl std::fmt::Debug for CharacterFindings<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CharacterFindings")
+            .field("source_len", &self.source.len())
+            .field(
+                "pending_count",
+                &self.pending.iter().filter(|entry| entry.is_some()).count(),
+            )
+            .finish_non_exhaustive()
+    }
+}

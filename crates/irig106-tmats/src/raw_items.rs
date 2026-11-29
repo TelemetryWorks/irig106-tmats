@@ -34,7 +34,7 @@ pub enum Group {
 /// it never changes source or cures marker/high-byte/record qualification.
 /// Requested decoders use standard-library allocation behaviour; no parser
 /// memory-budget or allocation-free decoded-string guarantee is implied.
-#[derive(Debug)]
+/// Debug prints source spans only; explicit raw/display requests keep their bytes.
 pub struct RawItem<'a> {
     source: &'a [u8],
     region: FramedRegion,
@@ -231,7 +231,6 @@ fn latin1(bytes: &[u8]) -> String {
 /// Borrows the document's stored INT-035 physical frame spans. No candidate
 /// is removed for being unknown, malformed, equal to another candidate or a
 /// raw-only EOF suffix. This is not a derived-key index or semantic lookup.
-#[derive(Debug)]
 pub struct RawItems<'a> {
     source: &'a [u8],
     regions: std::slice::Iter<'a, FramedRegion>,
@@ -270,3 +269,22 @@ impl<'a> Iterator for RawItems<'a> {
 }
 
 impl std::iter::FusedIterator for RawItems<'_> {}
+
+impl std::fmt::Debug for RawItem<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RawItem")
+            .field("raw_span", &self.region.raw_span())
+            .field("code_name_span", &self.region.code_name_span())
+            .field("value_span", &self.region.value_span())
+            .finish_non_exhaustive()
+    }
+}
+
+impl std::fmt::Debug for RawItems<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RawItems")
+            .field("source_len", &self.source.len())
+            .field("remaining_regions", &self.regions.len())
+            .finish_non_exhaustive()
+    }
+}
