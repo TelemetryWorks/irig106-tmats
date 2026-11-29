@@ -266,6 +266,13 @@ trimmed, with high bytes and absolute offsets retained for diagnostics. It never
 fabricates an EOF/missing-colon name or creates a semantic projection/key; the
 existing high-byte refusal remains. Feeding located bytes into the literal
 matcher, related-family/scope and unknown separator alignment stay separate.
+`RawItem::diagnostic_eof_name` now exposes substantive actual raw EOF suffixes
+separately from framed fields: full raw span/bytes, located diagnostic name prefix,
+first actual colon (if any), and Complete-name versus EofSuffix-name mode. Colon
+closes only the diagnostic name, never the raw item or record. Layout-only tails
+stay silent; marker guard runs before None cases. No field/value/key or presence
+is fabricated. Scoped matching, related-family/parent alignment and assembly/
+record authority stay separate; supplied text EOF is not session finality.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

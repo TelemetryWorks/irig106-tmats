@@ -4146,3 +4146,26 @@ without allocation, source changes or semantic upgrade.
 No new L3 marker: matching these located bytes, EOF damaged-suffix projection,
 family discovery, parent/split alignment and scoped presence remain pending.
 Character/high-byte findings remain independent; intensive tests are not complete.
+
+### Raw EOF suffix name evidence (INT-035/036/037/042)
+
+`tests/diagnostic_eof_name.rs` pins INT-042's `COMMENT:x;T-1\I`, `T-1\`
+and `T-1\ID:a` witnesses with explicit suffix/name/colon spans at nonzero
+offsets. No colon permits an unread name remainder; an actual first colon
+closes only that diagnostic name, even with multiple colons later. `T-1\I:a`
+therefore has Complete name I, not a fabricated missing D. Whole suffix bytes,
+raw pointers, padding, MissingTerminator finding and replay stay unchanged;
+FramedRegion still supplies no name/value/semicolon and literal lookup finds
+no actual item from the suffix.
+
+The located high/control case pins absolute bytes at 6..13 and raw name [4,15).
+All 34 approved layout-only bytes produce no suffix evidence, while all 128 high
+bytes remain diagnostic material. Present ':' can delimit an empty diagnostic
+name without creating a field. All markers refuse before None cases; marker
+bytes after layout/earlier items remain high-byte evidence. Exact Debug is
+metadata-only and a private unit test verifies actual bounds/source end.
+
+No L3 acceptance marker: literal matching over these views, related-family and
+readable-parent compatibility, separator ambiguity and scoped presence remain
+pending. EOF means the supplied document text end, not session closure, packet
+finality or governing/record completeness. Intensive tests remain pending.

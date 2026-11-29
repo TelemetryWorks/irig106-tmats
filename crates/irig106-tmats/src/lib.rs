@@ -14,6 +14,7 @@ mod admitted_names;
 mod budget;
 mod character;
 mod decimal_local;
+mod diagnostic_eof;
 mod diagnostic_literal;
 mod diagnostic_projection;
 mod document;
@@ -51,6 +52,7 @@ pub use character::{
 pub use decimal_local::{
     DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
 };
+pub use diagnostic_eof::DiagnosticEofName;
 pub use diagnostic_literal::{
     DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
     diagnostic_literal_compatibility,

@@ -44,6 +44,16 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    /// INT-042 diagnostic evidence from an actual substantive unterminated EOF
+    /// suffix only. This never alters the raw-only region or fabricates fields.
+    /// Whole-document marker guard precedes terminated/padding-only None results.
+    /// No presence/absence, key, parent alignment or record closure is established.
+    pub fn diagnostic_eof_name(
+        &self,
+    ) -> Result<Option<crate::DiagnosticEofName<'a>>, ProjectionError> {
+        crate::DiagnosticEofName::new(self.source, self.region)
+    }
+
     /// INT-036/037/042 diagnostic name bytes from the actual framed name only.
     /// Whole-document marker guard runs even for raw-only regions. No framed
     /// name gives None, never a fabricated EOF/malformed field or absence proof.
