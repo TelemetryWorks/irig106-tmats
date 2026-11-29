@@ -53,7 +53,9 @@ impl<'a> NamePattern<'a> {
     }
 
     pub(crate) fn index_binding_count(&self) -> Option<usize> {
-        self.parts.iter().try_fold(0usize, |total, part| total.checked_add(part.indices))
+        self.parts
+            .iter()
+            .try_fold(0usize, |total, part| total.checked_add(part.indices))
     }
 
     // Shape only: index values/ranges/cardinality remain separate.

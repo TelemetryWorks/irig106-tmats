@@ -208,12 +208,21 @@ impl<'d, 'p> NameCandidates<'d, 'p> {
         if occurrence.is_some() && !self.pattern.has_occurrence() {
             return Err(NameBindingError::OccurrenceNotInPattern);
         }
-        let expected = self.pattern.index_binding_count()
+        let expected = self
+            .pattern
+            .index_binding_count()
             .ok_or(NameBindingError::IndexArityOverflow)?;
         if expected != indices.len() {
-            return Err(NameBindingError::IndexCountMismatch { expected, supplied: indices.len() });
+            return Err(NameBindingError::IndexCountMismatch {
+                expected,
+                supplied: indices.len(),
+            });
         }
-        Ok(BoundNameCandidates { candidates: self, occurrence, indices })
+        Ok(BoundNameCandidates {
+            candidates: self,
+            occurrence,
+            indices,
+        })
     }
 }
 impl<'d> Iterator for BoundNameCandidates<'d, '_, '_> {
@@ -221,10 +230,12 @@ impl<'d> Iterator for BoundNameCandidates<'d, '_, '_> {
     fn next(&mut self) -> Option<Self::Item> {
         for candidate in self.candidates.by_ref() {
             if let Ok(name) = candidate.matched_name() {
-                let occurrence_matches = self.occurrence.is_none_or(|bound| {
-                    name.occurrence().is_some_and(|actual| actual == bound)
-                });
-                let indices_match = name.segments().iter()
+                let occurrence_matches = self
+                    .occurrence
+                    .is_none_or(|bound| name.occurrence().is_some_and(|actual| actual == bound));
+                let indices_match = name
+                    .segments()
+                    .iter()
                     .flat_map(|segment| segment.indices())
                     .zip(self.indices)
                     .all(|(actual, bound)| bound.is_none_or(|expected| actual == expected));
@@ -240,6 +251,7 @@ impl<'d> Iterator for BoundNameCandidates<'d, '_, '_> {
 impl FusedIterator for BoundNameCandidates<'_, '_, '_> {}
 impl fmt::Debug for BoundNameCandidates<'_, '_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("BoundNameCandidates").finish_non_exhaustive()
+        f.debug_struct("BoundNameCandidates")
+            .finish_non_exhaustive()
     }
 }
