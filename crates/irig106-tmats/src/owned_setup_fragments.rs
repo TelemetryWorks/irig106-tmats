@@ -20,6 +20,11 @@ pub struct OwnedSetupFragments {
     text_len: usize,
 }
 impl OwnedSetupFragments {
+    // For an enclosing owner that has already charged its COMPLETE inline size.
+    // The embedded collection header is counted there; no backing allocation.
+    pub(crate) fn empty_embedded() -> Self {
+        Self { fragments: Vec::new(), text_len: 0 }
+    }
     /// Charge inline control state; an empty vector has no backing allocation.
     pub fn admit_empty(budget: &mut ManagedBudget) -> Result<Self, SetupFragmentsAdmissionError> {
         budget

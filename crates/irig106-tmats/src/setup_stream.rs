@@ -1,0 +1,222 @@
+//! One explicit channel/candidate, owned text and bounded scalar source witnesses.
+use crate::{
+    BudgetExhausted, Format1Data, ManagedBudget, OwnedSetupFragment, OwnedSetupFragments,
+    SetupFragmentsAdmissionError, SetupJoinCheck, SetupJoinContext, SetupJoinFields,
+    SetupJoinVerdict, Span, check_setup_join,
+};
+use std::{fmt, mem::size_of};
+
+/// Caller-supplied opaque recording/input keys and original packet position.
+/// No path hashing, fabricated zero, sorting or source authentication occurs.
+/// The numeric keys are application identities, not IRIG wire-code definitions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SetupPacketOrigin {
+    pub recording: Option<u64>,
+    pub input: Option<u64>,
+    pub packet_ordinal: Option<u64>,
+    pub packet_offset: Option<u64>,
+}
+/// Owned scalar observation, with no references, heap objects or core block owners.
+/// This is NOT full PacketInfo: core trust/integrity/other facts remain separately
+/// owed. text_span is host-supplied PACKET-relative CSDW-stripped text bounds;
+/// no fixed header length is inferred. Missing origin fields stay unavailable.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SetupPacketObservation {
+    pub origin: SetupPacketOrigin,
+    pub fields: SetupJoinFields,
+    pub raw_csdw: Option<[u8; 4]>,
+    pub text_span: Option<Span>,
+}
+/// Host-proved applicability/phase assertions. Interruption evidence comes from
+/// the stream, never a caller override of its known same-channel observations.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SetupJoinScope {
+    pub same_reviewed_binding: Option<bool>,
+    pub same_candidate_phase: Option<bool>,
+}
+/// No event classifies completeness, leading loss, a record split or governance.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SetupStreamEventKind {
+    Started,
+    Joined,
+    OtherChannel,
+    BeforeFirstFragment,
+    Interrupted,
+    NotJoinable,
+    Unavailable,
+}
+/// Returned by value so a host can retain the unchanged source witness.
+/// Retained event/history storage outside this stream must also be charged.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SetupStreamEvent {
+    kind: SetupStreamEventKind,
+    observation: SetupPacketObservation,
+    check: Option<SetupJoinCheck>,
+}
+impl SetupStreamEvent {
+    pub fn kind(self) -> SetupStreamEventKind { self.kind }
+    pub fn observation(self) -> SetupPacketObservation { self.observation }
+    pub fn check(self) -> Option<SetupJoinCheck> { self.check }
+}
+#[derive(Debug)]
+pub enum SetupStreamAdmissionError {
+    BudgetExhausted(BudgetExhausted),
+    Fragment(SetupFragmentsAdmissionError),
+    PrefixMismatch { reported: [u8; 4], actual: [u8; 4] },
+    TextLengthMismatch { reported: usize, actual: usize },
+}
+
+/// A single explicit channel/candidate, not an automatic dispatcher or registry.
+///
+/// INT-011 / 106-24R1 Ch11 section 11.2.7.2 p. 11-50 and section 11.2.1.1 f
+/// p. 11-8: other channels never stop joining; a known same-channel intervening
+/// packet stops it even if a later counter wraps to +1. INT-045/049 phase and
+/// profile boundaries remain explicit host assertions, not a new closure engine.
+///
+/// One caller-shared aggregate ledger covers inline state and embedded fragment
+/// storage. All source witnesses are finite owned scalars. No core owner or
+/// borrow survives a copy. No per-fragment provenance HISTORY, full PacketInfo,
+/// source-range map, EOF/phase finalization or snapshot/error journal exists yet.
+/// The host must retain returned observations where history is required; no L3
+/// assembler-complete claim follows. Allocator overhead is uncertainty, not RSS.
+/// Drop does not refund; release managed_bytes only after actual owner release.
+/// Hold one external aggregate-ledger lock for the whole admission transaction.
+pub struct SetupStream {
+    channel: u16,
+    fragments: OwnedSetupFragments,
+    first: Option<SetupPacketObservation>,
+    last: Option<SetupPacketObservation>,
+    first_stop: Option<SetupStreamEvent>,
+    first_unavailable: Option<SetupStreamEvent>,
+}
+impl SetupStream {
+    /// Charge ALL inline control/witness slots before publishing an empty stream.
+    pub fn admit(channel: u16, budget: &mut ManagedBudget) -> Result<Self, SetupStreamAdmissionError> {
+        budget.try_add(size_of::<Self>()).map_err(SetupStreamAdmissionError::BudgetExhausted)?;
+        Ok(Self {
+            channel, fragments: OwnedSetupFragments::empty_embedded(),
+            first: None, last: None, first_stop: None, first_unavailable: None,
+        })
+    }
+    pub fn channel(&self) -> u16 { self.channel }
+    pub fn first_fragment(&self) -> Option<SetupPacketObservation> { self.first }
+    pub fn last_fragment(&self) -> Option<SetupPacketObservation> { self.last }
+    pub fn first_stop(&self) -> Option<SetupStreamEvent> { self.first_stop }
+    pub fn first_unavailable(&self) -> Option<SetupStreamEvent> { self.first_unavailable }
+    pub fn fragments(&self) -> &[OwnedSetupFragment] { self.fragments.fragments() }
+    pub fn fragment_capacity(&self) -> usize { self.fragments.fragment_capacity() }
+    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> { self.fragments.text_spans() }
+    pub fn managed_bytes(&self) -> Option<usize> {
+        // Embedded collection inline bytes are already covered by Self.
+        self.fragments.managed_bytes()?.checked_sub(size_of::<OwnedSetupFragments>())?.checked_add(size_of::<Self>())
+    }
+    /// Observe a packet consumed outside this candidate's setup-fragment path.
+    /// Host routing/classification is the contract, not re-derived from headers.
+    /// No allocation/copy occurs. Unknown channel taints continuity, without
+    /// inventing a stop; a known first stop can never be erased by that uncertainty.
+    pub fn observe_intervening(&mut self, incoming: SetupPacketObservation) -> SetupStreamEvent {
+        let kind = match incoming.fields.channel {
+            Some(channel) if channel != self.channel => SetupStreamEventKind::OtherChannel,
+            None => SetupStreamEventKind::Unavailable,
+            Some(_) if self.last.is_none() => SetupStreamEventKind::BeforeFirstFragment,
+            Some(_) => SetupStreamEventKind::Interrupted,
+        };
+        self.record_event(SetupStreamEvent { kind, observation: incoming, check: None })
+    }
+    /// Admit only after all joining checks. A copy/allocation/budget or reported
+    /// prefix/length inconsistency leaves text AND scalar state unchanged. No
+    /// refusal is buffered, marked EOF or turned into a run termination; retry
+    /// requires source still available/reacquired. Other/nonjoining observations
+    /// are returned without copying their text or automatically starting a run.
+    /// Original origin association is the host's responsibility: comparing the
+    /// optional raw prefix/length is not authentication of a packet/file identity.
+    pub fn try_append_fragment(
+        &mut self, incoming: SetupPacketObservation, scope: SetupJoinScope,
+        data: &Format1Data<'_>, budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, SetupStreamAdmissionError> {
+        if incoming.fields.channel != Some(self.channel) {
+            return Ok(self.observe_intervening(incoming));
+        }
+        let check = self.last.map(|last| check_setup_join(last.fields, incoming.fields, SetupJoinContext {
+            same_reviewed_binding: scope.same_reviewed_binding,
+            same_candidate_phase: scope.same_candidate_phase,
+            no_same_channel_intervener: if self.first_stop.is_some() { Some(false) }
+                else if self.first_unavailable.is_some() { None } else { Some(true) },
+        }));
+        let kind = match check.map(SetupJoinCheck::verdict) {
+            Some(SetupJoinVerdict::Joinable) => SetupStreamEventKind::Joined,
+            Some(SetupJoinVerdict::NotJoinable) => SetupStreamEventKind::NotJoinable,
+            Some(SetupJoinVerdict::Unavailable) => SetupStreamEventKind::Unavailable,
+            Some(SetupJoinVerdict::OtherChannel) => SetupStreamEventKind::OtherChannel,
+            None => match incoming.fields.data_type {
+                Some(0x01) => SetupStreamEventKind::Started,
+                Some(_) => SetupStreamEventKind::BeforeFirstFragment,
+                None => SetupStreamEventKind::Unavailable,
+            },
+        };
+        let event = SetupStreamEvent { kind, observation: incoming, check };
+        if !matches!(kind, SetupStreamEventKind::Started | SetupStreamEventKind::Joined) {
+            return Ok(self.record_event(event));
+        }
+        if let Some(reported) = incoming.raw_csdw {
+            let actual = data.csdw_bytes();
+            if reported != actual { return Err(SetupStreamAdmissionError::PrefixMismatch { reported, actual }); }
+        }
+        if let Some(reported) = incoming.text_span {
+            let actual = data.text_len();
+            if reported.len() != actual { return Err(SetupStreamAdmissionError::TextLengthMismatch { reported: reported.len(), actual }); }
+        }
+        self.fragments.try_append(data, budget).map_err(SetupStreamAdmissionError::Fragment)?;
+        // No fallible operation remains after the reviewed text transaction commits.
+        if self.first.is_none() { self.first = Some(incoming); }
+        self.last = Some(incoming);
+        Ok(event)
+    }
+    fn record_event(&mut self, event: SetupStreamEvent) -> SetupStreamEvent {
+        // Before a first admitted fragment there is no joining interval to break.
+        if self.last.is_some() {
+            match event.kind {
+                SetupStreamEventKind::Interrupted | SetupStreamEventKind::NotJoinable => {
+                    self.first_stop.get_or_insert(event);
+                }
+                SetupStreamEventKind::Unavailable => {
+                    self.first_unavailable.get_or_insert(event);
+                }
+                _ => {}
+            }
+        }
+        event
+    }
+}
+impl fmt::Debug for SetupStream {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SetupStream").field("channel", &self.channel)
+            .field("fragment_count", &self.fragments.fragments().len())
+            .field("stopped", &self.first_stop.is_some())
+            .field("unavailable", &self.first_unavailable.is_some())
+            .field("managed_bytes", &self.managed_bytes()).finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn embedded_inline_charge_and_refusal_on_both_pointer_widths() {
+        let inline = size_of::<SetupStream>();
+        let mut budget = ManagedBudget::new(7 + inline - 1);
+        budget.try_add(7).unwrap();
+        assert!(matches!(
+            SetupStream::admit(65535, &mut budget),
+            Err(SetupStreamAdmissionError::BudgetExhausted(_))
+        ));
+        assert_eq!(budget.charged(), 7);
+        budget.try_set_limit(7 + inline).unwrap();
+        let stream = SetupStream::admit(65535, &mut budget).unwrap();
+        assert_eq!(stream.managed_bytes(), Some(inline));
+        assert_eq!(budget.charged(), 7 + inline);
+        assert_eq!(stream.channel(), 65535);
+        assert!(stream.fragments().is_empty());
+        println!("pointer_bits={} stream_inline_bytes={inline}", usize::BITS);
+    }
+}
