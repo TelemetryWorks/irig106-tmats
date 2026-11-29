@@ -372,3 +372,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/diagnostic_projection.rs`: distinct borrowed diagnostic name view, source marker/bounds checks and metadata-only Debug.
 - `crates/irig106-tmats/tests/diagnostic_name_projection.rs`: literal absolute offsets/high bytes, all field-safe byte classes, marker guards, raw-only/empty field distinction and immutable borrowing.
 - `docs/research/2026-11-29-diagnostic-name-projection.md`: projection/source contract, shared helpers and remaining matcher/scope integration.
+
+- `crates/irig106-tmats/src/diagnostic_eof.rs`: borrowed raw EOF suffix/name/colon evidence and name-end mode, without actual fields or scoped presence.
+- `crates/irig106-tmats/tests/diagnostic_eof_name.rs`: owner EOF witnesses, literal nonzero spans, first-colon boundaries, preserved lookup/framing/replay, padding/high-byte/marker and Debug oracles.
+- `docs/research/2026-11-29-diagnostic-eof-name.md`: approved EOF diagnostic basis, bounded-name versus raw-only region distinction and remaining scope gates.

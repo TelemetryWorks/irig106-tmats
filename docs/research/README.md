@@ -169,3 +169,5 @@ dated record.
 - [Diagnostic literal kernel](2026-11-29-diagnostic-literal-kernel.md): INT-042 ordered readable characters, high-run unknowns and EOF prefixes, without scoped presence/key construction.
 
 - [Located diagnostic name projection](2026-11-29-diagnostic-name-projection.md): framed name borrowing with high bytes/source offsets retained, separate from semantic projection and scoped presence.
+
+- [Diagnostic EOF name evidence](2026-11-29-diagnostic-eof-name.md): raw suffix and located diagnostic name prefix with first-colon/end-mode facts, without fields or presence.

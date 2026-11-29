@@ -1764,8 +1764,12 @@ readable order retained. This does not implement presence, family discovery,
 parent/split alignment. `tests/diagnostic_name_projection.rs` separately pins a
 located diagnostic view over actual framed names: whole-document marker guard,
 INT-036 omission/edge trimming and retained high bytes. The semantic projection
-still refuses damage. Raw-only EOF regions get no fabricated name; consuming
-located bytes in the matcher and scoped source alignment remain separate. No L3 acceptance;
+still refuses damage. `tests/diagnostic_eof_name.rs` now pins a separate raw-only
+EOF evidence path: suffix span, diagnostic name prefix before its first colon,
+and Complete/EofSuffix name mode without creating any actual field or key.
+Layout-only EOF material stays silent. Consuming located bytes in the matcher,
+family/parent alignment and scoped presence remain separate. See the
+[EOF evidence record](research/2026-11-29-diagnostic-eof-name.md). No L3 acceptance;
 intensive tests remain pending. See the
 [kernel record](research/2026-11-29-diagnostic-literal-kernel.md).
 
