@@ -13,7 +13,10 @@ fn default_is_512_mib_and_custom_limits_are_explicit() {
     let mut zero = ManagedBudget::new(0);
     assert!(zero.try_add(0).is_ok());
     let error = zero.try_add(1).unwrap_err();
-    assert_eq!((error.limit(), error.charged(), error.requested()), (0, 0, 1));
+    assert_eq!(
+        (error.limit(), error.charged(), error.requested()),
+        (0, 0, 1)
+    );
     assert!(!error.overflowed());
     assert_eq!(state(&zero), (0, 0));
 }
@@ -25,7 +28,10 @@ fn refusal_leaves_all_ledger_state_unchanged() {
     for _ in 0..3 {
         let before = state(&budget);
         let error = budget.try_add(5).unwrap_err();
-        assert_eq!((error.limit(), error.charged(), error.requested()), (10, 6, 5));
+        assert_eq!(
+            (error.limit(), error.charged(), error.requested()),
+            (10, 6, 5)
+        );
         assert!(!error.overflowed());
         assert_eq!(state(&budget), before); // No accepted four-byte prefix.
     }
@@ -60,9 +66,21 @@ fn retry_after_relief_is_explicit_and_failure_is_not_terminal() {
 fn invalid_release_and_limit_changes_are_atomic() {
     let mut budget = ManagedBudget::new(10);
     budget.try_add(7).unwrap();
-    assert_eq!(budget.try_release(8), Err(BudgetEditError::ReleaseExceedsCharge { charged: 7, requested: 8 }));
+    assert_eq!(
+        budget.try_release(8),
+        Err(BudgetEditError::ReleaseExceedsCharge {
+            charged: 7,
+            requested: 8
+        })
+    );
     assert_eq!(state(&budget), (10, 7));
-    assert_eq!(budget.try_set_limit(6), Err(BudgetEditError::LimitBelowCharge { charged: 7, requested_limit: 6 }));
+    assert_eq!(
+        budget.try_set_limit(6),
+        Err(BudgetEditError::LimitBelowCharge {
+            charged: 7,
+            requested_limit: 6
+        })
+    );
     assert_eq!(state(&budget), (10, 7));
     budget.try_set_limit(7).unwrap();
     assert_eq!(state(&budget), (7, 7));
@@ -78,7 +96,10 @@ fn arithmetic_boundaries_never_wrap_or_allocate_by_limit() {
     budget.try_add(usize::MAX).unwrap();
     let error = budget.try_add(1).unwrap_err();
     assert!(error.overflowed());
-    assert_eq!((error.limit(), error.charged(), error.requested()), (usize::MAX, usize::MAX, 1));
+    assert_eq!(
+        (error.limit(), error.charged(), error.requested()),
+        (usize::MAX, usize::MAX, 1)
+    );
     assert_eq!(state(&budget), (usize::MAX, usize::MAX));
     budget.try_release(usize::MAX).unwrap();
     assert_eq!(state(&budget), (usize::MAX, 0));
@@ -104,7 +125,10 @@ fn exhaustive_small_admission_oracle() {
                 let expected = initial + requested;
                 let result = budget.try_add(requested);
                 assert_eq!(result.is_ok(), expected <= limit);
-                assert_eq!(state(&budget), (limit, if expected <= limit { expected } else { initial }));
+                assert_eq!(
+                    state(&budget),
+                    (limit, if expected <= limit { expected } else { initial })
+                );
             }
         }
     }

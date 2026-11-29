@@ -3648,8 +3648,8 @@ L1-PERF-002/L2-PERF-003 carry its separate measured acceptance.
 
 Retained pool credits stay inside this domain. Owner Q22 (2026-11-28)
 requires a verified cap/reserve that leaves the core reader able to progress.
-An over-cap run SHALL fail/report a typed assembly budget exhausted error;
-reader traversal SHALL continue without a silent eviction, synthetic EOF,
+A refused add SHALL report a typed assembly budget exhausted error, with
+prior run state unchanged and no run termination; reader traversal SHALL continue without a silent eviction, synthetic EOF,
 Complete result, intact-run retry or required early copy. Record/release
 failed-run ownership truthfully; caller-held references/core admission credit
 needs must enter the reserve proof. No arbitrary cap, one-block reserve or

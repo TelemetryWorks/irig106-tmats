@@ -13,18 +13,32 @@ pub struct BudgetExhausted {
     overflowed: bool,
 }
 impl BudgetExhausted {
-    pub fn limit(self) -> usize { self.limit }
-    pub fn charged(self) -> usize { self.charged }
-    pub fn requested(self) -> usize { self.requested }
+    pub fn limit(self) -> usize {
+        self.limit
+    }
+    pub fn charged(self) -> usize {
+        self.charged
+    }
+    pub fn requested(self) -> usize {
+        self.requested
+    }
     /// Whether charged + requested could not be represented, rather than merely exceeding the limit.
-    pub fn overflowed(self) -> bool { self.overflowed }
+    pub fn overflowed(self) -> bool {
+        self.overflowed
+    }
 }
 
 /// Invalid ledger edit, leaving both limit and charge exactly unchanged.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum BudgetEditError {
-    ReleaseExceedsCharge { charged: usize, requested: usize },
-    LimitBelowCharge { charged: usize, requested_limit: usize },
+    ReleaseExceedsCharge {
+        charged: usize,
+        requested: usize,
+    },
+    LimitBelowCharge {
+        charged: usize,
+        requested_limit: usize,
+    },
 }
 
 /// Allocation-free aggregate charging mechanism, NOT a production inventory.
@@ -46,23 +60,41 @@ pub struct ManagedBudget {
     charged: usize,
 }
 impl Default for ManagedBudget {
-    fn default() -> Self { Self::new(DEFAULT_MANAGED_CAPACITY) }
+    fn default() -> Self {
+        Self::new(DEFAULT_MANAGED_CAPACITY)
+    }
 }
 impl ManagedBudget {
     /// Start a finite explicitly configured ledger. Zero admits zero charge only.
     /// No memory proportional to the limit is allocated.
-    pub fn new(limit: usize) -> Self { Self { limit, charged: 0 } }
-    pub fn limit(&self) -> usize { self.limit }
-    pub fn charged(&self) -> usize { self.charged }
+    pub fn new(limit: usize) -> Self {
+        Self { limit, charged: 0 }
+    }
+    pub fn limit(&self) -> usize {
+        self.limit
+    }
+    pub fn charged(&self) -> usize {
+        self.charged
+    }
 
     /// Accept the entire additional charge or leave all ledger state unchanged.
     /// Checked overflow is a typed budget refusal; no failed request is stored.
     pub fn try_add(&mut self, requested: usize) -> Result<(), BudgetExhausted> {
         let Some(next) = self.charged.checked_add(requested) else {
-            return Err(BudgetExhausted { limit: self.limit, charged: self.charged, requested, overflowed: true });
+            return Err(BudgetExhausted {
+                limit: self.limit,
+                charged: self.charged,
+                requested,
+                overflowed: true,
+            });
         };
         if next > self.limit {
-            return Err(BudgetExhausted { limit: self.limit, charged: self.charged, requested, overflowed: false });
+            return Err(BudgetExhausted {
+                limit: self.limit,
+                charged: self.charged,
+                requested,
+                overflowed: false,
+            });
         }
         self.charged = next;
         Ok(())
@@ -74,7 +106,10 @@ impl ManagedBudget {
     /// Refused operations are never automatically retried after release.
     pub fn try_release(&mut self, requested: usize) -> Result<(), BudgetEditError> {
         let Some(next) = self.charged.checked_sub(requested) else {
-            return Err(BudgetEditError::ReleaseExceedsCharge { charged: self.charged, requested });
+            return Err(BudgetEditError::ReleaseExceedsCharge {
+                charged: self.charged,
+                requested,
+            });
         };
         self.charged = next;
         Ok(())
@@ -83,7 +118,10 @@ impl ManagedBudget {
     /// Reconfigure without eviction or retry. A limit below live charge refuses.
     pub fn try_set_limit(&mut self, requested_limit: usize) -> Result<(), BudgetEditError> {
         if requested_limit < self.charged {
-            return Err(BudgetEditError::LimitBelowCharge { charged: self.charged, requested_limit });
+            return Err(BudgetEditError::LimitBelowCharge {
+                charged: self.charged,
+                requested_limit,
+            });
         }
         self.limit = requested_limit;
         Ok(())
