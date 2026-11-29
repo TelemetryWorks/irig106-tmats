@@ -77,8 +77,8 @@ fn comment_uses_name_projection_without_changing_raw_display() {
     check(b" \tCO\r\nMMENT\0 :v;", true);
     // Each INT-036 control at every name boundary is omitted, not replaced by SP.
     let controls = [
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-        26, 27, 28, 29, 30, 31, 127,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31, 127,
     ];
     for control in controls {
         for position in 0..=7 {
