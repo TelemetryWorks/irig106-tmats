@@ -213,6 +213,9 @@ fn malformed_names_never_expose_a_prefix_match_or_repair() {
         b"R-1\\TK1-3X:v;",
         b"R-1\\TK1-3",
         b"COMMENT:v;",
+        b"R-1/TK1-3:v;",
+        b"R-1XTK1-3:v;",
+        b"T-1\\TK1-3:v;",
     ] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(matched(&document, Group::R, true, &[(b"TK1", 1)]).is_none());
