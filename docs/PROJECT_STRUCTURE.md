@@ -299,3 +299,6 @@ Registry source slice 1 (PDF A, CI only):
 
 - `scripts/registry/compare-sheet.py`: offline, self-contained PDF/text comparison aid with image/source hashes and non-activating draft review export.
 - `scripts/registry/test_comparison.py`: independent PDF-band, escaping, coverage, hash/raster refusal and pending-gate oracles.
+
+Research: `research/2026-11-29-setup-text-copy-plan.md` stages the owner-approved
+setup-text-only ownership exception, atomic admission and adapter/progress proof.

@@ -537,7 +537,8 @@ pattern scope with ANY-name raw exact lookup; zero per-packet steady-state
 non-setup host allocation; first-fragment order; original bbaggerman reference
 at the [recorded exact pin](research/2026-11-28-owner-policy-signoffs.md#flex-qualification-pin);
 archived L1 channel wording and Complete-only mixture; strict bad-data-class
-refusal; capped retained pool credits with typed run failure/reader progress;
+refusal; Q22 progress now uses setup copy A (2026-11-29, ADR-0036):
+owned budgeted setup text and no core blocks beyond the current packet;
 explicit '-' stdin only; and dropping Criterion for ignored CI benchmarks.
 These choices unblock dependent fixture expectations, not source/API proof,
 reference vectors, development analyses/reviews or executable acceptance.
@@ -571,3 +572,10 @@ Owner-confirmed Q26 “matching irigtime” (Joey, 2026-11-28): ASCII-only JSON 
 (ADR-0039; CLI section 4). Non-UTF-8 source-byte representation remains for
 schema review.
 Raw show/extract remain byte-exact; no ASCII-only text/diagnostic rule is added.
+
+
+Owner setup copy A (2026-11-29, ADR-0036) permits SETUP TEXT ONLY to copy
+from current-packet borrowed DATA into the existing aggregate managed budget.
+It supersedes prior retained-core-credit reserve requirements for Q22, not
+core packet finding/integrity ownership, release dependency gates, byte-exact
+text or completeness/governance rules. Other data payloads stay zero-copy.

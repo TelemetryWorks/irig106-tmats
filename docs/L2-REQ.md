@@ -655,7 +655,7 @@ approval through a requirement or a supplied fixture binding.
 
 **Parent**: L1-CH10-004
 
-**Statement**: The library SHALL form independent candidate fragment runs per channel from caller-supplied bytes and provenance in recording order using the INT-011 joining prerequisites, retain each run's start reason and why each join was permitted or stopped, and logically concatenate only the TMATS text portions as ordered borrowed spans without mandatory coalescing, extra payload copy, insertion, removal or interpretation at packet/block boundaries; a joined run SHALL remain distinct from a completeness or governance verdict.
+**Statement**: The library SHALL form independent candidate fragment runs per channel from caller-supplied bytes and provenance in recording order using the INT-011 joining prerequisites, retain each run's start reason and why each join was permitted or stopped, and copy only the CSDW-stripped TMATS text into managed owned storage as fragments arrive, retain no core blocks beyond the current packet, and concatenate that text in order without insertion, removal or interpretation at packet/block boundaries; a joined run SHALL remain distinct from a completeness or governance verdict.
 
 **Rationale**: 106-24R1 Chapter 11 section 11.2.7.2 page 11-50 states that one setup record may span consecutive packets and that sequence increments n+1 in segmentation order. Section 11.2.1.1 f defines per-channel sequence counters. ADR-0025 supplies the library boundary; INT-011 supplies the additional same-channel/FRMT/RCCVER interpretation. ADR-0031 supersedes the old assumption that stopping a run proves a record finished. Joey's 2026-11-23 INT-011 clarification makes other-channel packets provenance/information only, never a stop condition. Channel-0 conformance is separate from joining. This is not a packet reader or an end-marker invention.
 
@@ -718,7 +718,9 @@ owner after #38 are recorded here; unresolved streaming-use policy stays open.
 > (2) atomicity = all-or-nothing per operation: a refused add leaves the prior state exactly unchanged, with a typed 'budget exhausted' result;
 > (3) resume = explicit caller retry after capacity relief; no automatic buffering or retry, and the run is not terminated by a refusal.
 
-These combine with memory A above and owner Q22's retained-core-credit cap:
+Owner setup copy A (2026-11-29, ADR-0036) combines with memory A above:
+setup text is copied into the managed budget as fragments arrive; TMATS retains
+no core credits beyond the current packet, satisfying Q22 by zero retention.
 a typed failure is reported while the reader continues. The [decision record](research/2026-11-29-budget-default-atomicity-resume-owner-decision.md)
 supersedes the unsigned remaining choices in the earlier brief. Enforcement
 may now proceed in small reviewed slices; actual retention/source disposition,
@@ -965,7 +967,7 @@ facts remain reference evidence. No report/rendered format is selected.
 
 **Parent**: L1-CLI-008
 
-**Statement**: Over core's borrowed DATA spans, TMATS SHALL read the first four logical bytes as the setup CSDW and retain the remaining logical bytes as borrowed text fragments, accepting block-split CSDWs/text directly without coalescing or extra payload copy; it SHALL preserve source mappings and core integrity evidence unchanged, including data checksum NotChecked, and SHALL NOT verify packet data checksums locally.
+**Statement**: Over core's borrowed DATA spans, TMATS SHALL read the first four logical bytes as the setup CSDW and copy the remaining logical setup text into managed owned storage as fragments arrive, accepting block-split CSDWs/text without whole-DATA coalescing and retaining no core blocks beyond the current packet; it SHALL preserve source mappings and core integrity evidence unchanged, including data checksum NotChecked, and SHALL NOT verify packet data checksums locally.
 
 **Rationale**: Chapter 11 section 11.2.7.2/Figure 11-34 p. 11-50 defines each packet's CSDW before text; sections 11.2.1.1 d and 11.2.1.4 define DATA excluding filler/checksum. Core supplies those DATA spans; tmats must not reconstruct them from raw headers. ADR-0036 records direct non-contiguous input and core-owned verification. Library assembly stays per-channel under INT-011/045, independent of physical block boundaries. Owner Q7 selects data-checksum verification on by default in core, with opt-out (core #29); tmats passes core evidence through and adds no checksum implementation.
 
@@ -1160,7 +1162,7 @@ prototype manifest/benchmark removal belongs to the restructure.
 
 **Parent**: L1-PERF-001
 
-**Statement**: The project SHALL measure redesigned TMATS text reading and finding every setup record in a recording as distinct, explicitly scoped workloads on synthesized and sample data, checking the consumed source/record inventory independently before accepting timing evidence; recording traversal SHALL use the sole irig106-core reader and ADR-0036 borrowed-span assembly without coalescing or extra payload copies, with allocation counts/payload-copy bytes reported from matching untimed instrumentation rather than imposing a new numeric budget.
+**Statement**: The project SHALL measure redesigned TMATS text reading and finding every setup record in a recording as distinct, explicitly scoped workloads on synthesized and sample data, checking the consumed source/record inventory independently before accepting timing evidence; recording traversal SHALL use the sole irig106-core reader and ADR-0036 current-packet borrowed slicing and owner-approved setup-text copying, with no extra copies of other data payloads, with allocation counts/payload-copy bytes reported from matching untimed instrumentation rather than imposing a new numeric budget.
 
 **Rationale**: L1-PERF-001 already requires both workloads. ADR-0036 owns packet finding/trust in core; ADR-0025 distinguishes packet fragments from setup records. A fast result that scans only the first packet, drops source bytes or treats every fragment as a separate record does not measure the required work. Sample access/compute must follow TEST-DATA's local-use policy and owner compute authorization; missing sample evidence remains missing, not inferred from synthetic CI.
 
@@ -1577,9 +1579,9 @@ required; synthetic policy inputs do not certify a hard memory bound.
 
 **Parent**: L1-ROB-001
 
-**Statement**: The assembler SHALL retain a testable inventory of its in-scope retained text/owners, span/fragment/run metadata, provenance, retained snapshots and error-path state across all open channels, identifying shared ownership and known size/capacity or unavailable quantity, with core BlockPool credits held by retained DATA spans inside the budget domain; it SHALL bind accounting claims to the declared budget domain and selected reviewed model rather than infer memory use from logical text length or zero payload copies.
+**Statement**: The assembler SHALL retain a testable inventory of its in-scope retained text/owners, span/fragment/run metadata, provenance, retained snapshots and error-path state across all open channels, identifying shared ownership and known size/capacity or unavailable quantity, with actual TMATS-owned setup-text capacity and metadata charged and zero retained core BlockPool credits beyond the current packet; it SHALL bind accounting claims to the declared budget domain and selected reviewed model rather than infer memory use from logical text length or zero payload copies.
 
-**Rationale**: ADR-0036 requires borrowed blocks to stay alive and accounts for retained block owners/span metadata; L3-ROB-004 already covers aggregate text/metadata/snapshots with no hard-bound claim from an incomplete model. Owner identity/reference facts still need concrete charging and caller-ownership evidence. Owner memory A places allocator-private overhead outside the budget and requires reporting it as uncertainty, with no RSS claim. This adds no packet metadata field, numeric limit or allocation threshold. Retained pool credits are not excluded as caller-owned storage. Owner Q22 (ADR-0038, 2026-11-28) requires a retained-credit cap that leaves the reader able to progress; a refused add reports a typed assembly budget exhausted error, leaves the prior run state unchanged and does not terminate it, while the reader continues. Verified reserve/accounting/API evidence is still required, not a guessed cap or early-copy policy.
+**Rationale**: Owner setup copy A (2026-11-29, ADR-0036) replaces retained core blocks with per-fragment owned setup text in the configurable aggregate 512 MiB memory-A budget. Actual text/metadata capacity remains charged; allocator-private overhead is excluded uncertainty, no RSS claim. All-or-nothing refusal preserves prior run state, explicit caller retry needs available/reacquired source, and no refused packet is buffered. Q22 is satisfied architecturally by retaining zero core credits beyond the current packet; concrete adapter/release/accounting tests remain required. Other payloads stay zero-copy. Core admission/drain evidence remains separate and unchanged.
 
 **Verification Method**: Test (T)
 

@@ -98,7 +98,7 @@ work, not completed by a decision record. Keep the full documented scope.
 | Flex reference | Original bbaggerman/irig106lib at the recorded exact revision; CI vectors/arithmetic still unqualified |
 | L1-CH10-005 / mixture | Archived edition wording; Complete-only mixture within supplied session; core evidence unchanged |
 | Strict extraction | Listed bad-data kinds/class, not informational notes; no severity-derived predicate |
-| Reader progress | Cap retained pool credits to leave verified progress reserve; over-cap run fails/reports typed budget error, reader continues; actual core proof/accounting required |
+| Reader progress | Setup copy A: owned budgeted text, zero core credits retained beyond current packet; concrete copy/admission/adapter proof required |
 | Stdin | Explicit - only, never fallback |
 | Criterion | Drop in restructure; informational ignored CI benchmark tests, no new dependency |
 | INT-022–034 / 061–066 | Signed choices plus recorded final checks; Q25 precedence FINAL CONCUR at #91 5f4f3c4; written analyses/tests still required |
@@ -177,13 +177,17 @@ owners/control are charged exactly within the declared domain, and that
 source disposition survives refusal without fabricated joining/finality. Arithmetic ledger tests alone
 must not be called full budget enforcement.
 
-**Owner Q22, 2026-11-28 — reader progress:** cap retained core BlockPool
-credits to leave verified progress capacity; an over-cap run fails/reports a
-typed assembly budget exhausted error while the reader continues. Early copy
-was not selected as the progress policy; it is not required or blanket-banned.
-Silent eviction and invented EOF remain forbidden. Bound the reserve against
-actual core admission and outstanding caller-held references before claiming progress;
-no arbitrary credit cap or numeric default is supplied by this note.
+**Owner setup copy A, 2026-11-29 — reader progress:** supersedes the former
+Q22 retained-core-credit reserve strategy for setup text. Copy CSDW-stripped
+fragments into the configurable aggregate 512 MiB managed budget as they arrive,
+charged at actual retained size; retain no core blocks beyond the current
+packet. Zero retained core credits satisfies Q22's architectural progress need;
+other data payloads remain zero-copy. No new core reserve feature is needed.
+Follow the [reviewed-slice plan](research/2026-11-29-setup-text-copy-plan.md)
+for atomic per-fragment admission, run/provenance integration and actual
+core-adapter release/progress verification. No runtime completeness claim
+follows from the decision alone. No eviction or invented EOF is authorized.
+
 Core admission refusals and drain reports remain unchanged core evidence,
 separate from the assembler-retention limit, with no double-counting of bytes.
 
@@ -247,8 +251,9 @@ inventories before treating timings as evidence. Use core for packet finding,
 keep parser/scan phases and byte domains explicit, and label reference-tool
 partial work, unsupported inputs and timeouts. Plan bounded CI workloads and
 authorized sample comparisons; set numeric budgets only after measurement.
-Recording-scan measurement must use ADR-0036 borrowed-span assembly without
-coalescing or extra payload copies. Report allocation counts and payload-copy
+Recording-scan measurement must include ADR-0036 setup-copy-A ownership and
+required text copies inside timed traversal. Whole-DATA coalescing and copies
+of other data payloads remain excluded. Report allocation counts and payload-copy
 bytes from paired untimed instrumentation (test allocator plus copy
 accounting), with no new numeric threshold; retain compile-time target
 features as well as Cargo features. Owner Q24 drops Criterion during the
@@ -462,6 +467,13 @@ Owner PDF A (2026-11-29) approves the CI-only pinned Poppler pdftotext tool,
 no project dependency. The source-producing first slice must deliver PDF-to-row
 extraction provenance and --check with tool-version refusal, PDF/raw/row hashes
 and human rendered-cell comparison; source cells are never hand-patched.
+Later owner direction (2026-11-29) supersedes per-batch/per-table sheets:
+ONE all-tables comparison document, preserved under a reviewed size/storage
+plan, with progress across sittings and a committed exported owner review.
+Single-document plan PENDING: assess row coverage/embedded size and propose
+before building. Fixed CI artifact links and source/row/sheet/manifest/export
+hash bindings remain required; no row activation before recorded human review.
+AI checks and passing CI do not replace it.
 
 ## Queued for the next release (`[Unreleased]`)
 
@@ -816,7 +828,8 @@ assembler takes bytes, not files. Plan:
    Anything ambiguous is reported, never guessed.
 3. *Slicing rules*, responsibility corrected by ADR-0036: core finds packets,
    supplies validated DATA spans and header/secondary checksum evidence.
-   TMATS reads each CSDW prefix/text over borrowed spans without coalescing;
+   TMATS reads each CSDW prefix/text over current-packet borrowed spans, then
+   copies only setup text into managed storage, retaining no core blocks;
    no local packet/data-checksum implementation. Data checksum evidence is
    passed as core provides it (NotChecked until core's owner-scheduled feature).
 4. *Checksums*: `G\SHA` and the flex signature are computed over the
@@ -843,7 +856,8 @@ requirements for assembly, provenance, slicing, and session rules.
 **Decided (owner, 2026-09-26): the assembler lives in the library**
 (fragments with provenance in, complete records out; no I/O); packet slicing
 is now core-owned under the 2026-11-22 owner architecture (ADR-0036);
-TMATS consumes borrowed DATA directly without payload coalescing. The multi-packet case
+TMATS slices borrowed DATA directly and copies only setup text into managed
+ownership (owner setup copy A); other data payloads remain zero-copy. The multi-packet case
 has a named acceptance test, `multi_packet_setup_record_is_assembled`
 (`docs/TEST-DATA.md`), and a diagram (`docs/diagrams/setup-record-assembly.svg`).
 *Applied 2026-09-26: `docs/USE-CASES.md` (UC-02, UC-17), `docs/ARCHITECTURE.md`

@@ -146,3 +146,20 @@ summary counts and the rendering wrapper uses 144 dpi. Source-row bytes and
 PDF/raw/bbox hashes remain unchanged; the CI-produced provenance is copied
 without hand editing. The comparison sheet's separate manifest hashes its
 HTML, embedded rasters, generator and each source row.
+
+
+Owner compare A (2026-11-29) schedules the human review later that day; it does
+not pass the gate. Rows remain inactive until the owner's exported review is
+recorded with the sheet/manifest hashes. Setup-text ownership work is independent
+of this pending source comparison and does not activate the catalogue.
+
+
+The later owner direction (2026-11-29) **SUPERSEDES per-batch/per-table sheets**
+with ONE all-tables comparison document. Its implementation/storage plan is
+PENDING: assess all-table row coverage and embedded HTML size, propose before
+building, and preserve progress across sittings plus a committed exported owner
+review with hashes. This existing 40-row sheet remains an aid, not the all-table
+document. Initial rows stay inactive and may be reviewed within the unified
+document instead. Reproducible CI/fixed links, source/row/sheet/manifest/export
+hash bindings and the separate freshness/interpretation/test gates still apply;
+AI/CI cannot replace the owner. See the registry plan for both verbatim relays.
