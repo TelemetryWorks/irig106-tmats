@@ -37,8 +37,14 @@ fn raw_access_preserves_non_utf8() {
     let item = document.raw_items().next().expect("raw candidate");
     assert_eq!(item.raw_code_name(), Some(&b"X"[..]));
     assert_eq!(item.raw_value(), Some(&expected[2..8]));
-    assert_eq!(item.raw_value().unwrap().as_ptr(), document.source_bytes()[2..].as_ptr());
-    assert_eq!(item.value_as_str_lossy().unwrap(), "\0\u{fffd}\u{fffd}(\r\n");
+    assert_eq!(
+        item.raw_value().unwrap().as_ptr(),
+        document.source_bytes()[2..].as_ptr()
+    );
+    assert_eq!(
+        item.value_as_str_lossy().unwrap(),
+        "\0\u{fffd}\u{fffd}(\r\n"
+    );
     assert_eq!(item.value_as_latin1().unwrap(), "\0\u{ff}\u{c3}(\r\n");
     assert_eq!(item.code_name_as_str_lossy().unwrap(), "X");
     assert_eq!(item.code_name_as_latin1().unwrap(), "X");

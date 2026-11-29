@@ -21,13 +21,21 @@ pub struct RawItem<'a> {
 
 impl<'a> RawItem<'a> {
     /// Original component/delimiter spans, including raw-only malformed suffixes.
-    pub fn region(&self) -> FramedRegion { self.region }
+    pub fn region(&self) -> FramedRegion {
+        self.region
+    }
     /// Full original region, without omission or decoding.
-    pub fn raw_bytes(&self) -> &'a [u8] { self.raw }
+    pub fn raw_bytes(&self) -> &'a [u8] {
+        self.raw
+    }
     /// Original name bytes, or None if literal framing supplied no field.
-    pub fn raw_code_name(&self) -> Option<&'a [u8]> { self.name }
+    pub fn raw_code_name(&self) -> Option<&'a [u8]> {
+        self.name
+    }
     /// Original value bytes; Some(empty) is distinct from no field.
-    pub fn raw_value(&self) -> Option<&'a [u8]> { self.value }
+    pub fn raw_value(&self) -> Option<&'a [u8]> {
+        self.value
+    }
     /// Explicit UTF-8 lossy name display (ADR-0003), not semantic interpretation.
     pub fn code_name_as_str_lossy(&self) -> Option<Cow<'a, str>> {
         self.name.map(String::from_utf8_lossy)
@@ -37,9 +45,13 @@ impl<'a> RawItem<'a> {
         self.value.map(String::from_utf8_lossy)
     }
     /// Explicit Latin-1 name display, never an encoding guess or ASCII acceptance.
-    pub fn code_name_as_latin1(&self) -> Option<String> { self.name.map(latin1) }
+    pub fn code_name_as_latin1(&self) -> Option<String> {
+        self.name.map(latin1)
+    }
     /// Allocate explicit Latin-1 value display, including C1 controls (not Windows-1252).
-    pub fn value_as_latin1(&self) -> Option<String> { self.value.map(latin1) }
+    pub fn value_as_latin1(&self) -> Option<String> {
+        self.value.map(latin1)
+    }
 }
 
 // ADR-0003/INT-037 permit caller-requested display conversion, not semantic
@@ -61,7 +73,10 @@ pub struct RawItems<'a> {
 
 impl<'a> RawItems<'a> {
     pub(crate) fn new(source: &'a [u8]) -> Self {
-        Self { source, regions: FramedRegions::new(source) }
+        Self {
+            source,
+            regions: FramedRegions::new(source),
+        }
     }
 }
 
@@ -78,7 +93,12 @@ impl<'a> Iterator for RawItems<'a> {
             Some(span) => Some(span.get(self.source)?),
             None => None,
         };
-        Some(RawItem { region, raw, name, value })
+        Some(RawItem {
+            region,
+            raw,
+            name,
+            value,
+        })
     }
 }
 
