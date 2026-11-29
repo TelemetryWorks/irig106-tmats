@@ -183,7 +183,7 @@ irig106-tmats/
 │   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
 │   ├── src/literal_name_candidates.rs Any-name literal raw lookup, name-projection/error context, no registry/index grammar
 │   ├── src/name_candidates.rs Document-local structural/exact-key/partial-binding match/error scans, raw item/ordinal pairing
-│   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
+│   ├── src/name_pattern.rs Explicit metadata matching, structural identity and original index tuple relation
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded COMMENT/group recognition
@@ -197,6 +197,7 @@ irig106-tmats/
 │   ├── tests/region_storage.rs Before/after layout measurement and actual retained-capacity inventory fixtures
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/index_spelling_relation.rs Literal key/tuple class matrix, borrowed raw spans, controls/large/empty/boundary cases
 │   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
 │   ├── tests/bound_name_candidates.rs Partial/full/unbound index identities, typed request errors, duplicate/error/tuple oracles
 │   ├── tests/literal_name_candidates.rs Unknown/vendor raw names, literal punctuation, projection/error/scope/byte oracles
@@ -260,3 +261,6 @@ raw-name comparison/access boundaries and the lowercase-pattern follow-up.
 
 Research: `research/2026-11-29-partial-index-binding-scan.md` records explicit
 partial bindings and their remaining registry/qualified-query boundaries.
+
+Research: `research/2026-11-29-raw-index-spelling-relation.md` records the
+pairwise tuple prerequisite and remaining complete collision-group obligations.

@@ -3653,3 +3653,27 @@ not requested-value findings. Record qualifications, provenance, INT-031 access,
 registry wildcard syntax and core/Q22 remain separate; trace stays 25/487.
 CLI.md carries the #135 literal-versus-canonical help note without selecting
 new mode/argument spelling.
+
+### Original index-spelling tuple relation (2026-11-29)
+
+`tests/index_spelling_relation.rs` covers the comparison prerequisite of
+approved INT-038 / L3-READ-029. No new L3 marker: the whole-group located
+information finding listing EVERY original is not implemented by this pair
+relation, and no duplicate/record state is classified or upgraded.
+
+| Fixture | Independent oracle / remaining limits |
+|---------|---------------------------------------|
+| pair_matrix_uses_literal_key_and_raw_tuple_classes | Ten literal names with independently assigned canonical-key/raw-tuple classes, all 100 ordered pairs; case/value changes and FF values alone do not change tuples, repeats stay SameTuple, zeros/within-index controls differ; other full keys stay separate, replay unchanged |
+| raw_tuple_keeps_order_original_spans_and_borrowed_bytes | D-01/MNF/N-002-3-0004 raw tuple 01/002/3/0004 from [2,4)/[11,14)/[15,16)/[17,21), exact pointers and repeated traversal; three noncanonical notices remain |
+| index_controls_are_spelling_but_name_layout_is_not_a_tuple_member | 1 CR LF 0 versus 10: canonical identity agrees but raw tuple differs; outer layout/literal case/value changes do not; character findings stay available without a leading-zero notice |
+| no_index_keys_and_literal_digits_are_not_false_tuple_collisions | Empty tuples for G/PN agree only for equal complete keys; G/106 literal digits are not indices; different path/group (G/TA versus H/TA) never becomes a tuple collision |
+| large_index_identity_and_raw_zero_spellings_remain_separate | >u64 and 40-digit canonical identity agrees with zero-prefixed spellings but tuples differ; unrelated canonical keys never compare as same tuple |
+| raw_tuple_boundaries_survive_all_zero_spellings | Canonical occurrence/index 0/0: raw 00/0 differs from 0/00 despite identical concatenated bytes; no flattened comparison |
+
+Source/locations and existing spelling/character notices remain unchanged.
+The relation allocates nothing and borrows original spans. It can compare
+data across documents but does not authorize cross-document duplicate grouping.
+Whole-group inventory, located member-list finding and retained capture budget
+integration remain separate; no positive uniqueness or governing inference.
+Registry selection/whole-name-part wildcard, qualified-record access and core
+integration are unchanged. Trace stays 25/487.

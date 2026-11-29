@@ -128,3 +128,17 @@ fn large_index_identity_and_raw_zero_spellings_remain_separate() {
         assert_eq!(b.source_bytes(), padded);
     }
 }
+
+#[test]
+fn raw_tuple_boundaries_survive_all_zero_spellings() {
+    let parts = [NamePartPattern::new(b"TK1", 1).unwrap()];
+    let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
+    let a = TmatsDocument::copy_source(b"R-00\\TK1-0:a;").unwrap();
+    let b = TmatsDocument::copy_source(b"R-0\\TK1-00:a;").unwrap();
+    let left = name(&a, pattern);
+    let right = name(&b, pattern);
+    assert_eq!(left, right); // Both canonical keys have occurrence/index zero.
+    assert_eq!(left.raw_index_spellings().collect::<Vec<_>>(), [&b"00"[..], &b"0"[..]]);
+    assert_eq!(right.raw_index_spellings().collect::<Vec<_>>(), [&b"0"[..], &b"00"[..]]);
+    assert_eq!(left.compare_index_spellings(&right), IndexSpellingRelation::DistinctTuples);
+}
