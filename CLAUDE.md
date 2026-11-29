@@ -243,6 +243,13 @@ requiring NumericEnumerationCode and comparing canonical values exactly. Sparse
 holes stay NotMember; order/repetition do not select meanings. Raw/warnings stay
 available. Correct reviewed set/basis, field resolution and report output remain
 separate; empty sets/non-enum tags are typed request errors, not data findings.
+`read_decimal_local` now composes raw inspection, syntax precedence and exactly
+one caller-selected range/code constraint. It retains tokens/warnings on range
+or membership Invalid, and reason evidence on syntax Invalid/unavailable.
+`DecimalLocalRule` validates code-set nonemptiness and selects representation
+from explicit metadata, never value bytes. Accepted is a local check, not
+Explicit; reviewed basis/dispatch, scalar cardinality, defaults/conditions and
+record authorization remain separate. No code-set reference escapes in results.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
 Effective-field/record qualification and semantic parsing are not implemented. The

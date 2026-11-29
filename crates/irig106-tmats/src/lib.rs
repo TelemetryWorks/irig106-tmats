@@ -13,6 +13,7 @@ mod admitted_literals;
 mod admitted_names;
 mod budget;
 mod character;
+mod decimal_local;
 mod document;
 mod encoding;
 mod findings;
@@ -44,6 +45,9 @@ pub use admitted_names::{
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
+};
+pub use decimal_local::{
+    DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
 };
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
