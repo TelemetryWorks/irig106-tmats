@@ -4188,3 +4188,23 @@ raw pointers and located projections stay unchanged. The caller still supplies
 a justified component range/end mode; the API does not infer family, parent
 alignment, separator splits, scoped presence or usable keys. No L3 marker or
 registry activation; intensive tests remain pending.
+
+### Aligned diagnostic parent compatibility (INT-038/040/042)
+
+`tests/diagnostic_parent_compatibility.rs` supplies the signed #86 mapping for
+`D-1\WP-1-1-x-2`: readable parents (1,1,1,unknown), with no substitution of
+the final governed 2 for the unknown parent. Scopes (1,1,1,1)/(1,1,1,2) stay
+compatible; a readable contrary first parent excludes its scope. The test supplies
+alignment rather than claiming a damaged-name parser.
+
+1,296 abstract fact/query combinations pin each known/unknown position and the
+first contradiction. Zero/00, redundant-zero/control spellings, distinct values
+above u64 and token-position boundaries use existing canonical IndexToken identity.
+Raw pointers/spelling findings remain unchanged. Both arity mismatch directions
+refuse as request errors rather than zip-truncating or guessing alignment.
+
+No L3 marker: correct literal family, same-record source association, unambiguous
+position mapping, unknown separator/wrong-arity handling, presence/counter
+resolution and intensive coverage remain separate. Compatible does not bind a
+scope or authorize success with unassigned evidence. INT-040 still requires its
+exact literal family; INT-042's damaged-literal wildcard creates no counter member.

@@ -278,6 +278,14 @@ is fabricated. EOF views can pass their actual name-end mode to the same
 component matcher;
 related-family/parent alignment, scoped presence and assembly/record authority
 stay separate. Supplied text EOF is not session finality.
+`diagnostic_parent_compatibility` compares caller-aligned optional readable
+IndexToken parent facts with one requested tuple. Unknown positions constrain
+nothing; any readable canonical contradiction excludes the scope, with the first
+position retained. Array arity mismatch is a typed request error, not a guessed
+alignment. Compatible is not bound/complete/pass, including all-unknown facts.
+Literal-family checks, same-record evidence, wrong-arity source mapping and scoped
+presence/counters remain separate. Counter families still need exact literals;
+INT-042's damaged-literal matching does not create counter membership.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

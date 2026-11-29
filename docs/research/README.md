@@ -173,3 +173,5 @@ dated record.
 - [Diagnostic EOF name evidence](2026-11-29-diagnostic-eof-name.md): raw suffix and located diagnostic name prefix with first-colon/end-mode facts, without fields or presence.
 
 - [Located diagnostic matching](2026-11-29-located-diagnostic-matching.md): borrowed checked components matched without a projected buffer or additional component trimming.
+
+- [Diagnostic parent compatibility](2026-11-29-diagnostic-parent-compatibility.md): canonical readable contradictions versus unknown positions, without source alignment or scope enumeration.
