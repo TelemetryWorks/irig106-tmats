@@ -22,6 +22,13 @@ stable platform. The compact target is three usize words (24 bytes on a
 64-bit target), versus the old 112 bytes: about 79% less region metadata.
 The test uses only 4,096 semicolons. It does not allocate a 128 MiB stimulus.
 
+Observed on Ubuntu in [CI 46211496969](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/46211496969)
+at `100bbcf5f9d0e3aba9c7eef2fbe3000cbc82ad4f`: pointer size 8, old-field
+layout 112, compact region 24, source capacity 4,096, region count/capacity
+4,096, metadata capacity 98,304 bytes, vector capacities 102,400 bytes,
+inline document 48 bytes. These are layout/capacity measurements, not RSS.
+
+
 Construction pre-counts physical regions, then performs one fallible exact
 metadata reservation. This avoids the old/new metadata-buffer overlap of
 incremental Vec growth. This trades a second linear framing scan for one

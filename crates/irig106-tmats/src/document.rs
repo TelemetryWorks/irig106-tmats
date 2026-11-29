@@ -21,17 +21,29 @@ pub struct DocumentStorage {
     region_capacity: usize,
 }
 impl DocumentStorage {
-    pub fn source_len(self) -> usize { self.source_len }
-    pub fn source_capacity(self) -> usize { self.source_capacity }
-    pub fn region_count(self) -> usize { self.region_count }
-    pub fn region_capacity(self) -> usize { self.region_capacity }
+    pub fn source_len(self) -> usize {
+        self.source_len
+    }
+    pub fn source_capacity(self) -> usize {
+        self.source_capacity
+    }
+    pub fn region_count(self) -> usize {
+        self.region_count
+    }
+    pub fn region_capacity(self) -> usize {
+        self.region_capacity
+    }
     pub fn region_capacity_bytes(self) -> Option<usize> {
-        self.region_capacity.checked_mul(std::mem::size_of::<FramedRegion>())
+        self.region_capacity
+            .checked_mul(std::mem::size_of::<FramedRegion>())
     }
     pub fn vector_capacity_bytes(self) -> Option<usize> {
-        self.source_capacity.checked_add(self.region_capacity_bytes()?)
+        self.source_capacity
+            .checked_add(self.region_capacity_bytes()?)
     }
-    pub fn inline_document_bytes(self) -> usize { std::mem::size_of::<TmatsDocument>() }
+    pub fn inline_document_bytes(self) -> usize {
+        std::mem::size_of::<TmatsDocument>()
+    }
 }
 
 /// Owns the original source bytes without borrowing the caller's input.
@@ -220,14 +232,25 @@ mod storage_tests {
     #[test]
     fn inventory_arithmetic_uses_capacity_and_reports_overflow() {
         // Synthetic quantities test arithmetic only, not allocator accuracy.
-        let usage = DocumentStorage { source_len: 1, source_capacity: 7, region_count: 1, region_capacity: 3 };
+        let usage = DocumentStorage {
+            source_len: 1,
+            source_capacity: 7,
+            region_count: 1,
+            region_capacity: 3,
+        };
         let metadata = 3 * std::mem::size_of::<FramedRegion>();
         assert_eq!(usage.region_capacity_bytes(), Some(metadata));
         assert_eq!(usage.vector_capacity_bytes(), Some(7 + metadata));
-        let overflow = DocumentStorage { region_capacity: usize::MAX, ..usage };
+        let overflow = DocumentStorage {
+            region_capacity: usize::MAX,
+            ..usage
+        };
         assert_eq!(overflow.region_capacity_bytes(), None);
         assert_eq!(overflow.vector_capacity_bytes(), None);
-        let overflow = DocumentStorage { source_capacity: usize::MAX, ..usage };
+        let overflow = DocumentStorage {
+            source_capacity: usize::MAX,
+            ..usage
+        };
         assert_eq!(overflow.vector_capacity_bytes(), None);
     }
 }

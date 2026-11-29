@@ -48,7 +48,9 @@ impl FramedRegion {
 
     /// The actual semicolon, never an invented terminator at EOF.
     pub fn semicolon_span(&self) -> Option<Span> {
-        if self.syntax == 0 { return None; }
+        if self.syntax == 0 {
+            return None;
+        }
         let end = self.end()?;
         Span::new(end.checked_sub(1)?, 1, end)
     }
@@ -93,7 +95,11 @@ impl Iterator for FramedRegions<'_> {
             "region must advance within source"
         );
         let syntax = if semicolon.is_some() {
-            match remaining.get(..body_len)?.iter().position(|&byte| byte == b':') {
+            match remaining
+                .get(..body_len)?
+                .iter()
+                .position(|&byte| byte == b':')
+            {
                 Some(colon) => colon.checked_add(2)?,
                 None => 1,
             }
