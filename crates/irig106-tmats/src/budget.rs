@@ -173,12 +173,17 @@ impl BudgetReservation<'_> {
     // Validate the whole simultaneous peak BEFORE retiring already charged storage.
     // Callers must have no fallible operations left before moving/freeing old owners.
     pub(crate) fn commit_replacing(
-        mut self, actual_peak: usize, retired: usize,
+        mut self,
+        actual_peak: usize,
+        retired: usize,
     ) -> Result<(), BudgetReplacementError> {
         checked_total(self.budget.limit, self.before, actual_peak)
             .map_err(BudgetReplacementError::Budget)?;
         let remaining = self.before.checked_sub(retired).ok_or(
-            BudgetReplacementError::RetirementExceedsCharge { charged: self.before, requested: retired }
+            BudgetReplacementError::RetirementExceedsCharge {
+                charged: self.before,
+                requested: retired,
+            },
         )?;
         let next = checked_total(self.budget.limit, remaining, actual_peak)
             .map_err(BudgetReplacementError::Budget)?;
@@ -209,11 +214,20 @@ mod replacement_tests {
         let mut budget = ManagedBudget::new(10);
         budget.try_add(8).unwrap();
         // Final charge 8 - 8 + 4 would fit, but simultaneous peak 8 + 4 does not.
-        assert!(matches!(budget.reserve(2).unwrap().commit_replacing(4, 8), Err(BudgetReplacementError::Budget(_))));
+        assert!(matches!(
+            budget.reserve(2).unwrap().commit_replacing(4, 8),
+            Err(BudgetReplacementError::Budget(_))
+        ));
         assert_eq!(budget.charged(), 8);
         budget.reserve(2).unwrap().commit_replacing(2, 5).unwrap();
         assert_eq!(budget.charged(), 5);
-        assert!(matches!(budget.reserve(0).unwrap().commit_replacing(0, 6), Err(BudgetReplacementError::RetirementExceedsCharge { charged: 5, requested: 6 })));
+        assert!(matches!(
+            budget.reserve(0).unwrap().commit_replacing(0, 6),
+            Err(BudgetReplacementError::RetirementExceedsCharge {
+                charged: 5,
+                requested: 6
+            })
+        ));
         assert_eq!(budget.charged(), 5);
         budget.reserve(0).unwrap().commit_replacing(0, 5).unwrap();
         assert_eq!(budget.charged(), 0);
@@ -222,7 +236,13 @@ mod replacement_tests {
     fn replacement_addition_overflow_is_typed_and_never_spends_new_credit() {
         let mut budget = ManagedBudget::new(usize::MAX);
         budget.try_add(7).unwrap();
-        assert!(matches!(budget.reserve(0).unwrap().commit_replacing(usize::MAX, 7), Err(BudgetReplacementError::Budget(BudgetExhausted { overflowed: true, .. }))));
+        assert!(matches!(
+            budget.reserve(0).unwrap().commit_replacing(usize::MAX, 7),
+            Err(BudgetReplacementError::Budget(BudgetExhausted {
+                overflowed: true,
+                ..
+            }))
+        ));
         assert_eq!(budget.charged(), 7);
         println!("pointer_bits={} replacement_before=7", usize::BITS);
     }

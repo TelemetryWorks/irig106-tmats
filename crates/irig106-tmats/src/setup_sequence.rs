@@ -25,8 +25,13 @@ pub struct OwnedSetupSequence {
 }
 impl OwnedSetupSequence {
     pub fn admit_empty(budget: &mut ManagedBudget) -> Result<Self, SetupSequenceAdoptionError> {
-        budget.try_add(size_of::<Self>()).map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        Ok(Self { pairs: Vec::new(), text_len: 0 })
+        budget
+            .try_add(size_of::<Self>())
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        Ok(Self {
+            pairs: Vec::new(),
+            text_len: 0,
+        })
     }
     /// On refusal, both owners (including source Some), pointers, capacities and
     /// ledger stay unchanged. Success moves source out of its Option exactly once.
@@ -34,68 +39,127 @@ impl OwnedSetupSequence {
     /// Growth charges simultaneous OLD and NEW slot backing before retirement.
     /// Exact slot growth may move O(n) headers; no throughput claim is made.
     pub fn try_adopt(
-        &mut self, source: &mut Option<ProvenancedSetupFragment>, budget: &mut ManagedBudget,
+        &mut self,
+        source: &mut Option<ProvenancedSetupFragment>,
+        budget: &mut ManagedBudget,
     ) -> Result<SetupSequenceAdoption, SetupSequenceAdoptionError> {
         self.adopt_with(source, budget, |request| {
             let mut slots = Vec::new();
-            if let Some(count) = request { slots.try_reserve_exact(count)?; }
+            if let Some(count) = request {
+                slots.try_reserve_exact(count)?;
+            }
             Ok(slots)
         })
     }
-    pub fn pairs(&self) -> &[ProvenancedSetupFragment] { &self.pairs }
-    pub fn pair_capacity(&self) -> usize { self.pairs.capacity() }
-    pub fn text_len(&self) -> usize { self.text_len }
+    pub fn pairs(&self) -> &[ProvenancedSetupFragment] {
+        &self.pairs
+    }
+    pub fn pair_capacity(&self) -> usize {
+        self.pairs.capacity()
+    }
+    pub fn text_len(&self) -> usize {
+        self.text_len
+    }
     pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
         self.pairs.iter().map(|p| p.fragment().text_bytes())
     }
     pub fn managed_bytes(&self) -> Option<usize> {
         let mut bytes = size_of::<Self>().checked_add(slot_bytes(self.pairs.capacity())?)?;
         for pair in &self.pairs {
-            bytes = bytes.checked_add(pair.managed_bytes()?.checked_sub(size_of::<ProvenancedSetupFragment>())?)?;
+            bytes = bytes.checked_add(
+                pair.managed_bytes()?
+                    .checked_sub(size_of::<ProvenancedSetupFragment>())?,
+            )?;
         }
         Some(bytes)
     }
     fn adopt_with(
-        &mut self, source: &mut Option<ProvenancedSetupFragment>, budget: &mut ManagedBudget,
+        &mut self,
+        source: &mut Option<ProvenancedSetupFragment>,
+        budget: &mut ManagedBudget,
         build: impl FnOnce(Option<usize>) -> Result<Vec<ProvenancedSetupFragment>, TryReserveError>,
     ) -> Result<SetupSequenceAdoption, SetupSequenceAdoptionError> {
-        let incoming_len = source.as_ref().ok_or(SetupSequenceAdoptionError::MissingSource)?.fragment().text_bytes().len();
+        let incoming_len = source
+            .as_ref()
+            .ok_or(SetupSequenceAdoptionError::MissingSource)?
+            .fragment()
+            .text_bytes()
+            .len();
         let before = (budget.limit(), budget.charged());
-        let text_len = self.text_len.checked_add(incoming_len).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let count = self.pairs.len().checked_add(1).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let text_len = self
+            .text_len
+            .checked_add(incoming_len)
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let count = self
+            .pairs
+            .len()
+            .checked_add(1)
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
         let grow = count > self.pairs.capacity();
         let planned = if grow { slot_bytes(count) } else { Some(0) }
             .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let old_slots = if grow { slot_bytes(self.pairs.capacity()) } else { Some(0) }
-            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let old_slots = if grow {
+            slot_bytes(self.pairs.capacity())
+        } else {
+            Some(0)
+        }
+        .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
         let source_inline = size_of::<ProvenancedSetupFragment>();
-        let retired = old_slots.checked_add(source_inline).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let reservation = budget.reserve(planned).map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        let mut slots = build(grow.then_some(count)).map_err(SetupSequenceAdoptionError::Allocation)?;
-        if !slots.is_empty() || (grow && slots.capacity() < count) || (!grow && slots.capacity() != 0) {
+        let retired = old_slots
+            .checked_add(source_inline)
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let reservation = budget
+            .reserve(planned)
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        let mut slots =
+            build(grow.then_some(count)).map_err(SetupSequenceAdoptionError::Allocation)?;
+        if !slots.is_empty()
+            || (grow && slots.capacity() < count)
+            || (!grow && slots.capacity() != 0)
+        {
             return Err(SetupSequenceAdoptionError::InconsistentBuild);
         }
-        let actual_peak = slot_bytes(slots.capacity()).ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
-        reservation.commit_replacing(actual_peak, retired).map_err(|e| match e {
-            BudgetReplacementError::Budget(error) => refusal(error, AdmissionPhase::ActualCapacity),
-            BudgetReplacementError::RetirementExceedsCharge { charged, requested } => SetupSequenceAdoptionError::RetirementExceedsCharge { charged, requested },
-        })?;
+        let actual_peak = slot_bytes(slots.capacity())
+            .ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
+        reservation
+            .commit_replacing(actual_peak, retired)
+            .map_err(|e| match e {
+                BudgetReplacementError::Budget(error) => {
+                    refusal(error, AdmissionPhase::ActualCapacity)
+                }
+                BudgetReplacementError::RetirementExceedsCharge { charged, requested } => {
+                    SetupSequenceAdoptionError::RetirementExceedsCharge { charged, requested }
+                }
+            })?;
         // Exclusive &mut source and fixed constructors guarantee Some still exists.
         // All capacities/counts are proved; no fallible operation follows commit.
-        let owned = source.take().expect("source remains present under exclusive borrow");
+        let owned = source
+            .take()
+            .expect("source remains present under exclusive borrow");
         if grow {
             slots.append(&mut self.pairs);
             slots.push(owned);
             self.pairs = slots;
-        } else { self.pairs.push(owned); }
+        } else {
+            self.pairs.push(owned);
+        }
         self.text_len = text_len;
-        Ok(SetupSequenceAdoption { charged_before: before.1, charged_after: budget.charged(), peak_additional: actual_peak, retired_source_inline: source_inline, retired_slots: old_slots })
+        Ok(SetupSequenceAdoption {
+            charged_before: before.1,
+            charged_after: budget.charged(),
+            peak_additional: actual_peak,
+            retired_source_inline: source_inline,
+            retired_slots: old_slots,
+        })
     }
 }
 impl fmt::Debug for OwnedSetupSequence {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("OwnedSetupSequence").field("pair_count", &self.pairs.len())
-            .field("text_len", &self.text_len).field("managed_bytes", &self.managed_bytes()).finish_non_exhaustive()
+        f.debug_struct("OwnedSetupSequence")
+            .field("pair_count", &self.pairs.len())
+            .field("text_len", &self.text_len)
+            .field("managed_bytes", &self.managed_bytes())
+            .finish_non_exhaustive()
     }
 }
 /// Explicit ownership/accounting receipt, not a payload-free or RSS claim.
@@ -108,41 +172,98 @@ pub struct SetupSequenceAdoption {
     retired_slots: usize,
 }
 impl SetupSequenceAdoption {
-    pub fn charged_before(self) -> usize { self.charged_before }
-    pub fn charged_after(self) -> usize { self.charged_after }
-    pub fn peak_additional_bytes(self) -> usize { self.peak_additional }
-    pub fn retired_source_inline_bytes(self) -> usize { self.retired_source_inline }
-    pub fn retired_slot_bytes(self) -> usize { self.retired_slots }
+    pub fn charged_before(self) -> usize {
+        self.charged_before
+    }
+    pub fn charged_after(self) -> usize {
+        self.charged_after
+    }
+    pub fn peak_additional_bytes(self) -> usize {
+        self.peak_additional
+    }
+    pub fn retired_source_inline_bytes(self) -> usize {
+        self.retired_source_inline
+    }
+    pub fn retired_slot_bytes(self) -> usize {
+        self.retired_slots
+    }
 }
 #[derive(Debug)]
 pub enum SetupSequenceAdoptionError {
     MissingSource,
     Allocation(TryReserveError),
-    BudgetExhausted { phase: AdmissionPhase, limit: usize, charged: usize, requested: Option<usize>, overflowed: bool },
-    RetirementExceedsCharge { charged: usize, requested: usize },
+    BudgetExhausted {
+        phase: AdmissionPhase,
+        limit: usize,
+        charged: usize,
+        requested: Option<usize>,
+        overflowed: bool,
+    },
+    RetirementExceedsCharge {
+        charged: usize,
+        requested: usize,
+    },
     InconsistentBuild,
 }
-fn slot_bytes(count: usize) -> Option<usize> { count.checked_mul(size_of::<ProvenancedSetupFragment>()) }
+fn slot_bytes(count: usize) -> Option<usize> {
+    count.checked_mul(size_of::<ProvenancedSetupFragment>())
+}
 fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> SetupSequenceAdoptionError {
-    SetupSequenceAdoptionError::BudgetExhausted { phase, limit: e.limit(), charged: e.charged(), requested: Some(e.requested()), overflowed: e.overflowed() }
+    SetupSequenceAdoptionError::BudgetExhausted {
+        phase,
+        limit: e.limit(),
+        charged: e.charged(),
+        requested: Some(e.requested()),
+        overflowed: e.overflowed(),
+    }
 }
 fn overflow((limit, charged): (usize, usize), phase: AdmissionPhase) -> SetupSequenceAdoptionError {
-    SetupSequenceAdoptionError::BudgetExhausted { phase, limit, charged, requested: None, overflowed: true }
+    SetupSequenceAdoptionError::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Format1Data, SetupJoinFields, SetupPacketObservation, SetupPacketOrigin, SetupSourcePiece, Span};
+    use crate::{
+        Format1Data, SetupJoinFields, SetupPacketObservation, SetupPacketOrigin, SetupSourcePiece,
+        Span,
+    };
     fn source(budget: &mut ManagedBudget) -> ProvenancedSetupFragment {
         let spans: &[&[u8]] = &[b"\x0e\0\0\0X:a;"];
         let observation = SetupPacketObservation {
-            origin: SetupPacketOrigin { recording: None, input: Some(0), packet_ordinal: Some(7), packet_offset: None },
-            fields: SetupJoinFields { channel: None, data_type: Some(1), sequence: None, format: None, rccver: None },
-            raw_csdw: Some([0x0e,0,0,0]), text_span: Span::new(40, 4, 80),
+            origin: SetupPacketOrigin {
+                recording: None,
+                input: Some(0),
+                packet_ordinal: Some(7),
+                packet_offset: None,
+            },
+            fields: SetupJoinFields {
+                channel: None,
+                data_type: Some(1),
+                sequence: None,
+                format: None,
+                rccver: None,
+            },
+            raw_csdw: Some([0x0e, 0, 0, 0]),
+            text_span: Span::new(40, 4, 80),
         };
-        let pieces = [SetupSourcePiece { packet_span: observation.text_span.unwrap(), block: None }];
-        ProvenancedSetupFragment::admit(&Format1Data::new(spans).unwrap(), observation, &pieces, budget).unwrap()
+        let pieces = [SetupSourcePiece {
+            packet_span: observation.text_span.unwrap(),
+            block: None,
+        }];
+        ProvenancedSetupFragment::admit(
+            &Format1Data::new(spans).unwrap(),
+            observation,
+            &pieces,
+            budget,
+        )
+        .unwrap()
     }
     #[test]
     fn preflight_overflow_allocation_and_short_private_buffer_preserve_source() {
@@ -153,34 +274,70 @@ mod tests {
         let before = budget.charged();
         let pointer = incoming.as_ref().unwrap().fragment().text_bytes().as_ptr();
         budget.try_set_limit(before).unwrap();
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |_| panic!("allocation before slot credit")), Err(SetupSequenceAdoptionError::BudgetExhausted { phase: AdmissionPhase::Preflight, .. })));
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |_| panic!(
+                "allocation before slot credit"
+            )),
+            Err(SetupSequenceAdoptionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
         assert_eq!(budget.charged(), before);
         budget.try_set_limit(16384).unwrap();
         sequence.text_len = usize::MAX; // integer-only counter seam, no huge payload
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |_| panic!("overflow reached allocation")), Err(SetupSequenceAdoptionError::BudgetExhausted { requested: None, overflowed: true, .. })));
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |_| panic!(
+                "overflow reached allocation"
+            )),
+            Err(SetupSequenceAdoptionError::BudgetExhausted {
+                requested: None,
+                overflowed: true,
+                ..
+            })
+        ));
         assert_eq!(sequence.text_len, usize::MAX);
         sequence.text_len = 0;
-        assert_eq!(slot_bytes(usize::MAX / size_of::<ProvenancedSetupFragment>() + 1), None);
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |_| {
-            let mut slots = Vec::new();
-            slots.try_reserve_exact(usize::MAX)?;
-            Ok(slots)
-        }), Err(SetupSequenceAdoptionError::Allocation(_))));
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |_| Ok(Vec::new())), Err(SetupSequenceAdoptionError::InconsistentBuild)));
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |_| {
-            let mut other = ManagedBudget::new(16384);
-            let mut slots = Vec::new();
-            slots.try_reserve_exact(1)?;
-            slots.push(source(&mut other));
-            Ok(slots)
-        }), Err(SetupSequenceAdoptionError::InconsistentBuild)));
+        assert_eq!(
+            slot_bytes(usize::MAX / size_of::<ProvenancedSetupFragment>() + 1),
+            None
+        );
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |_| {
+                let mut slots = Vec::new();
+                slots.try_reserve_exact(usize::MAX)?;
+                Ok(slots)
+            }),
+            Err(SetupSequenceAdoptionError::Allocation(_))
+        ));
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |_| Ok(Vec::new())),
+            Err(SetupSequenceAdoptionError::InconsistentBuild)
+        ));
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |_| {
+                let mut other = ManagedBudget::new(16384);
+                let mut slots = Vec::new();
+                slots.try_reserve_exact(1)?;
+                slots.push(source(&mut other));
+                Ok(slots)
+            }),
+            Err(SetupSequenceAdoptionError::InconsistentBuild)
+        ));
         assert_eq!(budget.charged(), before);
-        assert_eq!(incoming.as_ref().unwrap().fragment().text_bytes().as_ptr(), pointer);
+        assert_eq!(
+            incoming.as_ref().unwrap().fragment().text_bytes().as_ptr(),
+            pointer
+        );
         assert_eq!(incoming.as_ref().unwrap().fragment().text_bytes(), b"X:a;");
         assert!(sequence.pairs.is_empty());
         assert_eq!(sequence.pairs.capacity(), 0);
         assert_eq!(sequence.text_len, 0);
-        println!("pointer_bits={} pair_slot_bytes={}", usize::BITS, size_of::<ProvenancedSetupFragment>());
+        println!(
+            "pointer_bits={} pair_slot_bytes={}",
+            usize::BITS,
+            size_of::<ProvenancedSetupFragment>()
+        );
     }
     #[test]
     fn actual_peak_spare_capacity_and_header_retirement_reconcile_then_reuse_slots() {
@@ -197,12 +354,19 @@ mod tests {
             Ok(slots)
         };
         budget.try_set_limit(before + width).unwrap();
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, build), Err(SetupSequenceAdoptionError::BudgetExhausted { phase: AdmissionPhase::ActualCapacity, charged, requested: Some(n), .. }) if charged == before && n == 3 * width));
+        assert!(
+            matches!(sequence.adopt_with(&mut incoming, &mut budget, build), Err(SetupSequenceAdoptionError::BudgetExhausted { phase: AdmissionPhase::ActualCapacity, charged, requested: Some(n), .. }) if charged == before && n == 3 * width)
+        );
         assert_eq!(budget.charged(), before);
-        assert_eq!(incoming.as_ref().unwrap().fragment().text_bytes().as_ptr(), pointer);
+        assert_eq!(
+            incoming.as_ref().unwrap().fragment().text_bytes().as_ptr(),
+            pointer
+        );
         assert!(sequence.pairs.is_empty());
         budget.try_set_limit(before + 3 * width).unwrap();
-        let receipt = sequence.adopt_with(&mut incoming, &mut budget, build).unwrap();
+        let receipt = sequence
+            .adopt_with(&mut incoming, &mut budget, build)
+            .unwrap();
         assert_eq!(sequence.pair_capacity(), 3);
         assert_eq!(receipt.charged_after(), before + 2 * width);
         assert_eq!(budget.charged(), 7 + sequence.managed_bytes().unwrap());
@@ -223,12 +387,15 @@ mod tests {
         incoming = Some(source(&mut budget));
         let before = budget.charged();
         let slots_pointer = sequence.pairs.as_ptr();
-        assert!(matches!(sequence.adopt_with(&mut incoming, &mut budget, |request| {
-            assert_eq!(request, None);
-            let mut unexpected = Vec::new();
-            unexpected.try_reserve_exact(1)?;
-            Ok(unexpected)
-        }), Err(SetupSequenceAdoptionError::InconsistentBuild)));
+        assert!(matches!(
+            sequence.adopt_with(&mut incoming, &mut budget, |request| {
+                assert_eq!(request, None);
+                let mut unexpected = Vec::new();
+                unexpected.try_reserve_exact(1)?;
+                Ok(unexpected)
+            }),
+            Err(SetupSequenceAdoptionError::InconsistentBuild)
+        ));
         assert_eq!(budget.charged(), before);
         assert_eq!(sequence.pairs.as_ptr(), slots_pointer);
         assert_eq!(sequence.pairs.len(), 2);
@@ -242,7 +409,9 @@ mod tests {
         let mut sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
         let mut incoming = Some(source(&mut other)); // invalid SAME-ledger contract, must not panic
         let before = budget.charged();
-        assert!(matches!(sequence.try_adopt(&mut incoming, &mut budget), Err(SetupSequenceAdoptionError::RetirementExceedsCharge { charged, .. }) if charged == before));
+        assert!(
+            matches!(sequence.try_adopt(&mut incoming, &mut budget), Err(SetupSequenceAdoptionError::RetirementExceedsCharge { charged, .. }) if charged == before)
+        );
         assert_eq!(budget.charged(), before);
         assert!(incoming.is_some());
         assert!(sequence.pairs.is_empty());

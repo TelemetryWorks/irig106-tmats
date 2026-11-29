@@ -30,8 +30,8 @@ mod raw_items;
 mod setup_data;
 mod setup_join;
 mod setup_provenance;
-mod setup_stream;
 mod setup_sequence;
+mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
@@ -75,11 +75,11 @@ pub use setup_provenance::{
     SetupProvenanceFragment, SetupProvenanceInput, SetupProvenancePiece, SetupProvenanceRangeError,
     SetupSourcePiece,
 };
+pub use setup_sequence::{OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError};
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
-pub use setup_sequence::{OwnedSetupSequence, SetupSequenceAdoptionError, SetupSequenceAdoption};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
