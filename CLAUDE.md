@@ -50,6 +50,8 @@ with explicit lossy/Latin-1 diagnostic display requests. These do not
 materialize a parsed item/key/index store or qualify semantic data.
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
+`RawItem::group()` separately recognizes baseline group identifiers with
+guards, without validating a full name or choosing private H/V/X grammar.
 `write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,

@@ -4,6 +4,27 @@ use std::borrow::Cow;
 
 use crate::{ByteProjection, FramedRegion, FramedRegions, ProjectionError};
 
+/// Baseline group identifiers from 106-24R1 Ch9 Table 9-1, p. 9-5.
+///
+/// A group alone proves no definition, name shape, occurrence, value or link.
+/// The original spelling is retained by the containing raw item.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Group {
+    G,
+    T,
+    R,
+    M,
+    P,
+    D,
+    B,
+    S,
+    Q,
+    C,
+    H,
+    V,
+    X,
+}
+
 /// One physical raw candidate borrowed from the document's immutable source.
 ///
 /// No key, registry classification, item/revision identity or semantic field
@@ -37,6 +58,49 @@ impl<'a> RawItem<'a> {
     pub fn raw_value(&self) -> Option<&'a [u8]> {
         self.value
     }
+    /// Recognize only the initial group identifier, not a usable name/key.
+    ///
+    /// Ch9 section 9.4.2, pp. 9-2/3 and section 9.5.1/Table 9-1, p. 9-5:
+    /// the single-letter group precedes an occurrence hyphen or path separator.
+    /// A lone identifier is recognized too, without claiming a valid name.
+    /// A longer literal head (e.g. COMMENT or RR) is not prefix-matched.
+    /// INT-036 name projection and the whole-name/document INT-037 guards
+    /// run first. All retained bytes, spelling, findings and multiplicity stay
+    /// unchanged; unknown groups and raw-only regions return None.
+    ///
+    /// No remainder grammar is chosen for H/V/X or unknown names. Even an
+    /// obviously unfinished remainder can have a recognized group; this never
+    /// exposes a partial usable key or implies conformance/association.
+    pub fn group(&self) -> Result<Option<Group>, ProjectionError> {
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(None);
+        };
+        let projection = ByteProjection::new(self.source, span, true)?;
+        let mut bytes = projection.located_bytes().map(|(_, byte)| byte);
+        let Some(first) = bytes.next() else {
+            return Ok(None);
+        };
+        if !matches!(bytes.next(), None | Some(b'-' | b'\\')) {
+            return Ok(None);
+        }
+        Ok(match first.to_ascii_uppercase() {
+            b'G' => Some(Group::G),
+            b'T' => Some(Group::T),
+            b'R' => Some(Group::R),
+            b'M' => Some(Group::M),
+            b'P' => Some(Group::P),
+            b'D' => Some(Group::D),
+            b'B' => Some(Group::B),
+            b'S' => Some(Group::S),
+            b'Q' => Some(Group::Q),
+            b'C' => Some(Group::C),
+            b'H' => Some(Group::H),
+            b'V' => Some(Group::V),
+            b'X' => Some(Group::X),
+            _ => None,
+        })
+    }
+
     /// Recognize standalone COMMENT by the entire projected physical name.
     ///
     /// 106-24R1 Ch9 section 9.4.2, p. 9-3 defines standalone COMMENT;

@@ -25,7 +25,7 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use projection::{ByteProjection, ProjectionError};
-pub use raw_items::{RawItem, RawItems};
+pub use raw_items::{Group, RawItem, RawItems};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
