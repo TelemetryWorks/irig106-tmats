@@ -93,7 +93,7 @@ exact available sequence +1 from the last admitted fragment proves continuity
 despite an unknown-channel observation. Keep that observation as finding evidence;
 known stops/gaps still stop and other current unknowns retain #150 precedence.
 The owner-signed INT-011 clarification independently CONCURS at #156
-0ad21bb; the requested test delta still awaits review.
+0ad21bb; the test-only delta APPROVE at #156 c4f55fec is now merged.
 `SetupProvenance` separately admits ordered fragment/block source descriptors,
 including middle/empty/duplicate metadata, and maps raw ranges without payload
 copies or stream decisions. Source spans are caller-supplied/validated geometry,
@@ -111,6 +111,9 @@ old/new slot peak before retiring standalone/old-slot control charges, reported
 in a receipt; source stays Some on refusal and becomes None only on success.
 Do not refund adopted payload/map charges. Raw text/maps remain separate;
 framing/semantic use still needs assembled-text scope and qualification.
+`text_range` borrows checked sequence-relative raw ranges as nonempty original
+fragment subslices without allocation/coalescing or another body copy. It is
+raw coordinate access, not framing, joined-record proof or sink output policy.
 `OwnedSetupSequence::map_range` borrows original packet-piece locations in
 sequence-wide text coordinates, keeping empty-pair ordinals and unknown source
 qualifiers without allocation. Geometry is not proof of a joined/usable record;

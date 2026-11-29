@@ -3960,7 +3960,7 @@ as finding evidence. Missing old/new sequence, phase, binding, FRMT or RCCVER
 stays unavailable; a known gap or sticky interruption still stops. The budget
 refusal/retry case retains tail, unknown witness, source pointer and charge.
 INT-011 clarification is owner-signed (2026-11-29), independent CONCUR at #156
-0ad21bb; test delta review pending. The delta pins last-admitted (10, 11, unknown,
+0ad21bb; test-only delta APPROVE at c4f55fec is merged. The delta pins last-admitted (10, 11, unknown,
 12) recovery and no_same_channel_intervener=None for a +2 gap/missing sequence.
 No report wire/severity or whole assembler acceptance is claimed; no L3 marker.
 
@@ -3977,3 +3977,14 @@ and usize::MAX descriptors; iteration is fused and Debug exact/bounded.
 Traversal leaves owners and ledger unchanged. This is allocation-free geometry
 on caller-ordered owners only, not proof of joining, qualification or complete
 reader-wide provenance. No L3 marker; trace remains 26/487 and owner holds stand.
+
+### Borrowed raw setup-text ranges
+
+`tests/setup_text_ranges.rs` checks all 512 internal partitions and all 66
+half-open ranges of a literal ten-byte body. Empty owners are inserted at each
+seam. Literal input slices and an independent pre-call byte-address table pin
+exact bytes and original borrowing; each nonempty chunk stays inside one owner.
+BOM/NUL/high bytes, delimiters and an EOF-looking suffix are not interpreted.
+The tests pin bounds refusal (including usize::MAX), end-empty/empty sequence,
+fused exhaustion, exact bounded Debug and unchanged charge/inventory. No new
+L3 marker, sink/output policy, semantic qualification or full assembler claim.

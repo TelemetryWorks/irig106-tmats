@@ -334,3 +334,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/setup_sequence_ranges.rs`: literal per-byte global-to-packet source geometry oracles across every range, including empty/duplicate entries and block seams.
 - `docs/research/2026-11-29-sequence-source-ranges.md`: allocation-free sequence range mapping and unchanged qualification/owner holds.
+
+- `crates/irig106-tmats/tests/setup_text_ranges.rs`: exhaustive partition/range and byte-address borrowing oracles for raw owned-sequence access; no sink/record authorization.
+- `docs/research/2026-11-29-borrowed-setup-text-ranges.md`: checked borrowed range handoff, accounting scope and remaining integration gates.

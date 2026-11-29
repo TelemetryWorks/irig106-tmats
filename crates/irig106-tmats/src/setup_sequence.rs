@@ -2,7 +2,7 @@
 use crate::budget::BudgetReplacementError;
 use crate::{AdmissionPhase, BudgetExhausted, ManagedBudget, ProvenancedSetupFragment};
 use crate::{SetupMappedRange, SetupProvenanceRangeError, Span};
-use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of};
+use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of, slice};
 
 /// Caller-selected order of already admitted setup text/provenance owners.
 ///
@@ -63,6 +63,26 @@ impl OwnedSetupSequence {
     }
     pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
         self.pairs.iter().map(|p| p.fragment().text_bytes())
+    }
+    /// Borrow raw text pieces for a checked sequence-relative byte range.
+    ///
+    /// ADR-0036 setup copy A / reviewed parser-handoff plan: access existing
+    /// owned buffers without a second body copy or coalescing. No filtering,
+    /// decoding, padding/BOM removal, framing or record authorization occurs.
+    /// The sequence is still caller-selected order, not proof of a joined record.
+    /// Nonempty pieces retain fragment boundaries; empty requests yield none.
+    /// Invalid bounds refuse instead of clamping. No allocation/ledger change;
+    /// retained iterator/result control needs separate owner accounting.
+    pub fn text_range(&self, requested: Span) -> Result<SetupTextRanges<'_>, SetupTextRangeError> {
+        let error = SetupTextRangeError { requested, text_len: self.text_len };
+        Span::new(requested.start(), requested.len(), self.text_len).ok_or(error)?;
+        let end = requested.start().checked_add(requested.len()).ok_or(error)?;
+        Ok(SetupTextRanges {
+            pairs: self.pairs.iter(),
+            base: 0,
+            start: requested.start(),
+            end,
+        })
     }
     /// Map sequence-wide raw text coordinates to original packet pieces.
     /// `assembled` is relative to this caller-ordered sequence; fragment ordinal
@@ -181,6 +201,43 @@ impl OwnedSetupSequence {
             retired_source_inline: source_inline,
             retired_slots: old_slots,
         })
+    }
+}
+/// A descriptor invalid for THIS sequence, regardless of its original bounds.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SetupTextRangeError {
+    pub requested: Span,
+    pub text_len: usize,
+}
+/// Borrowed nonempty raw subslices in caller sequence order.
+/// Traversal is linear in retained pairs; no throughput or output-policy claim.
+pub struct SetupTextRanges<'a> {
+    pairs: slice::Iter<'a, ProvenancedSetupFragment>,
+    base: usize,
+    start: usize,
+    end: usize,
+}
+impl<'a> Iterator for SetupTextRanges<'a> {
+    type Item = &'a [u8];
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.start == self.end { return None; }
+        for pair in self.pairs.by_ref() {
+            let bytes = pair.fragment().text_bytes();
+            let base = self.base;
+            // Admission proved that the aggregate length fits usize.
+            self.base = base.checked_add(bytes.len())?;
+            let start = self.start.max(base);
+            let end = self.end.min(self.base);
+            if start >= end { continue; }
+            return bytes.get(start.checked_sub(base)?..end.checked_sub(base)?);
+        }
+        None
+    }
+}
+impl FusedIterator for SetupTextRanges<'_> {}
+impl fmt::Debug for SetupTextRanges<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SetupTextRanges").finish_non_exhaustive()
     }
 }
 /// Borrowed intersections in caller sequence order; no core/source owners.
