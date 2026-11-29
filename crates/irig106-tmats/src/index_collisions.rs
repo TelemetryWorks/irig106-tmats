@@ -1,6 +1,10 @@
 //! Borrowed INT-038 information groups over one admitted diagnostic scan.
 use crate::{AdmittedNameCandidates, IndexSpellingRelation, NameCandidate, NameMatch, Span};
-use std::{fmt, iter::{Enumerate, FusedIterator}, slice};
+use std::{
+    fmt,
+    iter::{Enumerate, FusedIterator},
+    slice,
+};
 
 /// One located information finding for distinct original index-spelling tuples.
 ///
@@ -15,17 +19,21 @@ pub struct IndexSpellingCollision<'c, 'd> {
 }
 impl<'c, 'd> IndexSpellingCollision<'c, 'd> {
     /// Borrow the original candidates, including raw names, values and ordinals.
-    pub fn members(&self) -> impl Iterator<Item = &'c NameCandidate<'d>> + FusedIterator + 'c {
+    pub fn members(&self) -> impl FusedIterator<Item = &'c NameCandidate<'d>> + 'c {
         let key = self.key;
-        self.entries.iter().filter(move |entry| entry.matched_name().is_ok_and(|name| name == key))
+        self.entries
+            .iter()
+            .filter(move |entry| entry.matched_name().is_ok_and(|name| name == key))
     }
-    pub fn locations(&self) -> impl Iterator<Item = Span> + FusedIterator + 'c {
-        self.members().filter_map(|entry| entry.matched_name().ok().map(NameMatch::raw_name_span))
+    pub fn locations(&self) -> impl FusedIterator<Item = Span> + 'c {
+        self.members()
+            .filter_map(|entry| entry.matched_name().ok().map(NameMatch::raw_name_span))
     }
 }
 impl fmt::Debug for IndexSpellingCollision<'_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("IndexSpellingCollision").finish_non_exhaustive()
+        f.debug_struct("IndexSpellingCollision")
+            .finish_non_exhaustive()
     }
 }
 /// Lazy information findings; no retained grouping index or payload copies.
@@ -48,18 +56,37 @@ impl AdmittedNameCandidates<'_> {
     /// entry count (plus name length), with a linear scan per member traversal.
     /// No throughput claim, registry selection or scalar/record qualification.
     pub fn index_spelling_collisions(&self) -> IndexSpellingCollisions<'_, '_> {
-        IndexSpellingCollisions { entries: self.entries(), remaining: self.entries().iter().enumerate() }
+        IndexSpellingCollisions {
+            entries: self.entries(),
+            remaining: self.entries().iter().enumerate(),
+        }
     }
 }
 impl<'c, 'd> Iterator for IndexSpellingCollisions<'c, 'd> {
     type Item = IndexSpellingCollision<'c, 'd>;
     fn next(&mut self) -> Option<Self::Item> {
         for (position, entry) in self.remaining.by_ref() {
-            let Ok(key) = entry.matched_name() else { continue; };
+            let Ok(key) = entry.matched_name() else {
+                continue;
+            };
             // Emit exactly once, at the first original occurrence of this key.
-            if self.entries.iter().take(position).any(|prior| prior.matched_name().is_ok_and(|name| name == key)) { continue; }
-            if self.entries.iter().any(|other| other.matched_name().is_ok_and(|name| key.compare_index_spellings(name) == IndexSpellingRelation::DistinctTuples)) {
-                return Some(IndexSpellingCollision { entries: self.entries, key });
+            if self
+                .entries
+                .iter()
+                .take(position)
+                .any(|prior| prior.matched_name().is_ok_and(|name| name == key))
+            {
+                continue;
+            }
+            if self.entries.iter().any(|other| {
+                other.matched_name().is_ok_and(|name| {
+                    key.compare_index_spellings(name) == IndexSpellingRelation::DistinctTuples
+                })
+            }) {
+                return Some(IndexSpellingCollision {
+                    entries: self.entries,
+                    key,
+                });
             }
         }
         None
@@ -68,6 +95,7 @@ impl<'c, 'd> Iterator for IndexSpellingCollisions<'c, 'd> {
 impl FusedIterator for IndexSpellingCollisions<'_, '_> {}
 impl fmt::Debug for IndexSpellingCollisions<'_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("IndexSpellingCollisions").finish_non_exhaustive()
+        f.debug_struct("IndexSpellingCollisions")
+            .finish_non_exhaustive()
     }
 }
