@@ -94,12 +94,16 @@ ADR-0004 mentions `pdftotext -raw`, and the historical owner-direction record
 section 16 explains its use as a reason for offline generation. These are
 historical tool references, not a newly pinned extraction-tool approval.
 No reproducible table extractor currently exists in scripts/. **PENDING OWNER:
-approve Poppler/pdftotext as a development-only extraction tool**, with its
-exact version/environment pinned and reviewed in slice 1. Recommendation:
-approve this route; it adds an external maintenance tool and reproduction
-setup cost, but no runtime/Cargo dependency or Python PDF-library dependency.
-Do not install/adopt it for this pipeline until approval is relayed. Current
-standard-library-only generation does not waive that gate.
+approve CI-only `pdftotext` from a pinned `poppler-utils` package**, with its
+exact package/tool version and CI environment recorded and reviewed in slice 1.
+This is the coordinator's recommendation (2026-11-29), not owner approval.
+It adds a CI maintenance-tool/setup requirement, **no project dependency**:
+no Cargo dependency, Python PDF-library dependency, downstream build tool or
+local-install requirement. The source extractor and its PDF-to-row --check
+run in that pinned CI environment; the source-to-Rust generator consumes the
+checked-in outputs separately. This plan does not install/adopt the tool or
+change CI while the owner choice is pending. Standard-library-only generation
+does not waive that gate.
 
 A manual-transcription fallback is **not selected**. If reproducible extraction
 cannot work, a deviation from ADR-0022's never-hand-edited source-layer rule
