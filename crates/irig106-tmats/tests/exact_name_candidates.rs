@@ -241,7 +241,8 @@ fn nested_path_order_and_attached_index_positions_are_preserved() {
     let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
     let query = TmatsDocument::copy_source(b"D-01\\MNF\\N-01-2-30:q;").unwrap();
     let target = key(&query, pattern);
-    let source = b"D-1\\MNF\\N-1-2-30:a;D-1\\MNF\\N-12-3-0:b;D-1\\MNF\\N-1-23-0:c;D-1\\MNF\\N-1-2-4:d;";
+    let source =
+        b"D-1\\MNF\\N-1-2-30:a;D-1\\MNF\\N-12-3-0:b;D-1\\MNF\\N-1-23-0:c;D-1\\MNF\\N-1-2-4:d;";
     let document = TmatsDocument::copy_source(source).unwrap();
     let mut scan = document
         .name_candidates(pattern)
