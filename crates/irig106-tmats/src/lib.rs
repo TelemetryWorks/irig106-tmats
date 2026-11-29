@@ -9,6 +9,7 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
+mod admitted_ascii_indices;
 mod admitted_literals;
 mod admitted_names;
 mod ascii_indices;
@@ -44,6 +45,9 @@ mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
+pub use admitted_ascii_indices::{
+    AdmittedAsciiIndices, AsciiIndexAdmission, AsciiIndicesAdmissionError, ParentSelectionError,
+};
 pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,

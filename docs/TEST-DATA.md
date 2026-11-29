@@ -4262,3 +4262,34 @@ legal-domain/parent/field judgment. Unusable means an existing slot, not a missi
 position. Parent-role selection, managed evidence retention, wrong-arity/prefix
 proofs, scoped membership/presence and intensive coverage remain pending. No L3
 acceptance marker or registry row activation; coverage stays 26/487.
+
+
+### Managed aligned ASCII evidence and parent guard (alignment slice 3)
+
+`tests/admitted_ascii_indices.rs` reuses signed D-x\WP-y-n-m-e (106-24R1 Ch9
+Table 9-7 p.9-117) and reviewed R-x\TK1-n (Table 9-4 p.9-48); no registry
+activation or automatic parent-role definition is introduced.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `retains_physical_identity_raw_positions_and_unknown_parent_without_shifting` | Literal ordinal 2 after empty/malformed regions, five exact raw spans/pointers, duplicate at ordinal 3, signed (1,1,1,unknown) parents distinct from governed 2, explicit inline/slot formula and exact bounded Debug |
+| `parent_selection_validates_every_position_and_compares_canonical_identity` | Caller-selected/reordered positions, zero/00, omitted CRLF, >u64 identities, first contradictory parent-list index, both arity directions, missing later position refuses despite earlier contradiction; another document supplies query identity only |
+| `refusal_keeps_prior_evidence_and_explicit_release_enables_retry` | Exact-fit admission, aggregate refusal with prior slots/pointer/ledger/source unchanged, drop retains charge, release then explicit retry |
+| `unaligned_and_missing_items_never_charge_and_zero_slots_still_charge_inline` | Wrong arity/family/high-byte/raw-only EOF stay explicit Unaligned, nonexistent ordinal typed, hostile arity bounded by source, leading marker refuses, G\106 has zero slots but charges owner inline |
+
+Private unit seams count actual production slots but inject synthetic counts or
+fallible-reserve requests only in tests. Separate inline-only/slot-only allowances
+use panicking builders, proving each charge precedes allocation. Multiply/inline
+overflow uses integer counts on tiny source. Real CapacityOverflow, first-excess
+tripwire, short count and projection-error paths restore 7 exactly. Spare slot
+capacity refuses at ActualCapacity, then explicit retry reconciles actual capacity
+without double charge; the inventory reports capacity and drop does not refund.
+The existing i686 job runs these unit cases without changing its required name.
+
+This owner has no nested heap: IndexToken/ByteProjection borrow the separately
+charged immutable source. Parent selection/comparison allocates nothing. Retention
+is per physical item, not whole-reader family discovery. The API validates source
+positions, not the caller's semantic parent mapping or same-record authorization.
+Wrong-arity/high-byte/EOF alignment, readable-prefix exclusions and scoped
+membership/presence remain pending. No L3 marker; coverage remains 26/487 and
+intensive completion is not claimed.

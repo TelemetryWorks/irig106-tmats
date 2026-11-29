@@ -1624,9 +1624,18 @@ wrong-arity/high-byte/EOF material remains unaligned. Whole-name edge layout
 stays raw, internal controls stay in token spans, and internal SP is not trimmed.
 No managed retention, full key, membership or scoped verdict is added. See the
 [aligned slot record](research/2026-11-29-aligned-ascii-index-slots.md).
+`tests/admitted_ascii_indices.rs` retains one freshly proved item's slots under
+an atomic managed reservation, with original RawItem/physical ordinal and no
+compaction. Explicit caller-reviewed parent-position selection connects these
+source facts to the guard: validate arity/all positions first, preserve unusable
+slots as unknown, compare canonical identities only. Missing selected positions
+are request errors, never guessed values. No semantic roles or record association
+are inferred; wrong-arity/high-byte/EOF names stay unaligned. Source bytes remain
+borrowed, drop does not refund, and retry/release are explicit. See the
+[managed aligned evidence record](research/2026-11-29-admitted-ascii-indices.md).
 `tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
 positions unconstrained and known contradictions decisive. This helper validates
-array shape, not source-position mapping or membership; malformed/wrong-arity
+array shape, not the caller's semantic parent mapping or membership; malformed/wrong-arity
 source remains unassigned and is not repaired by this helper. Counter family,
 member discovery, distinct counts/domain coverage and counter usability are not
 implemented. No L3 acceptance; intensive tests remain pending. See the

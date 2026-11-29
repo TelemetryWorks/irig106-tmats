@@ -393,3 +393,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/ascii_indices.rs`: fresh-exact-shape-gated borrowed ASCII index slots, retaining empty/unusable positions and raw spans without parent roles or managed collection.
 - `crates/irig106-tmats/tests/aligned_ascii_indices.rs`: signed bad-parent, raw span/canonical oracle, source borrowing, explicit unaligned evidence and bounded Debug fixtures.
 - `docs/research/2026-11-29-aligned-ascii-index-slots.md`: slice-2 boundaries and verification; no membership/presence or registry activation.
+
+- `crates/irig106-tmats/src/admitted_ascii_indices.rs`: per-item managed aligned evidence with original physical identity, checked capacity admission and caller-selected parent guard; no whole-reader coverage.
+- `crates/irig106-tmats/tests/admitted_ascii_indices.rs`: raw ordinals/spans/borrows, signed bad-parent mapping, canonical query identities, request errors and explicit release/retry oracles.
+- `docs/research/2026-11-29-admitted-ascii-indices.md`: alignment slice-3 accounting, source association, parent selection and remaining boundaries.
