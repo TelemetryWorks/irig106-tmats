@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: retained ordered physical item spans beside the owned source buffer;
+  raw-item enumeration borrows metadata without rescanning or allocation.
+
 - Library: allocation-free per-name collection of every located noncanonical
   index-spelling information notice, preserving source order and duplicates.
 

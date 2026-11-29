@@ -4,32 +4,40 @@ use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
 use crate::{
-    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, IndexToken,
+    ByteProjection, CharacterFindings, FramedRegion, FramedRegions, FramingFindings, IndexToken,
     NonAsciiFindings, ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
 };
 
 /// Owns the original source bytes without borrowing the caller's input.
 ///
-/// The current constructor only retains source; it does not parse attributes,
-/// validate encoding, classify record completeness or establish a usable setup.
-/// Literal framing is available separately; findings, items and interpreted
-/// views will be introduced in their reviewed slices.
+/// The constructor retains one source buffer and ordered literal frame spans.
+/// It does not interpret names/values, validate encoding, classify record
+/// completeness, select definitions or establish a usable setup. Derived keys
+/// and indexes do not replace the immutable physical item sequence.
 #[derive(Debug)]
 pub struct TmatsDocument {
     source: Vec<u8>,
+    items: Vec<FramedRegion>,
 }
 
 impl TmatsDocument {
-    /// Copy caller bytes into one private source buffer using fallible allocation.
+    /// Copy caller bytes once and retain literal item spans, fallibly.
     ///
-    /// This is a source-storage constructor, not a parse or validation result.
-    /// Allocation failure leaves the caller's bytes untouched. No resource cap
-    /// or whole-parser memory bound is implied by successful reservation.
+    /// One source buffer owns all bytes; separate metadata stores every INT-035
+    /// physical region in order, including malformed/layout/EOF material.
+    /// Source/metadata allocation failure leaves caller bytes untouched. This
+    /// is not semantic parsing/validation; no resource cap or whole-parser
+    /// memory bound is implied by successful reservation.
     pub fn copy_source(source: &[u8]) -> Result<Self, TryReserveError> {
         let mut owned = Vec::new();
         owned.try_reserve_exact(source.len())?;
         owned.extend_from_slice(source);
-        Ok(Self { source: owned })
+        let mut items = Vec::new();
+        for region in FramedRegions::new(&owned) {
+            items.try_reserve(1)?;
+            items.push(region);
+        }
+        Ok(Self { source: owned, items })
     }
 
     /// Borrow all original bytes without mutable source access or decoding.
@@ -58,9 +66,10 @@ impl TmatsDocument {
     /// This preserves literal input order/multiplicity and raw-only material.
     /// Display decoding is available only through explicitly named requests;
     /// it cannot validate a field, remove findings or qualify record use.
-    /// No parsed item/key/index sequence is materialized by this view.
+    /// This borrows the retained item-span sequence without rescanning source
+    /// or allocating. It constructs no derived keys, registry index or item IDs.
     pub fn raw_items(&self) -> RawItems<'_> {
-        RawItems::new(&self.source)
+        RawItems::new(&self.source, &self.items)
     }
 
     /// Reject a recognized unsupported marker at original text offset zero.

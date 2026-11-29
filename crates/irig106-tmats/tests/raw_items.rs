@@ -1,4 +1,4 @@
-//! Borrowed physical views; canonical parsed metadata and keys remain future work.
+//! Borrowed views of retained physical items; derived indexes remain future work.
 
 use std::borrow::Cow;
 
