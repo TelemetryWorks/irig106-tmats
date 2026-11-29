@@ -3747,3 +3747,25 @@ Vec operation must fail. The existing i686 --lib job runs both fixtures.
 Legacy behavior stays try_reserve(1); admitted Exact/probe paths, source/key
 identity and ledger semantics are unchanged. No L3 acceptance marker/whole
 budget claim; trace stays 25/487. Core/Q22 and group collection stay separate.
+
+### Budget-admitted document-local candidate collection (family 4)
+
+`tests/admitted_name_candidates.rs` pins literal physical ordinals/ranges and
+raw values, non-adjacent duplicates, foreign-name high-byte errors, pointer
+identity and unchanged replay. The independent plan adds collection inline,
+entry slots and nested segment/index slots, never standalone capture inline
+again. Exact fit, refused second collection with prior state intact, drop
+without refund, explicit relief/retry, empty/error-only inventories, hostile
+arity and marker-before-budget refusal are implemented. Existing streaming
+lookup remains unbudgeted. This diagnostic collection does not qualify records,
+resolve scalar duplicates or establish semantic absence.
+
+Private `admitted_names` unit tests pin preflight-before-build (five integer-only
+overflow seams on native/i686), allocation failure, entry/match count mismatch,
+no growth past the counted entry bound, and deliberate outer/child spare
+capacities. Actual-capacity refusal restores the prior charge; raising the
+limit and explicitly retrying charges before + actual, never planned + actual.
+Source/document backing remains separate; allocator overhead is outside memory A
+and uncertain, not an RSS bound. No new L3 acceptance marker: whole-group
+collision notices, registry, aggregate owner accounting and core/Q22 remain
+separate. Requirement coverage stays 25/487.

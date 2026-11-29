@@ -102,7 +102,12 @@ borrowed document storage and do not admit/charge/refund captures automatically;
 `RawItem::admit_name_match` now admits a standalone capture via a complete
 allocation-free probe, exact reservations and actual-capacity reconciliation
 against the shared ledger. Refusal rolls back and retry/release remain explicit.
-Legacy lookup/match paths and group collection remain unbudgeted/separate.
+`admit_name_candidates` now retains one document's ordered matches/projection
+errors under a single atomic reservation. Candidate capacity contains embedded
+capture headers; only nested capture heaps are added. Actual capacities are
+reconciled before return; release/retry are explicit. Source backing is separate.
+Legacy streaming lookup/match paths remain unbudgeted; collision-group findings,
+qualified access and aggregate owner/assembler integration remain separate.
 A private growth-request seam keeps production try_reserve(1) behavior while
 unit tests inject overflowing requests into the actual Grow reserves; probe/
 exact modes never consult the hook. This tests wiring, not real allocator OOM.
