@@ -27,7 +27,9 @@ mod setup_data;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
-pub use admitted_names::{AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage};
+pub use admitted_names::{
+    AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
+};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,

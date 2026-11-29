@@ -60,8 +60,13 @@ impl<'a> NamePattern<'a> {
 
     // Only use after a complete source match proves the metadata shape.
     pub(crate) fn capture_heap_plan(&self) -> Option<usize> {
-        self.parts.len().checked_mul(std::mem::size_of::<NameSegment<'_>>())?
-            .checked_add(self.index_binding_count()?.checked_mul(std::mem::size_of::<IndexToken<'_>>())?)
+        self.parts
+            .len()
+            .checked_mul(std::mem::size_of::<NameSegment<'_>>())?
+            .checked_add(
+                self.index_binding_count()?
+                    .checked_mul(std::mem::size_of::<IndexToken<'_>>())?,
+            )
     }
 
     // Shape only: index values/ranges/cardinality remain separate.
@@ -294,14 +299,24 @@ impl<'a> NameRead<'a> {
     }
 }
 impl<'a> NameMatch<'a> {
-    pub(crate) fn probe(source: &'a [u8], raw_name: Span, pattern: &NamePattern<'_>) -> Result<bool, NameMatchError> {
+    pub(crate) fn probe(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+    ) -> Result<bool, NameMatchError> {
         Ok(NameRead::scan(source, raw_name, pattern, CaptureMode::Probe)?.is_some())
     }
 
     // Caller must first probe this immutable source/pattern before Exact allocates.
-    pub(crate) fn read_exact(source: &'a [u8], raw_name: Span, pattern: &NamePattern<'_>) -> Result<Option<Self>, NameMatchError> {
-        Ok(NameRead::scan(source, raw_name, pattern, CaptureMode::Exact)?
-            .map(|read| read.into_match(pattern.group, raw_name)))
+    pub(crate) fn read_exact(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<Self>, NameMatchError> {
+        Ok(
+            NameRead::scan(source, raw_name, pattern, CaptureMode::Exact)?
+                .map(|read| read.into_match(pattern.group, raw_name)),
+        )
     }
 
     #[cfg(test)]
