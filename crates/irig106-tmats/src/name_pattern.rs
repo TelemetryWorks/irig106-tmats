@@ -150,8 +150,13 @@ impl NameMatch<'_> {
     /// are tuple members. Slices borrow their existing raw spans; nothing is
     /// copied, decoded, canonicalized or allocated by this iterator.
     pub fn raw_index_spellings(&self) -> impl Iterator<Item = &[u8]> + '_ {
-        self.occurrence.iter()
-            .chain(self.segments.iter().flat_map(|segment| segment.indices.iter()))
+        self.occurrence
+            .iter()
+            .chain(
+                self.segments
+                    .iter()
+                    .flat_map(|segment| segment.indices.iter()),
+            )
             .map(IndexToken::raw_bytes)
     }
 

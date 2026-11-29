@@ -42,7 +42,9 @@ pub use name_candidates::{
     BoundNameCandidates, ExactNameCandidates, KeyPatternMismatch, NameBindingError, NameCandidate,
     NameCandidates,
 };
-pub use name_pattern::{IndexSpellingRelation, NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
+pub use name_pattern::{
+    IndexSpellingRelation, NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment,
+};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
