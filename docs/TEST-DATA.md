@@ -3872,6 +3872,9 @@ or context never become equal defaults, including two missing operands.
 Other-channel observations are distinct from a failed same-channel join;
 nonzero channels can join at the predicate level. An independent full-predicate
 oracle keeps multiple failed/unavailable readings and original scalar tuples.
+All 42 distinct known-false/unknown guard pairs give NotJoinable: unavailable
+evidence never erases an established INT-011 barrier. Cases without a known
+failure remain Unavailable if a required guard is unknown.
 No stream tracking, decoded-field/source authentication, provenance retention,
 closure/EOF/completeness, governing adoption or L3 acceptance marker is claimed.
 The planned assembly/governing integration fixtures remain planned; 26/487.

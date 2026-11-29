@@ -76,7 +76,8 @@ joining, original-source provenance and real adapter progress remain pending.
 Use one aggregate ledger; drop does not refund, and retry is caller-explicit.
 `check_setup_join` compares explicit INT-011 scalar/context evidence only,
 with all readings preserved, OtherChannel distinct from a failed same-channel
-join, and missing evidence unavailable. It allocates nothing; retained witnesses
+join. Known failed guards decide against joining even with another guard
+unavailable; otherwise missing evidence stays unavailable. It allocates nothing; retained witnesses
 still need owner charging. It does not decode packets, track channels, retain
 source/PacketInfo provenance, apply INT-045 closure or classify/govern records.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw

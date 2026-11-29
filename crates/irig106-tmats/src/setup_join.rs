@@ -46,13 +46,13 @@ pub struct SetupJoinPredicates {
 /// Predicate assessment only; no variant proves completeness, truncation or governance.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SetupJoinVerdict {
-    /// Do not join this observation to the compared channel, or stop that channel.
+    /// Do not join this observation to the compared channel, and do not stop that channel.
     OtherChannel,
     /// All supplied guards are established; this does not apply closure/adoption rules.
     Joinable,
-    /// Complete supplied evidence fails at least one guard; all readings stay accessible.
+    /// At least one same-channel guard is known false; other readings may be unavailable.
     NotJoinable,
-    /// Required fields/context unavailable; never an inferred join, stop or EOF.
+    /// No decisive failure, but evidence is unavailable; no inferred join, stop or EOF.
     Unavailable,
 }
 
@@ -109,14 +109,14 @@ impl SetupJoinCheck {
             p.same_candidate_phase,
             p.no_same_channel_intervener,
         ];
-        // Unavailable prerequisites are not filled from another field or equal None.
-        // Known failed readings remain in predicates(), without a complete assessment.
-        if guards.iter().any(Option::is_none) {
-            SetupJoinVerdict::Unavailable
-        } else if guards.iter().all(|reading| *reading == Some(true)) {
-            SetupJoinVerdict::Joinable
-        } else {
+        // A known false conjunct already decides against joining (INT-011).
+        // Unavailable readings remain visible; they cannot erase a known barrier.
+        if guards.contains(&Some(false)) {
             SetupJoinVerdict::NotJoinable
+        } else if guards.iter().any(Option::is_none) {
+            SetupJoinVerdict::Unavailable
+        } else {
+            SetupJoinVerdict::Joinable
         }
     }
 }

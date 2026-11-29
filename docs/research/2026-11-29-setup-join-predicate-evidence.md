@@ -26,11 +26,13 @@ predicates without claiming XML support or completeness.
 
 A known different channel gives OtherChannel, never an instruction to stop the
 compared channel. Unknown channel identity remains Unavailable, not different.
-For a known same channel, missing field/context evidence gives Unavailable;
-known failed readings still stay separately visible. With complete evidence,
-all guards true gives Joinable; a failed guard gives NotJoinable. These are
-predicate results only, not new record classifications or stop/publication
-commands. None never compares equal to None or becomes a guessed zero/false.
+For a known same channel, any known failed guard gives NotJoinable even when
+another guard is unavailable: each established INT-011 barrier is sufficient.
+Otherwise missing field/context evidence gives Unavailable; all guards true
+gives Joinable. Every failed/unavailable reading remains separately visible.
+These are predicate results only, not completeness/governance classifications
+or publication commands. None never compares equal to None or becomes a
+guessed zero/false. An unavailable conjunct cannot erase a known false one.
 
 A host must observe same-channel interruptions even when a setup-only view
 would hide them or a later sequence wraps to +1 again. Other-channel traffic
@@ -52,7 +54,9 @@ Every unavailable input/context is tested, including both operands absent.
 Foreign-channel observations remain OtherChannel even with unusable fields;
 nonzero setup channels can satisfy the join predicate. An all-readings oracle
 pins multiple false/unavailable predicates alongside unchanged input tuples.
-The type is Copy/Send/Sync and Debug has bounded scalar output.
+All 42 distinct failed/unknown guard pairs pin the false-before-unknown
+precedence, preserving every reading and input tuple. The type is Copy/Send/Sync
+and Debug has bounded scalar output.
 
 These are prerequisites for planned TEST-DATA
 `assembly_governing_analysis_known_interruption_survives_rollover`,
