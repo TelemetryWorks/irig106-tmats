@@ -3700,3 +3700,30 @@ accepting agreement between two production inventory views as the sole
 oracle. Allocator-private overhead remains outside memory A, with no RSS
 claim. No capture admission, automatic ledger mutation/refund, owner release,
 grouping or qualified-record inference is implemented; trace stays 25/487.
+
+### Standalone name-capture admission (2026-11-29)
+
+`tests/name_capture_admission.rs` exercises the capture transaction part of
+L3-ROB-004/017/018, with no complete-parser/assembler marker. Matching still
+uses the reviewed grammar, INT-036/037/038 and explicit definition metadata.
+
+| Fixture | Independent oracle / limits |
+|---------|-----------------------------|
+| exact_fit_matches_literal_spans_and_existing_identity_without_auto_refund | Planned inline + one exact segment/index slot fits, prior 7 preserved; raw name [0,12), 01/003 spellings, FF value and canonical key match literal/legacy expectations; drop does not refund, explicit release after drop returns to 7 |
+| refusal_preserves_prior_capture_and_explicit_retry_after_relief_succeeds | A second capture refuses at Preflight with prior charge/capture intact; drop then explicit relief enables caller retry, no buffering/automatic retry |
+| nonmatches_and_hostile_metadata_do_not_debit_even_a_zero_budget | Wrong syntax/group, raw-only/missing-colon candidates and usize::MAX arity return None without a charge/allocation request; no prefix key or metadata-sized pre-probe allocation |
+| projection_refusal_keeps_cause_source_and_ledger | High-byte name and leading marker preserve original located Match/Projection cause, source/replay and charge 7 |
+| nested_and_unindexed_admission_use_exact_source_validated_counts | G/PN: one segment/no path indices/no occurrence; D/MNF/N: two segments/three path indices/occurrence. Independently sized exact budgets fit both and preserve legacy identity/source, including the empty index Vec of the first nested part |
+| probe_materializes_no_capture_and_refusal_never_calls_builder | Private complete probe has empty zero-capacity capture storage; preflight refusal does not invoke the private build callback |
+| capture_allocation_inconsistency_and_actual_capacity_failures_roll_back | Deterministic allocation failure, inconsistent private build and forced excess actual capacity restore charge 7; explicit retry after raised limit reconciles actual rather than planned+actual |
+| capture_plan_overflow_refuses_before_tiny_builder_on_both_widths | Synthetic counts test both slot multiplies, vector/inline adds and unavailable index count; requested None/overflow true, no builder/large allocation, prior charge unchanged. Existing i686 --lib CI runs the same seam |
+
+The shared walk has probe, legacy growable and admitted exact modes. Only
+complete immutable source validation authenticates the counts used by exact
+allocation. The admitted result is a standalone structural capture, not a
+qualified field/record or group. Returned captures remain charged until actual
+release and explicit ledger relief; document backing and container transfers
+need separate accounting. Old match/lookup APIs remain unbudgeted. Allocator
+overshoot is checked before publication, not claimed as an RSS/transient bound.
+Group-wide findings, registry whole-name-part wildcard and core/Q22 remain
+separate. Trace stays 25/487.

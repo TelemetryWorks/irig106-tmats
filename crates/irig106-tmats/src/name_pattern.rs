@@ -266,11 +266,68 @@ fn index<'a, I: Iterator<Item = (usize, u8)>>(
     Ok(IndexToken::new(source, span)?)
 }
 
+// Probe shares the complete grammar but never materializes capture vectors.
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum CaptureMode {
+    Probe,
+    Grow,
+    Exact,
+}
+struct NameRead<'a> {
+    occurrence: Option<IndexToken<'a>>,
+    segments: Vec<NameSegment<'a>>,
+}
+impl<'a> NameRead<'a> {
+    fn into_match(self, group: Group, raw_name: Span) -> NameMatch<'a> {
+        NameMatch {
+            group,
+            raw_name,
+            occurrence: self.occurrence,
+            segments: self.segments,
+        }
+    }
+}
 impl<'a> NameMatch<'a> {
     pub(crate) fn read(
         source: &'a [u8],
         raw_name: Span,
         pattern: &NamePattern<'_>,
+    ) -> Result<Option<Self>, NameMatchError> {
+        Ok(
+            NameRead::scan(source, raw_name, pattern, CaptureMode::Grow)?
+                .map(|read| read.into_match(pattern.group, raw_name)),
+        )
+    }
+
+    pub(crate) fn admit(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        budget: &mut crate::ManagedBudget,
+    ) -> Result<Option<Self>, NameCaptureAdmissionError> {
+        if NameRead::scan(source, raw_name, pattern, CaptureMode::Probe)?.is_none() {
+            return Ok(None);
+        }
+        // Only complete immutable source validation makes these counts trusted.
+        admit_capture_with_builder(
+            budget,
+            pattern.parts.len(),
+            pattern.index_binding_count(),
+            || {
+                Ok(
+                    NameRead::scan(source, raw_name, pattern, CaptureMode::Exact)?
+                        .map(|read| read.into_match(pattern.group, raw_name)),
+                )
+            },
+        )
+    }
+}
+impl<'a> NameRead<'a> {
+    fn scan(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        mode: CaptureMode,
     ) -> Result<Option<Self>, NameMatchError> {
         let projection = ByteProjection::new(source, raw_name, true)?;
         let last = present!(projection.located_bytes().last()).0;
@@ -292,6 +349,9 @@ impl<'a> NameMatch<'a> {
             None
         };
         let mut segments = Vec::new();
+        if mode == CaptureMode::Exact {
+            segments.try_reserve_exact(pattern.parts.len())?;
+        }
         for part in pattern.parts {
             if present!(bytes.next()).1 != b'\\' {
                 return Ok(None);
@@ -313,7 +373,12 @@ impl<'a> NameMatch<'a> {
                 source.len()
             ));
             let literal = ByteProjection::new(source, span, false)?;
-            let mut indices = Vec::new();
+            let mut indices = (mode != CaptureMode::Probe).then(Vec::new);
+            if mode == CaptureMode::Exact {
+                if let Some(indices) = &mut indices {
+                    indices.try_reserve_exact(part.indices)?;
+                }
+            }
             for _ in 0..part.indices {
                 let (offset, byte) = present!(bytes.next());
                 if byte != b'-' {
@@ -325,18 +390,24 @@ impl<'a> NameMatch<'a> {
                     present!(offset.checked_add(1)),
                     limit
                 )?);
-                indices.try_reserve(1)?;
-                indices.push(token);
+                if let Some(indices) = &mut indices {
+                    if mode == CaptureMode::Grow {
+                        indices.try_reserve(1)?;
+                    }
+                    indices.push(token);
+                }
             }
-            segments.try_reserve(1)?;
-            segments.push(NameSegment { literal, indices });
+            if let Some(indices) = indices {
+                if mode == CaptureMode::Grow {
+                    segments.try_reserve(1)?;
+                }
+                segments.push(NameSegment { literal, indices });
+            }
         }
         if bytes.next().is_some() {
             return Ok(None);
         }
         Ok(Some(Self {
-            group: pattern.group,
-            raw_name,
             occurrence,
             segments,
         }))
@@ -476,6 +547,90 @@ fn capture_storage(
     }
 }
 
+/// Standalone capture refusal; no partial publication, retry buffer or refund.
+#[derive(Debug)]
+pub enum NameCaptureAdmissionError {
+    Match(NameMatchError),
+    BudgetExhausted {
+        phase: crate::AdmissionPhase,
+        limit: usize,
+        charged: usize,
+        requested: Option<usize>,
+        overflowed: bool,
+    },
+    /// Private construction disagreed with its completed immutable probe.
+    InconsistentBuild,
+}
+impl From<NameMatchError> for NameCaptureAdmissionError {
+    fn from(error: NameMatchError) -> Self {
+        Self::Match(error)
+    }
+}
+impl From<ProjectionError> for NameCaptureAdmissionError {
+    fn from(error: ProjectionError) -> Self {
+        Self::Match(error.into())
+    }
+}
+fn capture_refusal(
+    error: crate::BudgetExhausted,
+    phase: crate::AdmissionPhase,
+) -> NameCaptureAdmissionError {
+    NameCaptureAdmissionError::BudgetExhausted {
+        phase,
+        limit: error.limit(),
+        charged: error.charged(),
+        requested: Some(error.requested()),
+        overflowed: error.overflowed(),
+    }
+}
+fn planned_capture_bytes(segments: usize, indices: usize) -> Option<usize> {
+    segments
+        .checked_mul(std::mem::size_of::<NameSegment<'_>>())?
+        .checked_add(indices.checked_mul(std::mem::size_of::<IndexToken<'_>>())?)?
+        .checked_add(std::mem::size_of::<NameMatch<'_>>())
+}
+// Production reaches this only after the allocation-free complete source probe.
+// Synthetic counts/builders are injected only by private unit tests.
+fn admit_capture_with_builder<'a>(
+    budget: &mut crate::ManagedBudget,
+    segments: usize,
+    indices: Option<usize>,
+    build: impl FnOnce() -> Result<Option<NameMatch<'a>>, NameMatchError>,
+) -> Result<Option<NameMatch<'a>>, NameCaptureAdmissionError> {
+    let overflow = |phase, (limit, charged)| NameCaptureAdmissionError::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    };
+    let planned = indices
+        .and_then(|indices| planned_capture_bytes(segments, indices))
+        .ok_or_else(|| {
+            overflow(
+                crate::AdmissionPhase::Preflight,
+                (budget.limit(), budget.charged()),
+            )
+        })?;
+    let reservation = budget
+        .reserve(planned)
+        .map_err(|error| capture_refusal(error, crate::AdmissionPhase::Preflight))?;
+    let matched = build()?.ok_or(NameCaptureAdmissionError::InconsistentBuild)?;
+    let actual = matched
+        .storage_inventory()
+        .managed_capture_bytes()
+        .ok_or_else(|| {
+            overflow(
+                crate::AdmissionPhase::ActualCapacity,
+                reservation.before_state(),
+            )
+        })?;
+    reservation
+        .commit(actual)
+        .map_err(|error| capture_refusal(error, crate::AdmissionPhase::ActualCapacity))?;
+    Ok(Some(matched))
+}
+
 #[cfg(test)]
 mod storage_tests {
     use super::*;
@@ -587,6 +742,163 @@ mod storage_tests {
             segment_size,
             index_size,
             size_of::<NameMatch<'_>>()
+        );
+    }
+
+    #[test]
+    fn probe_materializes_no_capture_and_refusal_never_calls_builder() {
+        let document = TmatsDocument::copy_source(b"R-1\\TK1-3:a;").unwrap();
+        let parts = [NamePartPattern::new(b"TK1", 1).unwrap()];
+        let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
+        let span = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .region()
+            .code_name_span()
+            .unwrap();
+        let probe = NameRead::scan(document.source_bytes(), span, &pattern, CaptureMode::Probe)
+            .unwrap()
+            .unwrap();
+        assert!(probe.occurrence.is_some());
+        assert!(probe.segments.is_empty());
+        assert_eq!(probe.segments.capacity(), 0);
+        let planned = planned_capture_bytes(1, 1).unwrap();
+        let mut budget = crate::ManagedBudget::new(7 + planned - 1);
+        budget.try_add(7).unwrap();
+        let called = std::cell::Cell::new(false);
+        let error = admit_capture_with_builder(&mut budget, 1, Some(1), || {
+            called.set(true);
+            NameMatch::read(document.source_bytes(), span, &pattern)
+        })
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            NameCaptureAdmissionError::BudgetExhausted {
+                phase: crate::AdmissionPhase::Preflight,
+                ..
+            }
+        ));
+        assert!(!called.get());
+        assert_eq!(budget.charged(), 7);
+    }
+
+    #[test]
+    fn capture_allocation_inconsistency_and_actual_capacity_failures_roll_back() {
+        let document = TmatsDocument::copy_source(b"R-1\\TK1-3:a;").unwrap();
+        let parts = [NamePartPattern::new(b"TK1", 1).unwrap()];
+        let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
+        let span = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .region()
+            .code_name_span()
+            .unwrap();
+        let mut budget = crate::ManagedBudget::default();
+        budget.try_add(7).unwrap();
+        let allocation = Vec::<u8>::new().try_reserve(usize::MAX).unwrap_err();
+        let error = admit_capture_with_builder(&mut budget, 1, Some(1), || {
+            Err(NameMatchError::Allocation(allocation))
+        })
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            NameCaptureAdmissionError::Match(NameMatchError::Allocation(_))
+        ));
+        assert_eq!(budget.charged(), 7);
+        assert!(matches!(
+            admit_capture_with_builder(&mut budget, 1, Some(1), || Ok(None)),
+            Err(NameCaptureAdmissionError::InconsistentBuild)
+        ));
+        assert_eq!(budget.charged(), 7);
+        let planned = planned_capture_bytes(1, 1).unwrap();
+        budget.try_set_limit(7 + planned).unwrap();
+        let build = || {
+            let mut matched = NameMatch::read(document.source_bytes(), span, &pattern)?.unwrap();
+            matched.segments.try_reserve_exact(5)?;
+            Ok(Some(matched))
+        };
+        let error = admit_capture_with_builder(&mut budget, 1, Some(1), build).unwrap_err();
+        match error {
+            NameCaptureAdmissionError::BudgetExhausted {
+                phase,
+                charged,
+                requested,
+                overflowed,
+                ..
+            } => {
+                assert_eq!(phase, crate::AdmissionPhase::ActualCapacity);
+                assert_eq!(charged, 7);
+                assert!(requested.unwrap() > planned);
+                assert!(!overflowed);
+            }
+            error => panic!("unexpected actual-capacity error {error:?}"),
+        }
+        assert_eq!(budget.charged(), 7);
+        budget
+            .try_set_limit(crate::DEFAULT_MANAGED_CAPACITY)
+            .unwrap();
+        let matched = admit_capture_with_builder(&mut budget, 1, Some(1), build)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            budget.charged(),
+            7 + matched.storage_inventory().managed_capture_bytes().unwrap()
+        );
+        assert_eq!(document.source_bytes(), b"R-1\\TK1-3:a;");
+    }
+
+    #[test]
+    fn capture_plan_overflow_refuses_before_tiny_builder_on_both_widths() {
+        let document = TmatsDocument::copy_source(b"R-1\\TK1-3:a;").unwrap();
+        let parts = [NamePartPattern::new(b"TK1", 1).unwrap()];
+        let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
+        let span = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .region()
+            .code_name_span()
+            .unwrap();
+        let segment_size = size_of::<NameSegment<'_>>();
+        let index_size = size_of::<IndexToken<'_>>();
+        let cases = [
+            (usize::MAX, Some(0)),
+            (0, Some(usize::MAX)),
+            (
+                usize::MAX / segment_size,
+                Some((usize::MAX % segment_size) / index_size + 1),
+            ),
+            (0, Some(usize::MAX / index_size)),
+            (1, None),
+        ];
+        for (segments, indices) in cases {
+            let mut budget = crate::ManagedBudget::default();
+            budget.try_add(7).unwrap();
+            let called = std::cell::Cell::new(false);
+            // Synthetic counts only. A broken guard can build only this tiny source.
+            let error = admit_capture_with_builder(&mut budget, segments, indices, || {
+                called.set(true);
+                NameMatch::read(document.source_bytes(), span, &pattern)
+            })
+            .unwrap_err();
+            assert!(matches!(
+                error,
+                NameCaptureAdmissionError::BudgetExhausted {
+                    phase: crate::AdmissionPhase::Preflight,
+                    charged: 7,
+                    requested: None,
+                    overflowed: true,
+                    ..
+                }
+            ));
+            assert!(!called.get());
+            assert_eq!(budget.charged(), 7);
+        }
+        println!(
+            "capture admission pointer_bits={} injected_cases=5",
+            usize::BITS
         );
     }
 }
