@@ -86,6 +86,7 @@ fn empty_and_error_only_collections_are_charged_but_invalid_queries_refuse_first
     assert_eq!(empty.entry_capacity(), 0);
     assert_eq!(budget.charged(), before + size_of::<AdmittedLiteralNameCandidates<'_>>());
     let before = budget.charged();
+    budget.try_set_limit(before).unwrap();
     assert!(matches!(document.admit_literal_name_candidates(b"\xff", &mut budget),
         Err(LiteralCandidatesAdmissionError::Query(LiteralNameQueryError::Query(_)))));
     assert_eq!(budget.charged(), before);
