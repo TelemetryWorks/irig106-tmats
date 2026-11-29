@@ -3601,3 +3601,29 @@ allocations and caller-retained outputs remain unbudgeted. ANY-name literal
 lookup, bound wildcard patterns, scalar/record qualification and provenance,
 INT-031 access and aggregate capture accounting remain separate. Trace stays
 25/487. Core adapter/Q22 still wait on the owner's core choice.
+
+### Owner Q5 any-name literal raw lookup (2026-11-29)
+
+`tests/literal_name_candidates.rs` covers the literal raw-name half of
+L3-VIEW-071, with no new marker for its unimplemented registry-wildcard half.
+Approved INT-036 name projection and Chapter 9 §9.4.2 ASCII comparison apply;
+no private grammar or numeric index identity is inferred. Raw lookup does not
+establish semantic availability, effective values or qualified-record access.
+
+| Fixture | Independent oracle / qualification |
+|---------|------------------------------------|
+| unknown_vendor_names_keep_all_raw_occurrences_without_a_definition | Query V-1/ACME/SECRET, no registry: ordinals 2/3/5/7, literal ranges [2,22)/[22,39)/[60,78)/[102,122), values one/empty/FF/one; case variants/duplicates kept, raw pointers and replay pinned, zero-padded occurrence stays a distinct literal |
+| punctuation_star_and_private_path_text_are_literal_not_wildcards | Unknown odd* returns only literal whole-name occurrences, not prefixes/suffixes/value text/children; arbitrary private punctuation path retrieves raw ordinal 7 without definition or split; internal-SP name odd * stays distinct and retrieves ordinal 8 |
+| literal_digits_are_not_guessed_to_be_canonical_private_indices | Literal 01/003 names return ordinals 0/2, literal 1/3 returns ordinal 1; canonical INT-038 key matching remains the separate explicit-pattern API |
+| approved_projection_on_both_names_keeps_raw_spaces_controls_and_findings | Name/query case, edge SP and omitted controls compare under existing rules; original raw name/value SP/TAB/NUL and findings remain unchanged |
+| errors_are_located_scan_diagnostics_not_successful_empty_results | Foreign visible T name with FF gives error ordinal 0 at [5,6); ordinal 1 matches unknown vendor name; no group filtering or attribution to queried value |
+| document_and_query_encoding_refusals_keep_their_context | INT-037 document marker versus query marker/high byte are typed distinct contexts with original-relative locations, raw bytes untouched |
+| empty_name_empty_value_absence_and_document_scope_stay_distinct | Empty projected query returns both present empty-name fields with v/empty values, without curing framing findings; missing-colon/EOF names are not fabricated; empty result never borrows another document's candidate |
+
+The iterator does not allocate or collect result captures. Source/query are
+borrowed; ordinals remain document-local, not persisted IDs. Debug is pinned
+to bounded scalar fields. Wildcards, CLI grammar, record qualification and
+provenance, INT-031 semantic access and core/Q22 remain separate. Trace stays
+25/487. The `key_pattern_mismatches_are_typed_refusals_not_empty_queries`
+fixture also now proves lowercase pattern tk1 accepts an uppercase TK1 key
+(the #134 review nit), with all original bytes unchanged.

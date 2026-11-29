@@ -158,6 +158,17 @@ fn key_pattern_mismatches_are_typed_refusals_not_empty_queries() {
             KeyPatternMismatch
         );
     }
+    let lowercase_parts = [NamePartPattern::new(b"tk1", 1).unwrap()];
+    let lowercase = NamePattern::new(Group::R, true, &lowercase_parts).unwrap();
+    let mut scan = document
+        .name_candidates(lowercase)
+        .unwrap()
+        .with_exact_key(&target)
+        .unwrap();
+    let candidate = scan.next().unwrap();
+    assert_eq!(candidate.physical_ordinal(), 0);
+    assert!(candidate.matched_name().is_ok());
+    assert!(scan.next().is_none());
     assert_eq!(document.source_bytes(), b"R-1\\TK1-3:v;");
 }
 

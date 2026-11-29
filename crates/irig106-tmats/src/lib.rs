@@ -16,6 +16,7 @@ mod encoding;
 mod findings;
 mod framing;
 mod index_token;
+mod literal_name_candidates;
 mod name_candidates;
 mod name_pattern;
 mod paired_spans;
@@ -34,6 +35,9 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use index_token::{IndexToken, NoncanonicalIndexFinding};
+pub use literal_name_candidates::{
+    LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError,
+};
 pub use name_candidates::{ExactNameCandidates, KeyPatternMismatch, NameCandidate, NameCandidates};
 pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
