@@ -99,7 +99,10 @@ original items and observable name errors, not effective field/record states.
 `NameMatch::storage_inventory()` and `index_storage()` report actual inline/
 segment/nested-index capture capacities with checked arithmetic. These exclude
 borrowed document storage and do not admit/charge/refund captures automatically;
-aggregate capture/grouping admission remains separate.
+`RawItem::admit_name_match` now admits a standalone capture via a complete
+allocation-free probe, exact reservations and actual-capacity reconciliation
+against the shared ledger. Refusal rolls back and retry/release remain explicit.
+Legacy lookup/match paths and group collection remain unbudgeted/separate.
 `NameMatch::raw_index_spellings()` borrows the original ordered token tuple;
 `compare_index_spellings()` first gates on complete canonical key identity.
 It is a pair relation only, not a whole-group collision finding or duplicate

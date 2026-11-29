@@ -83,6 +83,29 @@ impl<'a> RawItem<'a> {
         NameMatch::read(self.source, span, pattern)
     }
 
+    /// Admit one standalone structural capture against the shared ledger.
+    ///
+    /// Probe the complete name without allocation, reserve measured capture
+    /// slots, build with exact reservations and reconcile actual capacity.
+    /// Any refusal drops private storage and restores prior charge; nonmatches
+    /// return None without a charge. Source/diagnostics and encoding guards are
+    /// unchanged. No prefix, automatic buffering/retry or run termination.
+    ///
+    /// Hold one external ledger lock for the entire operation. After actual
+    /// release, explicitly release storage_inventory().managed_capture_bytes();
+    /// Drop does not refund. Borrowed document backing is separate. This admits
+    /// a standalone capture, not a container transfer, group or qualified record.
+    /// Existing match_name/lookup paths remain unbudgeted. No RSS bound follows.
+    pub fn admit_name_match(
+        &self,
+        pattern: &NamePattern<'_>,
+        budget: &mut crate::ManagedBudget,
+    ) -> Result<Option<NameMatch<'a>>, crate::NameCaptureAdmissionError> {
+        let Some(span) = self.region.code_name_span() else { return Ok(None) };
+        if self.group()? != Some(pattern.group()) { return Ok(None); }
+        NameMatch::admit(self.source, span, pattern, budget)
+    }
+
     /// Recognize only the initial group identifier, not a usable name/key.
     ///
     /// Ch9 section 9.4.2, pp. 9-2/3 and section 9.5.1/Table 9-1, p. 9-5:
