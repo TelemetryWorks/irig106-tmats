@@ -5,7 +5,7 @@ use std::collections::TryReserveError;
 use crate::encoding::leading_marker;
 use crate::{
     ByteProjection, CharacterFindings, FramedRegions, FramingFindings, NonAsciiFindings,
-    ProjectionError, Span, UnsupportedEncodingMarker,
+    ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
 };
 
 /// Owns the original source bytes without borrowing the caller's input.
@@ -51,6 +51,16 @@ impl TmatsDocument {
     /// decode, apply edition rules or establish a usable setup record.
     pub fn framed_regions(&self) -> FramedRegions<'_> {
         FramedRegions::new(&self.source)
+    }
+
+    /// Borrow raw physical item/field views without recognition or lookup.
+    ///
+    /// This preserves literal input order/multiplicity and raw-only material.
+    /// Display decoding is available only through explicitly named requests;
+    /// it cannot validate a field, remove findings or qualify record use.
+    /// No parsed item/key/index sequence is materialized by this view.
+    pub fn raw_items(&self) -> RawItems<'_> {
+        RawItems::new(&self.source)
     }
 
     /// Reject a recognized unsupported marker at original text offset zero.

@@ -45,7 +45,10 @@ in `[workspace.dependencies]`. Family 3 now supplies this mechanical layout
 at version 0.1.0; the library currently exposes its version constant and
 checked raw Span, byte-only `eq_ascii_case_insensitive`, and source-only
 TmatsDocument storage. `copy_source` does
-not parse or validate; `write_to` replays source through a supplied writer
+not parse or validate; `raw_items()` borrows physical field/region views,
+with explicit lossy/Latin-1 diagnostic display requests. These do not
+materialize a parsed item/key/index store or qualify semantic data.
+`write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,
 merged empty/layout-run information notices and silent EOF layout.

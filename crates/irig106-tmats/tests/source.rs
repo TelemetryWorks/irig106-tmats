@@ -19,18 +19,36 @@ fn document_owns_original_bytes() {
     assert_send_sync::<TmatsDocument>();
 }
 
-// Storage prerequisite for L3-READ-002, not full field/decoded-view coverage:
-// no code-name/value boundaries or library decoded views exist in this slice.
+/// Requirements: L3-READ-002
 #[test]
 fn raw_access_preserves_non_utf8() {
     let expected = [b'X', b':', 0, 255, 195, b'(', b'\r', b'\n', b';'];
-    let document = TmatsDocument::copy_source(&expected).expect("copy fixture");
+    let document = {
+        let mut input = expected.to_vec();
+        let document = TmatsDocument::copy_source(&input).expect("copy fixture");
+        input.fill(b'?');
+        document
+    };
     let span = Span::new(2, 4, expected.len()).expect("fixture range");
     let raw = document.raw_bytes(span).expect("range fits source");
     assert_eq!(raw, &[0, 255, 195, b'(']);
     assert_eq!(raw.as_ptr(), document.source_bytes()[2..].as_ptr());
     assert!(std::str::from_utf8(raw).is_err());
-    let _caller_display = String::from_utf8_lossy(raw);
+    let item = document.raw_items().next().expect("raw candidate");
+    assert_eq!(item.raw_code_name(), Some(&b"X"[..]));
+    assert_eq!(item.raw_value(), Some(&expected[2..8]));
+    assert_eq!(
+        item.raw_value().unwrap().as_ptr(),
+        document.source_bytes()[2..].as_ptr()
+    );
+    assert_eq!(
+        item.value_as_str_lossy().unwrap(),
+        "\0\u{fffd}\u{fffd}(\r\n"
+    );
+    assert_eq!(item.value_as_latin1().unwrap(), "\0\u{ff}\u{c3}(\r\n");
+    assert_eq!(item.code_name_as_str_lossy().unwrap(), "X");
+    assert_eq!(item.code_name_as_latin1().unwrap(), "X");
+    assert_eq!(item.raw_value(), Some(&expected[2..8]));
     assert_eq!(document.raw_bytes(span), Some(&[0, 255, 195, b'('][..]));
     assert_eq!(document.source_bytes(), expected);
 }
