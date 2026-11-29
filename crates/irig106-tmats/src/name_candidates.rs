@@ -1,6 +1,12 @@
 //! Document-local diagnostic structural scanning; not semantic field resolution.
-use crate::{NameMatch, NameMatchError, NamePattern, RawItem, RawItems, TmatsDocument, UnsupportedEncodingMarker};
-use std::{fmt, iter::{Enumerate, FusedIterator}};
+use crate::{
+    NameMatch, NameMatchError, NamePattern, RawItem, RawItems, TmatsDocument,
+    UnsupportedEncodingMarker,
+};
+use std::{
+    fmt,
+    iter::{Enumerate, FusedIterator},
+};
 
 /// A structural match or matching refusal, paired with its original raw item.
 ///
@@ -14,8 +20,12 @@ pub struct NameCandidate<'a> {
 impl<'a> NameCandidate<'a> {
     /// Zero-based physical region ordinal, local to this immutable document.
     /// Counts malformed/layout regions too; not a persisted/cross-document ID.
-    pub fn physical_ordinal(&self) -> usize { self.ordinal }
-    pub fn raw_item(&self) -> &RawItem<'a> { &self.item }
+    pub fn physical_ordinal(&self) -> usize {
+        self.ordinal
+    }
+    pub fn raw_item(&self) -> &RawItem<'a> {
+        &self.item
+    }
     /// Structural key only, or the original matching refusal.
     pub fn matched_name(&self) -> Result<&NameMatch<'a>, &NameMatchError> {
         self.matched.as_ref()
@@ -61,7 +71,10 @@ impl TmatsDocument {
         pattern: NamePattern<'p>,
     ) -> Result<NameCandidates<'d, 'p>, UnsupportedEncodingMarker> {
         self.check_leading_encoding_marker()?;
-        Ok(NameCandidates { items: self.raw_items().enumerate(), pattern })
+        Ok(NameCandidates {
+            items: self.raw_items().enumerate(),
+            pattern,
+        })
     }
 }
 impl<'d> Iterator for NameCandidates<'d, '_> {
@@ -73,7 +86,11 @@ impl<'d> Iterator for NameCandidates<'d, '_> {
                 Ok(Some(name)) => Ok(name),
                 Err(error) => Err(error),
             };
-            return Some(NameCandidate { ordinal, item, matched });
+            return Some(NameCandidate {
+                ordinal,
+                item,
+                matched,
+            });
         }
         None
     }

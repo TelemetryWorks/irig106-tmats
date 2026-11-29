@@ -1,10 +1,14 @@
 //! Diagnostic candidate prerequisites; no registry, effective value or record use.
-use irig106_tmats::{Group, NameMatchError, NamePartPattern, NamePattern, ProjectionError, TmatsDocument};
+use irig106_tmats::{
+    Group, NameMatchError, NamePartPattern, NamePattern, ProjectionError, TmatsDocument,
+};
 
 fn tk1_parts() -> [NamePartPattern<'static>; 1] {
     // 106-24R1 Ch9 Table 9-4 TRACK NUMBER R-x\TK1-n, p. 9-48.
     [NamePartPattern::new(b"TK1", 1).unwrap()]
 }
+
+type ExpectedCandidate<'a> = (usize, usize, usize, &'a [u8], &'a [u8], &'a [u8]);
 
 #[test]
 fn candidates_keep_literal_ordinals_ranges_duplicates_and_raw_values() {
@@ -12,7 +16,7 @@ fn candidates_keep_literal_ordinals_ranges_duplicates_and_raw_values() {
     let document = TmatsDocument::copy_source(source).unwrap();
     let parts = tk1_parts();
     let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
-    let expected: [(usize, usize, usize, &[u8], &[u8], &[u8]); 4] = [
+    let expected: [ExpectedCandidate<'_>; 4] = [
         (2, 2, 12, b"a", b"1", b"3"),
         (3, 14, 11, b"", b"2", b"1"),
         (4, 25, 14, b"\xff", b"1", b"3"),
@@ -23,15 +27,35 @@ fn candidates_keep_literal_ordinals_ranges_duplicates_and_raw_values() {
         for (ordinal, start, len, value, occurrence, entry) in expected {
             let candidate = scan.next().unwrap();
             assert_eq!(candidate.physical_ordinal(), ordinal);
+            assert_eq!(
+                format!("{candidate:?}"),
+                format!(
+                    "NameCandidate {{ physical_ordinal: {ordinal}, raw_span: Span {{ start: {start}, len: {len} }}, matched: true, .. }}"
+                )
+            );
             let item = candidate.raw_item();
             assert_eq!(item.region().raw_span().start(), start);
             assert_eq!(item.region().raw_span().len(), len);
             assert_eq!(item.raw_bytes(), &source[start..start + len]);
-            assert_eq!(item.raw_bytes().as_ptr(), document.source_bytes()[start..].as_ptr());
+            assert_eq!(
+                item.raw_bytes().as_ptr(),
+                document.source_bytes()[start..].as_ptr()
+            );
             assert_eq!(item.raw_value(), Some(value));
             let name = candidate.matched_name().unwrap();
-            assert_eq!(name.occurrence().unwrap().canonical_digits().collect::<Vec<_>>(), occurrence);
-            assert_eq!(name.segments()[0].indices()[0].canonical_digits().collect::<Vec<_>>(), entry);
+            assert_eq!(
+                name.occurrence()
+                    .unwrap()
+                    .canonical_digits()
+                    .collect::<Vec<_>>(),
+                occurrence
+            );
+            assert_eq!(
+                name.segments()[0].indices()[0]
+                    .canonical_digits()
+                    .collect::<Vec<_>>(),
+                entry
+            );
         }
         assert!(scan.next().is_none());
         assert!(scan.next().is_none());
@@ -60,7 +84,10 @@ fn matching_errors_keep_the_raw_item_and_do_not_become_empty_success() {
     let mut scan = document.name_candidates(pattern).unwrap();
     let failed = scan.next().unwrap();
     assert_eq!(failed.physical_ordinal(), 0);
-    assert_eq!(failed.raw_item().raw_code_name(), Some(&b"R-1\\T\xffK1-3"[..]));
+    assert_eq!(
+        failed.raw_item().raw_code_name(),
+        Some(&b"R-1\\T\xffK1-3"[..])
+    );
     match failed.matched_name().unwrap_err() {
         NameMatchError::Projection(ProjectionError::NonAsciiByte(span)) => {
             assert_eq!((span.start(), span.len()), (5, 1));
@@ -100,11 +127,25 @@ fn name_projection_keeps_character_findings_and_canonical_index_evidence() {
     let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
     let candidate = document.name_candidates(pattern).unwrap().next().unwrap();
     let name = candidate.matched_name().unwrap();
-    assert_eq!(name.occurrence().unwrap().canonical_digits().collect::<Vec<_>>(), b"1");
-    assert_eq!(name.segments()[0].indices()[0].canonical_digits().collect::<Vec<_>>(), b"3");
+    assert_eq!(
+        name.occurrence()
+            .unwrap()
+            .canonical_digits()
+            .collect::<Vec<_>>(),
+        b"1"
+    );
+    assert_eq!(
+        name.segments()[0].indices()[0]
+            .canonical_digits()
+            .collect::<Vec<_>>(),
+        b"3"
+    );
     assert_eq!(name.noncanonical_findings().count(), 2);
     assert!(document.character_findings().count() > 0);
-    assert_eq!(candidate.raw_item().raw_code_name(), Some(&source[..source.len() - 3]));
+    assert_eq!(
+        candidate.raw_item().raw_code_name(),
+        Some(&source[..source.len() - 3])
+    );
     assert_eq!(document.source_bytes(), source);
 }
 
@@ -113,8 +154,18 @@ fn candidate_order_follows_source_permutations_and_scope_is_document_local() {
     let entries: [&[u8]; 3] = [b"R-2\\TK1-9:a;", b"R-1\\TK1-3:b;", b"R-2\\TK1-9:a;"];
     let parts = tk1_parts();
     let pattern = NamePattern::new(Group::R, true, &parts).unwrap();
-    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
-        let bytes: Vec<_> = order.iter().flat_map(|&i| entries[i].iter().copied()).collect();
+    for order in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ] {
+        let bytes: Vec<_> = order
+            .iter()
+            .flat_map(|&i| entries[i].iter().copied())
+            .collect();
         let document = TmatsDocument::copy_source(&bytes).unwrap();
         let candidates: Vec<_> = document.name_candidates(pattern).unwrap().collect();
         assert_eq!(candidates.len(), 3);
