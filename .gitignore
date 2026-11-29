@@ -24,3 +24,6 @@ target
 # Added by cargo
 
 /target
+
+# Standard-library Python maintenance/test caches
+__pycache__/

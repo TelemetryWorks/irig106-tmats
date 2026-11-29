@@ -3792,3 +3792,17 @@ reader automatically discovers every known name or collision. Registry-driven
 scanning and the declared vocabulary's independent coverage remain pending;
 see the [registry slice plan](research/2026-11-29-reviewed-name-registry-plan.md).
 L2-READ-012 stays partial; no coverage count changes in this planning update.
+
+### PDF A source extraction (registry slice 1)
+
+The CI-only `Registry source extraction` job uses digest/snapshot/package pins,
+checks tool versions before extraction and records PDF/raw/bbox/row hashes.
+`scripts/registry/test_extractor.py` supplies synthetic independent cell/order,
+font-boundary, continuation, context and refusal oracles, plus a source-fixed
+G/P inventory/prose check once the CI-produced baseline is committed. Driver
+fixtures prove --check invokes extraction anew, refuses mismatched tool/PDF,
+and never overwrites missing/drifting baselines. Version probes use fake tools,
+not a local Poppler installation. CI also performs actual independent production
+and rerun comparison against the committed rows. No REG completeness/freshness
+marker or runtime capability is claimed; human rendered-cell comparison stays
+pending. See `registry/source/README.md` for exact scope and reproduction.

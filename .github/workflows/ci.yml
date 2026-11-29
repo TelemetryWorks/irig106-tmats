@@ -170,9 +170,15 @@ jobs:
         run: |
           docker run --rm --platform linux/amd64 --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/input,readonly" --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/output" tmats-pdf-source extract
           docker run --rm --platform linux/amd64 --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/input,readonly" --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/output" tmats-pdf-source render
+      - name: Test source-cell and driver refusal oracles
+        run: python3 -m unittest discover -s scripts/registry -p 'test_*.py' -v
+      - name: Produce source rows and provenance
+        run: python3 scripts/registry/extract-source.py --output "$RUNNER_TEMP/registry-pdf/generated"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: registry-source-evidence
           path: ${{ runner.temp }}/registry-pdf
           if-no-files-found: error
+      - name: Re-extract and compare checked-in source rows
+        run: python3 scripts/registry/extract-source.py --check --output registry/source

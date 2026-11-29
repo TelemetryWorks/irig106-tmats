@@ -1,7 +1,102 @@
-# Registry source extraction (work in progress)
+# G and P D/F source extraction — PDF A slice 1
 
-PDF A approves the CI-only maintenance tool, not runtime registry readiness.
-The pinned container/package/snapshot in scripts/registry supplies pdftotext.
-Source rows and provenance will be produced from its output, never hand-patched.
-Rendered-cell human comparison remains pending; no row executes at runtime.
-The extractor and rerun checks are developed in this slice before acceptance.
+This is a **source-only** catalogue, not executable registry metadata. Human
+comparison of rendered cells is **PENDING**. No row enables name recognition,
+value validation, a default, range, counter, link, lookup or X decomposition.
+Owner PDF A permits the maintenance tool, not activation of extracted rows.
+
+## Source and scope
+
+IRIG 106-24R1 Chapter 9, Table 9-2 General Information Group, printed
+pp. 9-10–9-13 (PDF pages 16–19), and Table 9-6 PCM Format Attributes Group,
+printed pp. 9-95–9-98 (PDF pages 101–104). Input PDF SHA-256:
+`dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb`.
+The producer records the archive URL. It generates 40 source records:
+25 G rows and 12 P D/F rows selected as source-only, plus DLN/TF/CRC records
+explicitly outside this slice. Out-of-scope records are boundary/context
+fragments, not claims to complete definitions (CRC continues on p. 9-99).
+
+`g-p-df.rows.jsonl` is produced only by the CI extractor. Each line records
+exact code-cell identity, page/table, parameter/code/usage/definition cells
+and source-only/out-of-scope status. Each cell is a list of
+`[PDF page, xMin, yMin, xMax, yMax, extracted line text]` records. Coordinates
+are Poppler's original point strings. Text joins original word text with SP;
+line boundaries remain explicit. This is extracted PDF text, not PDF file-byte
+identity or a semantic interpretation. No case, spelling or field-content
+correction is applied. The full raw and bbox text remain CI evidence artifacts.
+
+`scope.json` declares source-selection geometry and an independently listed
+Code Name inventory. Table/printed-page identity, missing/extra/duplicate code
+cells, unsupported wraps, unassigned text and crossed/missing cells refuse.
+Coordinates select cells; they never supply replacement source text. Vertical
+row anchors allow a documented 3-point font-top difference, independently
+pinned by synthetic boundary fixtures. Configured merged headings and the
+G data-source note are retained separately in provenance as table context,
+not silently folded into usage or dropped. Cross-page continuation stays with
+the preceding row until the next code-cell anchor. Human comparison must
+check these boundaries before readiness. Extending this scope requires fresh
+source inspection and independently reviewed selection/coverage fixtures.
+
+## Reproduction and hashes
+
+PDF extraction runs **only in GitHub CI**. No local Poppler install or project
+dependency is required. The new `Registry source extraction` job builds
+`scripts/registry/Dockerfile`: official Debian base pinned by amd64 digest,
+Debian/security snapshot 20261101T000000Z, exact poppler-utils
+22.12.0-2+deb12u3, and `pdftotext version 22.12.0`. The snapshot prevents an
+old package disappearing from a rolling archive. The host runner is
+ubuntu-24.04; extraction tools execute in the pinned container, not the host.
+Existing CI/CodeQL job names, including required Admission overflow (i686),
+are unchanged.
+
+The wrapper checks dpkg and pdftotext versions BEFORE extraction. The driver
+also checks the emitted version record and consistency of the pinned recipe,
+wrapper and scope. Any mismatch refuses. It verifies the PDF hash before the
+tool call. Commands are recorded with LC_ALL=C:
+
+```
+pdftotext -raw /input/Chapter9.pdf /output/Chapter9.raw.txt
+pdftotext -bbox-layout /input/Chapter9.pdf /output/Chapter9.bbox.html
+```
+
+`g-p-df.provenance.json` records PDF, raw-text, bbox and output-row SHA-256;
+tool/package versions and tool binary hash; installed-package-list hash;
+container/snapshot; producer/config/recipe/wrapper hashes; exact argv/locale;
+and pending human comparison/runtime-unready status. Hashes cover exact
+UTF-8 bytes; row JSON uses sorted keys, compact separators and one LF per
+record. No ambiguous field concatenation or implicit whitespace/case folding.
+
+CI first produces candidate artifacts, uploads raw/bbox/tool/package records
+and rendered G/P pages, then runs:
+
+```
+python3 scripts/registry/extract-source.py --check --output registry/source
+```
+
+Every --check fetches/verifies the PDF and invokes the pinned tool again in a
+fresh directory before comparing both checked-in artifacts byte for byte.
+Missing baselines or drift fail without overwriting them. To update a source
+revision, download the CI-produced `generated/` artifacts, verify their hashes,
+and commit those bytes unchanged. Never hand-patch rows/provenance. A failed
+cell comparison means fixing the extractor/configuration, rerunning CI and
+reviewing the resulting source change, or keeping the row unavailable.
+
+## Acceptance boundary
+
+Standard-library Python tests may run locally; they use synthetic XML and fake
+version probes, never a real local PDF tool. Tests pin cell locations/order,
+wrapped parameters, font-top alignment, source continuation, retained context,
+code inventory errors, version/digest refusal, real --check invocation and
+no-overwrite drift. Independent baseline fixtures pin the G/P name set,
+prototype regression meanings as source prose, and D3/D7 continuation.
+No Rust/runtime registry code, dependency or new L3 marker is added; coverage
+stays 26/487.
+
+A human must compare every selected row's parameter, code, usage and definition
+against the rendered cells, including continuations, merged table notes and
+column boundaries. Record reviewer/date and exact source/row hashes in separate
+review metadata before activation. Agent inspection, passing extraction tests,
+tool approval or a source-only PR merge do not fabricate that evidence. Generated
+source cells remain immutable; interpretations and reviews form a separate
+layer under ADR-0022/0033. Static Rust generation and readiness enforcement
+follow in their own small reviewed slices.
