@@ -42,6 +42,31 @@ fn literal_components_omit_controls_without_retrimming_internal_spaces() {
         assert_eq!(view.raw_bytes().as_ptr(), raw_ptr);
         assert_eq!(document.source_bytes(), source);
     }
+    // Raw first-component requests may overlap whole-name leading layout.
+    // Trimming that established name edge is valid, not an OutsideName error.
+    let source = b" \tT-1\\ID:v;";
+    let document = TmatsDocument::copy_source(source).unwrap();
+    let item = document.raw_items().next().unwrap();
+    let view = item.diagnostic_code_name_projection().unwrap().unwrap();
+    assert_eq!(view.raw_span(), Span::new(0, 8, 11).unwrap());
+    for (start, len, expected) in [
+        (0, 3, C::Compatible),
+        (1, 2, C::Compatible),
+        (0, 1, C::Incompatible),
+        (1, 1, C::Incompatible),
+        (0, 6, C::Incompatible),
+    ] {
+        assert_eq!(
+            view.component_literal_compatibility(
+                Span::new(start, len, source.len()).unwrap(),
+                b"T",
+                End::Complete
+            ),
+            Ok(expected),
+            "leading layout: start={start} len={len}"
+        );
+    }
+    assert_eq!(document.source_bytes(), source);
 }
 
 /// Interpretations: INT-042
