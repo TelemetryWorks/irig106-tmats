@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-name-capture-capacity-inventory.md](2026-11-29-name-capture-capacity-inventory.md) | Checked actual inline/segment/index capacity inventory for NameMatch before retained grouping; no admission, owner-release or whole-parser bound claim |
 | [2026-11-29-raw-index-spelling-relation.md](2026-11-29-raw-index-spelling-relation.md) | Allocation-free original index tuple access/relation gated by complete canonical keys; prerequisite for group-wide INT-038 collision information |
 | [2026-11-29-partial-index-binding-scan.md](2026-11-29-partial-index-binding-scan.md) | Explicit partial index bindings with canonical identity, typed request refusal and ordered raw/error candidates; no registry wildcard or qualified-record claim |
 | [2026-11-29-any-name-literal-raw-lookup.md](2026-11-29-any-name-literal-raw-lookup.md) | Owner Q5 literal raw-name lookup using existing projection/case rules, without registry/private grammar; observable refusals and lowercase-pattern follow-up |
