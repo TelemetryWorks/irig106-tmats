@@ -2337,6 +2337,11 @@ span. `tests/decimal_nonmatch_reasons.rs` adds opt-in typed categories with
 simultaneous defect evidence and original locations. Neither NoToken nor the
 legacy Ok(None) is a field state; dispatch/exclusions,
 effective-field/condition handling remains unimplemented.
+`TmatsDocument::read_decimal_local` now composes the syntax and exactly one
+caller-selected range/code-set rule into local Accepted/Unavailable/Invalid,
+retaining original token/warnings or reason evidence. Accepted is not Explicit,
+and this is not scalar five-state resolution; see the
+[local read composition](research/2026-11-29-decimal-local-read.md).
 `RawDecimalToken::check_membership` now tests a tagged numeric-enumeration token
 against an explicit nonempty caller code set, preserving raw bytes/warnings on
 Member/NotMember. Empty sets and non-enum tags are typed request refusals; no

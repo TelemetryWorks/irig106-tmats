@@ -360,3 +360,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/decimal_membership.rs`: cited SHTF numeric code-set fixtures, sparse/full-width sets, request refusals and raw/warning retention.
 - `docs/research/2026-11-29-decimal-membership.md`: caller-supplied numeric membership mechanism and field/registry boundaries.
+
+- `crates/irig106-tmats/src/decimal_local.rs`: explicit local rule and raw syntax/constraint composition; no registry/basis/cardinality/default/record resolution.
+- `crates/irig106-tmats/tests/decimal_local_read.rs`: literal local range/code-set reads, retained raw/warnings/evidence, rule lifetimes and guard/request oracles.
+- `docs/research/2026-11-29-decimal-local-read.md`: composed local decimal contract, verification and remaining effective-field gates.

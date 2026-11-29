@@ -4090,3 +4090,20 @@ and DecimalInteger tags refuse as request errors, with the token still readable.
 No L3 marker: no reviewed definition dispatch, source/basis verification, code
 meaning resolution, field Explicit/default/conditions, scalar cardinality or
 record-use authorization is implemented here. Intensive tests remain pending.
+
+### Composed local decimal reads (INT-041/055)
+
+`tests/decimal_local_read.rs` pins literal original spans for NSB `014` above
+0–13, NSB `00` accepted locally, leading-SP-only unavailability, SP+TAB Invalid,
+and TK1 `00` below 1–65535. Numeric SHTF `02` is locally accepted and `03`
+NotMember; a separate sparse-set API fixture rejects `01` from {0,2}. The
+constraint failures retain original raw/canonical tokens and spelling warnings.
+Sources: 106-24R1 Chapter 9 Table 9-4 NSB p.9-33, TK1 p.9-48, SHTF p.9-51.
+
+Both rule branches preserve empty/control/sign/high-byte/eleven-digit Invalid,
+leading-SP-only unavailable and intentional blanks without repair/default.
+Typed request/marker/bounds errors stay separate; code-set Debug is exact and
+bounded, and a result survives dropping the caller's set. No L3 acceptance
+marker: supplied metadata is not reviewed dispatch/basis, scalar multiplicity,
+Missing/default/condition handling or record authorization. Intensive tests stay
+pending; no registry row activates.

@@ -163,3 +163,5 @@ dated record.
 - [Decimal range checks](2026-11-29-decimal-range-checks.md): inclusive caller bounds on accepted tokens with raw/warnings retained; no field definition activation.
 
 - [Decimal numeric membership](2026-11-29-decimal-membership.md): explicit numeric code sets on accepted enum tokens, preserving warnings without field-definition activation.
+
+- [Decimal local reads](2026-11-29-decimal-local-read.md): raw syntax and caller constraints composed with unchanged evidence, without five-state field resolution.
