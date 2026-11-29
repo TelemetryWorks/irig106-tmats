@@ -64,14 +64,28 @@ pub struct SetupJoinCheck {
     context: SetupJoinContext,
 }
 impl SetupJoinCheck {
-    pub fn before(self) -> SetupJoinFields { self.before }
-    pub fn after(self) -> SetupJoinFields { self.after }
-    pub fn context(self) -> SetupJoinContext { self.context }
+    pub fn before(self) -> SetupJoinFields {
+        self.before
+    }
+    pub fn after(self) -> SetupJoinFields {
+        self.after
+    }
+    pub fn context(self) -> SetupJoinContext {
+        self.context
+    }
     pub fn predicates(self) -> SetupJoinPredicates {
         SetupJoinPredicates {
             same_channel: equal(self.before.channel, self.after.channel),
-            both_format1: self.before.data_type.zip(self.after.data_type).map(|(a, b)| a == 0x01 && b == 0x01),
-            sequence_successor: self.before.sequence.zip(self.after.sequence).map(|(a, b)| a.wrapping_add(1) == b),
+            both_format1: self
+                .before
+                .data_type
+                .zip(self.after.data_type)
+                .map(|(a, b)| a == 0x01 && b == 0x01),
+            sequence_successor: self
+                .before
+                .sequence
+                .zip(self.after.sequence)
+                .map(|(a, b)| a.wrapping_add(1) == b),
             format_agreement: equal(self.before.format, self.after.format),
             rccver_agreement: equal(self.before.rccver, self.after.rccver),
             same_reviewed_binding: self.context.same_reviewed_binding,
@@ -86,9 +100,15 @@ impl SetupJoinCheck {
             None => return SetupJoinVerdict::Unavailable,
             Some(true) => {}
         }
-        let guards = [p.both_format1, p.sequence_successor, p.format_agreement,
-            p.rccver_agreement, p.same_reviewed_binding, p.same_candidate_phase,
-            p.no_same_channel_intervener];
+        let guards = [
+            p.both_format1,
+            p.sequence_successor,
+            p.format_agreement,
+            p.rccver_agreement,
+            p.same_reviewed_binding,
+            p.same_candidate_phase,
+            p.no_same_channel_intervener,
+        ];
         // Unavailable prerequisites are not filled from another field or equal None.
         // Known failed readings remain in predicates(), without a complete assessment.
         if guards.iter().any(Option::is_none) {
@@ -116,8 +136,16 @@ impl SetupJoinCheck {
 /// This operation allocates nothing. If its scalar witness is retained, its owner
 /// must charge that storage; no ledger admission or full L3 assembler acceptance
 /// is implemented here.
-pub fn check_setup_join(before: SetupJoinFields, after: SetupJoinFields, context: SetupJoinContext) -> SetupJoinCheck {
-    SetupJoinCheck { before, after, context }
+pub fn check_setup_join(
+    before: SetupJoinFields,
+    after: SetupJoinFields,
+    context: SetupJoinContext,
+) -> SetupJoinCheck {
+    SetupJoinCheck {
+        before,
+        after,
+        context,
+    }
 }
 fn equal<T: PartialEq>(left: Option<T>, right: Option<T>) -> Option<bool> {
     left.zip(right).map(|(a, b)| a == b)
