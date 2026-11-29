@@ -6,6 +6,8 @@
 
 Forward trace from L1 through L2 and L3 to verification artifacts. This file is regenerated from `L1-REQ.md`, `L2-REQ.md`, `L3-REQ.md`, and the `/// Requirements:` doc-comment tags above `#[test]` items in both crates' Rust sources, each time `scripts/build-trace-matrix.py` is run.
 
+Test markers establish the scope exercised by the named artifacts, not automatic reader-wide discovery or registry readiness. Consult the requirement implementation-scope notes for remaining integration gates.
+
 ## Status rollup
 
 This matrix is the single source of truth for live status; the requirement documents carry only spec content.

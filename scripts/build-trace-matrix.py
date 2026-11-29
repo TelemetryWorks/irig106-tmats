@@ -330,6 +330,10 @@ def build_matrix() -> str:
         "doc-comment tags above `#[test]` items in both crates' Rust sources, each time "
         "`scripts/build-trace-matrix.py` is run.",
         "",
+        "Test markers establish the scope exercised by the named artifacts, not "
+        "automatic reader-wide discovery or registry readiness. Consult the "
+        "requirement implementation-scope notes for remaining integration gates.",
+        "",
         "## Status rollup",
         "",
         "This matrix is the single source of truth for live status; the requirement "

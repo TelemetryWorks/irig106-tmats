@@ -118,6 +118,10 @@ information notice per canonical key with distinct original tuples, with every
 member/location in source order, exact repeats included. It adds no retained
 allocation; comparison cost is quadratic and membership traversal linear.
 Scalar duplicates, registry discovery and record qualification remain separate.
+READ-029 markers cover explicit-pattern collections only, not reader-wide
+registry discovery. The sequential name-vocabulary plan is
+`docs/research/2026-11-29-reviewed-name-registry-plan.md`; it does not activate
+source rows, value rules or unknown/private grammar.
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.

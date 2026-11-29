@@ -402,6 +402,13 @@ index numbers in different paths/groups are not full-key collisions. This
 clarification was requested with Joey's 2026-11-22 sign-off. General duplicate
 single-entry/value-conflict classification remains for the later batch; it does not defer this finding.
 
+Implementation scope note: current L3-READ-029 test markers cover admitted
+collections built from caller-supplied reviewed patterns, not automatic
+registry-driven discovery over the reader's vocabulary. Whole-reader readiness
+requires the [reviewed-name registry plan](research/2026-11-29-reviewed-name-registry-plan.md)
+and discovery acceptance; L2-READ-012 remains partial. The normative obligation
+above is unchanged.
+
 
 ## Candidate batch 5: scalar duplicates and exact-name results
 

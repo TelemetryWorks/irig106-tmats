@@ -285,3 +285,6 @@ the atomic retained candidate collection and embedded capture accounting.
 
 Research: `research/2026-11-29-index-spelling-collision-findings.md` records
 the borrowed document-local INT-038 collision notices and comparison costs.
+
+Research: `research/2026-11-29-reviewed-name-registry-plan.md` plans the
+reviewed baseline name catalogue and staged registry discovery/selection gates.
