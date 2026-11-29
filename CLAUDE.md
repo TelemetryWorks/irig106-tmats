@@ -229,7 +229,11 @@ not Missing/Invalid/unavailable, and accepted syntax is not field validity.
 first representative/prefix spans and raw ASCII digit count. It scans the full
 selected span without allocating; legacy long-span rejection stays fast.
 Leading SP never hides other defects; reasons remain facts, not field states.
-Leading-blank/error/range/enum/default/condition composition remains separate.
+`RawDecimalRead::classify_syntax` moves existing evidence into local syntax
+Digits/Unavailable/Invalid outcomes: only a leading-SP-only defect is unavailable;
+any independently proved failure is Invalid, retaining every category. No
+rescan/allocation/ledger mutation occurs. This is not effective-field five-state
+resolution; dispatch/range/enum/default/condition/record composition stays separate.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
 Effective-field/record qualification and semantic parsing are not implemented. The

@@ -2331,13 +2331,17 @@ not a source edit.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-time-choice-development-analysis.md) (independent analysis APPROVE: [#96 at `6e98255`](https://github.com/TelemetryWorks/irig106-tmats/pull/96/commits/6e98255d046f5279fa7ba0c46f41fa8ded6f52d6); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
-**Implementation scope (raw kernel only)**: `tests/raw_decimal_tokens.rs`
+**Implementation scope (raw kernel and local syntax only)**: `tests/raw_decimal_tokens.rs`
 pins the selected raw grammar, canonical borrowing, checked u64 and warning
 span. `tests/decimal_nonmatch_reasons.rs` adds opt-in typed categories with
 simultaneous defect evidence and original locations. Neither NoToken nor the
 legacy Ok(None) is a field state; dispatch/exclusions,
-leading-blank/Invalid composition, ranges/enums and effective-field/condition
-handling remain unimplemented. Intensive tests stay pending; see the
+ranges/enums and effective-field/condition handling remain unimplemented.
+`RawDecimalRead::classify_syntax` now composes local INT-041/055 syntax: a
+leading-SP-only defect is unavailable; any independent defect is Invalid;
+digits remain an unqualified token. It preserves the original evidence/token
+without rescanning. This is not effective-field five-state resolution; see
+[local syntax composition](research/2026-11-29-decimal-syntax-composition.md). Intensive tests stay pending; see the
 [raw-kernel record](research/2026-11-29-raw-decimal-token-grammar.md) and
 [typed nonmatch follow-up](research/2026-11-29-decimal-nonmatch-reasons.md).
 

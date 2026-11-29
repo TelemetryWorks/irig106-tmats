@@ -186,6 +186,41 @@ pub enum RawDecimalRead<'a> {
     Token(RawDecimalToken<'a>),
     NoToken(DecimalNoTokenEvidence),
 }
+/// Local syntax decision for an already selected reviewed decimal branch.
+/// This is NOT the supported-field five-state result or an extra field state.
+/// Digits do not imply Explicit: range/membership, multiplicity, reviewed basis,
+/// applicability and record-use guards remain separate. Unavailable does not
+/// imply absence/default; Invalid retains the complete category evidence.
+/// No registry dispatch, non-decimal interpretation or report severity is chosen.
+#[derive(Debug)]
+pub enum DecimalSyntax<'a> {
+    Digits(RawDecimalToken<'a>),
+    Unavailable(DecimalNoTokenEvidence),
+    Invalid(DecimalNoTokenEvidence),
+}
+impl<'a> RawDecimalRead<'a> {
+    /// Apply owner-signed INT-041/055 local syntax precedence to existing facts.
+    /// A leading SP prefix alone is unavailable. ANY independent failure wins
+    /// over that guard, including empty, excess digits, controls or high bytes.
+    /// Moves the unchanged token/evidence without reading source bytes, allocating
+    /// or modifying the ledger. Retained results need separate owner accounting.
+    pub fn classify_syntax(self) -> DecimalSyntax<'a> {
+        match self {
+            Self::Token(token) => DecimalSyntax::Digits(token),
+            Self::NoToken(evidence) => {
+                let blank_only = evidence
+                    .reason(DecimalNoTokenReasonKind::LeadingBlank)
+                    .is_some()
+                    && evidence.reasons().count() == 1;
+                if blank_only {
+                    DecimalSyntax::Unavailable(evidence)
+                } else {
+                    DecimalSyntax::Invalid(evidence)
+                }
+            }
+        }
+    }
+}
 impl TmatsDocument {
     /// Read a caller-selected raw value span AFTER representation selection.
     ///

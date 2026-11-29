@@ -4045,3 +4045,19 @@ representatives are not all error locations/report findings. Ten compiled local
 mutants were killed; #161's five tests still pass. Legacy long-span rejection
 stays fast; opt-in detailed inspection scans the full raw span without allocation.
 No L3 marker, INT-041 field-state implementation, registry activation or #157 build.
+
+### Decimal local syntax composition (INT-041/055)
+
+`tests/decimal_syntax.rs` pins `RawDecimalRead::classify_syntax` using literal
+leading-SP-only and independently Invalid cases for both explicit representation
+tags. All 33 raw controls and 128 high bytes, plus signs/nondigits, are placed at
+three positions after a leading SP; Invalid wins with both exact source locations
+retained. All-SP remains unavailable, empty stays Invalid, and trailing/embedded
+SP never trims into a number. Evidence is identical before/after; accepted token
+raw/canonical pointers and spelling warnings survive. Marker/bounds errors still
+refuse before classification.
+
+This covers local syntax only, not unsupported-definition dispatch, scalar
+cardinality, effective five-state fields, range/enum/default/conditions or
+record-use authorization. No L3 acceptance marker; INT-041 gains focused tests
+without claiming intensive completion. Retained results need owner accounting.
