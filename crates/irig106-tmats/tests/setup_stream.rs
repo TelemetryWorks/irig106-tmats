@@ -141,7 +141,7 @@ fn known_interruption_survives_full_wrap_and_unknown_observations() {
 }
 
 #[test]
-fn unknown_channel_taints_continuity_but_never_invents_a_stop() {
+fn unknown_channel_evidence_survives_sequence_recovery_and_a_later_gap() {
     let mut budget = ManagedBudget::new(16384);
     let mut stream = SetupStream::admit(0, &mut budget).unwrap();
     let first = observation(0, 10, 1);
@@ -162,16 +162,16 @@ fn unknown_channel_taints_continuity_but_never_invents_a_stop() {
             .try_append_fragment(observation(0, 11, 3), scope(), &data(), &mut budget)
             .unwrap()
             .kind(),
-        SetupStreamEventKind::Unavailable
+        SetupStreamEventKind::Joined
     );
-    assert_eq!(stream.fragments().len(), 1);
+    assert_eq!(stream.fragments().len(), 2);
     let event = stream
         .try_append_fragment(observation(0, 14, 4), scope(), &data(), &mut budget)
         .unwrap();
     assert_eq!(event.kind(), SetupStreamEventKind::NotJoinable);
     assert_eq!(stream.first_stop(), Some(event));
     assert_eq!(stream.first_unavailable(), Some(uncertain));
-    assert_eq!(stream.last_fragment(), Some(first));
+    assert_eq!(stream.last_fragment(), Some(observation(0, 11, 3)));
 }
 
 #[test]
@@ -502,4 +502,106 @@ fn field_and_scope_barriers_reach_stream_state_without_appending_or_resetting_it
             expected
         );
     }
+}
+
+
+/// Interpretations: INT-011
+#[test]
+fn damaged_a_all_256_successors_recover_without_erasing_the_unknown_finding() {
+    const NEXT: [u8; 256] = [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+        26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+        49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+        72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94,
+        95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113,
+        114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131,
+        132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
+        150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+        168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+        186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203,
+        204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221,
+        222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239,
+        240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 0,
+    ];
+    for (first, next) in (0..=u8::MAX).zip(NEXT) {
+        let mut budget = ManagedBudget::new(16384);
+        let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+        stream.try_append_fragment(observation(7, first, 1), scope(), &data(), &mut budget).unwrap();
+        let mut unknown = observation(7, 90, 2);
+        unknown.fields.channel = None;
+        unknown.fields.sequence = None;
+        let finding = stream.observe_intervening(unknown);
+        let incoming = observation(7, next, 3);
+        let event = stream.try_append_fragment(incoming, scope(), &data(), &mut budget).unwrap();
+        assert_eq!(event.kind(), SetupStreamEventKind::Joined, "{first} -> {next}");
+        assert_eq!(event.check().unwrap().predicates().no_same_channel_intervener, Some(true));
+        assert_eq!(stream.first_unavailable(), Some(finding));
+        assert_eq!(stream.first_unavailable().unwrap().observation(), unknown);
+        assert_eq!(stream.last_fragment(), Some(incoming));
+        assert!(stream.first_stop().is_none());
+        assert_eq!(stream.fragments().len(), 2);
+        assert_eq!(budget.charged(), stream.managed_bytes().unwrap());
+    }
+}
+
+/// Interpretations: INT-011
+#[test]
+fn damaged_a_does_not_cure_missing_sequences_or_other_current_unknown_guards() {
+    for missing in 0..6 {
+        let mut budget = ManagedBudget::new(16384);
+        let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+        let mut first = observation(7, 10, 1);
+        if missing == 0 { first.fields.sequence = None; }
+        stream.try_append_fragment(first, scope(), &data(), &mut budget).unwrap();
+        let mut unknown = observation(7, 22, 2);
+        unknown.fields.channel = None;
+        let finding = stream.observe_intervening(unknown);
+        let mut next = observation(7, 11, 3);
+        let mut context = scope();
+        match missing {
+            1 => next.fields.sequence = None,
+            2 => context.same_candidate_phase = None,
+            3 => context.same_reviewed_binding = None,
+            4 => next.fields.format = None,
+            5 => next.fields.rccver = None,
+            _ => {}
+        }
+        let before = budget.charged();
+        let event = stream.try_append_fragment(next, context, &data(), &mut budget).unwrap();
+        assert_eq!(event.kind(), SetupStreamEventKind::Unavailable);
+        assert_eq!(stream.first_unavailable(), Some(finding));
+        assert!(stream.first_stop().is_none());
+        assert_eq!(stream.last_fragment(), Some(first));
+        assert_eq!(budget.charged(), before);
+        assert_eq!(stream.fragments().len(), 1);
+    }
+}
+
+/// Interpretations: INT-011
+#[test]
+fn recovered_join_budget_refusal_preserves_history_then_explicit_retry_joins() {
+    let mut budget = ManagedBudget::new(16384);
+    let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+    let first = observation(7, 255, 1);
+    stream.try_append_fragment(first, scope(), &data(), &mut budget).unwrap();
+    let mut unknown = observation(7, 23, 2);
+    unknown.fields.channel = None;
+    let finding = stream.observe_intervening(unknown);
+    let before = budget.charged();
+    let snapshot = format!("{stream:?}");
+    let pointer = stream.fragments()[0].text_bytes().as_ptr();
+    budget.try_set_limit(before).unwrap();
+    let next = observation(7, 0, 3);
+    assert!(matches!(stream.try_append_fragment(next, scope(), &data(), &mut budget),
+        Err(SetupStreamAdmissionError::Fragment(_))));
+    assert_eq!(format!("{stream:?}"), snapshot);
+    assert_eq!(budget.charged(), before);
+    assert_eq!(stream.last_fragment(), Some(first));
+    assert_eq!(stream.first_unavailable(), Some(finding));
+    assert!(stream.first_stop().is_none());
+    assert_eq!(stream.fragments()[0].text_bytes().as_ptr(), pointer);
+    budget.try_set_limit(16384).unwrap();
+    assert_eq!(stream.try_append_fragment(next, scope(), &data(), &mut budget).unwrap().kind(), SetupStreamEventKind::Joined);
+    assert_eq!(stream.first_unavailable(), Some(finding));
+    assert_eq!(stream.last_fragment(), Some(next));
 }
