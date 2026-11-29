@@ -505,7 +505,7 @@ grammar. Markers and actual-source bounds still refuse. The [2,6) raw token
 in `R-1\r\n0\TK1-1:v;` yields digits at offsets 2/5 and keeps the [3,5)
 internal omission notice. Raw bytes and replay remain unchanged.
 
-**L3-READ-023/027/029 stay unmarked:** this primitive does not discover standard
+**Token-only scope:** this primitive does not discover standard
 pattern positions, construct full keys, collect document-wide/collision
 findings or apply ranges/counters. Their full planned rows below remain
 incomplete. INT-055 numeric FIELD VALUES must not
@@ -526,7 +526,32 @@ identity/raw bytes/notices; a successful conversion proves representability
 only. A 0..999 counter independently rendered with std formatting checks
 place-value accumulation. Eq/Hash still use canonical strings, never u64.
 These are caller-selected token tests, not whole-document discovery or
-READ-023/027 completion; normalization-only key collisions remain deferred.
+READ-027 completion; normalization-only key collisions remain deferred.
+
+`tests/name_patterns.rs` now integrates the token primitives with explicit
+`NamePattern`/`NamePartPattern` definition metadata (READ-021/022/023).
+This is not a registry, wildcard/query parser or universal H/V/X grammar.
+The bounded metadata API accepts nonempty ASCII-alphanumeric literal parts;
+unsupported metadata does not make retained source malformed. The caller
+must select a reviewed definition and edition. Cited G\106, R-x\TK1-n,
+D-x\MN-y-n and D-x\MNF\N-y-n-m examples pin literal digits, occurrence
+absence, segment attachment and original raw index spans. Synthetic metadata
+checks only key boundaries, never standard conformance. Entire guarded names
+must match; mismatch returns no partial key and never repairs source.
+
+Matched structural keys compare/hash group, occurrence presence/identity,
+ordered literal path parts and each attached index tuple (including arity).
+Literal comparisons use ASCII case folding; indices use INT-038 canonical
+strings, never numeric conversion. Independent flattened-boundary negatives,
+40-digit/above-u64 identities, raw padded duplicates and the [2,6) controlled
+occurrence pin that behavior. Full-key identity does not select/merge
+occurrences or establish value/range/record validity. Source and independent
+findings remain. Captures reserve metadata fallibly as actual source is
+consumed, not from pattern arity/numeric index value; a usize::MAX metadata
+arity mismatch is bounded by the supplied name. No parser-wide budget is
+claimed. READ-024/025/027/028/029 and retained document item/index lookup
+remain separate: this slice does not emit name-syntax, per-document spelling
+or collision findings or automatically classify unknown/private paths.
 
 | Planned check | Fixture or stimulus | Expected observation | Requirement |
 | --- | --- | --- | --- |

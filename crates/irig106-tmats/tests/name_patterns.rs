@@ -32,6 +32,8 @@ fn literal_digits_are_not_indices_and_occurrence_is_not_defaulted() {
     assert_eq!(name.occurrence().unwrap().raw_span(), Span::new(2, 1, 13).unwrap());
     assert_eq!(name.segments()[0].literal().raw_bytes(), b"TK1");
     assert_eq!(name.segments()[0].indices()[0].raw_span(), Span::new(8, 1, 13).unwrap());
+    let layout = TmatsDocument::copy_source(b" \tr-1\\tK1-3 \r\n:v;").unwrap();
+    assert!(matched(&layout, Group::R, true, &[(b"TK1", 1)]).is_some());
     for raw in [&b"R\\TK1-3:42;"[..], b"R-1\\TK1:42;", b"R-1\\TK1-3-4:42;", b"R-1\\TK1-3\\X:42;", b"R-1\\TK-3:42;"] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(matched(&document, Group::R, true, &[(b"TK1", 1)]).is_none());
@@ -44,6 +46,7 @@ fn nested_indices_keep_positions_order_arity_and_segment_attachment() {
     let document = TmatsDocument::copy_source(b"D-1\\MN-1-2:a;").unwrap();
     let name = matched(&document, Group::D, true, &[(b"MN", 2)]).unwrap();
     assert_eq!(name.segments().len(), 1);
+    assert_eq!(name.segments()[0].indices().len(), 2);
     for (token, start) in name.segments()[0].indices().iter().zip([7, 9]) {
         assert_eq!(token.raw_span(), Span::new(start, 1, 13).unwrap());
     }
@@ -53,6 +56,7 @@ fn nested_indices_keep_positions_order_arity_and_segment_attachment() {
     assert!(name.segments()[0].indices().is_empty());
     assert_eq!(name.segments()[0].literal().raw_bytes(), b"MNF");
     assert_eq!(name.segments()[1].literal().raw_bytes(), b"N");
+    assert_eq!(name.segments()[1].indices().len(), 3);
     for (token, start) in name.segments()[1].indices().iter().zip([10, 12, 14]) {
         assert_eq!(token.raw_span(), Span::new(start, 1, 18).unwrap());
     }
@@ -65,7 +69,7 @@ fn nested_indices_keep_positions_order_arity_and_segment_attachment() {
 /// Interpretations: INT-036, INT-038
 #[test]
 fn matched_keys_use_canonical_strings_without_losing_originals() {
-    let document = TmatsDocument::copy_source(b"D-01\\MN-001-02:a;D-1\\mn-1-2:b;").unwrap();
+    let document = TmatsDocument::copy_source(b"D-01\\MN-001-02:a;d-1\\mn-1-2:b;").unwrap();
     let parts = [NamePartPattern::new(b"MN", 2).unwrap()];
     let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
     let items: Vec<_> = document.raw_items().collect();
@@ -102,6 +106,41 @@ fn matched_keys_use_canonical_strings_without_losing_originals() {
         let name = matched(&doc, Group::D, true, &[(b"MN", 2)]).unwrap();
         assert_eq!(name.occurrence().unwrap().canonical_digits().collect::<Vec<_>>(), index.as_bytes());
     }
+}
+
+/// Requirements: L3-READ-022, L3-READ-023
+/// Interpretations: INT-038
+#[test]
+fn structural_key_boundaries_and_large_identities_never_flatten() {
+    let docs: Vec<_> = [
+        &b"D-1\\MN-1-23:v;"[..], b"D-1\\MN-12-3:v;",
+        b"D-1\\MN-123:v;", b"D-18446744073709551616\\MN-1-23:v;",
+        b"D-1234567890123456789012345678901234567890\\MN-1-23:v;",
+    ].iter().map(|raw| TmatsDocument::copy_source(raw).unwrap()).collect();
+    let keys: Vec<_> = docs.iter().enumerate().map(|(i, doc)|
+        matched(doc, Group::D, true, &[(b"MN", if i == 2 { 1 } else { 2 })]).unwrap()
+    ).collect();
+    for (i, left) in keys.iter().enumerate() {
+        for (j, right) in keys.iter().enumerate() {
+            assert_eq!(left == right, i == j);
+            let mut a = HashInput::default();
+            let mut b = HashInput::default();
+            left.hash(&mut a);
+            right.hash(&mut b);
+            assert_eq!(a.0 == b.0, i == j);
+        }
+    }
+    // Literal path boundaries are independent of a flattened sequence of letters.
+    let a = TmatsDocument::copy_source(b"D-1\\M\\NN-1:v;").unwrap();
+    let b = TmatsDocument::copy_source(b"D-1\\MN\\N-1:v;").unwrap();
+    let a = matched(&a, Group::D, true, &[(b"M", 0), (b"NN", 1)]).unwrap();
+    let b = matched(&b, Group::D, true, &[(b"MN", 0), (b"N", 1)]).unwrap();
+    assert_ne!(a, b); // Synthetic metadata, no claim that either is a defined D code.
+    let mut ah = HashInput::default();
+    let mut bh = HashInput::default();
+    a.hash(&mut ah);
+    b.hash(&mut bh);
+    assert_ne!(ah.0, bh.0);
 }
 
 #[test]

@@ -1,0 +1,176 @@
+//! Explicit definition metadata, not registry recognition or a universal grammar.
+
+use std::collections::TryReserveError;
+use std::hash::{Hash, Hasher};
+use std::iter::Peekable;
+
+use crate::{ByteProjection, Group, IndexToken, ProjectionError, Span};
+
+/// One literal path element and its exact number of hyphen-delimited indices.
+/// Supply from a reviewed definition; this bounded matcher supports nonempty
+/// ASCII-alphanumeric literals only. Unsupported metadata says nothing about
+/// the validity of retained source or private H/V/X grammar.
+#[derive(Clone, Copy, Debug)]
+pub struct NamePartPattern<'a> {
+    literal: &'a [u8],
+    indices: usize,
+}
+impl<'a> NamePartPattern<'a> {
+    pub fn new(literal: &'a [u8], indices: usize) -> Option<Self> {
+        if literal.is_empty() || !literal.iter().all(u8::is_ascii_alphanumeric) {
+            return None;
+        }
+        Some(Self { literal, indices })
+    }
+}
+
+/// Explicit group/occurrence/path metadata; not CLI/query syntax or a registry.
+/// No source pattern or omitted occurrence is inferred. The caller is
+/// responsible for selecting a reviewed definition and its edition basis.
+#[derive(Clone, Copy, Debug)]
+pub struct NamePattern<'a> {
+    group: Group,
+    occurrence: bool,
+    parts: &'a [NamePartPattern<'a>],
+}
+impl<'a> NamePattern<'a> {
+    pub fn new(group: Group, occurrence: bool, parts: &'a [NamePartPattern<'a>]) -> Option<Self> {
+        if parts.is_empty() {
+            return None;
+        }
+        Some(Self { group, occurrence, parts })
+    }
+    pub fn group(&self) -> Group { self.group }
+}
+
+/// Operational/encoding refusal, separate from a nonmatching name and findings.
+#[derive(Debug)]
+pub enum NameMatchError {
+    Projection(ProjectionError),
+    Allocation(TryReserveError),
+}
+impl From<ProjectionError> for NameMatchError {
+    fn from(error: ProjectionError) -> Self { Self::Projection(error) }
+}
+impl From<TryReserveError> for NameMatchError {
+    fn from(error: TryReserveError) -> Self { Self::Allocation(error) }
+}
+
+/// One matched literal's raw correspondence and its ordered, attached indices.
+#[derive(Debug)]
+pub struct NameSegment<'a> {
+    literal: ByteProjection<'a>,
+    indices: Vec<IndexToken<'a>>,
+}
+impl NameSegment<'_> {
+    pub fn literal(&self) -> &ByteProjection<'_> { &self.literal }
+    pub fn indices(&self) -> &[IndexToken<'_>] { &self.indices }
+}
+
+/// Complete structural match, not known-definition/value/range/record validity.
+/// All bytes stay in the original document. Equality/hash preserve group,
+/// occurrence absence, ordered path/arity and INT-038 canonical index strings;
+/// they never compare values, pick duplicates or resolve links. Hash is not
+/// a stable persisted digest or wire encoding.
+#[derive(Debug)]
+pub struct NameMatch<'a> {
+    group: Group,
+    raw_name: Span,
+    occurrence: Option<IndexToken<'a>>,
+    segments: Vec<NameSegment<'a>>,
+}
+impl NameMatch<'_> {
+    pub fn group(&self) -> Group { self.group }
+    pub fn raw_name_span(&self) -> Span { self.raw_name }
+    pub fn occurrence(&self) -> Option<&IndexToken<'_>> { self.occurrence.as_ref() }
+    pub fn segments(&self) -> &[NameSegment<'_>] { &self.segments }
+}
+
+// Mismatch never returns a captured prefix. Every loop consumes actual source;
+// metadata arities are never used as allocation sizes or numeric index limits.
+macro_rules! present {
+    ($value:expr) => { match $value { Some(value) => value, None => return Ok(None) } };
+}
+
+fn index<'a, I: Iterator<Item = (usize, u8)>>(
+    source: &'a [u8], bytes: &mut Peekable<I>, start: usize, limit: usize,
+) -> Result<Option<IndexToken<'a>>, NameMatchError> {
+    if !bytes.peek().is_some_and(|(_, byte)| byte.is_ascii_digit()) {
+        return Ok(None);
+    }
+    while bytes.peek().is_some_and(|(_, byte)| byte.is_ascii_digit()) { bytes.next(); }
+    let end = bytes.peek().map_or(limit, |&(offset, _)| offset);
+    let span = present!(Span::new(start, present!(end.checked_sub(start)), source.len()));
+    Ok(IndexToken::new(source, span)?)
+}
+
+impl<'a> NameMatch<'a> {
+    pub(crate) fn read(source: &'a [u8], raw_name: Span, pattern: &NamePattern<'_>) -> Result<Option<Self>, NameMatchError> {
+        let projection = ByteProjection::new(source, raw_name, true)?;
+        let last = present!(projection.located_bytes().last()).0;
+        let limit = present!(last.checked_add(1));
+        let mut bytes = projection.located_bytes().peekable();
+        present!(bytes.next()); // RawItem already checked the actual group.
+        let occurrence = if pattern.occurrence {
+            let (offset, byte) = present!(bytes.next());
+            if byte != b'-' { return Ok(None); }
+            Some(present!(index(source, &mut bytes, present!(offset.checked_add(1)), limit)?))
+        } else { None };
+        let mut segments = Vec::new();
+        for part in pattern.parts {
+            if present!(bytes.next()).1 != b'\\' { return Ok(None); }
+            let mut first = None;
+            let mut end = 0;
+            for &expected in part.literal {
+                let (offset, byte) = present!(bytes.next());
+                if !byte.eq_ignore_ascii_case(&expected) { return Ok(None); }
+                first.get_or_insert(offset);
+                end = present!(offset.checked_add(1));
+            }
+            let start = present!(first);
+            let span = present!(Span::new(start, present!(end.checked_sub(start)), source.len()));
+            let literal = ByteProjection::new(source, span, false)?;
+            let mut indices = Vec::new();
+            for _ in 0..part.indices {
+                let (offset, byte) = present!(bytes.next());
+                if byte != b'-' { return Ok(None); }
+                let token = present!(index(source, &mut bytes, present!(offset.checked_add(1)), limit)?);
+                indices.try_reserve(1)?;
+                indices.push(token);
+            }
+            segments.try_reserve(1)?;
+            segments.push(NameSegment { literal, indices });
+        }
+        if bytes.next().is_some() { return Ok(None); }
+        Ok(Some(Self { group: pattern.group, raw_name, occurrence, segments }))
+    }
+}
+
+impl PartialEq for NameSegment<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.literal.located_bytes().map(|(_, b)| b.to_ascii_uppercase())
+            .eq(other.literal.located_bytes().map(|(_, b)| b.to_ascii_uppercase()))
+            && self.indices == other.indices
+    }
+}
+impl Eq for NameSegment<'_> {}
+impl Hash for NameSegment<'_> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        for (_, byte) in self.literal.located_bytes() { state.write_u8(byte.to_ascii_uppercase()); }
+        state.write_u8(0xff);
+        self.indices.hash(state);
+    }
+}
+impl PartialEq for NameMatch<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.group == other.group && self.occurrence == other.occurrence && self.segments == other.segments
+    }
+}
+impl Eq for NameMatch<'_> {}
+impl Hash for NameMatch<'_> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.group.hash(state);
+        self.occurrence.hash(state);
+        self.segments.hash(state);
+    }
+}

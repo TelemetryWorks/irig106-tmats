@@ -2,13 +2,13 @@
 
 use std::borrow::Cow;
 
-use crate::{ByteProjection, FramedRegion, FramedRegions, ProjectionError};
+use crate::{ByteProjection, FramedRegion, FramedRegions, NameMatch, NameMatchError, NamePattern, ProjectionError};
 
 /// Baseline group identifiers from 106-24R1 Ch9 Table 9-1, p. 9-5.
 ///
 /// A group alone proves no definition, name shape, occurrence, value or link.
 /// The original spelling is retained by the containing raw item.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Group {
     G,
     T,
@@ -58,6 +58,22 @@ impl<'a> RawItem<'a> {
     pub fn raw_value(&self) -> Option<&'a [u8]> {
         self.value
     }
+    /// Match an entire guarded name against explicit definition metadata.
+    ///
+    /// Ch9 section 9.4.2 and Tables 9-2/9-4/9-7 name patterns; INT-036/038.
+    /// This is not registry recognition, wildcard lookup or a universal grammar.
+    /// Mismatch/raw-only material returns None without exposing a parsed prefix;
+    /// source and all independent findings remain retained. Captures allocate
+    /// metadata fallibly as source is consumed, never by numeric index value or
+    /// supplied pattern arity. No parser-wide resource budget is implied.
+    /// A match constructs structural identity only, never field/record validity,
+    /// a default occurrence, duplicate winner, counter or extension association.
+    pub fn match_name(&self, pattern: &NamePattern<'_>) -> Result<Option<NameMatch<'a>>, NameMatchError> {
+        let Some(span) = self.region.code_name_span() else { return Ok(None); };
+        if self.group()? != Some(pattern.group()) { return Ok(None); }
+        NameMatch::read(self.source, span, pattern)
+    }
+
     /// Recognize only the initial group identifier, not a usable name/key.
     ///
     /// Ch9 section 9.4.2, pp. 9-2/3 and section 9.5.1/Table 9-1, p. 9-5:
