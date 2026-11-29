@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: explicit whole-name pattern matching with borrowed segment-attached
+  indices, canonical structural equality/hash and fallible metadata capture.
+
 - Library: caller-selected index-token spelling notices on original spans
   and checked optional u64 conversion, separate from string identity/hash.
 

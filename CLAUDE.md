@@ -55,6 +55,9 @@ guards, without validating a full name or choosing private H/V/X grammar.
 `index_token(span)` borrows a caller-selected projected decimal token for
 canonical-string identity/hash; it does not find pattern positions, parse
 numeric field values, collect normalization findings or construct a usable key.
+`RawItem::match_name()` matches an entire guarded name against explicit
+pattern metadata, retaining segment-attached indices and structural key
+equality/hash. It is not a registry, wildcard query or universal private grammar.
 The token offers an explicit located spelling-information notice and checked
 optional u64 conversion; its equality/hash remain canonical-string based.
 `write_to` replays source through a supplied writer

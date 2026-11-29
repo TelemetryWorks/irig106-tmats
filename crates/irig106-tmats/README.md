@@ -39,7 +39,11 @@ a caller-selected position; it omits controls but never trims SP, and does
 not parse numeric field values or provide full key/registry/range validation.
 Tokens offer a located noncanonical-spelling information notice and checked
 optional u64 conversion; conversion never determines equality/hash or range validity.
-The retained parsed item/key/index store is not implemented by this view.
+`RawItem::match_name()` matches an entire guarded name against explicit
+reviewed-definition metadata, with attached borrowed indices and structural
+equality/hash. A match validates no value, range or record; unknown/private
+grammar and registry selection are not inferred. Capture allocation is fallible.
+The retained document item/key/index store is not implemented by this view.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

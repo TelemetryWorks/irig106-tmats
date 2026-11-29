@@ -173,6 +173,7 @@ irig106-tmats/
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source, framing/guard/projection entry points and supplied-writer replay
+│   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded COMMENT/group recognition
@@ -180,6 +181,7 @@ irig106-tmats/
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/name_patterns.rs Cited literal/occurrence/nested-index patterns, canonical keys and refusal oracles
 │   ├── tests/index_tokens.rs Canonical index-token identity/hash, source correspondence and refusal oracles
 │   ├── tests/groups.rs    Literal group vocabulary, unknown retention and encoding-guard oracles
 │   ├── tests/comment.rs   Whole-name COMMENT recognition, case/projection and encoding-guard oracles

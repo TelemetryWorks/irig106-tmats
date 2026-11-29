@@ -14,6 +14,7 @@ mod encoding;
 mod findings;
 mod framing;
 mod index_token;
+mod name_pattern;
 mod projection;
 mod raw_items;
 mod span;
@@ -26,6 +27,7 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use index_token::{IndexToken, NoncanonicalIndexFinding};
+pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use span::Span;
