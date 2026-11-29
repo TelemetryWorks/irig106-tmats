@@ -4,8 +4,8 @@ use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
 use crate::{
-    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, IndexToken, NonAsciiFindings,
-    ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
+    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, IndexToken,
+    NonAsciiFindings, ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
 };
 
 /// Owns the original source bytes without borrowing the caller's input.

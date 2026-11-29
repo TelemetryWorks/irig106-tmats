@@ -107,8 +107,20 @@ fn projected_index_controls_keep_locations() {
 #[test]
 fn index_token_grammar_is_not_value_numeric_grammar() {
     for raw in [
-        &b""[..], b"+1", b"-1", b"1.0", b"1e2", b"x", b" 1", b"1 ", b"0 1",
-        b"1-2", b"1\\2", b"\r\n", b"\0", b"\t ",
+        &b""[..],
+        b"+1",
+        b"-1",
+        b"1.0",
+        b"1e2",
+        b"x",
+        b" 1",
+        b"1 ",
+        b"0 1",
+        b"1-2",
+        b"1\\2",
+        b"\r\n",
+        b"\0",
+        b"\t ",
     ] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(
@@ -124,7 +136,11 @@ fn index_token_grammar_is_not_value_numeric_grammar() {
         let result = document.index_token(Span::new(0, 1, 1).unwrap());
         match byte {
             b'0'..=b'9' => assert_eq!(
-                result.unwrap().unwrap().canonical_digits().collect::<Vec<_>>(),
+                result
+                    .unwrap()
+                    .unwrap()
+                    .canonical_digits()
+                    .collect::<Vec<_>>(),
                 [byte]
             ),
             128..=255 => assert!(matches!(result, Err(ProjectionError::NonAsciiByte(_)))),

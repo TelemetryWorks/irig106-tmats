@@ -25,7 +25,10 @@ impl<'a> IndexToken<'a> {
     pub(crate) fn new(source: &'a [u8], span: Span) -> Result<Option<Self>, ProjectionError> {
         // false preserves every SP, including token-edge blanks.
         let projection = ByteProjection::new(source, span, false)?;
-        if !projection.located_bytes().all(|(_, byte)| byte.is_ascii_digit()) {
+        if !projection
+            .located_bytes()
+            .all(|(_, byte)| byte.is_ascii_digit())
+        {
             return Ok(None);
         }
         let count = projection.located_bytes().count();
