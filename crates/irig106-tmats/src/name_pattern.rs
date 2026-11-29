@@ -16,6 +16,12 @@ pub struct NamePartPattern<'a> {
     indices: usize,
 }
 impl<'a> NamePartPattern<'a> {
+    pub(crate) fn diagnostic_literal(&self) -> &[u8] {
+        self.literal
+    }
+    pub(crate) fn diagnostic_arity(&self) -> usize {
+        self.indices
+    }
     pub fn new(literal: &'a [u8], indices: usize) -> Option<Self> {
         if literal.is_empty() || !literal.iter().all(u8::is_ascii_alphanumeric) {
             return None;
@@ -34,6 +40,9 @@ pub struct NamePattern<'a> {
     parts: &'a [NamePartPattern<'a>],
 }
 impl<'a> NamePattern<'a> {
+    pub(crate) fn diagnostic_parts(&self) -> &[NamePartPattern<'a>] {
+        self.parts
+    }
     pub fn new(group: Group, occurrence: bool, parts: &'a [NamePartPattern<'a>]) -> Option<Self> {
         if parts.is_empty() {
             return None;

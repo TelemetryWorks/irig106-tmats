@@ -4208,3 +4208,25 @@ position mapping, unknown separator/wrong-arity handling, presence/counter
 resolution and intensive coverage remain separate. Compatible does not bind a
 scope or authorize success with unassigned evidence. INT-040 still requires its
 exact literal family; INT-042's damaged-literal wildcard creates no counter member.
+
+### Complete ASCII diagnostic shape probe (source-alignment slice 1)
+
+`tests/ascii_name_shape.rs` pins reviewed R-x\TK1-n (106-24R1 Table 9-4 p.9-48),
+D-x\WP-y-n-m-e / D-x\MNF\N-y-n-m (Table 9-7 p.9-117) and literal G\106
+(Table 9-2 p.9-10). Bad/empty ASCII index content preserves slot shape without
+creating a structural key; occurrence/path slot-count and whole-literal mismatch
+remain distinct. Literal digits are never zero-stripped into another literal.
+Both source and metadata case handling, internal SP and control omission are pinned.
+
+1,260 generated cases use an independent literal-control-table projection and
+standard-library partition oracle. All 128 high bytes at nine name positions
+(1,152 cases), foreign-group/nonzero-offset/multiple-high witnesses, value-only
+high bytes, marker/no-field cases, raw/name spans and exact Debug are tested.
+A usize::MAX arity and a long caller literal exercise source-driven mismatch;
+large index values do not drive allocation or machine-word conversion.
+
+NeedsDamageAnalysis is the INTERIM slice-1 observation, not a scoped cannot-evaluate
+for every scope; later proved readable-prefix contradictions must still exclude
+their scope. No parent, member, presence, usable key or record state is returned.
+EOF suffixes stay raw-only with their separate evidence path. No L3 marker or
+registry activation; source alignment and intensive completion remain pending.

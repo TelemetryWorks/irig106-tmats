@@ -177,3 +177,5 @@ dated record.
 - [Diagnostic parent compatibility](2026-11-29-diagnostic-parent-compatibility.md): canonical readable contradictions versus unknown positions, without source alignment or scope enumeration.
 
 - [Diagnostic source-alignment plan](2026-11-29-diagnostic-source-alignment-plan.md): complete ASCII probe through scoped presence, preserving unassigned evidence and the parent/governed-index boundary.
+
+- [Complete ASCII name shape probe](2026-11-29-ascii-name-shape-probe.md): source-driven literal/delimiter classification independent of index validity or parent assignment.

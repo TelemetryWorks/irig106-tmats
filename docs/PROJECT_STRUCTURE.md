@@ -385,3 +385,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-29-diagnostic-parent-compatibility.md`: aligned fact contract, unassigned evidence and remaining scope/counter gates.
 
 - `docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: five reviewed source-evidence slices, explicit alignment/provenance/budget boundaries and independent oracle requirements.
+
+- `crates/irig106-tmats/src/ascii_shape.rs`: allocation-free complete-ASCII diagnostic name shape probe, without index/parent assignment or semantic keys.
+- `crates/irig106-tmats/tests/ascii_name_shape.rs`: literal family/arity cases, independent projection/partition oracle, high-byte position sweep and hostile metadata fixtures.
+- `docs/research/2026-11-29-ascii-name-shape-probe.md`: slice-1 authority, classification order, bounded work and interim-damage versus scoped-verdict boundary.

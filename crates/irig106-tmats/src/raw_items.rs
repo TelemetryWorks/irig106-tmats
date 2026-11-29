@@ -44,6 +44,17 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    /// Slice-1 diagnostic ASCII delimiter/literal shape, not an index/key read.
+    /// Explicit NamePattern metadata must be reviewed by the caller. No parent,
+    /// membership, presence or field/record state is assigned. Raw-only EOF uses
+    /// the separate diagnostic_eof_name path; this never fabricates a field.
+    pub fn probe_ascii_name_shape(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<crate::AsciiNameShapeProbe, ProjectionError> {
+        crate::ascii_shape::probe(self, pattern)
+    }
+
     /// INT-042 diagnostic evidence from an actual substantive unterminated EOF
     /// suffix only. This never alters the raw-only region or fabricates fields.
     /// Whole-document marker guard precedes terminated/padding-only None results.

@@ -286,11 +286,20 @@ alignment. Compatible is not bound/complete/pass, including all-unknown facts.
 Literal-family checks, same-record evidence, wrong-arity source mapping and scoped
 presence/counters remain separate. Counter families still need exact literals;
 INT-042's damaged-literal matching does not create counter membership.
-The next diagnostic source-alignment work is planned in
+The diagnostic source-alignment sequence is recorded in
 `docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: exact ASCII shape
 probe, aligned source slots, budgeted retention/parent guard, unassigned damage
 proofs, then scoped presence. A bad parent never shifts a later governed index
-into its slot. The plan adds no implementation, owner choice or activation gate.
+into its slot. The plan adds no owner choice or activation gate.
+Source-alignment slice 1 now supplies `RawItem::probe_ascii_name_shape` over
+actual framed names and explicit reviewed NamePattern metadata. It reports
+raw/name spans plus NoFramedName, interim NeedsDamageAnalysis, LiteralMismatch,
+WrongShape or ExactShape. ASCII slot content is not validated: bad/empty slots
+can have exact delimiter arity without a key. High-byte analysis precedes any
+literal/group exclusion, with no scoped verdict; later proved prefix exclusions
+must still apply. EOF evidence stays separate. Source slots, parents, membership
+and presence remain unassigned. The probe allocates nothing and never loops or
+allocates up to a declared arity/index value; no registry row activates.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
