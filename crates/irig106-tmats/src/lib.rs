@@ -16,6 +16,7 @@ mod document;
 mod encoding;
 mod findings;
 mod framing;
+mod index_collisions;
 mod index_token;
 mod literal_name_candidates;
 mod name_candidates;
@@ -38,6 +39,7 @@ pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
+pub use index_collisions::{IndexSpellingCollision, IndexSpellingCollisions};
 pub use index_token::{IndexToken, NoncanonicalIndexFinding};
 pub use literal_name_candidates::{
     LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError,

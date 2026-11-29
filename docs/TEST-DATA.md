@@ -3769,3 +3769,18 @@ Source/document backing remains separate; allocator overhead is outside memory A
 and uncertain, not an RSS bound. No new L3 acceptance marker: whole-group
 collision notices, registry, aggregate owner accounting and core/Q22 remain
 separate. Requirement coverage stays 25/487.
+
+### INT-038 collision information groups (family 4)
+
+`tests/index_collisions.rs` implements the L3-READ-029 group arm over an
+admitted explicit-pattern scan. Literal ordinals/ranges/values pin every
+canonical-key occurrence, exact repeats included; locations are whole original
+name spans, and members borrow original raw bytes. Separate foreign-name errors,
+per-token notices, replay and ledger charge remain unchanged. A repeated single
+tuple (including case/value/layout changes) is silent. Equal-length different
+control spellings, >u64 identities, all-zero token boundaries, ordered nested
+index positions, no-index literals, six permutations and separate documents
+pin the group trigger and scope. Iterators repeat independently and fuse;
+Debug is bounded without source bytes. These findings add no retained storage,
+scalar classification, semantic absence, registry discovery or record usability.
+Full L2-READ-012 diagnostics remain partial; coverage is 26/487.
