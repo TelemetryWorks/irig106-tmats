@@ -397,3 +397,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/admitted_ascii_indices.rs`: per-item managed aligned evidence with original physical identity, checked capacity admission and caller-selected parent guard; no whole-reader coverage.
 - `crates/irig106-tmats/tests/admitted_ascii_indices.rs`: raw ordinals/spans/borrows, signed bad-parent mapping, canonical query identities, request errors and explicit release/retry oracles.
 - `docs/research/2026-11-29-admitted-ascii-indices.md`: alignment slice-3 accounting, source association, parent selection and remaining boundaries.
+
+- `crates/irig106-tmats/src/diagnostic_occurrence.rs`: slice-4a closed occurrence-prefix constraint before unresolved suffix analysis; no full family relevance or scoped verdict.
+- `crates/irig106-tmats/tests/diagnostic_occurrence_prefix.rs`: clean/damaged/unclosed headers, independent byte/group tables, EOF/raw integrity, canonical identity and bounded Debug.
+- `docs/research/2026-11-29-diagnostic-occurrence-prefix.md`: closed-header alignment proof, narrow exclusion semantics and remaining slice-4 work.

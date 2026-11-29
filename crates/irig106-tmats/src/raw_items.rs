@@ -72,6 +72,46 @@ impl<'a> RawItem<'a> {
         crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
     }
 
+    /// Necessary occurrence-prefix constraint, not full name/family relevance.
+    /// INT-040/042: a clean group/index header ending at an actual path separator
+    /// can exclude another occurrence despite later damage/wrong arity/EOF.
+    /// NoContradiction is NOT a final scoped unknown/compatible/presence verdict.
+    /// Only framed names or actual substantive EOF diagnostic names are used;
+    /// EOF stays raw-only. No name yields None, never inferred absence. Caller
+    /// metadata must declare an occurrence. Marker guard precedes None/errors.
+    /// Borrows source only, allocating nothing; retained control/backing still
+    /// need owner accounting. Per-path parent proofs/retention remain separate.
+    pub fn diagnostic_occurrence_prefix(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<crate::DiagnosticOccurrencePrefix<'a>>, crate::DiagnosticOccurrenceError>
+    {
+        use crate::{
+            DiagnosticLiteralEnd, DiagnosticOccurrenceError as Error, DiagnosticOccurrencePrefix,
+        };
+        let framed = self
+            .diagnostic_code_name_projection()
+            .map_err(Error::Projection)?;
+        if !pattern.has_occurrence() {
+            return Err(Error::PatternWithoutOccurrence);
+        }
+        let (name_span, end) = if let Some(name) = framed {
+            (name.raw_span(), DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name().map_err(Error::Projection)? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        DiagnosticOccurrencePrefix::new(
+            self.source,
+            self.region.raw_span(),
+            name_span,
+            end,
+            pattern,
+        )
+        .map(Some)
+    }
+
     /// INT-042 diagnostic evidence from an actual substantive unterminated EOF
     /// suffix only. This never alters the raw-only region or fabricates fields.
     /// Whole-document marker guard precedes terminated/padding-only None results.

@@ -61,10 +61,20 @@ then #172 slice 5 composes scoped presence. No suffix alignment, semantic role
 mapping, hypothetical scope enumeration, new interpretation or registry activation.
 #157 and human-review gates remain held. No L3 acceptance/completion claim.
 
-Verification planned: wrong-arity/damaged/EOF suffixes with a clean header exclude
+Verification: wrong-arity/damaged/EOF suffixes with a clean header exclude
 a contradictory occurrence before suffix analysis; high bytes in the header,
 missing '\', bad header arity and invalid tokens never yield a fact. Exact raw
 spans/borrows at nonzero offsets, controls/zeros/>u64, all high-byte positions,
 ASCII case on both sides, marker-before-None, value isolation, raw EOF integrity,
-source/replay preservation and exact bounded Debug. Independent literal tables
-and a source-built reference header partition provide oracles.
+source/replay preservation and exact bounded Debug. Independent literal digit/control/group tables and byte-by-byte source header
+partition rules provide oracles. All 128 high bytes are swept before/after the
+closing separator and at the first name position.
+
+Local verification: seven focused tests, all 353 workspace tests, fmt, Clippy and
+rustdoc with warnings denied, trace check and diff check pass. Sixteen compiled
+mutants are killed: accepting header high bytes/extra hyphens, treating leading
+high bytes as a group contradiction, wrong token bounds, case-sensitive/raw
+rather than projected headers, lost exclusions, fixed-width identity, payload
+Debug, lost EOF path, wrong group literal, token-SP stripping, EOF as separator
+and scanning value bytes as name. Requirement coverage stays 26/487; native
+verification does not replace cross-platform/MSRV CI or independent proof review.

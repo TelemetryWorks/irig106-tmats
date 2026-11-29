@@ -126,3 +126,16 @@ parent selection validates all positions and reuses the canonical guard, without
 inferring semantic roles or record association. Actual slot capacity plus owner
 inline is charged atomically; all token storage is embedded/borrowed. Scoped
 prefix proofs, unassigned evidence retention and presence remain slices 4/5.
+
+Slice 4 is being split into small reviewed proof steps. The FIRST (4a) is
+[the closed occurrence-prefix proof](2026-11-29-diagnostic-occurrence-prefix.md).
+An actual clean group/index header ending at '\' proves the occurrence before
+later damage/arity/EOF analysis. Contradictory group/occurrence excludes that
+scope immediately. NoContradiction is an unfinished necessary constraint, NEVER
+a final cannot-evaluate/compatible scoped outcome. This preserves #172's review
+note: an interim refusal cannot override a proven readable-prefix exclusion.
+It adds no owned retained representation; per-path parent proofs, managed
+unassigned rule-level retention and full diagnostic family compatibility remain
+slice-4 work before slice-5 composition. Counter relevance still requires the
+separate exact literal-family/framed-name gate, with EOF/high-byte compatibility
+kept out of membership.

@@ -322,6 +322,17 @@ values impose no restriction, missing positions are request errors, and no roles
 or record association are inferred. Drop does not refund; explicit relief/retry
 and one shared ledger remain required. Whole-reader collection, wrong-arity
 prefix proofs and scoped membership/presence remain separate.
+Alignment slice 4a adds only a borrowed occurrence-prefix proof, not the full
+unassigned-evidence layer. `diagnostic_occurrence_prefix` uses a framed name or
+actual raw-only EOF diagnostic name. A matching ASCII group, one '-', and a clean
+INT-038 token closed by an actual '\' BEFORE header damage proves that occurrence;
+later suffix damage/wrong arity cannot erase it. Readable group/occurrence
+contradictions exclude those scopes before later analysis. Missing delimiter,
+header high bytes or wrong header arity prove no canonical occurrence. Returned
+NoContradiction is NOT final compatible/cannot-evaluate/absence/presence or exact
+family relevance. EOF remains raw-only; INT-040 counter relevance still requires
+its separate exact-literal gate. No allocation/new owned retention is added;
+per-path proofs and managed unassigned rule-level retention remain slice-4 work.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
