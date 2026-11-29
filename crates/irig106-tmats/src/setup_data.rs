@@ -86,6 +86,16 @@ fn checked_length(lengths: impl Iterator<Item = usize>) -> Option<usize> {
     lengths.into_iter().try_fold(0usize, usize::checked_add)
 }
 
+impl std::fmt::Debug for Format1Data<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Format1Data")
+            .field("span_count", &self.spans.len())
+            .field("data_len", &self.data_len)
+            .field("csdw", &self.csdw)
+            .finish_non_exhaustive()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::checked_length;
@@ -103,15 +113,5 @@ mod tests {
         ] {
             assert_eq!(checked_length(lengths.into_iter()), expected);
         }
-    }
-}
-
-impl std::fmt::Debug for Format1Data<'_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Format1Data")
-            .field("span_count", &self.spans.len())
-            .field("data_len", &self.data_len)
-            .field("csdw", &self.csdw)
-            .finish_non_exhaustive()
     }
 }

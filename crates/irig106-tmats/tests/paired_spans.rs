@@ -2,25 +2,37 @@
 use irig106_tmats::{Format1Data, ManagedBudget, PairedDataSpans, SpanListAdmissionError};
 use std::{cell::Cell, mem::size_of};
 
-struct Evidence { channel: u16, integrity: &'static str }
+struct Evidence {
+    channel: u16,
+    integrity: &'static str,
+}
 struct SourceId(u64);
 impl std::fmt::Debug for Evidence {
-    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { panic!("must not format evidence") }
+    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        panic!("must not format evidence")
+    }
 }
 impl std::fmt::Debug for SourceId {
-    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { panic!("must not format source identity") }
+    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        panic!("must not format source identity")
+    }
 }
 
 #[test]
 fn capacity_charge_keeps_evidence_identity_and_raw_spans_paired() {
     let bytes = b"\x07\0\0\0SECRET";
     let spans: [&[u8]; 3] = [&bytes[..2], &[], &bytes[2..]];
-    let evidence = Evidence { channel: 9, integrity: "Mismatch" };
+    let evidence = Evidence {
+        channel: 9,
+        integrity: "Mismatch",
+    };
     let source = SourceId(123);
     let mut budget = ManagedBudget::default();
     budget.try_add(7).unwrap();
-    let list = PairedDataSpans::admit(|| spans.into_iter(), &evidence, &source, &mut budget).unwrap();
-    let expected = size_of::<PairedDataSpans<'_, Evidence, SourceId>>() + list.span_capacity() * size_of::<&[u8]>();
+    let list =
+        PairedDataSpans::admit(|| spans.into_iter(), &evidence, &source, &mut budget).unwrap();
+    let expected = size_of::<PairedDataSpans<'_, Evidence, SourceId>>()
+        + list.span_capacity() * size_of::<&[u8]>();
     assert_eq!(list.metadata_bytes(), expected);
     assert_eq!(budget.charged(), 7 + expected);
     assert!(std::ptr::eq(list.evidence(), &evidence));
@@ -29,10 +41,15 @@ fn capacity_charge_keeps_evidence_identity_and_raw_spans_paired() {
     assert_eq!(list.evidence().integrity, "Mismatch");
     assert_eq!(list.source_identity().0, 123);
     assert_eq!(list.spans(), spans);
-    for (got, original) in list.spans().iter().zip(spans) { assert_eq!(got.as_ptr(), original.as_ptr()); }
+    for (got, original) in list.spans().iter().zip(spans) {
+        assert_eq!(got.as_ptr(), original.as_ptr());
+    }
     let view = list.format1_data().unwrap();
     assert_eq!(view.csdw_bytes(), [7, 0, 0, 0]);
-    assert_eq!(view.text_spans().flatten().copied().collect::<Vec<_>>(), b"SECRET");
+    assert_eq!(
+        view.text_spans().flatten().copied().collect::<Vec<_>>(),
+        b"SECRET"
+    );
     let debug = format!("{list:?}");
     assert!(debug.len() < 200);
     assert!(!debug.contains("SECRET"));
@@ -50,7 +67,10 @@ fn preflight_refusal_is_atomic_and_explicit_retry_after_relief_succeeds() {
     let mut budget = ManagedBudget::new(planned);
     budget.try_add(1).unwrap();
     let calls = Cell::new(0);
-    let factory = || { calls.set(calls.get() + 1); spans.into_iter() };
+    let factory = || {
+        calls.set(calls.get() + 1);
+        spans.into_iter()
+    };
     let before = (budget.limit(), budget.charged());
     match PairedDataSpans::admit(factory, &(), &(), &mut budget).unwrap_err() {
         SpanListAdmissionError::BudgetExhausted(error) => {
@@ -83,7 +103,10 @@ fn changed_iterator_counts_refuse_without_publishing_a_prefix() {
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
         let before = (budget.limit(), budget.charged());
-        assert!(matches!(PairedDataSpans::admit(factory, &(), &(), &mut budget), Err(SpanListAdmissionError::SpanCountChanged)));
+        assert!(matches!(
+            PairedDataSpans::admit(factory, &(), &(), &mut budget),
+            Err(SpanListAdmissionError::SpanCountChanged)
+        ));
         assert_eq!((budget.limit(), budget.charged()), before);
         assert_eq!(calls.get(), 2);
     }
@@ -94,7 +117,10 @@ fn empty_span_lists_still_charge_inline_metadata() {
     let mut budget = ManagedBudget::default();
     let list = PairedDataSpans::admit(std::iter::empty, &(), &(), &mut budget).unwrap();
     assert!(list.spans().is_empty());
-    assert_eq!(list.metadata_bytes(), size_of::<PairedDataSpans<'_, (), ()>>());
+    assert_eq!(
+        list.metadata_bytes(),
+        size_of::<PairedDataSpans<'_, (), ()>>()
+    );
     assert_eq!(budget.charged(), list.metadata_bytes());
     assert!(list.format1_data().is_err()); // Metadata admission is not Format-1 validation.
 }

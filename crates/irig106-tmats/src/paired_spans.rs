@@ -46,11 +46,14 @@ impl<'a, E: ?Sized, S: ?Sized> PairedDataSpans<'a, E, S> {
         source_identity: &'a S,
         budget: &mut ManagedBudget,
     ) -> Result<Self, SpanListAdmissionError> {
-        let count = data().try_fold(0usize, |n, _| n.checked_add(1))
+        let count = data()
+            .try_fold(0usize, |n, _| n.checked_add(1))
             .ok_or(SpanListAdmissionError::CapacityOverflow)?;
         Self::admit_with_builder(count, evidence, source_identity, budget, |count| {
             let mut spans = Vec::new();
-            spans.try_reserve_exact(count).map_err(SpanListAdmissionError::Allocation)?;
+            spans
+                .try_reserve_exact(count)
+                .map_err(SpanListAdmissionError::Allocation)?;
             for span in data() {
                 if spans.len() == count {
                     return Err(SpanListAdmissionError::SpanCountChanged);
@@ -69,27 +72,46 @@ impl<'a, E: ?Sized, S: ?Sized> PairedDataSpans<'a, E, S> {
         build: impl FnOnce(usize) -> Result<Vec<&'a [u8]>, SpanListAdmissionError>,
     ) -> Result<Self, SpanListAdmissionError> {
         let planned = Self::charge(count).ok_or(SpanListAdmissionError::CapacityOverflow)?;
-        let reservation = budget.reserve(planned).map_err(SpanListAdmissionError::BudgetExhausted)?;
+        let reservation = budget
+            .reserve(planned)
+            .map_err(SpanListAdmissionError::BudgetExhausted)?;
         let spans = build(count)?;
         if spans.len() != count {
             return Err(SpanListAdmissionError::SpanCountChanged);
         }
-        let actual = Self::charge(spans.capacity()).ok_or(SpanListAdmissionError::CapacityOverflow)?;
-        reservation.commit(actual).map_err(SpanListAdmissionError::BudgetExhausted)?;
-        Ok(Self { spans, evidence, source_identity })
+        let actual =
+            Self::charge(spans.capacity()).ok_or(SpanListAdmissionError::CapacityOverflow)?;
+        reservation
+            .commit(actual)
+            .map_err(SpanListAdmissionError::BudgetExhausted)?;
+        Ok(Self {
+            spans,
+            evidence,
+            source_identity,
+        })
     }
 
     fn charge(capacity: usize) -> Option<usize> {
-        capacity.checked_mul(size_of::<&[u8]>())?.checked_add(size_of::<Self>())
+        capacity
+            .checked_mul(size_of::<&[u8]>())?
+            .checked_add(size_of::<Self>())
     }
 
     /// Original span order/multiplicity, including empty spans; no payload copy.
-    pub fn spans(&self) -> &[&'a [u8]] { &self.spans }
+    pub fn spans(&self) -> &[&'a [u8]] {
+        &self.spans
+    }
     /// The same host-supplied facts/integrity bundle, never upgraded or decoded.
-    pub fn evidence(&self) -> &'a E { self.evidence }
+    pub fn evidence(&self) -> &'a E {
+        self.evidence
+    }
     /// The same host-supplied recording/source identity, never inferred.
-    pub fn source_identity(&self) -> &'a S { self.source_identity }
-    pub fn span_capacity(&self) -> usize { self.spans.capacity() }
+    pub fn source_identity(&self) -> &'a S {
+        self.source_identity
+    }
+    pub fn span_capacity(&self) -> usize {
+        self.spans.capacity()
+    }
     /// Owned metadata charge only; excludes externally owned payload/evidence.
     pub fn metadata_bytes(&self) -> usize {
         // Admission checked this exact immutable capacity; no mutating API exists.
@@ -120,8 +142,12 @@ mod tests {
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
         let allocation_error = Vec::<u8>::new().try_reserve(usize::MAX).unwrap_err();
-        assert!(matches!(PairedDataSpans::admit_with_builder(1, &(), &(), &mut budget,
-            |_| Err(SpanListAdmissionError::Allocation(allocation_error))), Err(SpanListAdmissionError::Allocation(_))));
+        assert!(matches!(
+            PairedDataSpans::admit_with_builder(1, &(), &(), &mut budget, |_| Err(
+                SpanListAdmissionError::Allocation(allocation_error)
+            )),
+            Err(SpanListAdmissionError::Allocation(_))
+        ));
         assert_eq!(budget.charged(), 7);
         let planned = PairedDataSpans::<(), ()>::charge(1).unwrap();
         budget.try_set_limit(7 + planned).unwrap();
@@ -131,7 +157,8 @@ mod tests {
             spans.push(b"x");
             Ok(spans)
         };
-        let error = PairedDataSpans::admit_with_builder(1, &(), &(), &mut budget, build).unwrap_err();
+        let error =
+            PairedDataSpans::admit_with_builder(1, &(), &(), &mut budget, build).unwrap_err();
         assert!(matches!(error, SpanListAdmissionError::BudgetExhausted(_)));
         assert_eq!(budget.charged(), 7);
         budget.try_set_limit(1024).unwrap();
@@ -144,8 +171,13 @@ mod tests {
         let called = Cell::new(false);
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
-        assert!(matches!(PairedDataSpans::admit_with_builder(usize::MAX, &(), &(), &mut budget,
-            |_| { called.set(true); Ok(Vec::new()) }), Err(SpanListAdmissionError::CapacityOverflow)));
+        assert!(matches!(
+            PairedDataSpans::admit_with_builder(usize::MAX, &(), &(), &mut budget, |_| {
+                called.set(true);
+                Ok(Vec::new())
+            }),
+            Err(SpanListAdmissionError::CapacityOverflow)
+        ));
         assert!(!called.get());
         assert_eq!(budget.charged(), 7);
     }
