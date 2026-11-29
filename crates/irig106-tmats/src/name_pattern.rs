@@ -47,6 +47,19 @@ impl<'a> NamePattern<'a> {
     pub fn group(&self) -> Group {
         self.group
     }
+
+    // Shape only: index values/ranges/cardinality remain separate.
+    pub(crate) fn accepts_key(&self, key: &NameMatch<'_>) -> bool {
+        self.group == key.group
+            && self.occurrence == key.occurrence.is_some()
+            && self.parts.len() == key.segments.len()
+            && self.parts.iter().zip(&key.segments).all(|(part, segment)| {
+                part.indices == segment.indices.len()
+                    && part.literal.iter().map(|b| b.to_ascii_uppercase()).eq(
+                        segment.literal.located_bytes().map(|(_, b)| b.to_ascii_uppercase())
+                    )
+            })
+    }
 }
 
 /// Operational/encoding refusal, separate from a nonmatching name and findings.

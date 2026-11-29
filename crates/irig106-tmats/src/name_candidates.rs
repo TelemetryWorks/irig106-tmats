@@ -47,7 +47,8 @@ impl fmt::Debug for NameCandidate<'_> {
 /// fallible capture allocation of RawItem::match_name; retained outputs are
 /// caller-owned, not automatically budget-admitted. Definition metadata and
 /// edition selection remain caller responsibilities. This is not a registry
-/// query, wildcard/exact-key lookup, qualified-record access or a typed getter.
+/// query, wildcard syntax, qualified-record access or a typed getter. The
+/// explicit with_exact_key filter supplies diagnostic canonical-key selection.
 pub struct NameCandidates<'d, 'p> {
     items: Enumerate<RawItems<'d>>,
     pattern: NamePattern<'p>,
@@ -102,5 +103,64 @@ impl FusedIterator for NameCandidates<'_, '_> {}
 impl fmt::Debug for NameCandidates<'_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("NameCandidates").finish_non_exhaustive()
+    }
+}
+
+/// The complete supplied key does not fit the scan's structural metadata.
+/// This is an unavailable query, not a successful empty result.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct KeyPatternMismatch;
+
+/// Lazy exact-key matches and preserved scan errors, in original source order.
+///
+/// The borrowed key supplies identity only, not candidates from its document.
+/// No result index, copying or additional capture allocation is introduced;
+/// existing per-item captures remain fallible/caller-owned and unbudgeted.
+/// No scalar/field/record state, default or governing association is established.
+pub struct ExactNameCandidates<'d, 'p, 'k> {
+    candidates: NameCandidates<'d, 'p>,
+    key: &'k NameMatch<'k>,
+}
+impl<'d, 'p> NameCandidates<'d, 'p> {
+    /// Keep complete canonical-key matches, plus every existing scan refusal.
+    ///
+    /// INT-036/038/039; L3-VIEW-001/002 and L3-VIEW-059/060. Before iteration,
+    /// require the key's group, occurrence presence, ordered literals and index
+    /// arities to fit the supplied pattern. Unsupported pairing refuses rather
+    /// than masquerading as an empty successful query. No private grammar,
+    /// field-value parse, numeric range check or missing occurrence is inferred.
+    ///
+    /// Values do not select matches. Exact repeats and canonical spelling
+    /// variants keep every original ordinal/raw item. Scan errors (including
+    /// foreign-group projection failures) remain errors, not evidence that the
+    /// requested key has a bad value. Exhaustion does not prove semantic absence.
+    /// This remains diagnostic access, not authorization under INT-031 or a
+    /// replacement for record qualifications, source provenance or owner budgets.
+    pub fn with_exact_key<'k>(
+        self,
+        key: &'k NameMatch<'k>,
+    ) -> Result<ExactNameCandidates<'d, 'p, 'k>, KeyPatternMismatch> {
+        if !self.pattern.accepts_key(key) {
+            return Err(KeyPatternMismatch);
+        }
+        Ok(ExactNameCandidates { candidates: self, key })
+    }
+}
+impl<'d> Iterator for ExactNameCandidates<'d, '_, '_> {
+    type Item = NameCandidate<'d>;
+    fn next(&mut self) -> Option<Self::Item> {
+        for candidate in self.candidates.by_ref() {
+            match candidate.matched_name() {
+                Ok(name) if name != self.key => continue,
+                _ => return Some(candidate),
+            }
+        }
+        None
+    }
+}
+impl FusedIterator for ExactNameCandidates<'_, '_, '_> {}
+impl fmt::Debug for ExactNameCandidates<'_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ExactNameCandidates").finish_non_exhaustive()
     }
 }
