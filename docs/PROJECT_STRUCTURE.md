@@ -344,3 +344,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/bounded_raw_debug.rs`: exact Debug metadata and capped-sink payload/region-list regression oracles, preserving source/projection/scanner behavior.
 - `docs/research/2026-11-29-bounded-raw-debug.md`: reproduced Debug amplification, nine bounded formatters and verification scope; no report-format policy.
+
+- `crates/irig106-tmats/src/raw_decimal.rs`: caller-selected INT-055 raw decimal lexical tokens, canonical borrowing and warning evidence; no registry dispatch or field-state resolution.
+- `crates/irig106-tmats/tests/raw_decimal_tokens.rs`: independent raw-byte/ten-digit/u64/warning/bounds/marker and retained-damage oracles for the kernel only.
+- `docs/research/2026-11-29-raw-decimal-token-grammar.md`: approved source/policy basis, lexical-versus-field-state boundary and remaining INT-055 gates.

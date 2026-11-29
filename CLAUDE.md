@@ -221,6 +221,13 @@ Raw document/item/projection and scanner/finding Debug implementations now
 show fixed scalar/count/span metadata, not source bytes or region/pending arrays.
 This is Rust diagnostic formatting, not a schema, labelled raw display request
 or CLI truncation rule; raw access/replay and explicit decoding remain unchanged.
+`raw_decimal_token` supplies only INT-055's explicitly selected raw 1–10-digit
+lexical kernel, canonical borrowed suffix, u64 conversion and warning span.
+It does not dispatch registry representations or decide field states: None is
+not Missing/Invalid/unavailable, and accepted syntax is not field validity.
+Leading-blank/error/range/enum/default/condition composition remains separate.
+No built-in source row activates; non-decimal/unknown metadata must not enter
+this path. INT-055 intensive coverage and field/record qualification remain pending.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

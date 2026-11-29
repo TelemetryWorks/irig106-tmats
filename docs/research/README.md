@@ -16,6 +16,7 @@ dated record.
 |--------|----------|
 | [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
 
+| [2026-11-29-raw-decimal-token-grammar.md](2026-11-29-raw-decimal-token-grammar.md) | Selected INT-055 raw lexical kernel, independent byte/value/warning oracles; field-state/dispatch/range gates remain |
 | [2026-11-29-bounded-raw-debug.md](2026-11-29-bounded-raw-debug.md) | Nine raw/scanner Debug payload-leak fixes, exact/capped-sink oracles and local mutation evidence; no wire-format change |
 | [2026-11-29-admitted-literal-candidates.md](2026-11-29-admitted-literal-candidates.md) | Atomic Q5 raw-name collection retention with actual slot capacity, preserved errors and query-lifetime independence |
 | [2026-11-29-borrowed-setup-text-ranges.md](2026-11-29-borrowed-setup-text-ranges.md) | Raw borrowed text-range access across owned buffers, exhaustive partition/address oracles; no coalescing or qualification |
