@@ -128,7 +128,9 @@ fn admit_counted_with_builder(
 
 #[cfg(test)]
 mod tests {
-    use super::{AdmissionPhase, DocumentAdmissionError, admit_counted_with_builder, planned_charge};
+    use super::{
+        AdmissionPhase, DocumentAdmissionError, admit_counted_with_builder, planned_charge,
+    };
     use crate::{FramedRegion, ManagedBudget, TmatsDocument};
     use std::cell::Cell;
     use std::mem::size_of;
@@ -146,8 +148,8 @@ mod tests {
         let tiny = [b';'; size_of::<FramedRegion>() + 1];
         for (source, count) in [
             (&b";"[..], near_max + 1), // metadata multiplication overflow
-            (&tiny[..], near_max),   // source plus metadata overflow
-            (&b";"[..], near_max),   // inline-header addition overflow
+            (&tiny[..], near_max),     // source plus metadata overflow
+            (&b";"[..], near_max),     // inline-header addition overflow
         ] {
             let called = Cell::new(false);
             let mut budget = ManagedBudget::new(4096);
@@ -158,10 +160,19 @@ mod tests {
             });
             match result.unwrap_err() {
                 DocumentAdmissionError::BudgetExhausted {
-                    phase, limit, charged, requested, source_len, region_count, overflowed,
+                    phase,
+                    limit,
+                    charged,
+                    requested,
+                    source_len,
+                    region_count,
+                    overflowed,
                 } => {
                     assert_eq!(phase, AdmissionPhase::Preflight);
-                    assert_eq!((limit, charged, requested, overflowed), (4096, 7, None, true));
+                    assert_eq!(
+                        (limit, charged, requested, overflowed),
+                        (4096, 7, None, true)
+                    );
                     assert_eq!((source_len, region_count), (source.len(), count));
                 }
                 other => panic!("unexpected refusal: {other:?}"),
@@ -170,7 +181,10 @@ mod tests {
             assert_eq!((budget.limit(), budget.charged()), (4096, 7));
             assert!(source.iter().all(|&byte| byte == b';'));
         }
-        println!("pointer_bits={} region_bytes={} injected_cases=3", usize::BITS, size_of::<FramedRegion>());
+        println!(
+            "pointer_bits={} region_bytes={} injected_cases=3",
+            usize::BITS,
+            size_of::<FramedRegion>()
+        );
     }
-
 }
