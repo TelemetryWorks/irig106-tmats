@@ -168,6 +168,44 @@ fn every_byte_reason_uses_an_independent_literal_ascii_class_table() {
     )
     .as_bytes();
     assert_eq!(classes.len(), 256);
+    // At the leading position ONLY literal SP is a blank. In particular TAB
+    // remains a control; it must never acquire INT-041 leading-blank evidence.
+    for byte in 0..=u8::MAX {
+        let source = [byte, b'1'];
+        let document = TmatsDocument::copy_source(&source).unwrap();
+        let read = document
+            .inspect_raw_decimal(Span::new(0, 2, 2).unwrap(), Repr::DecimalInteger)
+            .unwrap();
+        let expected = if byte == 0x20 {
+            Some(Kind::LeadingBlank)
+        } else {
+            match classes[usize::from(byte)] {
+                b'C' => Some(Kind::Control),
+                b'N' => Some(Kind::NonDigit),
+                b'S' => Some(Kind::Sign),
+                b'H' => Some(Kind::HighByte),
+                b'D' => None,
+                _ => panic!("bad literal class"),
+            }
+        };
+        match (read, expected) {
+            (RawDecimalRead::Token(_), None) => {}
+            (RawDecimalRead::NoToken(evidence), Some(kind)) => {
+                assert_eq!(evidence.ascii_digit_count(), 1);
+                let reasons = evidence.reasons().collect::<Vec<_>>();
+                assert_eq!(reasons.len(), 1);
+                assert_eq!(reasons[0].kind(), kind, "leading byte {byte}");
+                assert_eq!(reasons[0].span(), Span::new(0, 1, 2).unwrap());
+                assert_eq!(
+                    evidence.reason(Kind::LeadingBlank).is_some(),
+                    byte == 0x20,
+                    "leading byte {byte}"
+                );
+            }
+            _ => panic!("wrong outcome for leading byte {byte}"),
+        }
+        assert_eq!(document.source_bytes(), source);
+    }
     for byte in 0..=u8::MAX {
         let source = [b'1', byte, b'2'];
         let document = TmatsDocument::copy_source(&source).unwrap();
