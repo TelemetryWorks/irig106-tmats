@@ -93,17 +93,27 @@ comparison verifies extraction; it does not become an alternative row producer.
 ADR-0004 mentions `pdftotext -raw`, and the historical owner-direction record
 section 16 explains its use as a reason for offline generation. These are
 historical tool references, not a newly pinned extraction-tool approval.
-No reproducible table extractor currently exists in scripts/. **PENDING OWNER:
-approve CI-only `pdftotext` from a pinned `poppler-utils` package**, with its
-exact package/tool version and CI environment recorded and reviewed in slice 1.
-This is the coordinator's recommendation (2026-11-29), not owner approval.
-It adds a CI maintenance-tool/setup requirement, **no project dependency**:
-no Cargo dependency, Python PDF-library dependency, downstream build tool or
-local-install requirement. The source extractor and its PDF-to-row --check
-run in that pinned CI environment; the source-to-Rust generator consumes the
-checked-in outputs separately. This plan does not install/adopt the tool or
-change CI while the owner choice is pending. Standard-library-only generation
-does not waive that gate.
+The tool choice is now owner-approved under PDF A below. The extractor and
+PDF-to-row --check remain CI-only, with a pinned tool/environment; no local
+install or project dependency is required. Source-to-Rust generation separately
+consumes checked-in extraction output. Approval of the tool does not certify
+an extractor, generated cells, human comparison or runtime readiness.
+
+### Owner decision: PDF A (2026-11-29)
+
+Relayed owner direction, verbatim:
+
+> OWNER 2026-11-29: 'PDF A': approves Poppler pdftotext as a CI-only, pinned, development-only extraction tool (not a project dependency). Record it verbatim (ADR-0022 / the registry plan). Conditions per the reviewer:
+> - pin the CI runner image and the exact poppler-utils version (or a digest-pinned container);
+> - --check refuses if the tool version differs;
+> - record PDF, raw-text and output-row hashes;
+> - human comparison of rendered cells;
+> - never hand-patch rows.
+
+This clears only the extraction-tool choice. Slice 1 must record the actual
+pin/version/command/hashes, enforce mismatch refusal and retain human comparison
+as a separate pending gate until evidence exists. Existing CI and CodeQL job
+names, including required Admission overflow (i686), must remain unchanged.
 
 A manual-transcription fallback is **not selected**. If reproducible extraction
 cannot work, a deviation from ADR-0022's never-hand-edited source-layer rule
@@ -146,9 +156,9 @@ independent Appendix/extra-row oracles pass, discovery/retention/refusal cases
 pass, and remaining omissions are explicit. Core/Q22, record qualifications,
 value semantics, report catalogue and release prerequisites remain separate.
 
-The vocabulary/baseline and G/P starting scope are already decided. The first
-source-producing slice is held on the extraction-tool approval above; this
-plan does not imply that approval. Any ambiguous source shape, unsupported
+The vocabulary/baseline, G/P starting scope and extraction-tool choice are
+owner-approved. PDF A clears the source-producing slice to start; reproducibility,
+source fidelity and human-comparison gates still precede readiness. Any ambiguous source shape, unsupported
 overlap or needed interpretation gets
 raised under ADR-0033 before activation; no heuristic fallback. This plan adds
 no requirement IDs and leaves current coverage at 26/487.
