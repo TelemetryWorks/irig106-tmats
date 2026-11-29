@@ -42,6 +42,32 @@ fn comment_is_a_whole_name() {
 }
 
 /// Requirements: L3-READ-019
+/// Interpretations: INT-035
+#[test]
+fn bare_eof_suffix_never_fabricates_a_comment_name() {
+    for source in [&b"X:v;COMMENT"[..], b" COMMENT "] {
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let item = document.raw_items().last().unwrap();
+        assert!(item.raw_code_name().is_none());
+        assert!(item.region().code_name_span().is_none());
+        assert_eq!(item.is_standalone_comment(), Ok(false));
+        let mut replay = Vec::new();
+        document.write_to(&mut replay).unwrap();
+        assert_eq!(replay, source);
+    }
+}
+
+/// Requirements: L3-READ-019
+/// Interpretations: INT-039
+#[test]
+fn group_com_is_not_standalone_comment() {
+    // INT-039: group \COM is single-entry, distinct from standalone COMMENT.
+    for source in [&b"G\\COM:x;"[..], b"R-1\\COM:x;", b"g\\com:x;"] {
+        check(source, false);
+    }
+}
+
+/// Requirements: L3-READ-019
 #[test]
 fn comment_all_ascii_case_spellings_match() {
     // Independent literal alternatives, not the implementation's case-fold helper.
