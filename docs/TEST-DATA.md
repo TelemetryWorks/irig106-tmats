@@ -3934,3 +3934,20 @@ spare text/metadata capacities with rollback then exact actual reconciliation.
 The prepared map facade adds no public unbudgeted path; spare metadata injection
 is cfg(test) only. No stream/recovery, core/types dependency, parser/qualification
 or all-tables document implementation; no L3 marker, trace remains 26/487.
+
+
+### Explicit adoption of already admitted text/map owners
+
+`tests/setup_sequence.rs` checks unchanged text/map pointers through adoption
+and growth, caller order, duplicate/empty entries, exact byte pieces and all
+nested source metadata. Independent inline + slot capacity + nested-heap sums
+pin explicit source-header retirement without double charging. A construction
+peak refusal despite final fit preserves Some/source data and the collection;
+relief retries once, and drop requires explicit inventory release.
+
+Private builders test preflight-before-allocation, overflow, real allocation
+failure, short/prefilled/unexpected slot buffers, excess actual capacity and
+spare-slot reuse that reduces charge by retired source inline bytes. Private
+ledger replacement tests cover peak-before-retirement, over-retirement, exact
+rollback and overflow on native/i686. No stream/undecidable handling, parser,
+source eligibility or type/publication change; no L3 marker, trace 26/487.
