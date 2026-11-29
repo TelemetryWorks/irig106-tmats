@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-partial-index-binding-scan.md](2026-11-29-partial-index-binding-scan.md) | Explicit partial index bindings with canonical identity, typed request refusal and ordered raw/error candidates; no registry wildcard or qualified-record claim |
 | [2026-11-29-any-name-literal-raw-lookup.md](2026-11-29-any-name-literal-raw-lookup.md) | Owner Q5 literal raw-name lookup using existing projection/case rules, without registry/private grammar; observable refusals and lowercase-pattern follow-up |
 | [2026-11-29-canonical-exact-name-scan.md](2026-11-29-canonical-exact-name-scan.md) | Canonical exact-key diagnostic filtering with pattern-shape refusal, ordered raw matches and preserved scan errors; no qualified-record or registry-query claim |
 | [2026-11-29-document-name-candidate-scan.md](2026-11-29-document-name-candidate-scan.md) | Document-local structural match/error candidates with physical ordinals and raw locations; no registry, effective-field or qualified-record access claim |

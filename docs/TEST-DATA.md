@@ -3627,3 +3627,29 @@ provenance, INT-031 semantic access and core/Q22 remain separate. Trace stays
 25/487. The `key_pattern_mismatches_are_typed_refusals_not_empty_queries`
 fixture also now proves lowercase pattern tk1 accepts an uppercase TK1 key
 (the #134 review nit), with all original bytes unchanged.
+
+### Explicit partial index binding scan (2026-11-29)
+
+`tests/bound_name_candidates.rs` exercises L3-VIEW-058–062/064 prerequisites,
+without new acceptance markers for full registry/qualified-record queries.
+Metadata cites R-x\TK1-n (106-24R1 Ch9 Table 9-4 p. 9-48) and D-x\MNF\N-y-n-m
+(Table 9-7 p. 9-117). Bindings use INT-038, not numeric field-value parsing.
+
+| Fixture | Independent oracle / remaining limits |
+|---------|---------------------------------------|
+| unbound_partial_full_and_missing_bindings_have_literal_results | All unbound: 0/1/2/3/4; recorder 1: 0/2/3/4; entry 3: 0/1/3/4; both: 0/3/4; recorder 3: empty. Missing occurrence and COMMENT value text never become keys |
+| fully_bound_results_agree_with_exact_and_independent_ranges | Literal ordinals 0/3/4, ranges [0,12)/[35,50)/[50,62), raw values a/FF/a and pointer identity independently pinned before cross-checking exact-key retrieval; repeat spelling and replay kept |
+| large_and_control_projected_bindings_use_canonical_string_identity | 2^64 distinct from zero, 40-digit identity accepted, zero-prefixed/control-projected index bindings preserve bytes; no INT-055 limit or conversion |
+| nested_binding_positions_do_not_flatten_or_reorder_tuples | Bind occurrence 1 and tuple slots 1/unbound/30: ordinals 0/1, not 12/3/0, 1/23/0 or recorder 2 |
+| invalid_binding_shapes_refuse_instead_of_returning_empty_success | Wrong slot counts and occurrence on G/PN refuse; G/PN with no binding succeeds; synthetic metadata MAX+1 arity overflows before any source matching/allocation |
+| foreign_name_errors_pass_through_and_document_marker_still_refuses | Foreign high-byte error ordinal 0 at [5,6) remains before matching ordinal 2; marker gate refuses before binding adapter construction |
+| permutations_preserve_adjacent_and_nonadjacent_duplicates | Six source permutations with independently listed matching physical ordinals, no sorting or deduplication |
+| explicit_zero_is_not_unbound_or_a_default_occurrence | None returns both explicit 0/1 occurrences; bound zero returns only explicit zero, never a missing occurrence; no legal-index claim |
+
+Bindings and their slot list are borrowed, not copied; the adapter collects
+no index or extra captures. Existing matcher allocations/retained outputs
+remain unbudgeted and caller-owned. Foreign-name errors are scan diagnostics,
+not requested-value findings. Record qualifications, provenance, INT-031 access,
+registry wildcard syntax and core/Q22 remain separate; trace stays 25/487.
+CLI.md carries the #135 literal-versus-canonical help note without selecting
+new mode/argument spelling.

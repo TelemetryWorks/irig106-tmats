@@ -48,6 +48,16 @@ impl<'a> NamePattern<'a> {
         self.group
     }
 
+    pub(crate) fn has_occurrence(&self) -> bool {
+        self.occurrence
+    }
+
+    pub(crate) fn index_binding_count(&self) -> Option<usize> {
+        self.parts
+            .iter()
+            .try_fold(0usize, |total, part| total.checked_add(part.indices))
+    }
+
     // Shape only: index values/ranges/cardinality remain separate.
     pub(crate) fn accepts_key(&self, key: &NameMatch<'_>) -> bool {
         self.group == key.group

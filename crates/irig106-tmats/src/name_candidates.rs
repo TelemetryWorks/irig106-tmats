@@ -1,6 +1,6 @@
 //! Document-local diagnostic structural scanning; not semantic field resolution.
 use crate::{
-    NameMatch, NameMatchError, NamePattern, RawItem, RawItems, TmatsDocument,
+    IndexToken, NameMatch, NameMatchError, NamePattern, RawItem, RawItems, TmatsDocument,
     UnsupportedEncodingMarker,
 };
 use std::{
@@ -165,6 +165,93 @@ impl FusedIterator for ExactNameCandidates<'_, '_, '_> {}
 impl fmt::Debug for ExactNameCandidates<'_, '_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ExactNameCandidates")
+            .finish_non_exhaustive()
+    }
+}
+
+/// Unsupported binding request, never an apparently successful empty result.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum NameBindingError {
+    OccurrenceNotInPattern,
+    IndexArityOverflow,
+    IndexCountMismatch { expected: usize, supplied: usize },
+}
+
+/// Lazy partial-index matches and unchanged scan errors in physical order.
+/// Borrows bindings without copying/collecting; existing matcher captures stay
+/// fallible, caller-owned and unbudgeted. No registry wildcard or record access.
+pub struct BoundNameCandidates<'d, 'p, 'b> {
+    candidates: NameCandidates<'d, 'p>,
+    occurrence: Option<&'b IndexToken<'b>>,
+    indices: &'b [Option<&'b IndexToken<'b>>],
+}
+impl<'d, 'p> NameCandidates<'d, 'p> {
+    /// Filter the remaining scan by explicit INT-038 index bindings.
+    ///
+    /// Supply one optional token per path index, in ordered part/index order;
+    /// None means explicitly unbound, not unavailable, zero or a default. The
+    /// occurrence binding is separate. Tokens use canonical string identity,
+    /// never INT-055 field-value parsing or fixed-width numeric conversion.
+    /// Unsupported request shape refuses before iteration (L3-VIEW-062).
+    ///
+    /// Source group/literal/path/arity still require a complete structural
+    /// match. Every duplicate/raw value and scan error (including foreign-name
+    /// encoding failures) stays observable in source order. No singular value,
+    /// semantic absence/default, index range or governing setup is established.
+    /// This is an explicit reviewed-metadata diagnostic API, not wildcard/CLI
+    /// syntax, a registry or INT-031 qualified-record authorization.
+    pub fn with_bindings<'b>(
+        self,
+        occurrence: Option<&'b IndexToken<'b>>,
+        indices: &'b [Option<&'b IndexToken<'b>>],
+    ) -> Result<BoundNameCandidates<'d, 'p, 'b>, NameBindingError> {
+        if occurrence.is_some() && !self.pattern.has_occurrence() {
+            return Err(NameBindingError::OccurrenceNotInPattern);
+        }
+        let expected = self
+            .pattern
+            .index_binding_count()
+            .ok_or(NameBindingError::IndexArityOverflow)?;
+        if expected != indices.len() {
+            return Err(NameBindingError::IndexCountMismatch {
+                expected,
+                supplied: indices.len(),
+            });
+        }
+        Ok(BoundNameCandidates {
+            candidates: self,
+            occurrence,
+            indices,
+        })
+    }
+}
+impl<'d> Iterator for BoundNameCandidates<'d, '_, '_> {
+    type Item = NameCandidate<'d>;
+    fn next(&mut self) -> Option<Self::Item> {
+        for candidate in self.candidates.by_ref() {
+            if let Ok(name) = candidate.matched_name() {
+                let occurrence_matches = self
+                    .occurrence
+                    .is_none_or(|bound| name.occurrence().is_some_and(|actual| actual == bound));
+                let indices_match = name
+                    .segments()
+                    .iter()
+                    .flat_map(|segment| segment.indices())
+                    .zip(self.indices)
+                    .all(|(actual, bound)| bound.is_none_or(|expected| actual == expected));
+                if !occurrence_matches || !indices_match {
+                    continue;
+                }
+            }
+            return Some(candidate);
+        }
+        None
+    }
+}
+impl FusedIterator for BoundNameCandidates<'_, '_, '_> {}
+impl fmt::Debug for BoundNameCandidates<'_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("BoundNameCandidates")
             .finish_non_exhaustive()
     }
 }
