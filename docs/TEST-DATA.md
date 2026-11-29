@@ -4015,3 +4015,19 @@ the large field. Raw pointers/bytes, projections, locations and replay stay
 unchanged. The sink size is a test oracle, not a product truncation policy.
 Nine local compiled payload-leak mutations were killed; no independent-review
 claim, new L3 marker, report/escaping decision or #157 build/activation change.
+
+### INT-055 selected raw decimal-token kernel
+
+`tests/raw_decimal_tokens.rs` implements only the selected raw lexical
+prerequisite: 1–10 ASCII digits before zero stripping, canonical borrowed
+suffix/one-zero form, checked u64, explicit representation tag and complete-span
+noncanonical warning evidence. Literal boundary/value oracles include eleven
+zeros and values above u32::MAX; a literal whitelist checks every byte at each
+of three positions. Raw CR/LF does not become a number through the unchanged
+general text projection. Leading SP plus NUL/high-byte damage retains all raw
+locations. Actual bounds/markers and exact Debug are pinned. The NSB test uses
+106-24R1 Table 9-4 NUMBER OF SOURCE BITS R-x\NSB, p. 9-33 (0–13) as independent
+range context, not a new library range implementation. Eleven local compiled
+mutants were killed. No L3 marker: field states, dispatch/exclusions, blanks,
+ranges/enums, warning reporting, multiplicity/defaults/conditions remain planned.
+INT-055's intensive gate stays pending; no registry activation or #157 build.
