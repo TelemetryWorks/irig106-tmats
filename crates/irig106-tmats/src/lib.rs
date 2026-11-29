@@ -20,6 +20,7 @@ mod name_pattern;
 mod projection;
 mod raw_items;
 mod span;
+mod setup_data;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
@@ -35,6 +36,7 @@ pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, 
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use span::Span;
+pub use setup_data::{Format1Data, Format1DataError};
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
 ///

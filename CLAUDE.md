@@ -61,6 +61,11 @@ atomic typed refusal and explicit release/retry. `TmatsDocument::admit_source`
 reserves source/region/inline charges before private construction, reconciles
 actual capacities and rolls back on failure. `copy_source` remains unbudgeted;
 aggregate owner tracking and assembler/Q22 progress integration remain required.
+`Format1Data` borrows already routed non-contiguous DATA, reading one raw
+four-byte prefix and borrowing text pieces without coalescing. It does not
+retain core owners or prove reader progress. The published core 0.2 API gap
+and next integration prerequisites are recorded in
+`docs/research/2026-11-29-borrowed-setup-data-and-core-progress-gap.md`.
 Thread-shared ledgers need one external lock covering the entire transaction.
 CI includes bounded i686 library unit tests; a module-private synthetic-count
 seam pins overflow-to-refusal wiring without allocating a large source.
