@@ -173,6 +173,7 @@ irig106-tmats/
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source, framing/guard/projection entry points and supplied-writer replay
+│   ├── src/index_token.rs Borrowed projected decimal-token identity and prefix-free canonical hash input
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded COMMENT/group recognition
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access

@@ -4,7 +4,7 @@ use std::collections::TryReserveError;
 
 use crate::encoding::leading_marker;
 use crate::{
-    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, NonAsciiFindings,
+    ByteProjection, CharacterFindings, FramedRegions, FramingFindings, IndexToken, NonAsciiFindings,
     ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
 };
 
@@ -96,6 +96,22 @@ impl TmatsDocument {
     /// values/codes: INT-055 checks their RAW bytes, never this projection.
     pub fn text_value_projection(&self, span: Span) -> Result<ByteProjection<'_>, ProjectionError> {
         ByteProjection::new(&self.source, span, false)
+    }
+
+    /// Read a caller-selected index token, not a numeric field value or full key.
+    ///
+    /// INT-038: require nonempty ASCII digits after INT-036 control omission,
+    /// retain raw bytes/offsets and compare/hash canonical decimal strings.
+    /// All ordinary blanks reject; no token-edge trimming, integer conversion
+    /// or index-sized allocation is performed. INT-037 guards and actual source
+    /// bounds are checked before interpretation. Ok(None) means no digit token,
+    /// not an effective-field state or permission to repair a name.
+    ///
+    /// The caller must identify an index position from a reviewed pattern;
+    /// this primitive does not discover positions, emit findings, qualify a
+    /// record/key or implement INT-055's raw-byte numeric field rules.
+    pub fn index_token(&self, span: Span) -> Result<Option<IndexToken<'_>>, ProjectionError> {
+        IndexToken::new(&self.source, span)
     }
 
     /// Traverse located framing findings without changing source or regions.

@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: borrowed decimal-index tokens with raw spans, projected offsets
+  and canonical-string equality/hash, without integer conversion.
+
 - Library: baseline group-identifier recognition with original spelling and
   unknown names retained; group identity does not validate the remaining name.
 
