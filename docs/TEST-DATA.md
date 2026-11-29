@@ -3842,3 +3842,21 @@ No large allocation, new dependency, decoder, joining, retained provenance,
 actual core adapter or full Q22/ROB acceptance marker is claimed. Trace stays
 26/487. The constructor returns owned data only; packet-integrity/record
 qualifications are neither produced nor upgraded by a byte copy.
+
+
+### Setup copy A: atomic fragment collection retention
+
+`tests/owned_setup_fragments.rs` pins literal per-fragment prefix/text bytes,
+source mutation/drop, empty text, ordered pieces, bounded exact Debug and
+Send+Sync. Refusal preserves prior text pointers/bytes, vector capacity,
+length/count and aggregate charge; explicit relief/retry is tested across two
+collections sharing one ledger. Drop is not a refund.
+
+Private unit builders test preflight-before-build, real reserve failure,
+inconsistent private construction, actual-capacity reconciliation and peak
+old/new slot overlap even when the final state fits. Spare capacity needs only
+the new text charge. Integer-only overflow cases run on native/i686. The charge
+oracle is inline collection + slot capacity * fragment size + text capacities,
+without a second embedded-header charge. This is explicit ordered retention,
+not joining, source/provenance pairing, qualification, snapshot/error admission
+or actual core/Q22 progress proof; no new marker, trace remains 26/487.

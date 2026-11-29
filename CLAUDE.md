@@ -69,6 +69,11 @@ from Format1Data (including a temporary PairedDataSpans source), with raw CSDW
 scalar bytes, no source lifetime, fallible exact reserve, actual-capacity
 reconciliation and explicit release/retry. It does not yet join runs, retain
 owned packet provenance or prove a real core adapter's release/progress.
+`OwnedSetupFragments` adds atomic explicit collection retention: charge inline
+control, slot/text capacities and old/new slot overlap before replacing storage.
+It keeps owned text in pieces with no second full text copy or core lifetime;
+joining, original-source provenance and real adapter progress remain pending.
+Use one aggregate ledger; drop does not refund, and retry is caller-explicit.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

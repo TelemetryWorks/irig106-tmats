@@ -35,6 +35,9 @@ impl OwnedSetupFragment {
             copy_text(data, data.text_len())
         })
     }
+    pub(crate) fn copy_unadmitted(data: &Format1Data<'_>) -> Result<Self, TryReserveError> {
+        Ok(Self { csdw: data.csdw_bytes(), text: copy_text(data, data.text_len())? })
+    }
     pub fn text_bytes(&self) -> &[u8] {
         &self.text
     }

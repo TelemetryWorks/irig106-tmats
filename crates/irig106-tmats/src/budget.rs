@@ -159,6 +159,10 @@ impl BudgetReservation<'_> {
     pub(crate) fn before_state(&self) -> (usize, usize) {
         (self.budget.limit, self.before)
     }
+    // Validate simultaneous live allocations before retiring replaced storage.
+    pub(crate) fn check_actual(&self, actual: usize) -> Result<(), BudgetExhausted> {
+        checked_total(self.budget.limit, self.before, actual).map(|_| ())
+    }
     pub(crate) fn commit(mut self, actual: usize) -> Result<(), BudgetExhausted> {
         let next = checked_total(self.budget.limit, self.before, actual)?;
         self.budget.charged = next;
