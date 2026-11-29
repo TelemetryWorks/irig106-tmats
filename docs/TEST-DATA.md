@@ -3574,3 +3574,30 @@ is fallible per the existing matcher, but aggregate capture retention is not
 budgeted. Registry/exact-key/ANY-name literal lookup, bound queries, field
 states, record qualifications/provenance and access remain separate. Trace
 stays 25/487; core adapter and Q22 still wait on the core design.
+
+### Canonical exact-key diagnostic scan prerequisite (2026-11-29)
+
+`tests/exact_name_candidates.rs` builds on the existing explicit reviewed
+NamePattern scan, with executable prerequisites of L3-VIEW-001/002/059/060/062.
+No new L3 acceptance markers or full qualified-query/registry claims are added.
+
+| Fixture | Independent oracle / remaining scope |
+|---------|--------------------------------------|
+| exact_key_keeps_all_literal_locations_values_and_spellings | Exact key R-1/TK1-3 returns physical ordinals 2/5/6/7 and literal ranges [2,14)/[38,52)/[52,64)/[64,76), raw values a/empty/FF/a; case/zero spelling variants and exact repeats kept, wrong occurrence/entry and cut suffix excluded; pointers/replay unchanged |
+| no_match_is_distinct_from_one_empty_value_and_other_documents | Unrelated recorder yields zero; another document's one exact empty-value item is returned only in its own scan, no semantic absence/default inferred |
+| exact_filter_preserves_foreign_group_scan_errors_and_continues | Foreign high-byte name remains error ordinal 0 at [5,6), wrong key ordinal 1 skipped, matching ordinal 2 kept |
+| key_pattern_mismatches_are_typed_refusals_not_empty_queries | Independent group/occurrence-presence/literal/arity/path-count negative metadata shapes refuse before iteration; no new definition meanings asserted |
+| exact_identity_never_wraps_above_u64_or_defaults_an_occurrence | 2^64 and 2^64+1 stay distinct from 0/1; zero-prefix identity agrees; missing occurrence never defaults |
+| source_permutations_keep_exact_repeat_multiplicity | Six literal source permutations and independently listed matching physical ordinals keep adjacent/nonadjacent identical copies |
+| marker_gating_cannot_be_bypassed_to_construct_an_exact_scan | Existing INT-037 document gate refuses before an exact filter can be constructed, with raw source unchanged |
+| nested_path_order_and_attached_index_positions_are_preserved | Reviewed D/MNF/N shape retains all three ordered attached indices, rejects wrong index tuples and swapped pattern path order without selecting another candidate |
+
+A separate query document supplies only the complete key, not returned values
+or candidate ownership. Results borrow the scanned document; its physical
+ordinals are document-local, not global/persisted IDs. Foreign/unprojectable
+name errors remain scan diagnostics and cannot be attributed to the requested
+value. The exact filter does not collect an index; existing match capture
+allocations and caller-retained outputs remain unbudgeted. ANY-name literal
+lookup, bound wildcard patterns, scalar/record qualification and provenance,
+INT-031 access and aggregate capture accounting remain separate. Trace stays
+25/487. Core adapter/Q22 still wait on the owner's core choice.

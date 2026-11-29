@@ -86,7 +86,10 @@ equality/hash. It is not a registry, wildcard query or universal private grammar
 `TmatsDocument::name_candidates()` scans one document using explicit reviewed
 NamePattern metadata, preserving source order, duplicate raw items, physical
 ordinals and matching errors. It is diagnostic structural retrieval only,
-not a registry/wildcard/exact-key query or qualified-record/field result.
+not a registry/wildcard query or qualified-record/field result.
+`with_exact_key` filters that scan by the existing complete canonical identity,
+with a typed key/pattern-shape refusal and scan errors preserved; scalar states,
+ANY-name raw literal lookup and qualified access remain separate.
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.
