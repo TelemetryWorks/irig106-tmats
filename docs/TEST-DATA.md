@@ -3952,6 +3952,18 @@ ledger replacement tests cover peak-before-retirement, over-retirement, exact
 rollback and overflow on native/i686. No stream/undecidable handling, parser,
 source eligibility or type/publication change; no L3 marker, trace 26/487.
 
+### Owner damaged A sequence recovery
+
+`tests/setup_stream.rs` pins all 256 literal sequence successors after an
+unknown-channel observation, including rollover, with the unknown event retained
+as finding evidence. Missing old/new sequence, phase, binding, FRMT or RCCVER
+stays unavailable; a known gap or sticky interruption still stops. The budget
+refusal/retry case retains tail, unknown witness, source pointer and charge.
+INT-011 clarification is owner-signed (2026-11-29), independent CONCUR at #156
+0ad21bb; test delta review pending. The delta pins last-admitted (10, 11, unknown,
+12) recovery and no_same_channel_intervener=None for a +2 gap/missing sequence.
+No report wire/severity or whole assembler acceptance is claimed; no L3 marker.
+
 ### Sequence-wide raw source range intersections
 
 `tests/setup_sequence_ranges.rs` pins every half-open range of an independent
