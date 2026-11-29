@@ -33,6 +33,24 @@ jobs:
       # Supported default-disabled configuration: std remains explicitly required.
       - run: cargo test --workspace --no-default-features --features std
 
+  admission32:
+    name: Admission overflow (i686)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: i686-unknown-linux-gnu
+      - name: Install i686 linker support
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y gcc-multilib
+      - name: Run bounded 32-bit library tests
+        run: cargo test -p irig106-tmats --lib --target i686-unknown-linux-gnu -- --nocapture
+
   msrv:
     name: MSRV (1.85)
     runs-on: ubuntu-latest

@@ -503,6 +503,16 @@ OR metadata overcapacity refuses with prior charge reported and state restored;
 and successful reconciliation charges actual capacities once. Injected failure
 is a capacity-error fixture, not a real allocator-OOM experiment. Arithmetic
 overflow is tested with integer-only planned quantities, not huge source buffers.
+The `planned_overflow_wiring_refuses_before_build` test additionally injects
+module-private synthetic region counts through the SAME admission path used
+by production. Metadata multiplication, source-plus-metadata and inline-header
+overflow must yield typed Preflight exhaustion with requested=None/overflow=true,
+pre-call limit/charge/context intact, and no builder invocation. If a guard
+regresses to zero, the test callback ignores the synthetic count and can only
+build the tiny real input, so the test cannot accidentally allocate by that
+count. The new i686 job runs bounded library unit tests with pointer_bits=32;
+native jobs also exercise the same seam. This is overflow-wiring evidence,
+not an actual-source cardinality/allocator or assembler/Q22 proof.
 See the [document transaction](research/2026-11-29-budgeted-document-admission.md).
 These component tests do not complete L3-ROB-004/005/006/017/018: actual aggregate
 run/provenance/snapshot/error ownership, source disposition and Q22 core-credit

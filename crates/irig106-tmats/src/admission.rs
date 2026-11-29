@@ -78,8 +78,20 @@ pub(crate) fn admit_with_builder(
     budget: &mut ManagedBudget,
     build: impl FnOnce(&[u8], usize) -> Result<TmatsDocument, TryReserveError>,
 ) -> Result<TmatsDocument, DocumentAdmissionError> {
-    let source_len = source.len();
     let region_count = FramedRegions::new(source).count();
+    admit_counted_with_builder(source, budget, region_count, build)
+}
+
+// Module-private factoring, not an API for caller-supplied cardinalities.
+// Production always supplies the measured count above; only cfg(test) calls
+// this helper with synthetic counts to exercise the real refusal wiring.
+fn admit_counted_with_builder(
+    source: &[u8],
+    budget: &mut ManagedBudget,
+    region_count: usize,
+    build: impl FnOnce(&[u8], usize) -> Result<TmatsDocument, TryReserveError>,
+) -> Result<TmatsDocument, DocumentAdmissionError> {
+    let source_len = source.len();
     let overflow = |phase, (limit, charged)| DocumentAdmissionError::BudgetExhausted {
         phase,
         limit,

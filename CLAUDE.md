@@ -62,6 +62,8 @@ reserves source/region/inline charges before private construction, reconciles
 actual capacities and rolls back on failure. `copy_source` remains unbudgeted;
 aggregate owner tracking and assembler/Q22 progress integration remain required.
 Thread-shared ledgers need one external lock covering the entire transaction.
+CI includes bounded i686 library unit tests; a module-private synthetic-count
+seam pins overflow-to-refusal wiring without allocating a large source.
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with
