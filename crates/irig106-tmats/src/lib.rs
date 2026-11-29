@@ -9,6 +9,7 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
+mod admitted_literals;
 mod admitted_names;
 mod budget;
 mod character;
@@ -35,6 +36,7 @@ mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
+pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
 };

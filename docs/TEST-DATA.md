@@ -3988,3 +3988,17 @@ BOM/NUL/high bytes, delimiters and an EOF-looking suffix are not interpreted.
 The tests pin bounds refusal (including usize::MAX), end-empty/empty sequence,
 fused exhaustion, exact bounded Debug and unchanged charge/inventory. No new
 L3 marker, sink/output policy, semantic qualification or full assembler claim.
+
+### Managed retention of Q5 literal diagnostic candidates
+
+`tests/admitted_literal_candidates.rs` pins matches/foreign-name errors against
+literal physical ordinals, raw spans and values (including empty/high-byte and
+exact-repeat values), with original source borrowing. The query may be mutated/
+dropped after admission. Independent inline + slot capacity sums, aggregate
+refusal with a live prior collection, explicit release/retry, empty/error-only
+collections and encoding/query refusals at a full limit pin retention accounting.
+Private native/i686 tests require both plan components before a panic builder,
+checked overflow, real fallible reserve failure, first-excess tripwire/no growth,
+missing-count rollback and excess actual capacity reconciliation. This reuses
+existing Q5 matching; no registry readiness, scalar/record qualification or
+positive-absence claim, no L3 marker. #157 stays held; no setup scanner handoff.
