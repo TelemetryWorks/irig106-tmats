@@ -21,10 +21,14 @@ fn every_partition_preserves_prefix_text_and_borrows() {
         assert_eq!(data.text_len(), 6);
         for _ in 0..2 {
             let text: Vec<_> = data.text_spans().collect();
-            let expected: Vec<_> = spans.iter().zip(&starts).filter_map(|(span, start)| {
-                let end = start + span.len();
-                (end > 4).then(|| &source[(*start).max(4)..end])
-            }).collect();
+            let expected: Vec<_> = spans
+                .iter()
+                .zip(&starts)
+                .filter_map(|(span, start)| {
+                    let end = start + span.len();
+                    (end > 4).then(|| &source[(*start).max(4)..end])
+                })
+                .collect();
             assert_eq!(text, expected);
             for (got, original) in text.iter().zip(&expected) {
                 assert_eq!(got.as_ptr(), original.as_ptr());
@@ -37,11 +41,17 @@ fn every_partition_preserves_prefix_text_and_borrows() {
 
 #[test]
 fn short_data_and_empty_spans_never_fabricate_text() {
-    assert_eq!(Format1Data::new(&[]).unwrap_err(), Format1DataError::ShortData { len: 0 });
+    assert_eq!(
+        Format1Data::new(&[]).unwrap_err(),
+        Format1DataError::ShortData { len: 0 }
+    );
     let bytes = [11, 22, 33, 44];
     for len in 0..4 {
         let spans: [&[u8]; 3] = [&[], &bytes[..len], &[]];
-        assert_eq!(Format1Data::new(&spans).unwrap_err(), Format1DataError::ShortData { len });
+        assert_eq!(
+            Format1Data::new(&spans).unwrap_err(),
+            Format1DataError::ShortData { len }
+        );
     }
     let spans: [&[u8]; 7] = [&[], &bytes[..1], &[], &bytes[1..3], &[], &bytes[3..], &[]];
     let data = Format1Data::new(&spans).unwrap();

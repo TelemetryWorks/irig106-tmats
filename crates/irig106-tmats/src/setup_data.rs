@@ -39,10 +39,17 @@ impl<'a> Format1Data<'a> {
             return Err(Format1DataError::ShortData { len: data_len });
         }
         let mut csdw = [0; 4];
-        for (target, byte) in csdw.iter_mut().zip(spans.iter().flat_map(|span| span.iter())) {
+        for (target, byte) in csdw
+            .iter_mut()
+            .zip(spans.iter().flat_map(|span| span.iter()))
+        {
             *target = *byte;
         }
-        Ok(Self { spans, data_len, csdw })
+        Ok(Self {
+            spans,
+            data_len,
+            csdw,
+        })
     }
 
     /// Original four prefix bytes, with no edition/layout inference.
