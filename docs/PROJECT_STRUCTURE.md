@@ -181,6 +181,7 @@ irig106-tmats/
 │   ├── src/framing.rs     Compact start/length/syntax facts, checked component spans and raw-region cursor
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
+│   ├── src/name_candidates.rs Document-local lazy structural match/error scan, raw item/ordinal pairing
 │   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
@@ -196,6 +197,7 @@ irig106-tmats/
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
 │   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
+│   ├── tests/name_candidates.rs Ordered ordinal/range/duplicate/error/marker/projection and permutation oracles
 │   ├── tests/name_patterns.rs Cited literal/occurrence/nested-index patterns, canonical keys and refusal oracles
 │   ├── tests/index_tokens.rs Canonical index-token identity/hash, source correspondence and refusal oracles
 │   ├── tests/groups.rs    Literal group vocabulary, unknown retention and encoding-guard oracles
@@ -242,3 +244,6 @@ records the published core API evidence and retained-owner/progress-reserve gap.
 
 Research: `research/2026-11-29-paired-span-list-admission.md` records the
 metadata-only accounting and pairing contract, without claiming core/Q22 integration.
+
+Research: `research/2026-11-29-document-name-candidate-scan.md` defines the
+diagnostic scan prerequisite and remaining semantic/qualified-query boundaries.

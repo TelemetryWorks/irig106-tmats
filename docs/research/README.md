@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-document-name-candidate-scan.md](2026-11-29-document-name-candidate-scan.md) | Document-local structural match/error candidates with physical ordinals and raw locations; no registry, effective-field or qualified-record access claim |
 | [2026-11-29-paired-span-list-admission.md](2026-11-29-paired-span-list-admission.md) | Charged span-reference metadata with borrowed host evidence/source identity, atomic refusal/retry and bounded Debug; core/Q22 integration remains deferred |
 | [2026-11-29-borrowed-setup-data-and-core-progress-gap.md](2026-11-29-borrowed-setup-data-and-core-progress-gap.md) | Zero-copy logical CSDW/text slicing prerequisite; published core API evidence and unresolved retained-owner/progress-reserve contract |
 | [2026-11-29-budgeted-document-admission.md](2026-11-29-budgeted-document-admission.md) | Source/region/inline-capacity admission transaction, rollback/retry oracles and external synchronization; aggregate assembler/Q22 integration deferred |
