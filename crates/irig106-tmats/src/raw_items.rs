@@ -44,6 +44,23 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    /// INT-036/037/042 diagnostic name bytes from the actual framed name only.
+    /// Whole-document marker guard runs even for raw-only regions. No framed
+    /// name gives None, never a fabricated EOF/malformed field or absence proof.
+    /// High bytes remain damaged evidence, not a usable semantic projection.
+    /// This does not split components, align parents, repair keys or test presence.
+    pub fn diagnostic_code_name_projection(
+        &self,
+    ) -> Result<Option<crate::DiagnosticNameProjection<'a>>, ProjectionError> {
+        if let Some(marker) = crate::encoding::leading_marker(self.source) {
+            return Err(ProjectionError::UnsupportedLeadingMarker(marker));
+        }
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(None);
+        };
+        crate::DiagnosticNameProjection::new(self.source, span).map(Some)
+    }
+
     /// Original component/delimiter spans, including raw-only malformed suffixes.
     pub fn region(&self) -> FramedRegion {
         self.region

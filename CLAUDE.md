@@ -259,6 +259,13 @@ remainder. It refuses controls/invalid targets and returns relevance only, never
 presence or a key. Whole-document marker/projection, related-family discovery,
 readable-parent guards and unknown separator alignment stay with the future
 scoped caller; do not infer them from this result. No L3 marker is claimed.
+`RawItem::diagnostic_code_name_projection` now borrows actual framed name bytes
+through a distinct DiagnosticNameProjection, after the whole-document marker
+guard (including raw-only regions). Controls are omitted and whole-name edge SP
+trimmed, with high bytes and absolute offsets retained for diagnostics. It never
+fabricates an EOF/missing-colon name or creates a semantic projection/key; the
+existing high-byte refusal remains. Feeding located bytes into the literal
+matcher, related-family/scope and unknown separator alignment stay separate.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

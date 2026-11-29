@@ -1757,11 +1757,15 @@ Boolean semantics or new default is selected by this interpretation.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-effective-presence-basis-development-analysis.md) (independent analysis APPROVE: [#90 at `bb9ba76`](https://github.com/TelemetryWorks/irig106-tmats/pull/90/commits/bb9ba7612773c5c90d7f9d9d6b9823ad09829a85); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
-**Implementation scope (diagnostic literal kernel only)**: `tests/diagnostic_literals.rs`
+**Implementation scope (diagnostic primitives only)**: `tests/diagnostic_literals.rs`
 pins one already projected component against an explicit literal, allowing
 zero-or-more unknown bytes per high-byte run and unread EOF remainder, with
 readable order retained. This does not implement presence, family discovery,
-parent/split alignment or source projection/marker guards. No L3 acceptance;
+parent/split alignment. `tests/diagnostic_name_projection.rs` separately pins a
+located diagnostic view over actual framed names: whole-document marker guard,
+INT-036 omission/edge trimming and retained high bytes. The semantic projection
+still refuses damage. Raw-only EOF regions get no fabricated name; consuming
+located bytes in the matcher and scoped source alignment remain separate. No L3 acceptance;
 intensive tests remain pending. See the
 [kernel record](research/2026-11-29-diagnostic-literal-kernel.md).
 
