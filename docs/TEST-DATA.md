@@ -4075,3 +4075,18 @@ Reversed bounds give a typed request error, not a data finding.
 No L3 marker: this is caller-supplied bounds only, not definition dispatch, enum
 membership or effective-field resolution. Source/basis/record qualification,
 conditions, Missing/Ambiguous/default handling and intensive tests stay pending.
+
+### Numeric enumeration membership mechanism (INT-055)
+
+`tests/decimal_membership.rs` uses the numeric SHTF 0/1/2 enumeration from
+106-24R1 Chapter 9 Table 9-4 p.9-51 as a source-fixed fixture, not activated
+metadata. `00`, `01`, `02` retain warnings while matching canonical codes;
+`03` stays NotMember with its warning. All six set permutations give the same
+verdict. Separate integer-only API cases cover sparse holes, singleton/repeated
+codes, values above u32 and u64::MAX metadata without inventing field definitions.
+Raw/canonical pointers and warning locations stay unchanged. Empty code sets
+and DecimalInteger tags refuse as request errors, with the token still readable.
+
+No L3 marker: no reviewed definition dispatch, source/basis verification, code
+meaning resolution, field Explicit/default/conditions, scalar cardinality or
+record-use authorization is implemented here. Intensive tests remain pending.

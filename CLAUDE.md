@@ -238,6 +238,11 @@ resolution; dispatch/enum/default/condition/record composition stays separate.
 an accepted token and compares canonical u64 against inclusive bounds, retaining
 raw/warning access on failure. Within is not Explicit or numeric enum membership;
 correct reviewed field bounds/basis are still the caller's responsibility.
+`RawDecimalToken::check_membership` borrows an explicit nonempty u64 code set,
+requiring NumericEnumerationCode and comparing canonical values exactly. Sparse
+holes stay NotMember; order/repetition do not select meanings. Raw/warnings stay
+available. Correct reviewed set/basis, field resolution and report output remain
+separate; empty sets/non-enum tags are typed request errors, not data findings.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
 Effective-field/record qualification and semantic parsing are not implemented. The

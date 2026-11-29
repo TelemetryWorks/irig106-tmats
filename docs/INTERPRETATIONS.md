@@ -2331,12 +2331,16 @@ not a source edit.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-time-choice-development-analysis.md) (independent analysis APPROVE: [#96 at `6e98255`](https://github.com/TelemetryWorks/irig106-tmats/pull/96/commits/6e98255d046f5279fa7ba0c46f41fa8ded6f52d6); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
-**Implementation scope (raw kernel, local syntax and explicit bounds only)**: `tests/raw_decimal_tokens.rs`
+**Implementation scope (raw kernel and caller-supplied local checks only)**: `tests/raw_decimal_tokens.rs`
 pins the selected raw grammar, canonical borrowing, checked u64 and warning
 span. `tests/decimal_nonmatch_reasons.rs` adds opt-in typed categories with
 simultaneous defect evidence and original locations. Neither NoToken nor the
 legacy Ok(None) is a field state; dispatch/exclusions,
-enum membership and effective-field/condition handling remain unimplemented.
+effective-field/condition handling remains unimplemented.
+`RawDecimalToken::check_membership` now tests a tagged numeric-enumeration token
+against an explicit nonempty caller code set, preserving raw bytes/warnings on
+Member/NotMember. Empty sets and non-enum tags are typed request refusals; no
+reviewed table/basis is inferred. See [membership primitive](research/2026-11-29-decimal-membership.md).
 `RawDecimalToken::check_range` now compares a borrowed accepted token against
 caller-supplied validated inclusive u64 bounds, preserving raw bytes/warnings
 on Below/Within/Above. It does not select a field definition, verify its bounds
