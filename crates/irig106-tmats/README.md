@@ -28,6 +28,9 @@ field qualification remains separate.
 `raw_items()` borrows physical regions and original name/value slices.
 Its explicitly named lossy/Latin-1 decoders are diagnostic display requests,
 not semantic acceptance; guards, raw bytes and replay remain unchanged.
+`RawItem::is_standalone_comment()` recognizes only the whole projected name,
+with encoding guards and unchanged raw data/findings. It does not validate
+a value or record, or create a group occurrence/path.
 The retained parsed item/key/index store is not implemented by this view.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).

@@ -445,7 +445,23 @@ interpreted value must not lose its raw location or implement that hint now.
 
 ## Family 2 batch 4: code-name acceptance specifications
 
-**Status: planned cases, not executable tests.** Structural/recognition
+Family 4's `tests/comment.rs` implements L3-READ-019 via
+`RawItem::is_standalone_comment()`: whole-name comparison after INT-036 name
+projection, with the same whole-document leading-marker and selected-name
+high-byte guards as existing projections. Independent literal negatives cover
+prefixes, suffixes, paths, internal SP, value text and raw-only suffixes.
+All 128 ASCII case spellings and all 33 omitted controls at all eight name
+boundaries are tested; every high byte in a name refuses, including when
+explicit display decoding remains available. An ASCII name with a high-byte
+VALUE still recognizes only the name; it does not qualify the value.
+Duplicates stay separate and the literal CR/LF omission span [2,4) remains
+visible. Raw names, display and replay are unchanged. Raw-only candidates
+have no name and return false, without semantic lookup/absence claims.
+This slice creates no group occurrence/path or stored key, changes no
+terminator rule and does not implement READ-020..029 or record qualification.
+
+
+**Status: planned cases except the COMMENT recognition slice below.** Structural/recognition
 requirements are drafted; INT-038 was approved by Joey, 2026-11-22, under
 ADR-0033, with independent AI concurrence on PR #20 head `29707da` (see the
 [sign-off record](research/2026-11-22-int038-owner-signoff.md)).
@@ -462,7 +478,7 @@ are deliberate stimuli, not claims that Chapter 9 defines those attributes.
 
 | Planned check | Fixture or stimulus | Expected observation | Requirement |
 | --- | --- | --- | --- |
-| `comment_is_a_whole_name` | `comment:v;`, `COMMENT-1:v;`, `COMMENT\X:v;` | First is standalone COMMENT; no fabricated occurrence/path; other two are not COMMENT by prefix matching, remain retained | L3-READ-019 |
+| `comment_is_a_whole_name` (executable) | `comment:v;`, `COMMENT-1:v;`, `COMMENT\X:v;` | First is standalone COMMENT; no fabricated occurrence/path; other two are not COMMENT by prefix matching, remain retained | L3-READ-019 |
 | `all_baseline_group_identifiers_are_recognised` | Each Table 9-1 identifier in both ASCII cases | Same group identity, original spelling retained; identifier recognition alone makes no claim of a valid complete attribute | L3-READ-020 |
 | `literal_digits_are_not_indices` | `G\106:24;`, `R-1\TK1-3:42;` | G path [106], no occurrence; R occurrence 1, literal TK1, suffix index [3]; value 42 is not an index inferred from the name | L3-READ-021 |
 | `nested_indices_keep_positions` | `D-1\MN-1-2:MEAS1;` | Occurrence 1; path MN with indices [1, 2]; raw index spans `[2, 3)`, `[7, 8)`, `[9, 10)` | L3-READ-022 |

@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use crate::{FramedRegion, FramedRegions};
+use crate::{ByteProjection, FramedRegion, FramedRegions, ProjectionError};
 
 /// One physical raw candidate borrowed from the document's immutable source.
 ///
@@ -13,6 +13,7 @@ use crate::{FramedRegion, FramedRegions};
 /// memory-budget or allocation-free decoded-string guarantee is implied.
 #[derive(Debug)]
 pub struct RawItem<'a> {
+    source: &'a [u8],
     region: FramedRegion,
     raw: &'a [u8],
     name: Option<&'a [u8]>,
@@ -36,6 +37,29 @@ impl<'a> RawItem<'a> {
     pub fn raw_value(&self) -> Option<&'a [u8]> {
         self.value
     }
+    /// Recognize standalone COMMENT by the entire projected physical name.
+    ///
+    /// 106-24R1 Ch9 section 9.4.2, p. 9-3 defines standalone COMMENT;
+    /// section 9.4.2, p. 9-2 supplies ASCII-insensitive comparison. INT-036
+    /// name projection and INT-037 guards run before comparison. A document's
+    /// leading marker blocks even a later ASCII name; an affected name's high
+    /// byte refuses rather than being discarded or decoded.
+    ///
+    /// Raw-only regions/suffixes have no name and return false. A true result
+    /// recognizes only the name: it creates no occurrence/path, validates no
+    /// value/record and suppresses no character or framing findings. Source,
+    /// diagnostic display, multiplicity and region boundaries stay unchanged.
+    pub fn is_standalone_comment(&self) -> Result<bool, ProjectionError> {
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(false);
+        };
+        let projection = ByteProjection::new(self.source, span, true)?;
+        Ok(projection
+            .located_bytes()
+            .map(|(_, byte)| byte.to_ascii_uppercase())
+            .eq(b"COMMENT".iter().copied()))
+    }
+
     /// Explicit UTF-8 lossy name display (ADR-0003), not semantic interpretation.
     pub fn code_name_as_str_lossy(&self) -> Option<Cow<'a, str>> {
         self.name.map(String::from_utf8_lossy)
@@ -94,6 +118,7 @@ impl<'a> Iterator for RawItems<'a> {
             None => None,
         };
         Some(RawItem {
+            source: self.source,
             region,
             raw,
             name,

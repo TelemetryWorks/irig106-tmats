@@ -174,7 +174,7 @@ irig106-tmats/
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source, framing/guard/projection entry points and supplied-writer replay
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
-│   ├── src/raw_items.rs   Borrowed raw physical item/field views and explicit lossy/Latin-1 display decoding
+│   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded whole-name COMMENT recognition
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures

@@ -48,6 +48,8 @@ TmatsDocument storage. `copy_source` does
 not parse or validate; `raw_items()` borrows physical field/region views,
 with explicit lossy/Latin-1 diagnostic display requests. These do not
 materialize a parsed item/key/index store or qualify semantic data.
+`RawItem::is_standalone_comment()` recognizes the whole projected name only,
+with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,
