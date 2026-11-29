@@ -293,8 +293,18 @@ impl<'a> NameMatch<'a> {
         raw_name: Span,
         pattern: &NamePattern<'_>,
     ) -> Result<Option<Self>, NameMatchError> {
+        Self::read_with_growth(source, raw_name, pattern, || 1)
+    }
+
+    // Private production path; only unit tests inject non-one requests.
+    fn read_with_growth(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        growth: impl FnMut() -> usize,
+    ) -> Result<Option<Self>, NameMatchError> {
         Ok(
-            NameRead::scan(source, raw_name, pattern, CaptureMode::Grow)?
+            NameRead::scan_with_growth(source, raw_name, pattern, CaptureMode::Grow, growth)?
                 .map(|read| read.into_match(pattern.group, raw_name)),
         )
     }
@@ -328,6 +338,16 @@ impl<'a> NameRead<'a> {
         raw_name: Span,
         pattern: &NamePattern<'_>,
         mode: CaptureMode,
+    ) -> Result<Option<Self>, NameMatchError> {
+        Self::scan_with_growth(source, raw_name, pattern, mode, || 1)
+    }
+
+    fn scan_with_growth(
+        source: &'a [u8],
+        raw_name: Span,
+        pattern: &NamePattern<'_>,
+        mode: CaptureMode,
+        mut growth: impl FnMut() -> usize,
     ) -> Result<Option<Self>, NameMatchError> {
         let projection = ByteProjection::new(source, raw_name, true)?;
         let last = present!(projection.located_bytes().last()).0;
@@ -392,14 +412,14 @@ impl<'a> NameRead<'a> {
                 )?);
                 if let Some(indices) = &mut indices {
                     if mode == CaptureMode::Grow {
-                        indices.try_reserve(1)?;
+                        indices.try_reserve(growth())?;
                     }
                     indices.push(token);
                 }
             }
             if let Some(indices) = indices {
                 if mode == CaptureMode::Grow {
-                    segments.try_reserve(1)?;
+                    segments.try_reserve(growth())?;
                 }
                 segments.push(NameSegment { literal, indices });
             }
@@ -900,5 +920,92 @@ mod storage_tests {
             "capture admission pointer_bits={} injected_cases=5",
             usize::BITS
         );
+    }
+
+    #[test]
+    fn legacy_grow_reserve_failures_keep_allocation_cause_and_stop_immediately() {
+        // 106-24R1 Table 9-7 D-x\\MNF\\N-y-n-m, p. 9-117.
+        let source = b"D-01\\MNF\\N-002-3-0004:v;";
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let parts = [
+            NamePartPattern::new(b"MNF", 0).unwrap(),
+            NamePartPattern::new(b"N", 3).unwrap(),
+        ];
+        let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+        let item = document.raw_items().next().unwrap();
+        let span = item.region().code_name_span().unwrap();
+        let expected = Vec::<u8>::new()
+            .try_reserve(usize::MAX)
+            .unwrap_err()
+            .to_string();
+        for fail_at in 1..=5 {
+            let calls = std::cell::Cell::new(0);
+            let error =
+                NameMatch::read_with_growth(document.source_bytes(), span, &pattern, || {
+                    let call = calls.get() + 1;
+                    calls.set(call);
+                    if call == fail_at { usize::MAX } else { 1 }
+                })
+                .unwrap_err();
+            match error {
+                NameMatchError::Allocation(cause) => assert_eq!(cause.to_string(), expected),
+                error => panic!("unexpected injected reserve failure {error:?}"),
+            }
+            assert_eq!(calls.get(), fail_at);
+            assert_eq!(document.source_bytes(), source);
+            let fresh = item.match_name(&pattern).unwrap().unwrap();
+            assert_eq!(fresh.noncanonical_findings().count(), 3);
+            let mut replay = Vec::new();
+            document.write_to(&mut replay).unwrap();
+            assert_eq!(replay, source);
+        }
+        let calls = std::cell::Cell::new(0);
+        let matched = NameMatch::read_with_growth(document.source_bytes(), span, &pattern, || {
+            calls.set(calls.get() + 1);
+            1
+        })
+        .unwrap()
+        .unwrap();
+        assert_eq!(calls.get(), 5); // Segment, three indices, segment.
+        assert_eq!(matched, item.match_name(&pattern).unwrap().unwrap());
+        assert_eq!(matched.noncanonical_findings().count(), 3);
+        println!(
+            "legacy Grow reserve pointer_bits={} failure_sites=5",
+            usize::BITS
+        );
+    }
+
+    #[test]
+    fn probe_and_exact_never_consult_the_legacy_grow_request_hook() {
+        let source = b"D-01\\MNF\\N-002-3-0004:v;";
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let parts = [
+            NamePartPattern::new(b"MNF", 0).unwrap(),
+            NamePartPattern::new(b"N", 3).unwrap(),
+        ];
+        let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+        let span = document
+            .raw_items()
+            .next()
+            .unwrap()
+            .region()
+            .code_name_span()
+            .unwrap();
+        for mode in [CaptureMode::Probe, CaptureMode::Exact] {
+            let read =
+                NameRead::scan_with_growth(document.source_bytes(), span, &pattern, mode, || {
+                    panic!("Grow-only hook reached Probe/Exact")
+                })
+                .unwrap()
+                .unwrap();
+            if mode == CaptureMode::Probe {
+                assert!(read.segments.is_empty());
+                assert_eq!(read.segments.capacity(), 0);
+            } else {
+                assert_eq!(read.segments.len(), 2);
+                assert_eq!(read.segments[1].indices.len(), 3);
+            }
+        }
+        assert_eq!(document.source_bytes(), source);
     }
 }
