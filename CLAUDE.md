@@ -64,6 +64,11 @@ aggregate owner tracking and assembler/adapter proof remain required.
 Owner setup copy A (2026-11-29, ADR-0036) now requires copying setup text into
 the managed budget as fragments arrive, with no core blocks beyond the current
 packet. Q22 uses zero retained core credits; other data payloads remain zero-copy.
+`OwnedSetupFragment::admit` supplies the first budgeted text-copy primitive
+from Format1Data (including a temporary PairedDataSpans source), with raw CSDW
+scalar bytes, no source lifetime, fallible exact reserve, actual-capacity
+reconciliation and explicit release/retry. It does not yet join runs, retain
+owned packet provenance or prove a real core adapter's release/progress.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

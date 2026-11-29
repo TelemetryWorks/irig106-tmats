@@ -302,3 +302,6 @@ Registry source slice 1 (PDF A, CI only):
 
 Research: `research/2026-11-29-setup-text-copy-plan.md` stages the owner-approved
 setup-text-only ownership exception, atomic admission and adapter/progress proof.
+
+- `crates/irig106-tmats/src/owned_setup.rs`: setup-copy-A single-fragment owned text admission, actual-capacity inventory and private failure/overflow seams.
+- `crates/irig106-tmats/tests/owned_setup.rs`: raw partition/byte/prefix oracles, source release, paired-span copy source, atomic refusal and explicit retry.
