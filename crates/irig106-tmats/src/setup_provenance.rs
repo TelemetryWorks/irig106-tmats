@@ -27,6 +27,9 @@ pub struct SetupProvenanceFragment {
     piece_count: usize,
 }
 impl SetupProvenanceFragment {
+    pub(crate) fn observation_ref(&self) -> &SetupPacketObservation {
+        &self.observation
+    }
     pub fn observation(self) -> SetupPacketObservation {
         self.observation
     }

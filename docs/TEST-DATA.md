@@ -3951,3 +3951,17 @@ spare-slot reuse that reduces charge by retired source inline bytes. Private
 ledger replacement tests cover peak-before-retirement, over-retirement, exact
 rollback and overflow on native/i686. No stream/undecidable handling, parser,
 source eligibility or type/publication change; no L3 marker, trace 26/487.
+
+### Sequence-wide raw source range intersections
+
+`tests/setup_sequence_ranges.rs` pins every half-open range of an independent
+seven-byte raw fixture against a literal per-byte (pair ordinal, local piece,
+packet offset, block, packet ordinal) oracle. It includes an empty pair, an
+empty block piece, repeated packet identities, NUL/high bytes and block/fragment
+seams. Original packet bytes reconstruct every requested range exactly; returned
+assembled coordinates are global to the sequence. Unknown source qualifiers stay
+unknown. Bounds are rechecked against the actual sequence, including empty/end
+and usize::MAX descriptors; iteration is fused and Debug exact/bounded.
+Traversal leaves owners and ledger unchanged. This is allocation-free geometry
+on caller-ordered owners only, not proof of joining, qualification or complete
+reader-wide provenance. No L3 marker; trace remains 26/487 and owner holds stand.
