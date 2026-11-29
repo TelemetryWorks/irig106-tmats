@@ -124,9 +124,7 @@ fn group_recognition_cannot_bypass_encoding_guards() {
         let item = document.raw_items().next().unwrap();
         assert_eq!(
             item.group(),
-            Err(ProjectionError::NonAsciiByte(
-                Span::new(4, 1, 8).unwrap()
-            ))
+            Err(ProjectionError::NonAsciiByte(Span::new(4, 1, 8).unwrap()))
         );
         assert_eq!(item.raw_code_name(), Some(&source[..5]));
     }
