@@ -57,7 +57,7 @@ pub use diagnostic_literal::{
     DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
     diagnostic_literal_compatibility,
 };
-pub use diagnostic_projection::DiagnosticNameProjection;
+pub use diagnostic_projection::{DiagnosticNameMatchError, DiagnosticNameProjection};
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};

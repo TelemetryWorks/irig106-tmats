@@ -171,3 +171,5 @@ dated record.
 - [Located diagnostic name projection](2026-11-29-diagnostic-name-projection.md): framed name borrowing with high bytes/source offsets retained, separate from semantic projection and scoped presence.
 
 - [Diagnostic EOF name evidence](2026-11-29-diagnostic-eof-name.md): raw suffix and located diagnostic name prefix with first-colon/end-mode facts, without fields or presence.
+
+- [Located diagnostic matching](2026-11-29-located-diagnostic-matching.md): borrowed checked components matched without a projected buffer or additional component trimming.
