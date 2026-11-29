@@ -3523,3 +3523,28 @@ reader progress reserve, unchanged core evidence pass-through, per-channel
 joining/provenance and atomic fragment admission/retry remain unimplemented.
 No bytes from the borrowed span list are charged here as if they represented
 actual owner capacity; no hard aggregate/RSS bound is claimed.
+
+### Charged paired span metadata and bounded Debug (2026-11-29)
+
+`tests/paired_spans.rs` covers L3-CLI-006/ROB-014/016 prerequisites only.
+No acceptance markers: the evidence/source objects are synthetic host fixtures,
+not an integrated core adapter or backing-owner/progress-cap proof.
+
+| Fixture | Independent oracle / qualification |
+|---------|------------------------------------|
+| capacity_charge_keeps_evidence_identity_and_raw_spans_paired | Inline type size plus actual span Vec capacity times fat-reference size; prior 7 preserved, original evidence/source/payload pointers and Mismatch unchanged; explicit release only after drop |
+| preflight_refusal_is_atomic_and_explicit_retry_after_relief_succeeds | One byte over finite limit refuses before collection; unchanged limit/charge, no buffered retry; exact-fit explicit retry publishes only after relief |
+| changed_iterator_counts_refuse_without_publishing_a_prefix | Both excess and missing spans restore prior charge, no growing temporary or partial output |
+| empty_span_lists_still_charge_inline_metadata | Zero span allocation still has inline charge; list admission does not validate Format-1 |
+| debug_is_bounded_even_for_a_large_aliased_payload | 128 MiB logical payload, normal/alternate Debug under 300 characters, only lengths/count/CSDW; no payload traversal |
+| allocation_and_actual_capacity_failures_roll_back | Private deterministic allocation error and excess-capacity builder: rollback to 7, then explicit retry after raising limit reconciles actual, not planned+actual |
+| capacity_overflow_refuses_before_builder | Integer-only synthetic count; no builder invocation or ledger mutation |
+
+Both public Debug implementations omit payload and opaque evidence/source-ID
+contents. The pairing fixture's Debug implementations panic if called, so list
+Debug cannot silently expose them. It does not freeze report rendering.
+Factory count agreement is not source authentication: the host must repeat the
+same slices/order and supply correctly associated evidence/identity. Borrowed
+backing allocations, host evidence storage and core credits are excluded from
+this metadata-only charge, not asserted free or admitted. Actual core pairing,
+aggregate owner charging and Q22 wait for the core design. Trace stays 25/487.

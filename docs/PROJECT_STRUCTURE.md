@@ -172,6 +172,7 @@ irig106-tmats/
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
 │   ├── src/admission.rs   Preflight/overflow wiring, actual-capacity reconciliation and rollback-safe document publication
+│   ├── src/paired_spans.rs Charged list metadata paired with opaque borrowed host evidence/source identity; bounded Debug
 │   ├── src/setup_data.rs  Borrowed logical Format-1 prefix/text slicing, no owner retention or Q22 claim
 │   ├── src/budget.rs      Checked aggregate ledger/default, atomic typed refusal and explicit release/retry mechanism
 │   ├── src/character.rs   Raw-field information notices with exact omission/NUL runs, no decoding
@@ -188,6 +189,7 @@ irig106-tmats/
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
 │   ├── tests/document_admission.rs Actual capacity charges, atomic refusal/retry and externally synchronized admissions
+│   ├── tests/paired_spans.rs Capacity/refusal/retry/identity/count-mismatch and bounded Debug oracles
 │   ├── tests/setup_data.rs Literal partition/pointer/short-DATA/256-span slicing oracles (not core ownership evidence)
 │   ├── tests/budget.rs      Literal and exhaustive ledger refusal/release/limit/retry oracles; no full inventory claim
 │   ├── tests/region_storage.rs Before/after layout measurement and actual retained-capacity inventory fixtures
@@ -237,3 +239,6 @@ Filled in as the design documents are written. Expected additions:
 
 Research: `research/2026-11-29-borrowed-setup-data-and-core-progress-gap.md`
 records the published core API evidence and retained-owner/progress-reserve gap.
+
+Research: `research/2026-11-29-paired-span-list-admission.md` records the
+metadata-only accounting and pairing contract, without claiming core/Q22 integration.
