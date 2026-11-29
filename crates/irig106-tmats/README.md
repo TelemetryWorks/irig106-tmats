@@ -27,7 +27,10 @@ qualifying fields. Raw-only regions and EOF suffixes remain non-fields.
 recognized leading-marker prefix; no bytes are removed or decoded and
 field qualification remains separate.
 `raw_items()` borrows the stored physical region sequence and original
-name/value slices without rescanning or allocating.
+name/value slices without rescanning or allocating. Stored frames use three
+usize words; construction pre-counts them for one fallible metadata reservation.
+`storage_inventory()` reports actual retained capacities with checked byte
+totals. It does not enforce an aggregate budget or measure allocator/RSS use.
 Its explicitly named lossy/Latin-1 decoders are diagnostic display requests,
 not semantic acceptance; guards, raw bytes and replay remain unchanged.
 `RawItem::is_standalone_comment()` recognizes only the whole projected name,

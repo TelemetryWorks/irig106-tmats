@@ -49,7 +49,10 @@ ordered literal frame metadata without interpretation/validation.
 `raw_items()` borrows the stored physical field/region views,
 with explicit lossy/Latin-1 diagnostic display requests. These do not
 materialize a derived-key index or qualify semantic data; the ordered physical
-item-span sequence remains the source of truth.
+item-span sequence remains the source of truth. Compact frames store only
+start/length/syntax facts; `storage_inventory()` reports checked capacities,
+not an aggregate budget or heap/RSS bound. The accounting model still needs
+review before enforcement (L2-ROB-003/L3-ROB-004).
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with

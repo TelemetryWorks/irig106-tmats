@@ -112,7 +112,9 @@ below; derived-key indexes and semantic lookup remain separate.
 `tests/retained_items.rs` implements READ-003's owned ordered sequence.
 `copy_source()` now stores every INT-035 `FramedRegion` beside the single
 owned byte buffer; metadata allocation is fallible and source bytes are copied
-only once. `raw_items()` borrows that metadata without rescanning or allocation.
+only once. Metadata is pre-counted and reserved once to avoid growth-buffer
+overlap; actual capacities are reported, not assumed equal to lengths.
+`raw_items()` borrows that metadata without rescanning or allocation.
 Literal name/value spans, empty versus absent fields, malformed regions,
 unknown high-byte values and raw-only EOF layout/suffixes stay retained.
 Caller mutation/drop and moving the document leave them intact. Equal full
@@ -121,6 +123,19 @@ An independent 1,555-input split-inclusive partition oracle checks arbitrary
 source reconstruction and fused exhaustion. These are physical items/spans,
 not registry selection, stored interpreted keys/indexes, ItemIds or semantic
 field/record qualification. Parser-wide budgets remain separate.
+
+`tests/region_storage.rs::measure_region_storage_layout` records the old
+same-field layout (#124, measured by the reviewer as 112 bytes on 64-bit) and
+the compact three-usize target (24 bytes on 64-bit), with actual source and
+metadata lengths/capacities for 4,096 semicolons. CI prints these quantities
+on each stable platform via a targeted --nocapture measurement step. It does
+not allocate the 128 MiB scenario. Existing literal framing/span oracles check
+that the compact tag preserves all components, not just partition boundaries.
+`storage_inventory()` reports metadata CAPACITY bytes with checked math;
+synthetic spare-capacity/overflow unit inputs test arithmetic only. The model
+proposal and remaining scope are in the [budget note](research/2026-11-29-compact-regions-and-budget-model.md).
+L3-ROB-004 remains unmarked: no aggregate budget/typed limit enforcement or
+allocator/RSS bound is implemented by compaction or inventory alone.
 
 Explicit `*_as_str_lossy()` / `*_as_latin1()` requests use original field
 bytes, including controls and name-edge spaces, not filtered projections.

@@ -8,6 +8,44 @@ use crate::{
     NonAsciiFindings, ProjectionError, RawItems, Span, UnsupportedEncodingMarker,
 };
 
+/// Known document-owned vector capacities, not an allocator/RSS budget.
+///
+/// This snapshot excludes allocator headers/rounding, caller input, borrowed
+/// core blocks, assembler runs/provenance/snapshots and error-path state.
+/// Those domains require the reviewed aggregate model before a hard-bound claim.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DocumentStorage {
+    source_len: usize,
+    source_capacity: usize,
+    region_count: usize,
+    region_capacity: usize,
+}
+impl DocumentStorage {
+    pub fn source_len(self) -> usize {
+        self.source_len
+    }
+    pub fn source_capacity(self) -> usize {
+        self.source_capacity
+    }
+    pub fn region_count(self) -> usize {
+        self.region_count
+    }
+    pub fn region_capacity(self) -> usize {
+        self.region_capacity
+    }
+    pub fn region_capacity_bytes(self) -> Option<usize> {
+        self.region_capacity
+            .checked_mul(std::mem::size_of::<FramedRegion>())
+    }
+    pub fn vector_capacity_bytes(self) -> Option<usize> {
+        self.source_capacity
+            .checked_add(self.region_capacity_bytes()?)
+    }
+    pub fn inline_document_bytes(self) -> usize {
+        std::mem::size_of::<TmatsDocument>()
+    }
+}
+
 /// Owns the original source bytes without borrowing the caller's input.
 ///
 /// The constructor retains one source buffer and ordered literal frame spans.
@@ -32,15 +70,29 @@ impl TmatsDocument {
         let mut owned = Vec::new();
         owned.try_reserve_exact(source.len())?;
         owned.extend_from_slice(source);
+        // Pre-count physical regions (each consumes >=1 byte), then reserve
+        // metadata once. Avoid retaining old/new buffers during Vec growth.
+        let count = FramedRegions::new(&owned).count();
         let mut items = Vec::new();
-        for region in FramedRegions::new(&owned) {
-            items.try_reserve(1)?;
-            items.push(region);
-        }
+        items.try_reserve_exact(count)?;
+        items.extend(FramedRegions::new(&owned));
         Ok(Self {
             source: owned,
             items,
         })
+    }
+
+    /// Observe actual retained capacities without claiming a memory limit.
+    ///
+    /// Includes metadata capacity, not just source length. Checked byte totals
+    /// do not authorize a production charging formula or a process heap bound.
+    pub fn storage_inventory(&self) -> DocumentStorage {
+        DocumentStorage {
+            source_len: self.source.len(),
+            source_capacity: self.source.capacity(),
+            region_count: self.items.len(),
+            region_capacity: self.items.capacity(),
+        }
     }
 
     /// Borrow all original bytes without mutable source access or decoding.
@@ -170,5 +222,35 @@ impl TmatsDocument {
     /// to the reviewed L3-WRT-007/008 slice; no policy is selected here.
     pub fn write_to(&self, writer: &mut dyn std::io::Write) -> std::io::Result<()> {
         writer.write_all(&self.source)
+    }
+}
+
+#[cfg(test)]
+mod storage_tests {
+    use super::{DocumentStorage, FramedRegion};
+
+    #[test]
+    fn inventory_arithmetic_uses_capacity_and_reports_overflow() {
+        // Synthetic quantities test arithmetic only, not allocator accuracy.
+        let usage = DocumentStorage {
+            source_len: 1,
+            source_capacity: 7,
+            region_count: 1,
+            region_capacity: 3,
+        };
+        let metadata = 3 * std::mem::size_of::<FramedRegion>();
+        assert_eq!(usage.region_capacity_bytes(), Some(metadata));
+        assert_eq!(usage.vector_capacity_bytes(), Some(7 + metadata));
+        let overflow = DocumentStorage {
+            region_capacity: usize::MAX,
+            ..usage
+        };
+        assert_eq!(overflow.region_capacity_bytes(), None);
+        assert_eq!(overflow.vector_capacity_bytes(), None);
+        let overflow = DocumentStorage {
+            source_capacity: usize::MAX,
+            ..usage
+        };
+        assert_eq!(overflow.vector_capacity_bytes(), None);
     }
 }
