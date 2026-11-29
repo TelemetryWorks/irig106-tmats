@@ -146,3 +146,9 @@ summary counts and the rendering wrapper uses 144 dpi. Source-row bytes and
 PDF/raw/bbox hashes remain unchanged; the CI-produced provenance is copied
 without hand editing. The comparison sheet's separate manifest hashes its
 HTML, embedded rasters, generator and each source row.
+
+
+Owner compare A (2026-11-29) schedules the human review later that day; it does
+not pass the gate. Rows remain inactive until the owner's exported review is
+recorded with the sheet/manifest hashes. Setup-text ownership work is independent
+of this pending source comparison and does not activate the catalogue.

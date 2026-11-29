@@ -136,7 +136,8 @@ workspace released in lockstep; the sibling crates, including the complete
 `irig106-types`; ADR-0036 requires the single packet reader in
 `irig106-core`. Header-only PacketFacts (irig106-types), core PacketInfo sideband evidence
 and borrowed DATA spans pass into
-TMATS logical CSDW/text slicing and assembly without coalescing.
+current-packet CSDW/text slicing, then owner-budgeted setup-text copies
+for assembly (owner setup copy A, ADR-0036).
 
 ![Legacy pipeline compared with irig106-tmats](diagrams/legacy-vs-new.svg)
 
@@ -186,8 +187,8 @@ suggestion (`tmats stamp` does this on request).
 The owned-document model above is a standalone construction/materialization
 path. ADR-0036's assembler consumes borrowed span-backed DATA directly;
 creating one contiguous owned Document is not a prerequisite for slicing or
-assembly. Retain source owners/borrows and logical provenance without an
-extra payload copy. Concrete lifetime/API integration is implementation work.
+assembly. Copy CSDW-stripped setup text into managed owned storage as fragments arrive;
+retain source-range provenance without core owners beyond the current packet. Concrete lifetime/API integration is implementation work.
 
 ## 4. Refinement T1: executable registry, validation passes, effective values
 
@@ -405,8 +406,8 @@ and `G\SHA` covers the assembled body. The acceptance test
 | Stage | Owner | Input → output |
 |-------|-------|----------------|
 | Packet finding/trust and DATA spans | `irig106-core`, consumed by the CLI | acquired source → header-only PacketFacts + borrowed DATA spans + unchanged PacketInfo sideband |
-| Setup CSDW/text slicing | TMATS adapter/assembler | logical DATA prefix/text spans, no coalescing |
-| Assembly | **the library** (no I/O) | borrowed DATA/text spans + provenance → logical candidate records, no extra payload copy |
+| Setup CSDW/text slicing | TMATS adapter/assembler | current-packet DATA prefix/text spans → managed owned setup text |
+| Assembly | **the library** (no I/O) | managed owned setup fragments + owned provenance → logical candidate records; no retained core credits |
 | Reading | the library (scanner, section 2 point 1) | complete record → Document |
 
 The assembler takes bytes and provenance, never files, so it is consistent
@@ -426,8 +427,9 @@ reference facts, not another CLI implementation.
 
 TMATS takes the first four logical DATA bytes as CSDW and the remaining
 bytes as text, even when either crosses block boundaries. Core DATA already
-excludes headers, filler and checksum. No coalesced payload allocation is
-required. Input owners keep borrowed blocks alive through use.
+excludes headers, filler and checksum. No whole-DATA coalescing is required.
+Input owners keep core blocks alive during the current packet only; setup text
+is copied/charged before retention, while other data payloads remain zero-copy.
 
 ### 6.4 Assembly contract (the library)
 
@@ -435,8 +437,8 @@ required. Input owners keep borrowed blocks alive through use.
   header-only PacketFacts, DATA-derived CSDW and PacketInfo sideband/provenance — file
   offset, channel ID, sequence number, relative time counter, the CSDW fields
   (FRMT, SRCC, RCCVER), and the data-type version.
-- **Out:** candidate records with logical TMATS concatenation over borrowed
-  spans (no extra payload copy), one
+- **Out:** candidate records with logical TMATS concatenation over managed
+  owned setup-text fragments (no retained core blocks), one
   CSDW summary, and a **provenance map** from every body offset back to its
   packet and offset, so every diagnostic can name the packet it came from.
 - **Boundary rule** (reviewed interpretations, because the standard defines

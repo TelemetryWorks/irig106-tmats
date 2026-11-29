@@ -60,11 +60,16 @@ caller retry after relief, without buffering/automatic retry/run termination.
 atomic typed refusal and explicit release/retry. `TmatsDocument::admit_source`
 reserves source/region/inline charges before private construction, reconciles
 actual capacities and rolls back on failure. `copy_source` remains unbudgeted;
-aggregate owner tracking and assembler/Q22 progress integration remain required.
+aggregate owner tracking and assembler/adapter proof remain required.
+Owner setup copy A (2026-11-29, ADR-0036) now requires copying setup text into
+the managed budget as fragments arrive, with no core blocks beyond the current
+packet. Q22 uses zero retained core credits; other data payloads remain zero-copy.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap
-and next integration prerequisites are recorded in
+is historical for the former retained-block design; setup copy A removes that
+Q22 reserve dependency. Concrete core integration still needs API review. The
+original inspection is recorded in
 `docs/research/2026-11-29-borrowed-setup-data-and-core-progress-gap.md`.
 `PairedDataSpans` admits only span-list/inline metadata and pairs the original
 borrowed host evidence/source identity; actual core adapter/owner accounting
@@ -223,8 +228,9 @@ architecture must honour:
   checksummed (ADR-0025). ADR-0036 supersedes the temporary CLI reader:
   core owns packet finding/trust/checksums; tmats consumes header-only PacketFacts
   (irig106-types), core PacketInfo trust/integrity sideband alongside it, and
-  borrowed non-contiguous DATA spans, with no required coalescing or extra
-  payload copy. Data-checksum evidence is passed through as-is (NotChecked
+  borrowed non-contiguous DATA spans for the current packet. Owner setup copy A
+  amends retention: copy only setup text into managed ownership and retain no
+  core blocks beyond that packet; other data payloads remain zero-copy. Data-checksum evidence is passed through as-is (NotChecked
   until core provides it); no local implementation is permitted.
 - **No silent repair.** Validation may *suggest* edits; only an explicit call
   applies them.

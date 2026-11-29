@@ -83,7 +83,9 @@ existing content-based recording/text input route. The 0.1 scope is unchanged.
   `irig106-core` (ADR-0036), with borrowed DATA spans into TMATS slicing/
   assembly. The temporary CLI reader is superseded; no header or packet-data
   checksum implementation is added here. DATA need not be contiguous or
-  copied/coalesced; input blocks remain alive for the borrows.
+  coalesced. Owner setup copy A requires CSDW-stripped text to be copied into
+  TMATS managed storage as each fragment arrives; core borrows end within the
+  current packet. Other data payloads remain zero-copy.
 - **Plain text by default, JSON on request**, with a documented, versioned
   JSON schema so scripts and `irig106-cli` can rely on it.
 - **Labels are the code names actually read.** A value is never shown under

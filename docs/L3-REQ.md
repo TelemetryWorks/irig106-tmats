@@ -1334,8 +1334,9 @@ contract, scanner/INT-035 framing, INT-037 offset-zero marker recognition and
 checksum exclusion rules use assembled text coordinates, not packet-local
 coordinates. This authorizes no parse/checksum of a run as if proven complete.
 
-ADR-0036 requires this concatenation to be logical over borrowed spans,
-not a mandatory copy into a contiguous allocation. The assembler takes
+ADR-0036, amended by owner setup copy A (2026-11-29), requires per-fragment
+CSDW-stripped setup-text copies into the managed budget, with no core blocks
+retained beyond the current packet. Concatenation remains logical and byte-exact. The assembler takes
 non-contiguous DATA directly; reading across a block does not create a new
 packet/CSDW or alter INT-011/045 joins/closure.
 
@@ -2165,23 +2166,25 @@ selects no failed-payload adoption, report severity/format or RDG-008 rule.
 Core DATA excludes filler/checksum; TMATS neither rechecks nor adds them.
 
 **L3-CLI-011** · Parent: L2-CLI-004 · Verification: T
-*The adapter and assembler SHALL retain the ordered source-span references and PacketFacts header metadata, DATA-derived CSDW and PacketInfo sideband/provenance evidence for every logical text range, splitting mappings at block/span as well as packet-fragment boundaries and preserving exact origin/lifetimes without a contiguous payload intermediate.*
+*The adapter and assembler SHALL retain owned source-range mappings and PacketFacts header metadata, DATA-derived CSDW and unchanged PacketInfo sideband/provenance evidence alongside the copied setup text, splitting mappings at block/span and packet-fragment boundaries without retaining core block owners beyond the current packet.*
 
-An input owner/borrow must keep core blocks alive while spans are used; no
-block recycling or dangling/rebound slice is permitted. Logical adjacency
+An input owner/borrow must keep core blocks alive during current-packet
+slicing/copying; all TMATS core borrows end before that packet is released.
+Retained text/provenance must not keep those owners alive. No dangling or
+rebound slice is permitted. Logical adjacency
 does not mean adjacent backing allocations. Public lifetime/API signatures
 remain reviewed implementation work, not a new local PacketFacts type.
 
 **L3-CLI-012** · Parent: L2-CLI-004 · Verification: T
-*The TMATS assembler SHALL accept non-contiguous DATA spans directly and retain logical per-channel text concatenation without required coalescing or extra payload byte copy; block splits SHALL NOT be interpreted as packet boundaries, new CSDWs, delimiters, join stops or complete records.*
+*The TMATS assembler SHALL accept non-contiguous DATA spans directly and copy each CSDW-stripped setup fragment into its own aggregate managed budget as it arrives, charging actual retained size and retaining no core blocks beyond the current packet; block splits SHALL NOT be interpreted as packet boundaries, new CSDWs, delimiters, join stops or complete records.*
 
 Coordinator decision 3. Scalar CSDW decoding and bounded span/provenance
-metadata are not payload coalescing. Explicit owned standalone/document
-materialization remains a separate path, never required just to slice or
-assemble span-backed input. INT-011/045 logical packet boundaries remain.
+metadata are not payload coalescing. Owner setup copy A supersedes the earlier zero-copy setup-retention policy.
+Standalone/document construction remains separate from current-packet slicing;
+any additional setup materialization must be accounted, not hidden. INT-011/045 logical packet boundaries remain.
 
 **L3-CLI-013** · Parent: L2-CLI-004 · Verification: T
-*Integration verification SHALL include CSDW-straddling and text-straddling block cases, unchanged core evidence including RDG-008 readings/NotChecked, and a 256-span maximum-setup-packet case, asserting exact logical bytes/provenance and zero extra payload copying without implementing core checksum/reader algorithms as test oracles.*
+*Integration verification SHALL include CSDW-straddling and text-straddling block cases, unchanged core evidence including RDG-008 readings/NotChecked, and a 256-span maximum-setup-packet case, asserting exact logical bytes/provenance, charged setup-text copies and zero retained core credits beyond the current packet, while other data payloads remain zero-copy, without implementing core checksum/reader algorithms as test oracles.*
 
 Large backing belongs to bounded GitHub CI, with no 128-MiB local allocation.
 Use arithmetic/descriptor checks locally and core fixtures or explicit facts
@@ -2320,7 +2323,7 @@ asserted session start. No automatic session inference, new time recognizer,
 new stop rule or provisional/governing-use policy is selected here.
 
 **L3-CLI-029** · Parent: L2-CLI-007 · Verification: T
-*The mounting boundary SHALL retain core-supplied header facts, separate integrity/trust sideband, source identity and ordered borrowed DATA spans through TMATS slicing/assembly, without requiring a second traversal, a full-source copy or payload coalescing merely to mount the CLI library.*
+*The mounting boundary SHALL retain core-supplied header facts, separate integrity/trust sideband, source identity and current-packet borrowed DATA through slicing and budgeted setup-text copying, preserving owned range provenance/unchanged evidence after packet release, without a second traversal or full-recording copy merely to mount the CLI library.*
 
 ADR-0036 and L3-CLI-006/010–013 retain ownership and no-extra-copy duties.
 This does not choose an exact cross-crate API or require core to depend on
@@ -2673,7 +2676,7 @@ parse with end-to-end file processing as if their measured scopes were equal.
 This does not choose a scanner algorithm, benchmark framework or new API.
 
 **L3-PERF-003** · Parent: L2-PERF-001 · Verification: I
-*Whole-recording measurement SHALL traverse the declared input extent through core using ADR-0036 borrowed-span assembly directly, without coalescing or extra payload copies, and account for all expected setup fragments/candidates/records under the reviewed assembly rules; a coalescing/copying run SHALL NOT be accepted as recording-scan evidence, nor SHALL first-setup-only timing, a local packet reader, fragment-count-as-record-count or silently skipped later updates.*
+*Whole-recording measurement SHALL traverse the declared input extent through core using ADR-0036 borrowed DATA slicing and owned setup-text assembly, including the required copies in timed work, and account for all expected setup fragments/candidates/records under the reviewed assembly rules; unapproved whole-DATA coalescing or copies of other data payloads SHALL NOT be accepted as recording-scan evidence, nor SHALL first-setup-only timing, a local packet reader, fragment-count-as-record-count or silently skipped later updates.*
 
 ADR-0036 preserves core header facts, integrity sideband and borrowed DATA;
 INT-011/045 define joining/closure separately from complete/governing use.
@@ -2683,14 +2686,14 @@ core's packet-finding algorithm into a benchmark oracle.
 **L3-PERF-004** · Parent: L2-PERF-001 · Verification: I
 *Measurement evidence SHALL distinguish TMATS text bytes from recording bytes and report whether timing covers core traversal, ADR-0036 borrowed-span slicing/assembly, parsing, acquisition and output; it SHALL retain the units and run mode needed to interpret rates without presenting one phase's throughput as another's or hiding mandatory work outside the timer, and SHALL report allocation counts and payload-copy bytes from a matching untimed measurement using a test allocator like core's plus explicit copy accounting, with reporting only and no new numeric threshold.*
 
-Recording-scan evidence MUST use borrowed-span assembly, not merely label
-coalescing/copying as another scan mode. Any owned parse-source construction
-belongs to a separately identified parser workload. Allocation/copy counters
-are measured OUTSIDE the timer in a paired run with matching input, build,
-configuration and workload scope: allocator instrumentation counts allocations;
-separate copy accounting measures payload-copy bytes. Record counter scope.
-No new numeric allocation/copy budget or cold/warm-cache policy is selected;
-rejection of coalescing enforces ADR-0036, not a new metric threshold.
+Recording-scan evidence MUST include setup copy A's required per-fragment text
+copies inside timed traversal, not hide them in acquisition or a separate run.
+Report setup-text copy bytes separately from other data payloads, which remain
+zero-copy. Additional parse-source construction must be identified/charged;
+unapproved whole-packet DATA coalescing is not the owner-approved text copy.
+Allocation/copy counters remain OUTSIDE the timer in a matching paired run,
+with no new numeric threshold or framework. This amends the earlier rejection
+of any copying scan under the original ADR-0036 policy.
 
 **L3-PERF-005** · Parent: L2-PERF-002 · Verification: I
 *Each accepted measurement SHALL identify source head, tool/compiler versions, build profile/Cargo features and compile-time target features, hardware/OS/architecture, input fingerprint/size, repetition and cache/acquisition mode, measured scope and completed result, so results from different sources, environments or workloads cannot masquerade as a same-condition comparison.*
@@ -3627,6 +3630,9 @@ See the [contract note](research/2026-11-27-retention-limit-evidence.md).
 **L3-ROB-014** · Parent: L2-ROB-006 · Verification: T
 *The in-scope retention inventory SHALL identify open runs/channels, ordered fragment/span references, backing owner identities and their live references, owned text where present, provenance, assembler-retained snapshots and error-path storage, distinguishing logical used length from retained allocation/capacity and unavailable size information.*
 
+Setup copy A requires owned setup text and no core blocks retained beyond the
+current packet. The inventory must prove zero retained core credits, not omit
+an unknown core owner as if it were free.
 This is an internal test/evidence contract, not a public report schema or a
 new field on PacketFacts/PacketInfo. Memory-owner/capacity evidence must come
 from verified actual ownership APIs or explicit caller descriptors, never
@@ -3638,11 +3644,11 @@ inferred from header lengths. Empty text is not zero metadata retention.
 The inventory tracks owner identity/reference relationships, not a choice
 between unique-owner, per-reference or conservative charge formulas. Closing
 an open run is not proof a completed output or caller released its buffers.
-No source may dangle/rebind; ADR-0036's no-required-coalescing remains intact.
+No source may dangle/rebind; ADR-0036's setup-text-only copy exception applies; no core owners survive the current packet.
 A budget for open-run state is not a bound on the caller's entire heap/RSS.
 
 **L3-ROB-016** · Parent: L2-ROB-006 · Verification: T
-*Accounting evidence SHALL name its domain, including core BlockPool credits held by retained DATA spans, selected model/units and known quantities or reviewed bounds for every covered retention category; it SHALL expose excluded/caller-owned or unknown quantities and SHALL NOT advertise a hard aggregate byte bound from logical text totals, incomplete overhead/owner accounting or a synthetic fixture model.*
+*Accounting evidence SHALL name its domain, including actual owned setup-text/metadata capacity and zero core BlockPool credits retained beyond the current packet, selected model/units and known quantities or reviewed bounds for every covered retention category; it SHALL expose excluded/caller-owned or unknown quantities and SHALL NOT advertise a hard aggregate byte bound from logical text totals, incomplete overhead/owner accounting or a synthetic fixture model.*
 
 Selected policies must cover their claimed domain, including metadata-only
 streams, backing retention and failure/snapshot state. This does not decide
@@ -3653,14 +3659,16 @@ is a readiness limitation, not zero charge or a fabricated successful proof.
 Owner Q9 selects the zero-allocation steady-state non-setup host rule;
 L1-PERF-002/L2-PERF-003 carry its separate measured acceptance.
 
-Retained pool credits stay inside this domain. Owner Q22 (2026-11-28)
-requires a verified cap/reserve that leaves the core reader able to progress.
-A refused add SHALL report a typed assembly budget exhausted error, with
-prior run state unchanged and no run termination; reader traversal SHALL continue without a silent eviction, synthetic EOF,
-Complete result, intact-run retry or required early copy. Record/release
-failed-run ownership truthfully; caller-held references/core admission credit
-needs must enter the reserve proof. No arbitrary cap, one-block reserve or
-numeric default is invented; actual core APIs/accounting require evidence.
+Owner setup copy A (2026-11-29, ADR-0036) satisfies Q22 by retaining no core
+blocks/credits beyond the current packet: text is copied into the managed
+budget as fragments arrive. No nonzero core-credit reserve feature is needed.
+A refused add reports typed assembly budget exhaustion, leaves prior run state
+unchanged and does not terminate the run; reader traversal can continue without
+silent eviction, synthetic EOF or fabricated Complete. Explicit retry requires
+source still available or reacquired by the caller; TMATS does not buffer a
+refused packet. Actual adapter ownership/release and aggregate accounting need
+verification before implementation-complete claims. Core admission/drain facts
+are passed through unchanged and remain separate from the TMATS budget.
 
 **L3-ROB-017** · Parent: L2-ROB-007 · Verification: T
 *An admission/limit calculation SHALL compare the configured finite limit, charged state and proposed charge under the selected model without wrapping arithmetic; a full proposed operation whose charge exceeds the remaining limit or arithmetic domain SHALL not be reported as fully admitted within budget, and its actual accepted/rejected extent SHALL remain explicit.*

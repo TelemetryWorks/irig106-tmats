@@ -162,3 +162,15 @@ source fidelity and human-comparison gates still precede readiness. Any ambiguou
 overlap or needed interpretation gets
 raised under ADR-0033 before activation; no heuristic fallback. This plan adds
 no requirement IDs and leaves current coverage at 26/487.
+
+
+## Owner compare A — 2026-11-29
+
+Relayed owner direction, verbatim:
+
+> 'compare A': the owner will do the 40-row comparison later today. Keep the rows inactive until his exported review is recorded.
+
+This is a scheduled human review, not acceptance or a timer-based activation.
+Keep every row inactive until the exported review tied to the sheet/manifest
+hashes is recorded; AI review and passing CI do not replace it. Setup copy A
+implementation proceeds independently under its own plan/ADR-0036 amendment.

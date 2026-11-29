@@ -181,7 +181,8 @@ what crosses each boundary; section 2.3 defines each.
    trust/integrity sideband carried alongside and passed
    through unchanged, including RDG-008 readings and NotChecked. TMATS
    logically separates CSDW/text without a local packet/checksum algorithm
-   or required payload coalescing (ADR-0036).
+   or whole-DATA coalescing; only setup text is copied into managed ownership,
+   with no core blocks beyond the current packet (ADR-0036 setup copy A).
 2. **Setup-record fragments go to `irig106-tmats`** (B). A packet of data type
    `0x01` carries a fragment of a setup record (Table 11-4). The reader hands
    over each fragment's bytes — after the CSDW, without filler or checksum —
@@ -611,7 +612,7 @@ several tools, it moves into a crate of its own (ADR-0030, option C).
 |---|---|
 | **Gives** | setup-record fragments with provenance, and packet summaries, as `irig106-types` data |
 | **Gets from the library** | nothing: it does not depend on `irig106-tmats` (ADR-0030) |
-| **Must** | use header-only PacketFacts (irig106-types), borrowed DATA and core PacketInfo trust/integrity sideband alongside it; pass integrity evidence unchanged (including RDG-008 readings and data NotChecked); let TMATS consume the first four logical DATA bytes as CSDW and retain text spans without coalescing (ADR-0036) |
+| **Must** | use header-only PacketFacts (irig106-types), borrowed DATA and core PacketInfo trust/integrity sideband alongside it; pass integrity evidence unchanged (including RDG-008 readings and data NotChecked); let TMATS consume the first four logical DATA bytes as CSDW and copy only setup text into its managed budget and retain no core blocks beyond the current packet (owner setup copy A, ADR-0036) |
 | **Must not** | interpret TMATS |
 | **When** | core is available; use the single reader now, with exact compatible API/dependency binding verified before implementation (ADR-0036) |
 
@@ -685,7 +686,7 @@ not a data-channel-to-time-channel reference.
 
 It is a consumer like the others: it acquires input and uses core for packet
 finding/trust and borrowed DATA; tmats slices CSDW/text logically without
-coalescing or packet checksum implementations (ADR-0036), and writes the joining
+whole-DATA coalescing or packet checksum implementations; it copies only setup text into managed ownership (owner setup copy A, ADR-0036), and writes the joining
 loop for the commands that need it, and presents the library's answers
 (`docs/CLI.md`). It is organised as a reusable library so that
 `irig106-cli` can mount it (4.10).
@@ -697,19 +698,18 @@ library builds without copying it, to stay fast and memory-efficient. Yes —
 within one process, this is how Rust borrowing works, and the compiler
 checks that no reader outlives what it reads:
 
-- **No extra TMATS payload copy.** Core supplies borrowed DATA spans from
-  its input owner/block backing; mapping or input-block acquisition belongs
-  to that owner. TMATS retains the borrows rather than copying/coalescing.
-- **No required assembly copy.** Core DATA may cross blocks. The assembler
-  retains borrowed text spans and source owners/lifetimes; a CSDW or field
-  crossing a block is read logically, without joining payload allocations.
-  An owned standalone document can be constructed explicitly when needed,
-  but it is not a prerequisite for span-based slicing/assembly (ADR-0036).
-
+- **Setup text has owned copies (owner setup copy A, 2026-11-29).**
+  Core supplies borrowed DATA for current-packet CSDW/text slicing. TMATS
+  copies only the CSDW-stripped text into its aggregate managed budget as
+  fragments arrive and holds no core blocks beyond that packet. Other data
+  payload paths remain zero-copy. A block seam adds no delimiter or CSDW.
+- **Q22 uses zero retained core credits.** The old retained-owner reserve
+  feature is no longer needed for this strategy. Actual owned text/metadata
+  remains charged; concrete adapter/source-release/budget tests still matter.
 - **Sources stay alive for their views.** Owned-document attributes/indexes
-  retain ADR-0003 spans into their buffer; the borrowed assembly path retains
-  core block owners and span-level origins. The latter does not require a
-  contiguous buffer as a hidden intermediate (ADR-0036).
+  borrow TMATS-owned storage. Assembly provenance retains original packet/
+  span offsets and unchanged core facts/evidence, not live core block owners.
+  Any additional materialization must be explicitly budgeted and measured.
 - **Consumers read the description by reference.** `irig106-decode` and the
   tools hold a reference to it, or a shared pointer when it is kept across
   threads. It does not change once built, so any number of readers —
