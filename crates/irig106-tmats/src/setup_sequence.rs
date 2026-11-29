@@ -1,7 +1,8 @@
 //! Explicit ownership grouping only; no joins, parsing or record qualification.
 use crate::budget::BudgetReplacementError;
 use crate::{AdmissionPhase, BudgetExhausted, ManagedBudget, ProvenancedSetupFragment};
-use std::{collections::TryReserveError, fmt, mem::size_of};
+use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of};
+use crate::{SetupMappedRange, SetupProvenanceRangeError, Span};
 
 /// Caller-selected order of already admitted setup text/provenance owners.
 ///
@@ -62,6 +63,25 @@ impl OwnedSetupSequence {
     }
     pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
         self.pairs.iter().map(|p| p.fragment().text_bytes())
+    }
+    /// Map sequence-wide raw text coordinates to original packet pieces.
+    /// `assembled` is relative to this caller-ordered sequence; fragment ordinal
+    /// is the pair position (including empty pairs), and piece ordinal is local
+    /// to that pair. No coordinates, qualification or ordering are inferred.
+    /// This is geometry only, NOT evidence that the sequence forms a record.
+    /// Empty ranges yield no locations. Invalid bounds refuse, never clamp.
+    /// No allocations or ledger changes; retained results need own accounting.
+    pub fn map_range(
+        &self,
+        requested: Span,
+    ) -> Result<SetupSequenceMappedRanges<'_>, SetupProvenanceRangeError> {
+        let error = SetupProvenanceRangeError { requested, text_len: self.text_len };
+        Span::new(requested.start(), requested.len(), self.text_len).ok_or(error)?;
+        let end = requested.start().checked_add(requested.len()).ok_or(error)?;
+        Ok(SetupSequenceMappedRanges {
+            sequence: self, pair: 0, piece: 0, base: 0,
+            start: requested.start(), end,
+        })
     }
     pub fn managed_bytes(&self) -> Option<usize> {
         let mut bytes = size_of::<Self>().checked_add(slot_bytes(self.pairs.capacity())?)?;
@@ -151,6 +171,61 @@ impl OwnedSetupSequence {
             retired_source_inline: source_inline,
             retired_slots: old_slots,
         })
+    }
+}
+/// Borrowed intersections in caller sequence order; no core/source owners.
+/// Traversal is linear in the retained source pieces, with no throughput claim.
+/// Missing source identity fields remain exactly as supplied by the host.
+pub struct SetupSequenceMappedRanges<'a> {
+    sequence: &'a OwnedSetupSequence,
+    pair: usize,
+    piece: usize,
+    base: usize,
+    start: usize,
+    end: usize,
+}
+impl<'a> Iterator for SetupSequenceMappedRanges<'a> {
+    type Item = SetupMappedRange<'a>;
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.start == self.end { return None; }
+        while let Some(pair) = self.sequence.pairs.get(self.pair) {
+            let map = pair.provenance();
+            while let Some(piece) = map.pieces().get(self.piece) {
+                self.piece = self.piece.checked_add(1)?;
+                // Admitted pair geometry and checked sequence length prove these
+                // additions fit. Keep checked arithmetic as defensive bounds.
+                let text = piece.text_span();
+                let piece_start = self.base.checked_add(text.start())?;
+                let piece_end = piece_start.checked_add(text.len())?;
+                let start = self.start.max(piece_start);
+                let end = self.end.min(piece_end);
+                if start >= end { continue; }
+                let len = end.checked_sub(start)?;
+                let source = piece.source();
+                let packet_start = source.packet_span.start()
+                    .checked_add(start.checked_sub(piece_start)?)?;
+                let packet_end = source.packet_span.start().checked_add(source.packet_span.len())?;
+                let fragment = map.fragments().get(piece.fragment_ordinal())?;
+                return Some(SetupMappedRange {
+                    observation: fragment.observation_ref(),
+                    assembled: Span::new(start, len, self.sequence.text_len)?,
+                    packet_span: Span::new(packet_start, len, packet_end)?,
+                    fragment_ordinal: self.pair,
+                    piece_ordinal: piece.piece_ordinal(),
+                    block: source.block,
+                });
+            }
+            self.base = self.base.checked_add(pair.fragment().text_bytes().len())?;
+            self.pair = self.pair.checked_add(1)?;
+            self.piece = 0;
+        }
+        None
+    }
+}
+impl FusedIterator for SetupSequenceMappedRanges<'_> {}
+impl fmt::Debug for SetupSequenceMappedRanges<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SetupSequenceMappedRanges").finish_non_exhaustive()
     }
 }
 impl fmt::Debug for OwnedSetupSequence {
