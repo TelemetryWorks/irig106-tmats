@@ -171,7 +171,7 @@ irig106-tmats/
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
 │   ├── README.md          Package status and design pointer
 │   ├── LICENSE            Apache-2.0 text shipped in the library archive
-│   ├── src/admission.rs   Preflight reservation, actual-capacity reconciliation and rollback-safe document publication
+│   ├── src/admission.rs   Preflight/overflow wiring, actual-capacity reconciliation and rollback-safe document publication
 │   ├── src/budget.rs      Checked aggregate ledger/default, atomic typed refusal and explicit release/retry mechanism
 │   ├── src/character.rs   Raw-field information notices with exact omission/NUL runs, no decoding
 │   ├── src/encoding.rs    INT-037 leading-marker guard and raw high-byte runs, no decoding/inferred encoding

@@ -78,8 +78,20 @@ pub(crate) fn admit_with_builder(
     budget: &mut ManagedBudget,
     build: impl FnOnce(&[u8], usize) -> Result<TmatsDocument, TryReserveError>,
 ) -> Result<TmatsDocument, DocumentAdmissionError> {
-    let source_len = source.len();
     let region_count = FramedRegions::new(source).count();
+    admit_counted_with_builder(source, budget, region_count, build)
+}
+
+// Module-private factoring, not an API for caller-supplied cardinalities.
+// Production always supplies the measured count above; only cfg(test) calls
+// this helper with synthetic counts to exercise the real refusal wiring.
+fn admit_counted_with_builder(
+    source: &[u8],
+    budget: &mut ManagedBudget,
+    region_count: usize,
+    build: impl FnOnce(&[u8], usize) -> Result<TmatsDocument, TryReserveError>,
+) -> Result<TmatsDocument, DocumentAdmissionError> {
+    let source_len = source.len();
     let overflow = |phase, (limit, charged)| DocumentAdmissionError::BudgetExhausted {
         phase,
         limit,
@@ -116,10 +128,63 @@ pub(crate) fn admit_with_builder(
 
 #[cfg(test)]
 mod tests {
-    use super::planned_charge;
+    use super::{
+        AdmissionPhase, DocumentAdmissionError, admit_counted_with_builder, planned_charge,
+    };
+    use crate::{FramedRegion, ManagedBudget, TmatsDocument};
+    use std::cell::Cell;
+    use std::mem::size_of;
     #[test]
     fn planned_charge_overflow_is_explicit_without_large_allocations() {
         assert_eq!(planned_charge(usize::MAX, 0), None);
         assert_eq!(planned_charge(0, usize::MAX), None);
+    }
+
+    #[test]
+    fn planned_overflow_wiring_refuses_before_build() {
+        // Synthetic cardinality only. The callback deliberately ignores it and
+        // would build ONLY the tiny real source if the preflight guard broke.
+        let near_max = usize::MAX / size_of::<FramedRegion>();
+        let tiny = [b';'; size_of::<FramedRegion>() + 1];
+        for (source, count) in [
+            (&b";"[..], near_max + 1), // metadata multiplication overflow
+            (&tiny[..], near_max),     // source plus metadata overflow
+            (&b";"[..], near_max),     // inline-header addition overflow
+        ] {
+            let called = Cell::new(false);
+            let mut budget = ManagedBudget::new(4096);
+            budget.try_add(7).unwrap();
+            let result = admit_counted_with_builder(source, &mut budget, count, |source, _| {
+                called.set(true);
+                TmatsDocument::copy_source(source)
+            });
+            match result.unwrap_err() {
+                DocumentAdmissionError::BudgetExhausted {
+                    phase,
+                    limit,
+                    charged,
+                    requested,
+                    source_len,
+                    region_count,
+                    overflowed,
+                } => {
+                    assert_eq!(phase, AdmissionPhase::Preflight);
+                    assert_eq!(
+                        (limit, charged, requested, overflowed),
+                        (4096, 7, None, true)
+                    );
+                    assert_eq!((source_len, region_count), (source.len(), count));
+                }
+                other => panic!("unexpected refusal: {other:?}"),
+            }
+            assert!(!called.get());
+            assert_eq!((budget.limit(), budget.charged()), (4096, 7));
+            assert!(source.iter().all(|&byte| byte == b';'));
+        }
+        println!(
+            "pointer_bits={} region_bytes={} injected_cases=3",
+            usize::BITS,
+            size_of::<FramedRegion>()
+        );
     }
 }
