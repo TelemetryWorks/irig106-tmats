@@ -4,7 +4,7 @@ use std::collections::TryReserveError;
 use std::hash::{Hash, Hasher};
 use std::iter::Peekable;
 
-use crate::{ByteProjection, Group, IndexToken, ProjectionError, Span};
+use crate::{ByteProjection, Group, IndexToken, NoncanonicalIndexFinding, ProjectionError, Span};
 
 /// One literal path element and its exact number of hyphen-delimited indices.
 /// Supply from a reviewed definition; this bounded matcher supports nonempty
@@ -105,6 +105,23 @@ impl NameMatch<'_> {
     }
     pub fn segments(&self) -> &[NameSegment<'_>] {
         &self.segments
+    }
+
+    /// Every INT-038 noncanonical-index information notice in raw source order.
+    ///
+    /// Visit the occurrence, then each segment's attached indices. Every token
+    /// keeps its entire original span; repeated/equal identities are not merged.
+    /// Controls alone cause no spelling notice, and independent character
+    /// findings stay available. No conversion, range check or source change is
+    /// performed. Iteration borrows existing captures and allocates nothing.
+    ///
+    /// This operates on one complete structural match, not registry selection,
+    /// document lookup, cross-item collision grouping or rendered report order.
+    pub fn noncanonical_findings(&self) -> impl Iterator<Item = NoncanonicalIndexFinding> + '_ {
+        self.occurrence
+            .iter()
+            .chain(self.segments.iter().flat_map(|segment| segment.indices.iter()))
+            .filter_map(IndexToken::noncanonical_finding)
     }
 }
 

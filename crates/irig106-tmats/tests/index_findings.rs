@@ -83,7 +83,7 @@ fn all_segments_are_collected_and_numeric_overflow_never_hides_notices() {
     // Synthetic metadata checks indices on multiple parts, without assigning semantics.
     let parts = [NamePartPattern::new(b"A", 1).unwrap(), NamePartPattern::new(b"B", 1).unwrap()];
     let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
-    let document = TmatsDocument::copy_source(b"D-01\\A-02\\B-03:v;").unwrap();
+    let document = TmatsDocument::copy_source(b"D-03\\A-02\\B-01:v;").unwrap();
     let name = document.raw_items().next().unwrap().match_name(&pattern).unwrap().unwrap();
     let spans: Vec<_> = name.noncanonical_findings().map(|finding| finding.span()).collect();
     assert_eq!(spans, [Span::new(2, 2, 17).unwrap(), Span::new(7, 2, 17).unwrap(), Span::new(12, 2, 17).unwrap()]);

@@ -477,7 +477,7 @@ unknown-name structural retention/classification remains unmarked, as do
 retained parsed keys and field/record qualification.
 
 
-**Status: planned cases except the COMMENT recognition slice below.** Structural/recognition
+**Status: mixed executable slices (identified below) and planned cases.** Structural/recognition
 requirements are drafted; INT-038 was approved by Joey, 2026-11-22, under
 ADR-0033, with independent AI concurrence on PR #20 head `29707da` (see the
 [sign-off record](research/2026-11-22-int038-owner-signoff.md)).
@@ -549,9 +549,24 @@ occurrences or establish value/range/record validity. Source and independent
 findings remain. Captures reserve metadata fallibly as actual source is
 consumed, not from pattern arity/numeric index value; a usize::MAX metadata
 arity mismatch is bounded by the supplied name. No parser-wide budget is
-claimed. READ-024/025/027/028/029 and retained document item/index lookup
+claimed. READ-024/025/028/029 and retained document item/index lookup
 remain separate: this slice does not emit name-syntax, per-document spelling
 or collision findings or automatically classify unknown/private paths.
+
+`tests/index_findings.rs` implements READ-027's per-matched-name collection via
+`NameMatch::noncanonical_findings()`: occurrence then segment-attached indices,
+with no new allocation or numeric conversion. Independent literal spans pin
+all six notices across two equal raw items, preserving exact duplicates and
+source order rather than grouping them. Canonical 0/1 and controls alone are
+silent; literal digits are not indices. Raw [2,6) zero-prefix/CRLF information
+and [3,5) character information remain separate. Nested parts, synthetic
+multi-part index attachments (no code-definition claim) and an above-u64
+identity all retain every spelling notice. Repeated/partial traversals never
+drain the source or suppress later notices; replay stays byte-exact.
+Registry/discovery and normalization-only full-key collision groups (READ-029)
+remain separate; this collection neither claims uniqueness nor upgrades any
+record/value/range qualification. Its information level is INT-038's signed
+policy; no wire codes/messages or rendered report ordering are introduced.
 
 | Planned check | Fixture or stimulus | Expected observation | Requirement |
 | --- | --- | --- | --- |
@@ -571,7 +586,7 @@ or collision findings or automatically classify unknown/private paths.
 | `unknown_does_not_mean_malformed` | Synthetic `Z-1\EXPERIMENT-2:v;` | Unrecognized group/definition remains retained; no replacement with a known group; no syntax failure solely because no catalogue entry exists | L3-READ-020, L3-READ-025 |
 | `private_names_are_not_forced_into_standard_keys` | H/private input and V attribute-string containing unfamiliar punctuation | Retain opaque raw portions where decomposition is uncertain; lack of a built-in pattern alone is not evidence to drop them or claim malformed syntax/conformance | L3-READ-025 |
 | `extension_structure_is_not_link_resolution` | Isolated `X-1\MYORG\D\MN\SGAIN-1-2:10.75;` from section 9.5.14 | Keep path levels and indices where unambiguous; no resolved association, valid configuration or extension registry entry inferred by parsing | L3-READ-022, L3-READ-025, L3-READ-026 |
-| `noncanonical_index_is_visible` | `R-00\TK1-01:v;`, compared with canonical tokens `0` and `1` | Located information findings on noncanonical token spans `[2, 4)` and `[9, 11)`; canonical strings 0 and 1; canonical 0/1 alone have no normalization finding; range validity remains separate | L3-READ-027 |
+| `noncanonical_index_is_visible` (executable per explicit matched name) | `R-00\TK1-01:v;`, compared with canonical tokens `0` and `1` | Located information findings on noncanonical token spans `[2, 4)` and `[9, 11)`; canonical strings 0 and 1; canonical 0/1 alone have no normalization finding; range validity remains separate | L3-READ-027 |
 | `normalization_only_collision_is_reported_now` | `D-1\MN-1-2:a;D-01\MN-1-2:b;D-001\MN-1-2:c;` | Collision information finding lists all three occurrences/order now, in addition to token findings; no value agreement, winner or consolidation inferred; general duplicate classification still later | L3-READ-029 |
 | `collision_group_includes_exact_repeats` | `D-1\MN-1-2:a;D-1\MN-1-2:a;D-01\MN-1-2:b;D-1\MN-1-2:a;` | One canonical-key group with two distinct raw index-spelling tuples; collision information lists all FOUR occurrences in order, including the three exact repeats; token finding for 01 remains separate | L3-READ-029 |
 | `identical_index_spellings_do_not_trigger_normalization_collision` | Repeat `D-01\MN-1-2:a;` twice, then vary only code-letter case or value | Same raw index-spelling tuple throughout: no normalization-collision finding; each noncanonical 01 token still has its own information finding; general duplicate classification remains later | L3-READ-027, L3-READ-029 |
