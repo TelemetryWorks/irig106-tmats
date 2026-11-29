@@ -52,14 +52,13 @@ def page_bands(bbox, specs):
             segments.append((code, max(spec["body_y"][0], top - 3), bottom))
             current = code
         for code, top, bottom in segments:
-            # For the last row on a page, trim only from the ORIGINAL page text,
-            # not the extracted cells. A full-page link remains alongside it.
+            # Detect real continuation text independently of extracted cells.
+            # Never shorten a final-row band to the text layer's last glyph:
+            # the human must be able to see anything Poppler failed to extract.
             visible = [float(line.get("yMax")) for line in body if top <= float(line.get("yMin")) < bottom
                        and [line.get("yMin"), " ".join(w.text or "" for w in line)] not in spec["headings"]]
             if not visible:
                 continue
-            if bottom == spec["body_y"][1]:
-                bottom = min(bottom, max(visible) + 4)
             if not top < bottom:
                 raise ValueError("invalid comparison band")
             bands[code].append({"pdf_page": number, "printed_page": spec["printed_page"],

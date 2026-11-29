@@ -119,7 +119,9 @@ explicitly out-of-scope fragments. All eight full PDF pages are embedded at
 continuation-page sections, full-page links and retained table-context notes.
 The image bands come from original PDF Code Name anchors, not captured cell
 extents, so omitted tail text is not cropped out by the extraction itself.
-Full pages remain essential for checking row boundaries and supporting notes.
+Final-row bands extend to the table-body limit rather than the last extracted
+glyph. Crops remain navigation aids: full pages must also be checked for text
+missing from Poppler's own text layer, row boundaries and supporting notes.
 
 Usage enumeration sub-tables are **not parsed enums**. Extracted line x/y
 coordinates remain authoritative for later interpretation; flattened line
@@ -136,3 +138,11 @@ record. It neither declares approval nor activates anything. The owner must
 relay acceptance or corrections tied to these exact hashes; any correction is
 made in the extractor/configuration and regenerated in CI, never by patching
 rows. No source-only or runtime-ready state changes in this comparison slice.
+
+The comparison slice refreshes provenance from CI run
+[46283040475](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/46283040475)
+at producer `10f0eeab08c517c96b4793f73660e2b763cbee3c`: the producer now computes
+summary counts and the rendering wrapper uses 144 dpi. Source-row bytes and
+PDF/raw/bbox hashes remain unchanged; the CI-produced provenance is copied
+without hand editing. The comparison sheet's separate manifest hashes its
+HTML, embedded rasters, generator and each source row.

@@ -35,7 +35,7 @@ class ComparisonTests(unittest.TestCase):
         bbox,config,_,_,_=fixture()
         bands=S.page_bands(bbox,config['pages'])
         self.assertEqual(bands['G\\PN'],[{'pdf_page':1,'printed_page':'9-10','box':[40,112,712,65.0]}])
-        self.assertEqual(bands['G\\TA'][0]['box'],[40,177.0,712,18.0])
+        self.assertEqual(bands['G\\TA'][0]['box'],[40,177.0,712,373.0])
 
     def test_offline_sheet_keeps_all_rows_escaped_text_locations_and_pending_gate(self):
         bbox,config,rows,provenance,images=fixture()

@@ -23,7 +23,7 @@
   "packages_sha256": "7f97aa951f8f3b31c5ebcf3702751ecc5a8824040af202b870537ea114ceabe4",
   "pdf_sha256": "dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb",
   "pdf_url": "https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf",
-  "producer_sha256": "5095155b7413ceadcc34f0d5dac9cee1a87377bd0a1e68078bd4554a2821594e",
+  "producer_sha256": "911a7b7961a9017d12d348bb4b51868b475454bb8bb48df1746d6d88e3389ed6",
   "raw_text_sha256": "c241e660d4cab5c21bad47ec9bae61e36e0a5e80426b96ed76dbe024d81c58fb",
   "row_count": 40,
   "rows_sha256": "694504587b9d96cc57b6daea35439e58d59256dff9e715fe2b1d84775b974ff2",
@@ -106,6 +106,6 @@
     ]
   ],
   "tool_binary": "c2436a4d970c0801f269e5505be674bdc02f8a8c48195b09b62500a25a6eb0e6  /usr/bin/pdftotext",
-  "tool_script_sha256": "afee95bee3cc6de379859472385b373035f04d591eb5ae1a760bd2c73893febe",
+  "tool_script_sha256": "5b32abfd7e2e7c23ab4afbc7f644c95142baa9c2af40f3da32fa10db81a7b7ed",
   "tool_version": "pdftotext version 22.12.0"
 }
