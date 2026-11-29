@@ -28,11 +28,29 @@ fn all_baseline_group_identifiers_are_recognised() {
             let item = document.raw_items().next().unwrap();
             assert_eq!(item.group(), Ok(Some(expected)));
             assert_eq!(item.raw_code_name(), Some(&source[..3]));
-            assert_eq!(item.raw_code_name().unwrap().as_ptr(), document.source_bytes().as_ptr());
+            assert_eq!(
+                item.raw_code_name().unwrap().as_ptr(),
+                document.source_bytes().as_ptr()
+            );
             let mut output = Vec::new();
             document.write_to(&mut output).unwrap();
             assert_eq!(output, source);
         }
+    }
+}
+
+/// Requirements: L3-READ-020
+#[test]
+fn no_other_ascii_head_is_aliased_to_a_group() {
+    let allowed = b"GgTtRrMmPpDdBbSsQqCcHhVvXx";
+    for byte in 0..128 {
+        if allowed.contains(&byte) {
+            continue;
+        }
+        let source = [byte, b'\\', b'Z', b':', b'v', b';'];
+        let document = TmatsDocument::copy_source(&source).unwrap();
+        assert_eq!(document.raw_items().next().unwrap().group(), Ok(None));
+        assert_eq!(document.source_bytes(), source);
     }
 }
 
@@ -43,8 +61,13 @@ fn unknown_groups_and_non_group_names_are_retained() {
     let document = TmatsDocument::copy_source(source).unwrap();
     let items: Vec<_> = document.raw_items().collect();
     let expected: &[&[u8]] = &[
-        b"Z-1\\ID:a;", b"z-1\\ID:b;", b"COMMENT:c;", b"RR-1\\ID:d;",
-        b"GARBAGE:e;", b":f;", b"R",
+        b"Z-1\\ID:a;",
+        b"z-1\\ID:b;",
+        b"COMMENT:c;",
+        b"RR-1\\ID:d;",
+        b"GARBAGE:e;",
+        b":f;",
+        b"R",
     ];
     assert_eq!(items.len(), expected.len());
     for (item, raw) in items.iter().zip(expected) {
@@ -61,7 +84,11 @@ fn unknown_groups_and_non_group_names_are_retained() {
 #[test]
 fn group_recognition_uses_projection_but_never_validates_the_rest() {
     for source in [
-        &b"R-1\\TK1-3:42;"[..], b"r\\UNKNOWN:v;", b"R-:v;", b"R:v;", b"R\\:v;",
+        &b"R-1\\TK1-3:42;"[..],
+        b"r\\UNKNOWN:v;",
+        b"R-:v;",
+        b"R:v;",
+        b"R\\:v;",
         b" \tr\r\n-1\\UNKNOWN:v;",
     ] {
         let document = TmatsDocument::copy_source(source).unwrap();
@@ -74,10 +101,17 @@ fn group_recognition_uses_projection_but_never_validates_the_rest() {
         assert_eq!(document.raw_items().next().unwrap().group(), Ok(None));
     }
     let document = TmatsDocument::copy_source(b"R\0-1\\ID:v;").unwrap();
-    assert_eq!(document.raw_items().next().unwrap().group(), Ok(Some(Group::R)));
+    assert_eq!(
+        document.raw_items().next().unwrap().group(),
+        Ok(Some(Group::R))
+    );
     let findings: Vec<_> = document.character_findings().collect();
     assert_eq!(findings.len(), 2);
-    assert!(findings.iter().all(|finding| finding.span() == Span::new(1, 1, 11).unwrap()));
+    assert!(
+        findings
+            .iter()
+            .all(|finding| finding.span() == Span::new(1, 1, 10).unwrap())
+    );
 }
 
 /// Requirements: L3-READ-020
@@ -88,14 +122,22 @@ fn group_recognition_cannot_bypass_encoding_guards() {
         let source = [b'R', b'-', b'1', b'\\', byte, b':', b'v', b';'];
         let document = TmatsDocument::copy_source(&source).unwrap();
         let item = document.raw_items().next().unwrap();
-        assert_eq!(item.group(), Err(ProjectionError::NonAsciiByte(
-            Span::new(4, 1, 8).unwrap()
-        )));
+        assert_eq!(
+            item.group(),
+            Err(ProjectionError::NonAsciiByte(
+                Span::new(4, 1, 8).unwrap()
+            ))
+        );
         assert_eq!(item.raw_code_name(), Some(&source[..5]));
     }
     let document = TmatsDocument::copy_source(b"\xef\xbb\xbfX:v;R-1\\ID:v;").unwrap();
-    assert!(matches!(document.raw_items().nth(1).unwrap().group(),
-        Err(ProjectionError::UnsupportedLeadingMarker(_))));
+    assert!(matches!(
+        document.raw_items().nth(1).unwrap().group(),
+        Err(ProjectionError::UnsupportedLeadingMarker(_))
+    ));
     let document = TmatsDocument::copy_source(b"R-1\\ID:\xff;").unwrap();
-    assert_eq!(document.raw_items().next().unwrap().group(), Ok(Some(Group::R)));
+    assert_eq!(
+        document.raw_items().next().unwrap().group(),
+        Ok(Some(Group::R))
+    );
 }

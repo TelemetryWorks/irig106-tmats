@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: baseline group-identifier recognition with original spelling and
+  unknown names retained; group identity does not validate the remaining name.
+
 - Library: whole-name standalone COMMENT recognition after guarded name
   projection, preserving raw bytes and independent findings.
 
