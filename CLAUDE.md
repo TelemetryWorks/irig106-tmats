@@ -122,10 +122,11 @@ READ-029 markers cover explicit-pattern collections only, not reader-wide
 registry discovery. The sequential name-vocabulary plan is
 `docs/research/2026-11-29-reviewed-name-registry-plan.md`; it does not activate
 source rows, value rules or unknown/private grammar. Its source-producing
-slice awaits owner approval of CI-only pdftotext from pinned poppler-utils
-(no project dependency), as recommended by the coordinator;
-reproducible extraction is a separate deliverable from source-to-Rust generation.
-Historical pdftotext references do not supply that pinned-tool approval.
+slice uses owner-approved PDF A (2026-11-29): CI-only pinned Poppler pdftotext,
+no project dependency. The registry plan records the verbatim direction and
+conditions; actual extraction/hashes, version refusal and human rendered-cell
+comparison remain implementation/readiness evidence, not waived by approval.
+
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.

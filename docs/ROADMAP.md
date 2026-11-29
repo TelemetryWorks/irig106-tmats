@@ -458,10 +458,10 @@ and release-vocabulary batches, admitted registry discovery, whole-part Q4
 selection, then suggest-only recognizer consumers. Name-only coverage does not
 advance full semantic registry work from 0.2 or edition deltas from 0.4.
 READ-029 needs registry-driven discovery before whole-reader readiness is claimed.
-The source-producing first slice is PENDING OWNER on the coordinator
-recommendation: CI-only pdftotext from pinned poppler-utils, no project
-dependency. It must deliver reproducible PDF-to-row
-extraction provenance and --check, not hand-transcribed source cells.
+Owner PDF A (2026-11-29) approves the CI-only pinned Poppler pdftotext tool,
+no project dependency. The source-producing first slice must deliver PDF-to-row
+extraction provenance and --check with tool-version refusal, PDF/raw/row hashes
+and human rendered-cell comparison; source cells are never hand-patched.
 
 ## Queued for the next release (`[Unreleased]`)
 
