@@ -90,9 +90,10 @@ impl<'a> IndexToken<'a> {
     /// projected digits. Character notices remain independent. This does not
     /// discover index positions or collect normalization-only key collisions.
     pub fn noncanonical_finding(&self) -> Option<NoncanonicalIndexFinding> {
-        self.has_leading_zeroes().then_some(NoncanonicalIndexFinding {
-            span: self.raw_span(),
-        })
+        self.has_leading_zeroes()
+            .then_some(NoncanonicalIndexFinding {
+                span: self.raw_span(),
+            })
     }
 
     /// Convert the canonical identity to u64 only when every step fits.
