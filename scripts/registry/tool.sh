@@ -11,7 +11,9 @@ printf '%s\n' "$package" "$version" > /output/tool.txt
 dpkg-query -W -f='${Package}\t${Version}\n' | sort > /output/packages.txt
 sha256sum /usr/bin/pdftotext > /output/tool-binary.txt
 case "${1:-extract}" in
-  extract) pdftotext -raw /input/Chapter9.pdf /output/Chapter9.raw.txt ;;
+  extract)
+    pdftotext -raw /input/Chapter9.pdf /output/Chapter9.raw.txt
+    pdftotext -bbox-layout /input/Chapter9.pdf /output/Chapter9.bbox.html ;;
   render)
     pdftoppm -f 16 -l 21 -r 90 -png /input/Chapter9.pdf /output/G
     pdftoppm -f 101 -l 104 -r 90 -png /input/Chapter9.pdf /output/P-DF ;;
