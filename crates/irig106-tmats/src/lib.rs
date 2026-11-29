@@ -35,7 +35,9 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use index_token::{IndexToken, NoncanonicalIndexFinding};
-pub use literal_name_candidates::{LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError};
+pub use literal_name_candidates::{
+    LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError,
+};
 pub use name_candidates::{ExactNameCandidates, KeyPatternMismatch, NameCandidate, NameCandidates};
 pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};

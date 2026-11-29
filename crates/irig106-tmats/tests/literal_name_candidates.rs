@@ -14,7 +14,9 @@ fn unknown_vendor_names_keep_all_raw_occurrences_without_a_definition() {
         (7, 102, 20, b"one"),
     ];
     for _ in 0..2 {
-        let mut scan = document.literal_name_candidates(b"v-1\\acme\\secret").unwrap();
+        let mut scan = document
+            .literal_name_candidates(b"v-1\\acme\\secret")
+            .unwrap();
         assert_eq!(format!("{scan:?}"), "LiteralNameCandidates { .. }");
         for (ordinal, start, len, value) in expected {
             let candidate = scan.next().unwrap();
@@ -25,7 +27,10 @@ fn unknown_vendor_names_keep_all_raw_occurrences_without_a_definition() {
             assert_eq!(item.region().raw_span().len(), len);
             assert_eq!(item.raw_bytes(), &source[start..start + len]);
             assert_eq!(item.raw_value(), Some(value));
-            assert_eq!(item.raw_bytes().as_ptr(), document.source_bytes()[start..].as_ptr());
+            assert_eq!(
+                item.raw_bytes().as_ptr(),
+                document.source_bytes()[start..].as_ptr()
+            );
             assert_eq!(
                 format!("{candidate:?}"),
                 format!(
@@ -43,7 +48,7 @@ fn unknown_vendor_names_keep_all_raw_occurrences_without_a_definition() {
 
 #[test]
 fn punctuation_star_and_private_path_text_are_literal_not_wildcards() {
-    let source = b"odd*:a;ODD*:b;oddXYZ:c;Xodd*:d;odd*X:e;odd*\\child:f;COMMENT:odd*;X-7\\PRIVATE\\Weird-name.01:g;odd*;odd*";
+    let source = b"odd*:a;ODD*:b;oddXYZ:c;Xodd*:d;odd*X:e;odd*\\child:f;COMMENT:odd*;X-7\\PRIVATE\\Weird-name.01:g;odd *:h;odd*;odd*";
     let document = TmatsDocument::copy_source(source).unwrap();
     let mut scan = document.literal_name_candidates(b"odd*").unwrap();
     for ordinal in [0, 1] {
@@ -52,11 +57,18 @@ fn punctuation_star_and_private_path_text_are_literal_not_wildcards() {
         assert_eq!(candidate.match_status(), Ok(()));
     }
     assert!(scan.next().is_none());
-    let mut private = document.literal_name_candidates(b"x-7\\private\\weird-name.01").unwrap();
+    let mut private = document
+        .literal_name_candidates(b"x-7\\private\\weird-name.01")
+        .unwrap();
     let candidate = private.next().unwrap();
     assert_eq!(candidate.physical_ordinal(), 7);
     assert_eq!(candidate.raw_item().raw_value(), Some(&b"g"[..]));
     assert!(private.next().is_none());
+    let mut spaced = document.literal_name_candidates(b"odd *").unwrap();
+    let candidate = spaced.next().unwrap();
+    assert_eq!(candidate.physical_ordinal(), 8);
+    assert_eq!(candidate.raw_item().raw_value(), Some(&b"h"[..]));
+    assert!(spaced.next().is_none());
     assert_eq!(document.source_bytes(), source);
 }
 
@@ -82,10 +94,15 @@ fn literal_digits_are_not_guessed_to_be_canonical_private_indices() {
 fn approved_projection_on_both_names_keeps_raw_spaces_controls_and_findings() {
     let source = b" V-1\\ACME\\SE\tCRET : a \0b;";
     let document = TmatsDocument::copy_source(source).unwrap();
-    let mut scan = document.literal_name_candidates(b" \tv-1\\ac\r\nme\\secret\0 ").unwrap();
+    let mut scan = document
+        .literal_name_candidates(b" \tv-1\\ac\r\nme\\secret\0 ")
+        .unwrap();
     let candidate = scan.next().unwrap();
     assert_eq!(candidate.match_status(), Ok(()));
-    assert_eq!(candidate.raw_item().raw_code_name(), Some(&b" V-1\\ACME\\SE\tCRET "[..]));
+    assert_eq!(
+        candidate.raw_item().raw_code_name(),
+        Some(&b" V-1\\ACME\\SE\tCRET "[..])
+    );
     assert_eq!(candidate.raw_item().raw_value(), Some(&b" a \0b"[..]));
     assert!(scan.next().is_none());
     assert!(document.character_findings().count() > 0);
@@ -96,7 +113,9 @@ fn approved_projection_on_both_names_keeps_raw_spaces_controls_and_findings() {
 fn errors_are_located_scan_diagnostics_not_successful_empty_results() {
     let source = b"T-1\\T\xffK1-3:v;V-1\\ABC\\CUSTOM:a;";
     let document = TmatsDocument::copy_source(source).unwrap();
-    let mut scan = document.literal_name_candidates(b"v-1\\abc\\custom").unwrap();
+    let mut scan = document
+        .literal_name_candidates(b"v-1\\abc\\custom")
+        .unwrap();
     let failed = scan.next().unwrap();
     assert_eq!(failed.physical_ordinal(), 0);
     assert_eq!(failed.raw_item().raw_bytes(), &source[..13]);
@@ -125,7 +144,10 @@ fn document_and_query_encoding_refusals_keep_their_context() {
             error => panic!("unexpected query error {error:?}"),
         }
     }
-    match document.literal_name_candidates(b"\xef\xbb\xbfodd*").unwrap_err() {
+    match document
+        .literal_name_candidates(b"\xef\xbb\xbfodd*")
+        .unwrap_err()
+    {
         LiteralNameQueryError::Query(ProjectionError::UnsupportedLeadingMarker(marker)) => {
             assert_eq!((marker.span().start(), marker.span().len()), (0, 3));
         }
@@ -160,10 +182,20 @@ fn empty_name_empty_value_absence_and_document_scope_stay_distinct() {
         assert!(scan.next().is_none());
     }
     assert!(document.framing_findings().count() > 0); // No validity upgrade.
-    assert_eq!(document.literal_name_candidates(b"absent").unwrap().count(), 0);
+    assert_eq!(
+        document.literal_name_candidates(b"absent").unwrap().count(),
+        0
+    );
     let other = TmatsDocument::copy_source(b"absent:yes;").unwrap();
-    let candidate = other.literal_name_candidates(b"absent").unwrap().next().unwrap();
+    let candidate = other
+        .literal_name_candidates(b"absent")
+        .unwrap()
+        .next()
+        .unwrap();
     assert_eq!(candidate.physical_ordinal(), 0);
     assert_eq!(candidate.raw_item().raw_value(), Some(&b"yes"[..]));
-    assert_eq!(document.literal_name_candidates(b"absent").unwrap().count(), 0);
+    assert_eq!(
+        document.literal_name_candidates(b"absent").unwrap().count(),
+        0
+    );
 }

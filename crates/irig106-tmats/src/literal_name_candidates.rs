@@ -3,7 +3,10 @@ use crate::{
     ByteProjection, ProjectionError, RawItem, RawItems, Span, TmatsDocument,
     UnsupportedEncodingMarker,
 };
-use std::{fmt, iter::{Enumerate, FusedIterator}};
+use std::{
+    fmt,
+    iter::{Enumerate, FusedIterator},
+};
 
 /// Refusal before iteration, with document/query context kept distinct.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -22,10 +25,16 @@ pub struct LiteralNameCandidate<'a> {
 }
 impl<'a> LiteralNameCandidate<'a> {
     /// Zero-based physical region ordinal, local to this immutable document.
-    pub fn physical_ordinal(&self) -> usize { self.ordinal }
-    pub fn raw_item(&self) -> &RawItem<'a> { &self.item }
+    pub fn physical_ordinal(&self) -> usize {
+        self.ordinal
+    }
+    pub fn raw_item(&self) -> &RawItem<'a> {
+        &self.item
+    }
     /// Success means literal-name agreement only, not validity/uniqueness.
-    pub fn match_status(&self) -> Result<(), ProjectionError> { self.status }
+    pub fn match_status(&self) -> Result<(), ProjectionError> {
+        self.status
+    }
 }
 impl fmt::Debug for LiteralNameCandidate<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -71,11 +80,9 @@ impl TmatsDocument {
     ) -> Result<LiteralNameCandidates<'d, 'q>, LiteralNameQueryError> {
         self.check_leading_encoding_marker()
             .map_err(LiteralNameQueryError::DocumentEncodingMarker)?;
-        let span = Span::new(0, query.len(), query.len()).ok_or(
-            LiteralNameQueryError::Query(ProjectionError::OutOfBounds),
-        )?;
-        let query = ByteProjection::new(query, span, true)
-            .map_err(LiteralNameQueryError::Query)?;
+        let span = Span::new(0, query.len(), query.len())
+            .ok_or(LiteralNameQueryError::Query(ProjectionError::OutOfBounds))?;
+        let query = ByteProjection::new(query, span, true).map_err(LiteralNameQueryError::Query)?;
         Ok(LiteralNameCandidates {
             document: self,
             items: self.raw_items().enumerate(),
@@ -87,18 +94,30 @@ impl<'d> Iterator for LiteralNameCandidates<'d, '_> {
     type Item = LiteralNameCandidate<'d>;
     fn next(&mut self) -> Option<Self::Item> {
         for (ordinal, item) in self.items.by_ref() {
-            let Some(span) = item.region().code_name_span() else { continue };
+            let Some(span) = item.region().code_name_span() else {
+                continue;
+            };
             let status = match self.document.code_name_projection(span) {
                 Ok(name) => {
-                    if !name.located_bytes().map(|(_, b)| b.to_ascii_uppercase())
-                        .eq(self.query.located_bytes().map(|(_, b)| b.to_ascii_uppercase())) {
+                    if !name
+                        .located_bytes()
+                        .map(|(_, b)| b.to_ascii_uppercase())
+                        .eq(self
+                            .query
+                            .located_bytes()
+                            .map(|(_, b)| b.to_ascii_uppercase()))
+                    {
                         continue;
                     }
                     Ok(())
                 }
                 Err(error) => Err(error),
             };
-            return Some(LiteralNameCandidate { ordinal, item, status });
+            return Some(LiteralNameCandidate {
+                ordinal,
+                item,
+                status,
+            });
         }
         None
     }
@@ -106,6 +125,7 @@ impl<'d> Iterator for LiteralNameCandidates<'d, '_> {
 impl FusedIterator for LiteralNameCandidates<'_, '_> {}
 impl fmt::Debug for LiteralNameCandidates<'_, '_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("LiteralNameCandidates").finish_non_exhaustive()
+        f.debug_struct("LiteralNameCandidates")
+            .finish_non_exhaustive()
     }
 }
