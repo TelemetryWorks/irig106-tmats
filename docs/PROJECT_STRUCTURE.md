@@ -351,3 +351,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/decimal_nonmatch_reasons.rs`: typed simultaneous raw reason/span/digit-count tables, independent ASCII class oracle and unchanged token/guard behavior.
 - `docs/research/2026-11-29-decimal-nonmatch-reasons.md`: bounded lexical evidence for later INT-041 composition, with legacy/API and finding-scope limits.
+
+- `crates/irig106-tmats/tests/decimal_syntax.rs`: local leading-blank/independent-failure precedence, retained evidence/token ownership and encoding/bounds guards.
+- `docs/research/2026-11-29-decimal-syntax-composition.md`: INT-041/055 local syntax boundary and verification; effective-field/registry readiness remains separate.
