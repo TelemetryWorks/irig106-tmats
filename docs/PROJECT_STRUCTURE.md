@@ -313,3 +313,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/setup_join.rs`: explicit scalar INT-011 join-evidence comparison; no decoder, stream tracking, source mapping or completeness/governance claim.
 - `crates/irig106-tmats/tests/setup_join.rs`: literal successor-table exhaustive pairs and independent type/profile/phase/interruption/unavailable evidence oracles.
 - `docs/research/2026-11-29-setup-join-predicate-evidence.md`: reviewed predicate boundary and remaining stream/provenance integration.
+
+- `crates/irig106-tmats/src/setup_stream.rs`: explicit per-channel/candidate state, bounded owned source witnesses and charged atomic text integration; no full core-facts/range-history or completeness engine.
+- `crates/irig106-tmats/tests/setup_stream.rs`: independent interleaving, barrier/unknown, byte/source retention, admission/refusal/retry and embedding-charge oracles.
+- `docs/research/2026-11-29-setup-channel-stream-state.md`: state/ownership boundaries, scalar provenance and remaining recording-assembler acceptance.

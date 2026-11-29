@@ -3878,3 +3878,23 @@ failure remain Unavailable if a required guard is unknown.
 No stream tracking, decoded-field/source authentication, provenance retention,
 closure/EOF/completeness, governing adoption or L3 acceptance marker is claimed.
 The planned assembly/governing integration fixtures remain planned; 26/487.
+
+
+### Setup copy A: per-channel stream with bounded owned source witnesses
+
+`tests/setup_stream.rs` interleaves two independently owned channels and tests
+sticky same-channel interruption through a full wrap, unknown channel/continuity,
+known-false precedence, field/scope guard propagation and unchanged metadata.
+Actual fragment-budget refusal leaves owned text/slot pointers, first/last/stop/
+unavailable witnesses and ledger unchanged; explicit retry after relief advances
+exactly once. Origins/raw-prefix/text descriptors are owned scalar copies;
+missing source information stays missing, source mutation/drop cannot alter
+retained bytes, and SRCC-only raw differences add no joining guard.
+
+Independent inline + slot capacity + text capacity sums, no refund on drop,
+exact bounded Debug, pre-start observations and reported prefix/length mismatch
+refusals are pinned. The source-unit inline/embedding test runs in the existing
+required i686 job. No full per-fragment provenance history, PacketInfo/trust
+pairing, source-range mapping, EOF/phase/completeness or governing engine is
+claimed. Planned L3 assembler integration remains incomplete; no new marker,
+trace 26/487. Caller-retained event/history/error storage still needs charging.

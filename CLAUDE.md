@@ -80,6 +80,14 @@ join. Known failed guards decide against joining even with another guard
 unavailable; otherwise missing evidence stays unavailable. It allocates nothing; retained witnesses
 still need owner charging. It does not decode packets, track channels, retain
 source/PacketInfo provenance, apply INT-045 closure or classify/govern records.
+`SetupStream` owns one explicit channel/candidate's text and bounded scalar
+first/last/stop/unavailable source witnesses. It derives interruption knowledge
+from observations, ignores other-channel traffic at this layer, and advances
+only after atomic text admission. Known barriers survive unknowns/full wraps;
+refusal does not terminate/taint a run. Complete per-fragment source history,
+core PacketInfo, range maps, EOF/phase finalization and actual reader proof
+remain separate. Charge inline stream state once, including the embedded
+collection header; external event/history/error retention is also in-domain.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

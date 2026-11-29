@@ -28,6 +28,7 @@ mod projection;
 mod raw_items;
 mod setup_data;
 mod setup_join;
+mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
@@ -64,6 +65,10 @@ pub use setup_data::{Format1Data, Format1DataError};
 pub use setup_join::{
     SetupJoinCheck, SetupJoinContext, SetupJoinFields, SetupJoinPredicates, SetupJoinVerdict,
     check_setup_join,
+};
+pub use setup_stream::{
+    SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
+    SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
 pub use span::Span;
 
