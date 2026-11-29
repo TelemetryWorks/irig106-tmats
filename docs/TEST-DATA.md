@@ -3951,3 +3951,13 @@ spare-slot reuse that reduces charge by retired source inline bytes. Private
 ledger replacement tests cover peak-before-retirement, over-retirement, exact
 rollback and overflow on native/i686. No stream/undecidable handling, parser,
 source eligibility or type/publication change; no L3 marker, trace 26/487.
+
+### Owner damaged A sequence recovery
+
+`tests/setup_stream.rs` pins all 256 literal sequence successors after an
+unknown-channel observation, including rollover, with the unknown event retained
+as finding evidence. Missing old/new sequence, phase, binding, FRMT or RCCVER
+stays unavailable; a known gap or sticky interruption still stops. The budget
+refusal/retry case retains tail, unknown witness, source pointer and charge.
+INT-011 clarification is owner-signed (2026-11-29), independent check pending.
+No report wire/severity or whole assembler acceptance is claimed; no L3 marker.

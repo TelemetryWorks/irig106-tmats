@@ -88,9 +88,11 @@ refusal does not terminate/taint a run. Complete per-fragment source history,
 core PacketInfo, range maps, EOF/phase finalization and actual reader proof
 remain separate. Charge inline stream state once, including the embedded
 collection header; external event/history/error retention is also in-domain.
-Coordinator hold after #151 (2026-11-29): unknown-channel continuity/recovery
-is PENDING OWNER. Do not add undecidable-stream handling or recovery until the
-answer is relayed. Independent source-geometry work does not clear this hold.
+Owner damaged A (2026-11-29) supersedes #151's lasting-uncertainty hold:
+exact available sequence +1 from the last admitted fragment proves continuity
+despite an unknown-channel observation. Keep that observation as finding evidence;
+known stops/gaps still stop and other current unknowns retain #150 precedence.
+The owner-signed INT-011 clarification awaits independent review.
 `SetupProvenance` separately admits ordered fragment/block source descriptors,
 including middle/empty/duplicate metadata, and maps raw ranges without payload
 copies or stream decisions. Source spans are caller-supplied/validated geometry,

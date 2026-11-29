@@ -125,6 +125,8 @@ impl SetupStream {
     pub fn first_stop(&self) -> Option<SetupStreamEvent> {
         self.first_stop
     }
+    /// Earliest retained unavailable observation, even after sequence recovery.
+    /// This is finding evidence, not a current permanent-uncertainty verdict.
     pub fn first_unavailable(&self) -> Option<SetupStreamEvent> {
         self.first_unavailable
     }
@@ -146,8 +148,9 @@ impl SetupStream {
     }
     /// Observe a packet consumed outside this candidate's setup-fragment path.
     /// Host routing/classification is the contract, not re-derived from headers.
-    /// No allocation/copy occurs. Unknown channel taints continuity, without
-    /// inventing a stop; a known first stop can never be erased by that uncertainty.
+    /// No allocation/copy occurs. Unknown channel remains reported evidence.
+    /// Owner damaged A: exact next sequence +1 can prove continuity; a known
+    /// first stop can never be erased by that proof or by uncertainty.
     pub fn observe_intervening(&mut self, incoming: SetupPacketObservation) -> SetupStreamEvent {
         let kind = match incoming.fields.channel {
             Some(channel) if channel != self.channel => SetupStreamEventKind::OtherChannel,
@@ -187,7 +190,10 @@ impl SetupStream {
                     same_candidate_phase: scope.same_candidate_phase,
                     no_same_channel_intervener: if self.first_stop.is_some() {
                         Some(false)
-                    } else if self.first_unavailable.is_some() {
+                    } else if self.first_unavailable.is_some()
+                        && !matches!((last.fields.sequence, incoming.fields.sequence),
+                            (Some(before), Some(after)) if before.wrapping_add(1) == after)
+                    {
                         None
                     } else {
                         Some(true)

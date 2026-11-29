@@ -343,6 +343,14 @@ says reserved 0x0000 "as of 106-13"; 106-24R1 §11.2.1.1 b, p. 11-5, says
 including older single-multiplexer qualifications. This source-review item
 changes no joining predicate, approved status or historical threshold policy.
 
+**Owner clarification — damaged A (Joey, 2026-11-29; independent check pending)**:
+an unknown-channel observation does not permanently block joining. An exact
+available sequence +1 modulo 256 from the last admitted fragment proves the
+no-intervener condition; retain the unknown packet as finding evidence. A gap
+still stops; known stops cannot be erased; other unknown guards retain #150's
+known-false / unknown / true precedence. [Verbatim relay and test scope](research/2026-11-29-int011-damaged-a.md).
+
+
 ### INT-012
 
 **Title**: RCCVER codes are read as their table states; later editions' reuse is a note
