@@ -179,6 +179,7 @@ irig106-tmats/
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/comment.rs   Whole-name COMMENT recognition, case/projection and encoding-guard oracles
 │   ├── tests/non_ascii.rs Exact high-byte runs, leading-prefix exclusions and projection-refusal oracles
 │   ├── tests/character_findings.rs Internal-name omission/NUL-field notices and exact location oracles
 │   ├── tests/projection.rs Raw byte retention, control/name/value projection and source-offset oracles
