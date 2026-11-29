@@ -309,3 +309,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/owned_setup_fragments.rs`: budgeted explicit collection retention, capacity/overlap accounting and private transaction failure tests; no joining/provenance verdict.
 - `crates/irig106-tmats/tests/owned_setup_fragments.rs`: independent ordered text/prefix, source release, prior-state refusal and shared-ledger relief/retry oracles.
 - `docs/research/2026-11-29-owned-setup-fragment-collection.md`: ownership, peak/final charging and remaining integration boundaries.
+
+- `crates/irig106-tmats/src/setup_join.rs`: explicit scalar INT-011 join-evidence comparison; no decoder, stream tracking, source mapping or completeness/governance claim.
+- `crates/irig106-tmats/tests/setup_join.rs`: literal successor-table exhaustive pairs and independent type/profile/phase/interruption/unavailable evidence oracles.
+- `docs/research/2026-11-29-setup-join-predicate-evidence.md`: reviewed predicate boundary and remaining stream/provenance integration.

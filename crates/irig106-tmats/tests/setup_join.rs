@@ -1,5 +1,6 @@
 use irig106_tmats::{
-    SetupJoinContext, SetupJoinFields, SetupJoinVerdict, check_setup_join,
+    SetupJoinCheck, SetupJoinContext, SetupJoinFields, SetupJoinPredicates, SetupJoinVerdict,
+    check_setup_join,
 };
 
 fn fields(sequence: u8) -> SetupJoinFields {
@@ -118,8 +119,14 @@ fn missing_evidence_is_unavailable_and_never_equal_to_another_missing_value() {
             assert_eq!(check.verdict(), SetupJoinVerdict::Unavailable);
             assert_eq!(check.before(), before);
             assert_eq!(check.after(), after);
-            if index == 3 { before.format = None; after.format = None; }
-            if index == 4 { before.rccver = None; after.rccver = None; }
+            match index {
+                0 => { before.channel = None; after.channel = None; }
+                1 => { before.data_type = None; after.data_type = None; }
+                2 => { before.sequence = None; after.sequence = None; }
+                3 => { before.format = None; after.format = None; }
+                4 => { before.rccver = None; after.rccver = None; }
+                _ => unreachable!(),
+            }
             assert_eq!(check_setup_join(before, after, context()).verdict(), SetupJoinVerdict::Unavailable);
         }
     }
@@ -145,4 +152,40 @@ fn other_channels_are_neither_a_join_nor_a_stop_for_the_open_channel() {
     for channel in [0, 1, 42, 0xffff] {
         assert_eq!(check_setup_join(SetupJoinFields { channel: Some(channel), ..fields(255) }, SetupJoinFields { channel: Some(channel), ..fields(0) }, context()).verdict(), SetupJoinVerdict::Joinable);
     }
+}
+
+#[test]
+fn all_readings_and_supplied_scalar_witnesses_survive_a_failed_assessment() {
+    let before = SetupJoinFields {
+        channel: Some(7), data_type: Some(0), sequence: Some(4),
+        format: Some(false), rccver: Some(0x0d),
+    };
+    let after = SetupJoinFields {
+        channel: Some(7), data_type: Some(1), sequence: Some(9),
+        format: Some(true), rccver: Some(0x0e),
+    };
+    let supplied_context = SetupJoinContext {
+        same_reviewed_binding: Some(false), same_candidate_phase: None,
+        no_same_channel_intervener: Some(false),
+    };
+    let check = check_setup_join(before, after, supplied_context);
+    assert_eq!(check.predicates(), SetupJoinPredicates {
+        same_channel: Some(true), both_format1: Some(false),
+        sequence_successor: Some(false), format_agreement: Some(false),
+        rccver_agreement: Some(false), same_reviewed_binding: Some(false),
+        same_candidate_phase: None, no_same_channel_intervener: Some(false),
+    });
+    assert_eq!(check.verdict(), SetupJoinVerdict::Unavailable);
+    assert_eq!(check.before(), before);
+    assert_eq!(check.after(), after);
+    assert_eq!(check.context(), supplied_context);
+    assert!(format!("{check:?}").len() < 1600);
+    fn assert_copy_send_sync<T: Copy + Send + Sync>() {}
+    assert_copy_send_sync::<SetupJoinCheck>();
+    assert_eq!(check_setup_join(fields(0), fields(1), context()).predicates(), SetupJoinPredicates {
+        same_channel: Some(true), both_format1: Some(true),
+        sequence_successor: Some(true), format_agreement: Some(true),
+        rccver_agreement: Some(true), same_reviewed_binding: Some(true),
+        same_candidate_phase: Some(true), no_same_channel_intervener: Some(true),
+    });
 }

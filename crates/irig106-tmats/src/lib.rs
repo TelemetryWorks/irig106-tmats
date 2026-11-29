@@ -27,6 +27,7 @@ mod paired_spans;
 mod projection;
 mod raw_items;
 mod setup_data;
+mod setup_join;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
@@ -60,6 +61,10 @@ pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use setup_data::{Format1Data, Format1DataError};
+pub use setup_join::{
+    SetupJoinCheck, SetupJoinContext, SetupJoinFields, SetupJoinPredicates, SetupJoinVerdict,
+    check_setup_join,
+};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
