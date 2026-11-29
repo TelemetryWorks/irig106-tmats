@@ -250,8 +250,13 @@ pub(crate) struct PreparedProvenance<'input, 'pieces> {
     plan: Plan,
 }
 impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
-    pub(crate) fn new(input: &'input [SetupProvenanceInput<'pieces>]) -> Result<Self, SetupProvenanceAdmissionError> {
-        Ok(Self { input, plan: validate(input)? })
+    pub(crate) fn new(
+        input: &'input [SetupProvenanceInput<'pieces>],
+    ) -> Result<Self, SetupProvenanceAdmissionError> {
+        Ok(Self {
+            input,
+            plan: validate(input)?,
+        })
     }
     pub(crate) fn planned_heap_bytes(&self) -> Option<usize> {
         heap_charge(self.plan.fragments, self.plan.pieces)
@@ -262,7 +267,11 @@ impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
         if fragments.len() != self.plan.fragments || pieces.len() != self.plan.pieces {
             return Err(SetupProvenanceAdmissionError::InconsistentBuild);
         }
-        Ok(SetupProvenance { fragments, pieces, text_len: self.plan.text_len })
+        Ok(SetupProvenance {
+            fragments,
+            pieces,
+            text_len: self.plan.text_len,
+        })
     }
 }
 impl SetupProvenance {
@@ -278,7 +287,8 @@ fn charge(fragments: usize, pieces: usize) -> Option<usize> {
     heap_charge(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
 }
 fn heap_charge(fragments: usize, pieces: usize) -> Option<usize> {
-    fragments.checked_mul(size_of::<SetupProvenanceFragment>())?
+    fragments
+        .checked_mul(size_of::<SetupProvenanceFragment>())?
         .checked_add(pieces.checked_mul(size_of::<SetupProvenancePiece>())?)
 }
 fn validate(input: &[SetupProvenanceInput<'_>]) -> Result<Plan, SetupProvenanceAdmissionError> {
@@ -444,9 +454,17 @@ mod tests {
     use super::*;
     // Only sibling unit tests may inject spare metadata capacity.
     impl SetupProvenance {
-        pub(crate) fn with_test_spare_capacity(mut self, fragments: usize, pieces: usize) -> Result<Self, SetupProvenanceAdmissionError> {
-            self.fragments.try_reserve_exact(fragments).map_err(SetupProvenanceAdmissionError::Allocation)?;
-            self.pieces.try_reserve_exact(pieces).map_err(SetupProvenanceAdmissionError::Allocation)?;
+        pub(crate) fn with_test_spare_capacity(
+            mut self,
+            fragments: usize,
+            pieces: usize,
+        ) -> Result<Self, SetupProvenanceAdmissionError> {
+            self.fragments
+                .try_reserve_exact(fragments)
+                .map_err(SetupProvenanceAdmissionError::Allocation)?;
+            self.pieces
+                .try_reserve_exact(pieces)
+                .map_err(SetupProvenanceAdmissionError::Allocation)?;
             Ok(self)
         }
     }
