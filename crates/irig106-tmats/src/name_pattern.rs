@@ -421,6 +421,8 @@ impl NameCaptureStorage {
             .checked_mul(std::mem::size_of::<IndexToken<'_>>())
     }
     /// Inline plus owned Vec capacities, each charged once; None is NOT zero.
+    /// When container slots already include this inline value, add only the
+    /// two Vec-capacity components, not this standalone total again.
     /// No ledger charge/refund or backing-owner release is performed by inspection.
     pub fn managed_capture_bytes(self) -> Option<usize> {
         self.segment_capacity_bytes()?

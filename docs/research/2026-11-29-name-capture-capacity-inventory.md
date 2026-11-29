@@ -15,7 +15,10 @@ The owned capture tree contains:
 - actual index Vec capacity times size_of::<IndexToken>() for each live segment.
 
 Do not double-count inline fields or Vec headers as extra heap allocations.
-The occurrence token has no separate allocation. Unused segment/index capacity
+The occurrence token has no separate allocation. If an owning container
+already charges slots that embed NameMatch, combine those slots with the two
+capture Vec-capacity components, not another standalone inline charge.
+Unused segment/index capacity
 is charged; no nested allocation exists in an uninitialized spare segment slot.
 All size multiplication/addition is checked. Unknown/unrepresentable totals
 are None, never zero or a wrapped/clipped charge. Evidence is target-dependent
