@@ -1,4 +1,6 @@
-use irig106_tmats::{Format1Data, ManagedBudget, OwnedSetupFragments, SetupFragmentsAdmissionError};
+use irig106_tmats::{
+    Format1Data, ManagedBudget, OwnedSetupFragments, SetupFragmentsAdmissionError,
+};
 use std::mem::size_of;
 
 #[test]
@@ -14,13 +16,18 @@ fn ordered_fragments_keep_one_prefix_each_without_combining_or_borrowing_sources
         let mut source = raw.to_vec();
         {
             let spans = [source.as_slice()];
-            retained.try_append(&Format1Data::new(&spans).unwrap(), &mut budget).unwrap();
+            retained
+                .try_append(&Format1Data::new(&spans).unwrap(), &mut budget)
+                .unwrap();
         }
         source.fill(0);
     }
     assert_eq!(retained.text_len(), 10);
     assert_eq!(retained.fragments().len(), 3);
-    assert_eq!(retained.text_spans().collect::<Vec<_>>(), [b"G\\PN:a".as_slice(), b"b;\0\xff", b""]);
+    assert_eq!(
+        retained.text_spans().collect::<Vec<_>>(),
+        [b"G\\PN:a".as_slice(), b"b;\0\xff", b""]
+    );
     for (fragment, (_, expected)) in retained.fragments().iter().zip(cases) {
         assert_eq!(fragment.text_bytes(), *expected);
     }
@@ -28,7 +35,13 @@ fn ordered_fragments_keep_one_prefix_each_without_combining_or_borrowing_sources
     assert_eq!(retained.fragments()[1].csdw_bytes(), [5, 6, 7, 8]);
     assert_eq!(retained.fragments()[2].csdw_bytes(), [9, 10, 11, 12]);
     assert_eq!(budget.charged(), retained.managed_bytes().unwrap());
-    assert_eq!(format!("{retained:?}"), format!("OwnedSetupFragments {{ fragment_count: 3, text_len: 10, managed_bytes: {:?}, .. }}", retained.managed_bytes()));
+    assert_eq!(
+        format!("{retained:?}"),
+        format!(
+            "OwnedSetupFragments {{ fragment_count: 3, text_len: 10, managed_bytes: {:?}, .. }}",
+            retained.managed_bytes()
+        )
+    );
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<OwnedSetupFragments>();
 }
@@ -44,7 +57,10 @@ fn refusal_keeps_prior_bytes_capacities_pointers_and_charge_then_explicit_retry(
     let pointer = retained.fragments()[0].text_bytes().as_ptr();
     let slots = retained.fragment_capacity();
     budget.try_set_limit(before).unwrap();
-    assert!(matches!(retained.try_append(&data, &mut budget), Err(SetupFragmentsAdmissionError::BudgetExhausted { .. })));
+    assert!(matches!(
+        retained.try_append(&data, &mut budget),
+        Err(SetupFragmentsAdmissionError::BudgetExhausted { .. })
+    ));
     assert_eq!(budget.charged(), before);
     assert_eq!(retained.managed_bytes(), Some(before));
     assert_eq!(retained.fragment_capacity(), slots);
@@ -89,7 +105,10 @@ fn shared_ledger_refuses_other_collection_until_real_relief_then_retries() {
 #[test]
 fn empty_collection_is_charged_and_zero_limit_refuses_without_allocation() {
     let mut budget = ManagedBudget::new(0);
-    assert!(matches!(OwnedSetupFragments::admit_empty(&mut budget), Err(SetupFragmentsAdmissionError::BudgetExhausted { .. })));
+    assert!(matches!(
+        OwnedSetupFragments::admit_empty(&mut budget),
+        Err(SetupFragmentsAdmissionError::BudgetExhausted { .. })
+    ));
     assert_eq!(budget.charged(), 0);
     let inline = size_of::<OwnedSetupFragments>();
     budget.try_set_limit(inline).unwrap();

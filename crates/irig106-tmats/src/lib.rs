@@ -54,8 +54,8 @@ pub use name_pattern::{
     IndexSpellingRelation, NameCaptureAdmissionError, NameCaptureStorage, NameIndexStorage,
     NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment,
 };
-pub use owned_setup_fragments::{OwnedSetupFragments, SetupFragmentsAdmissionError};
 pub use owned_setup::{OwnedSetupFragment, SetupFragmentAdmissionError, SetupFragmentStorage};
+pub use owned_setup_fragments::{OwnedSetupFragments, SetupFragmentsAdmissionError};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};

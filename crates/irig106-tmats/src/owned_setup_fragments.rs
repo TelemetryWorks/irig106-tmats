@@ -22,8 +22,13 @@ pub struct OwnedSetupFragments {
 impl OwnedSetupFragments {
     /// Charge inline control state; an empty vector has no backing allocation.
     pub fn admit_empty(budget: &mut ManagedBudget) -> Result<Self, SetupFragmentsAdmissionError> {
-        budget.try_add(size_of::<Self>()).map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        Ok(Self { fragments: Vec::new(), text_len: 0 })
+        budget
+            .try_add(size_of::<Self>())
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        Ok(Self {
+            fragments: Vec::new(),
+            text_len: 0,
+        })
     }
     /// Append atomically; refusal leaves bytes, pointers, capacities and ledger unchanged.
     ///
@@ -33,19 +38,33 @@ impl OwnedSetupFragments {
     /// Text capacity is charged once; embedded fragment headers belong to slots.
     /// No refused packet is buffered. Retry is explicit with source still available.
     /// Exact slot growth is deliberately unoptimized; no throughput claim.
-    pub fn try_append(&mut self, data: &Format1Data<'_>, budget: &mut ManagedBudget) -> Result<(), SetupFragmentsAdmissionError> {
+    pub fn try_append(
+        &mut self,
+        data: &Format1Data<'_>,
+        budget: &mut ManagedBudget,
+    ) -> Result<(), SetupFragmentsAdmissionError> {
         self.append_with(data.text_len(), budget, |requested_slots| {
             let mut slots = Vec::new();
-            if let Some(n) = requested_slots { slots.try_reserve_exact(n)?; }
+            if let Some(n) = requested_slots {
+                slots.try_reserve_exact(n)?;
+            }
             let fragment = OwnedSetupFragment::copy_unadmitted(data)?;
             Ok((slots, fragment))
         })
     }
-    pub fn fragments(&self) -> &[OwnedSetupFragment] { &self.fragments }
-    pub fn fragment_capacity(&self) -> usize { self.fragments.capacity() }
-    pub fn text_len(&self) -> usize { self.text_len }
+    pub fn fragments(&self) -> &[OwnedSetupFragment] {
+        &self.fragments
+    }
+    pub fn fragment_capacity(&self) -> usize {
+        self.fragments.capacity()
+    }
+    pub fn text_len(&self) -> usize {
+        self.text_len
+    }
     /// Logical text pieces in append order, including present-empty fragments.
-    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> { self.fragments.iter().map(OwnedSetupFragment::text_bytes) }
+    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
+        self.fragments.iter().map(OwnedSetupFragment::text_bytes)
+    }
     /// Inline collection + slot CAPACITY + text CAPACITIES, not double-counted headers.
     pub fn managed_bytes(&self) -> Option<usize> {
         let mut total = size_of::<Self>().checked_add(slot_bytes(self.fragments.capacity())?)?;
@@ -55,26 +74,65 @@ impl OwnedSetupFragments {
         Some(total)
     }
     fn append_with(
-        &mut self, text_len: usize, budget: &mut ManagedBudget,
-        build: impl FnOnce(Option<usize>) -> Result<(Vec<OwnedSetupFragment>, OwnedSetupFragment), TryReserveError>,
+        &mut self,
+        text_len: usize,
+        budget: &mut ManagedBudget,
+        build: impl FnOnce(
+            Option<usize>,
+        )
+            -> Result<(Vec<OwnedSetupFragment>, OwnedSetupFragment), TryReserveError>,
     ) -> Result<(), SetupFragmentsAdmissionError> {
         let before = (budget.limit(), budget.charged());
-        let new_len = self.text_len.checked_add(text_len).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let count = self.fragments.len().checked_add(1).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let new_len = self
+            .text_len
+            .checked_add(text_len)
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let count = self
+            .fragments
+            .len()
+            .checked_add(1)
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
         let grow = count > self.fragments.capacity();
-        let requested_slots = if grow { Some(count.max(self.fragments.capacity())) } else { None };
-        let planned = append_charge(text_len, requested_slots.unwrap_or(0)).ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let reservation = budget.reserve(planned).map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        let (mut slots, fragment) = build(requested_slots).map_err(SetupFragmentsAdmissionError::Allocation)?;
-        if !slots.is_empty() || fragment.text_bytes().len() != text_len || (grow && slots.capacity() < count) || (!grow && slots.capacity() != 0) {
+        let requested_slots = if grow {
+            Some(count.max(self.fragments.capacity()))
+        } else {
+            None
+        };
+        let planned = append_charge(text_len, requested_slots.unwrap_or(0))
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let reservation = budget
+            .reserve(planned)
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        let (mut slots, fragment) =
+            build(requested_slots).map_err(SetupFragmentsAdmissionError::Allocation)?;
+        if !slots.is_empty()
+            || fragment.text_bytes().len() != text_len
+            || (grow && slots.capacity() < count)
+            || (!grow && slots.capacity() != 0)
+        {
             return Err(SetupFragmentsAdmissionError::InconsistentBuild);
         }
-        let actual_peak = append_charge(fragment.storage_inventory().text_capacity(), slots.capacity()).ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
+        let actual_peak = append_charge(
+            fragment.storage_inventory().text_capacity(),
+            slots.capacity(),
+        )
+        .ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
         // Check overlap BEFORE subtracting retired old slots: final-fit alone is insufficient.
-        reservation.check_actual(actual_peak).map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
-        let retired = if grow { slot_bytes(self.fragments.capacity()).ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))? } else { 0 };
-        let final_add = actual_peak.checked_sub(retired).ok_or(SetupFragmentsAdmissionError::InconsistentBuild)?;
-        reservation.commit(final_add).map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+        reservation
+            .check_actual(actual_peak)
+            .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+        let retired = if grow {
+            slot_bytes(self.fragments.capacity())
+                .ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?
+        } else {
+            0
+        };
+        let final_add = actual_peak
+            .checked_sub(retired)
+            .ok_or(SetupFragmentsAdmissionError::InconsistentBuild)?;
+        reservation
+            .commit(final_add)
+            .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
         // No fallible operation remains. Capacity proves these moves/pushes cannot grow.
         if grow {
             slots.append(&mut self.fragments);
@@ -89,22 +147,51 @@ impl OwnedSetupFragments {
 }
 impl fmt::Debug for OwnedSetupFragments {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("OwnedSetupFragments").field("fragment_count", &self.fragments.len()).field("text_len", &self.text_len).field("managed_bytes", &self.managed_bytes()).finish_non_exhaustive()
+        f.debug_struct("OwnedSetupFragments")
+            .field("fragment_count", &self.fragments.len())
+            .field("text_len", &self.text_len)
+            .field("managed_bytes", &self.managed_bytes())
+            .finish_non_exhaustive()
     }
 }
 #[derive(Debug)]
 pub enum SetupFragmentsAdmissionError {
     Allocation(TryReserveError),
-    BudgetExhausted { phase: AdmissionPhase, limit: usize, charged: usize, requested: Option<usize>, overflowed: bool },
+    BudgetExhausted {
+        phase: AdmissionPhase,
+        limit: usize,
+        charged: usize,
+        requested: Option<usize>,
+        overflowed: bool,
+    },
     InconsistentBuild,
 }
-fn slot_bytes(capacity: usize) -> Option<usize> { capacity.checked_mul(size_of::<OwnedSetupFragment>()) }
-fn append_charge(text: usize, slots: usize) -> Option<usize> { text.checked_add(slot_bytes(slots)?) }
-fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> SetupFragmentsAdmissionError {
-    SetupFragmentsAdmissionError::BudgetExhausted { phase, limit: e.limit(), charged: e.charged(), requested: Some(e.requested()), overflowed: e.overflowed() }
+fn slot_bytes(capacity: usize) -> Option<usize> {
+    capacity.checked_mul(size_of::<OwnedSetupFragment>())
 }
-fn overflow((limit, charged): (usize, usize), phase: AdmissionPhase) -> SetupFragmentsAdmissionError {
-    SetupFragmentsAdmissionError::BudgetExhausted { phase, limit, charged, requested: None, overflowed: true }
+fn append_charge(text: usize, slots: usize) -> Option<usize> {
+    text.checked_add(slot_bytes(slots)?)
+}
+fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> SetupFragmentsAdmissionError {
+    SetupFragmentsAdmissionError::BudgetExhausted {
+        phase,
+        limit: e.limit(),
+        charged: e.charged(),
+        requested: Some(e.requested()),
+        overflowed: e.overflowed(),
+    }
+}
+fn overflow(
+    (limit, charged): (usize, usize),
+    phase: AdmissionPhase,
+) -> SetupFragmentsAdmissionError {
+    SetupFragmentsAdmissionError::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    }
 }
 
 #[cfg(test)]
@@ -119,16 +206,36 @@ mod tests {
         let mut budget = ManagedBudget::new(size_of::<OwnedSetupFragments>());
         let mut retained = OwnedSetupFragments::admit_empty(&mut budget).unwrap();
         let before = budget.charged();
-        assert!(matches!(retained.append_with(4, &mut budget, |_| panic!("build before admission")), Err(SetupFragmentsAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, .. })));
+        assert!(matches!(
+            retained.append_with(4, &mut budget, |_| panic!("build before admission")),
+            Err(SetupFragmentsAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
         assert_eq!(budget.charged(), before);
         assert_eq!(retained.fragments.capacity(), 0);
         retained.text_len = usize::MAX; // integer-only total-length seam, no huge allocation
-        assert!(matches!(retained.append_with(1, &mut budget, |_| panic!("overflow reached builder")), Err(SetupFragmentsAdmissionError::BudgetExhausted { requested: None, overflowed: true, .. })));
+        assert!(matches!(
+            retained.append_with(1, &mut budget, |_| panic!("overflow reached builder")),
+            Err(SetupFragmentsAdmissionError::BudgetExhausted {
+                requested: None,
+                overflowed: true,
+                ..
+            })
+        ));
         assert_eq!(retained.text_len, usize::MAX);
         assert_eq!(budget.charged(), before);
-        assert_eq!(append_charge(0, usize::MAX / size_of::<OwnedSetupFragment>() + 1), None);
+        assert_eq!(
+            append_charge(0, usize::MAX / size_of::<OwnedSetupFragment>() + 1),
+            None
+        );
         assert_eq!(append_charge(usize::MAX, 1), None);
-        println!("pointer_bits={} fragment_slot_bytes={}", usize::BITS, size_of::<OwnedSetupFragment>());
+        println!(
+            "pointer_bits={} fragment_slot_bytes={}",
+            usize::BITS,
+            size_of::<OwnedSetupFragment>()
+        );
     }
     #[test]
     fn allocation_and_inconsistent_builds_restore_exact_prior_state() {
@@ -139,26 +246,31 @@ mod tests {
         let before = budget.charged();
         let pointer = retained.fragments[0].text_bytes().as_ptr();
         let capacity = retained.fragments.capacity();
-        let error = retained.append_with(4, &mut budget, |_| {
-            let mut slots = Vec::new();
-            slots.try_reserve_exact(usize::MAX)?;
-            Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
-        }).unwrap_err();
+        let error = retained
+            .append_with(4, &mut budget, |_| {
+                let mut slots = Vec::new();
+                slots.try_reserve_exact(usize::MAX)?;
+                Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
+            })
+            .unwrap_err();
         assert!(matches!(error, SetupFragmentsAdmissionError::Allocation(_)));
         assert_eq!(budget.charged(), before);
         for wrong_text in [false, true] {
-            assert!(matches!(retained.append_with(4, &mut budget, |request| {
-                let mut slots = Vec::new();
-                slots.try_reserve_exact(request.unwrap())?;
-                if wrong_text {
-                    let spans: &[&[u8]] = &[b"1234"];
-                    let empty = Format1Data::new(spans).unwrap();
-                    Ok((slots, OwnedSetupFragment::copy_unadmitted(&empty)?))
-                } else {
-                    slots.push(OwnedSetupFragment::copy_unadmitted(&data())?);
-                    Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
-                }
-            }), Err(SetupFragmentsAdmissionError::InconsistentBuild)));
+            assert!(matches!(
+                retained.append_with(4, &mut budget, |request| {
+                    let mut slots = Vec::new();
+                    slots.try_reserve_exact(request.unwrap())?;
+                    if wrong_text {
+                        let spans: &[&[u8]] = &[b"1234"];
+                        let empty = Format1Data::new(spans).unwrap();
+                        Ok((slots, OwnedSetupFragment::copy_unadmitted(&empty)?))
+                    } else {
+                        slots.push(OwnedSetupFragment::copy_unadmitted(&data())?);
+                        Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
+                    }
+                }),
+                Err(SetupFragmentsAdmissionError::InconsistentBuild)
+            ));
             assert_eq!(budget.charged(), before);
             assert_eq!(retained.fragments.capacity(), capacity);
             assert_eq!(retained.fragments.len(), 1);
@@ -184,7 +296,13 @@ mod tests {
         let actual_peak = append_charge(4, 3).unwrap();
         assert!(before + actual_peak - old_slots <= before + planned);
         budget.try_set_limit(before + planned).unwrap();
-        assert!(matches!(retained.append_with(4, &mut budget, build), Err(SetupFragmentsAdmissionError::BudgetExhausted { phase: AdmissionPhase::ActualCapacity, .. })));
+        assert!(matches!(
+            retained.append_with(4, &mut budget, build),
+            Err(SetupFragmentsAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::ActualCapacity,
+                ..
+            })
+        ));
         assert_eq!(budget.charged(), before);
         assert_eq!(retained.fragments.len(), 1);
         budget.try_set_limit(before + actual_peak).unwrap();
