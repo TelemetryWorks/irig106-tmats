@@ -1,5 +1,6 @@
 use irig106_tmats::{
-    Format1Data, ManagedBudget, OwnedSetupFragment, OwnedSetupFragments, SetupFragmentsAdmissionError,
+    Format1Data, ManagedBudget, OwnedSetupFragment, OwnedSetupFragments,
+    SetupFragmentsAdmissionError,
 };
 use std::mem::size_of;
 
@@ -35,9 +36,18 @@ fn ordered_fragments_keep_one_prefix_each_without_combining_or_borrowing_sources
     assert_eq!(retained.fragments()[1].csdw_bytes(), [5, 6, 7, 8]);
     assert_eq!(retained.fragments()[2].csdw_bytes(), [9, 10, 11, 12]);
     // Independent formula: ten literal text bytes, slot capacity, collection inline.
-    assert_eq!(retained.fragments()[0].storage_inventory().text_capacity(), 6);
-    assert_eq!(retained.fragments()[1].storage_inventory().text_capacity(), 4);
-    assert_eq!(retained.fragments()[2].storage_inventory().text_capacity(), 0);
+    assert_eq!(
+        retained.fragments()[0].storage_inventory().text_capacity(),
+        6
+    );
+    assert_eq!(
+        retained.fragments()[1].storage_inventory().text_capacity(),
+        4
+    );
+    assert_eq!(
+        retained.fragments()[2].storage_inventory().text_capacity(),
+        0
+    );
     let expected = size_of::<OwnedSetupFragments>()
         + retained.fragment_capacity() * size_of::<OwnedSetupFragment>()
         + 10;
