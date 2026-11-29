@@ -16,6 +16,13 @@ and provenance are TMATS-owned and no reference/owner keeps core blocks alive.
 Evidence values and original packet/block offsets remain unchanged; copying
 an opaque metadata owner is not safe unless it is proven to retain no blocks.
 
+The [ADR density caveat](../adr/0036-core-reader-and-borrowed-data-spans.md#managed-budget-density-caveat)
+remains after setup copying: on 64-bit, a 128 MiB text plus 24 B per retained
+region reaches 512 MiB at an 8-byte mean, before any other charge; the nominal
+7-byte case is 594,392,792 B and refuses. Core-credit amplification is removed,
+but short-item parser metadata can still exhaust the ledger. Actual admission
+uses capacities/counts, not a mean-size heuristic.
+
 The configurable 512 MiB memory-A ledger covers actual owned text capacity,
 metadata, run/provenance/snapshot/error retention across all channels. Actual
 allocation capacity, not just logical text length, is reconciled; allocator
