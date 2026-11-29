@@ -143,6 +143,31 @@ impl NameMatch<'_> {
         &self.segments
     }
 
+    /// Actual capture-owned capacities only; no admission/refund or RSS claim.
+    ///
+    /// Includes inline fields, segment slots and every live segment's index
+    /// capacity, without double-counting headers or the inline occurrence.
+    /// Borrowed document backing, caller collections, grouping/provenance and
+    /// allocator-private overhead are separate, not zero-cost/released owners.
+    pub fn storage_inventory(&self) -> NameCaptureStorage {
+        capture_storage(
+            self.occurrence.is_some(),
+            self.segments.len(),
+            self.segments.capacity(),
+            self.segments.iter().map(|s| (s.indices.len(), s.indices.capacity())),
+        )
+    }
+
+    /// Each live segment's index-vector count/capacity, in source order.
+    /// The scalar snapshots allocate nothing and exclude borrowed token bytes.
+    pub fn index_storage(&self) -> impl Iterator<Item = NameIndexStorage> + '_ {
+        self.segments.iter().enumerate().map(|(ordinal, segment)| NameIndexStorage {
+            segment_ordinal: ordinal,
+            index_count: segment.indices.len(),
+            index_capacity: segment.indices.capacity(),
+        })
+    }
+
     /// Original index token bytes: occurrence first, then ordered part indices.
     ///
     /// INT-038 / L3-READ-029 uses original spelling tuples, including controls
@@ -348,5 +373,142 @@ impl Hash for NameMatch<'_> {
         self.group.hash(state);
         self.occurrence.hash(state);
         self.segments.hash(state);
+    }
+}
+
+/// Scalar snapshot of one capture's owned capacities, not a parser/owner budget.
+/// Borrowed source storage and allocator-private overhead are excluded, not free.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct NameCaptureStorage {
+    has_occurrence: bool,
+    segment_count: usize,
+    segment_capacity: usize,
+    path_index_count: Option<usize>,
+    path_index_capacity: Option<usize>,
+}
+impl NameCaptureStorage {
+    pub fn has_occurrence(self) -> bool { self.has_occurrence }
+    pub fn segment_count(self) -> usize { self.segment_count }
+    pub fn segment_capacity(self) -> usize { self.segment_capacity }
+    /// Excludes the occurrence token, which is held inline, not in an index Vec.
+    pub fn path_index_count(self) -> Option<usize> { self.path_index_count }
+    pub fn path_index_capacity(self) -> Option<usize> { self.path_index_capacity }
+    /// Includes optional occurrence, metadata, Vec header and struct padding.
+    pub fn inline_capture_bytes(self) -> usize { std::mem::size_of::<NameMatch<'_>>() }
+    pub fn segment_capacity_bytes(self) -> Option<usize> {
+        self.segment_capacity.checked_mul(std::mem::size_of::<NameSegment<'_>>())
+    }
+    pub fn path_index_capacity_bytes(self) -> Option<usize> {
+        self.path_index_capacity?.checked_mul(std::mem::size_of::<IndexToken<'_>>())
+    }
+    /// Inline plus owned Vec capacities, each charged once; None is NOT zero.
+    /// No ledger charge/refund or backing-owner release is performed by inspection.
+    pub fn managed_capture_bytes(self) -> Option<usize> {
+        self.segment_capacity_bytes()?
+            .checked_add(self.path_index_capacity_bytes()?)?
+            .checked_add(self.inline_capture_bytes())
+    }
+}
+
+/// One live segment's owned index-vector capacity, not the token source bytes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct NameIndexStorage {
+    segment_ordinal: usize,
+    index_count: usize,
+    index_capacity: usize,
+}
+impl NameIndexStorage {
+    pub fn segment_ordinal(self) -> usize { self.segment_ordinal }
+    pub fn index_count(self) -> usize { self.index_count }
+    pub fn index_capacity(self) -> usize { self.index_capacity }
+    pub fn capacity_bytes(self) -> Option<usize> {
+        self.index_capacity.checked_mul(std::mem::size_of::<IndexToken<'_>>())
+    }
+}
+
+// Production uses actual Vec quantities; only unit tests inject synthetic ones.
+fn capture_storage(
+    has_occurrence: bool,
+    segment_count: usize,
+    segment_capacity: usize,
+    indices: impl Iterator<Item = (usize, usize)>,
+) -> NameCaptureStorage {
+    let mut path_index_count = Some(0usize);
+    let mut path_index_capacity = Some(0usize);
+    for (count, capacity) in indices {
+        path_index_count = path_index_count.and_then(|n| n.checked_add(count));
+        path_index_capacity = path_index_capacity.and_then(|n| n.checked_add(capacity));
+    }
+    NameCaptureStorage { has_occurrence, segment_count, segment_capacity, path_index_count, path_index_capacity }
+}
+
+#[cfg(test)]
+mod storage_tests {
+    use super::*;
+    use crate::TmatsDocument;
+    use std::mem::size_of;
+
+    #[test]
+    fn actual_spare_capacity_including_empty_nested_vectors_is_charged() {
+        let source = b"D-01\\MNF\\N-002-3-0004:v;";
+        let document = TmatsDocument::copy_source(source).unwrap();
+        let parts = [NamePartPattern::new(b"MNF", 0).unwrap(), NamePartPattern::new(b"N", 3).unwrap()];
+        let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+        let mut matched = document.raw_items().next().unwrap().match_name(&pattern).unwrap().unwrap();
+        matched.segments.try_reserve_exact(5).unwrap();
+        matched.segments[0].indices.try_reserve_exact(5).unwrap();
+        matched.segments[1].indices.try_reserve_exact(7).unwrap();
+        let segment_capacity = matched.segments.capacity();
+        let first_capacity = matched.segments[0].indices.capacity();
+        let last_capacity = matched.segments[1].indices.capacity();
+        assert!(segment_capacity > 2);
+        assert!(first_capacity > 0);
+        assert!(last_capacity > 3);
+        let inventory = matched.storage_inventory();
+        assert_eq!(inventory.segment_count(), 2);
+        assert_eq!(inventory.segment_capacity(), segment_capacity);
+        assert_eq!(inventory.path_index_count(), Some(3));
+        assert_eq!(inventory.path_index_capacity(), Some(first_capacity + last_capacity));
+        assert_eq!(inventory.managed_capture_bytes(), Some(
+            size_of::<NameMatch<'_>>() + segment_capacity * size_of::<NameSegment<'_>>()
+                + (first_capacity + last_capacity) * size_of::<IndexToken<'_>>()
+        ));
+        let rows: Vec<_> = matched.index_storage().collect();
+        assert_eq!((rows[0].index_count(), rows[0].index_capacity()), (0, first_capacity));
+        assert_eq!((rows[1].index_count(), rows[1].index_capacity()), (3, last_capacity));
+        let fresh = document.raw_items().next().unwrap().match_name(&pattern).unwrap().unwrap();
+        assert_eq!(matched, fresh);
+        assert_eq!(document.source_bytes(), source);
+    }
+
+    #[test]
+    fn synthetic_capacity_overflow_is_unavailable_never_zero_or_wrapped() {
+        // Integer accounting quantities only, not real capture/parser coverage.
+        let segment_size = size_of::<NameSegment<'_>>();
+        let index_size = size_of::<IndexToken<'_>>();
+        let segment_overflow = capture_storage(false, 0, usize::MAX, [].into_iter());
+        assert_eq!(segment_overflow.segment_capacity_bytes(), None);
+        assert_eq!(segment_overflow.managed_capture_bytes(), None);
+        let index_overflow = capture_storage(false, 1, 1, [(0, usize::MAX / index_size + 1)].into_iter());
+        assert_eq!(index_overflow.path_index_capacity_bytes(), None);
+        assert_eq!(index_overflow.managed_capture_bytes(), None);
+        let count_overflow = capture_storage(false, 2, 2, [(usize::MAX, usize::MAX), (1, 1)].into_iter());
+        assert_eq!(count_overflow.path_index_count(), None);
+        assert_eq!(count_overflow.path_index_capacity(), None);
+        assert_eq!(count_overflow.managed_capture_bytes(), None);
+        let near_segments = usize::MAX / segment_size;
+        let index_slots = (usize::MAX % segment_size) / index_size + 1;
+        let add_overflow = capture_storage(false, 1, near_segments, [(0, index_slots)].into_iter());
+        assert!(add_overflow.segment_capacity_bytes().is_some());
+        assert!(add_overflow.path_index_capacity_bytes().is_some());
+        assert_eq!(add_overflow.managed_capture_bytes(), None);
+        let inline_overflow = capture_storage(false, 0, 0, [(0, usize::MAX / index_size)].into_iter());
+        assert!(inline_overflow.path_index_capacity_bytes().is_some());
+        assert_eq!(inline_overflow.managed_capture_bytes(), None);
+        let empty = capture_storage(false, 0, 0, [].into_iter());
+        assert_eq!(empty.managed_capture_bytes(), Some(size_of::<NameMatch<'_>>()));
+        let row = NameIndexStorage { segment_ordinal: 0, index_count: 0, index_capacity: usize::MAX };
+        assert_eq!(row.capacity_bytes(), None);
+        println!("capture arithmetic pointer_bits={} segment_bytes={} index_bytes={} inline_bytes={}", usize::BITS, segment_size, index_size, size_of::<NameMatch<'_>>());
     }
 }

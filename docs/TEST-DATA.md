@@ -3677,3 +3677,26 @@ Whole-group inventory, located member-list finding and retained capture budget
 integration remain separate; no positive uniqueness or governing inference.
 Registry selection/whole-name-part wildcard, qualified-record access and core
 integration are unchanged. Trace stays 25/487.
+
+### Name-capture actual capacity inventory (2026-11-29)
+
+`tests/name_capture_storage.rs` and private storage-unit fixtures cover the
+capture-owned part of L3-ROB-014/016, without full inventory/admission markers.
+Occurrence storage is inline; segment slots already contain their literal
+projection and index-Vec headers. Borrowed document backing is excluded here,
+not free or released; grouping/caller-collection state needs separate accounting.
+
+| Fixture | Independent oracle / limit |
+|---------|----------------------------|
+| public_inventory_covers_nested_captures_without_mutating_identity_or_ledger | Nested D/MNF/N has two live segments/three path indices and three spelling notices; managed formula uses inline type size plus actual reported segment/index capacities; repeated inspection, raw source/replay/key identity and ledger 7 unchanged |
+| absent_occurrence_uses_the_same_inline_type_without_extra_heap_charge | G/PN has no occurrence/path indices; inline Option/header storage is still charged once, no fabricated occurrence allocation or refund |
+| long_token_storage_remains_borrowed_not_a_digit_sized_allocation | R/TK1 with 40-digit index reports one path-index slot, original pointer at source offset 8, no owned digit buffer; no legal range assertion |
+| actual_spare_capacity_including_empty_nested_vectors_is_charged | Private direct Vec-capacity oracle forces spare segment capacity and a reserved positive-capacity empty index Vec; all actual heap slots count, including second live segment's indices; no allocation assumed in unused segment slots |
+| synthetic_capacity_overflow_is_unavailable_never_zero_or_wrapped | Integer-only injected quantities exercise segment/index multiplication, nested count/capacity summation, byte-total addition and inline addition overflow, plus empty/exact inline; these are not fabricated parser-coverage witnesses. Existing i686 --lib CI runs the same unit fixtures |
+
+The public snapshot and per-segment iterator allocate nothing and mutate
+nothing. Private tests inspect the underlying real Vec capacities to avoid
+accepting agreement between two production inventory views as the sole
+oracle. Allocator-private overhead remains outside memory A, with no RSS
+claim. No capture admission, automatic ledger mutation/refund, owner release,
+grouping or qualified-record inference is implemented; trace stays 25/487.

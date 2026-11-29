@@ -183,7 +183,7 @@ irig106-tmats/
 │   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
 │   ├── src/literal_name_candidates.rs Any-name literal raw lookup, name-projection/error context, no registry/index grammar
 │   ├── src/name_candidates.rs Document-local structural/exact-key/partial-binding match/error scans, raw item/ordinal pairing
-│   ├── src/name_pattern.rs Explicit metadata matching, structural identity and original index tuple relation
+│   ├── src/name_pattern.rs Explicit metadata matching, structural identity, index tuple relation and capture capacity inventory
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded COMMENT/group recognition
@@ -197,6 +197,7 @@ irig106-tmats/
 │   ├── tests/region_storage.rs Before/after layout measurement and actual retained-capacity inventory fixtures
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/name_capture_storage.rs Nested actual capacity arithmetic, source/identity/ledger invariance and borrowed long tokens
 │   ├── tests/index_spelling_relation.rs Literal key/tuple class matrix, borrowed raw spans, controls/large/empty/boundary cases
 │   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
 │   ├── tests/bound_name_candidates.rs Partial/full/unbound index identities, typed request errors, duplicate/error/tuple oracles
@@ -264,3 +265,6 @@ partial bindings and their remaining registry/qualified-query boundaries.
 
 Research: `research/2026-11-29-raw-index-spelling-relation.md` records the
 pairwise tuple prerequisite and remaining complete collision-group obligations.
+
+Research: `research/2026-11-29-name-capture-capacity-inventory.md` records
+the capture-only managed inventory and remaining admission/grouping duties.
