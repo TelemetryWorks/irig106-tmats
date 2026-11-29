@@ -354,3 +354,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/decimal_syntax.rs`: local leading-blank/independent-failure precedence, retained evidence/token ownership and encoding/bounds guards.
 - `docs/research/2026-11-29-decimal-syntax-composition.md`: INT-041/055 local syntax boundary and verification; effective-field/registry readiness remains separate.
+
+- `crates/irig106-tmats/tests/decimal_ranges.rs`: cited NSB/TK1/R\N bounds, raw/warning retention, full-width integer and invalid-request oracles.
+- `docs/research/2026-11-29-decimal-range-checks.md`: inclusive caller-bounds mechanism and the remaining effective-field/registry gates.

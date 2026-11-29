@@ -4061,3 +4061,17 @@ This covers local syntax only, not unsupported-definition dispatch, scalar
 cardinality, effective five-state fields, range/enum/default/conditions or
 record-use authorization. No L3 acceptance marker; INT-041 gains focused tests
 without claiming intensive completion. Retained results need owner accounting.
+
+### Decimal inclusive-range mechanism (INT-055)
+
+`tests/decimal_ranges.rs` uses literal bounds/oracles from 106-24R1 Chapter 9
+Table 9-4 NSB p.9-33 (0–13), TK1 p.9-48 (1–65535), R\N p.9-32 (1–65536).
+It tests exact endpoints and out-of-range neighbours, canonical zero padding
+(`00`, `014`) with the original warning retained, raw pointers and repeated checks.
+Integer-only API oracles separately test singleton ranges, u64::MAX bounds,
+4,294,967,296 and 9,999,999,999 without inventing additional field definitions.
+Reversed bounds give a typed request error, not a data finding.
+
+No L3 marker: this is caller-supplied bounds only, not definition dispatch, enum
+membership or effective-field resolution. Source/basis/record qualification,
+conditions, Missing/Ambiguous/default handling and intensive tests stay pending.

@@ -42,7 +42,69 @@ pub struct RawDecimalToken<'a> {
     span: Span,
     representation: DecimalRepresentation,
 }
+/// Caller-supplied inclusive decimal bounds. Construction validates order only,
+/// not that a field/edition's reviewed definition supplies these bounds.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DecimalRange {
+    min: u64,
+    max: u64,
+}
+impl DecimalRange {
+    pub fn new(min: u64, max: u64) -> Result<Self, DecimalRangeError> {
+        if min > max {
+            Err(DecimalRangeError::InvertedBounds { min, max })
+        } else {
+            Ok(Self { min, max })
+        }
+    }
+    pub fn min(self) -> u64 {
+        self.min
+    }
+    pub fn max(self) -> u64 {
+        self.max
+    }
+}
+/// Request/conversion refusal, never a field Invalid finding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DecimalRangeError {
+    InvertedBounds {
+        min: u64,
+        max: u64,
+    },
+    /// Defensive checked conversion failure. A current private token's 1–10
+    /// ASCII digits always fit u64; a failure is never a clipped numeric value.
+    UnrepresentableToken,
+}
+/// Relation to the supplied bounds only. Within does not prove enum membership,
+/// reviewed basis, applicability, scalar cardinality or usable record data.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DecimalRangeVerdict {
+    Below,
+    Within,
+    Above,
+}
 impl RawDecimalToken<'_> {
+    /// INT-055: compare canonical digits against caller-supplied inclusive bounds.
+    /// Only a syntactically accepted token can enter this method. It borrows the
+    /// token unchanged, retaining its raw bytes and any noncanonical warning even
+    /// when outside the range. No allocation, ledger change or definition dispatch.
+    /// Below/Above prove local range failure only for the correct reviewed bounds;
+    /// numeric codes still need their explicit reviewed membership check.
+    pub fn check_range(
+        &self,
+        range: DecimalRange,
+    ) -> Result<DecimalRangeVerdict, DecimalRangeError> {
+        let value = self
+            .checked_u64()
+            .ok_or(DecimalRangeError::UnrepresentableToken)?;
+        Ok(if value < range.min {
+            DecimalRangeVerdict::Below
+        } else if value > range.max {
+            DecimalRangeVerdict::Above
+        } else {
+            DecimalRangeVerdict::Within
+        })
+    }
     pub fn raw_span(&self) -> Span {
         self.span
     }

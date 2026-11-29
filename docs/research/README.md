@@ -159,3 +159,5 @@ dated record.
 | [2026-09-26-irig106-rust/](2026-09-26-irig106-rust/README.md) | What the `irig106-rust` repository held of note before its removal — an ecosystem requirements draft and a security and supply-chain practice set — copied verbatim, with a review |
 
 - [Decimal local syntax composition](2026-11-29-decimal-syntax-composition.md): existing raw evidence to leading-blank unavailable versus proved Invalid, without field-state/default/record claims.
+
+- [Decimal range checks](2026-11-29-decimal-range-checks.md): inclusive caller bounds on accepted tokens with raw/warnings retained; no field definition activation.
