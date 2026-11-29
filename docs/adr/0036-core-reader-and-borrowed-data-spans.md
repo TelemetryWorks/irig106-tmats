@@ -64,6 +64,13 @@ fixture, and no TMATS completeness/governance rule changes.
 
 ## Managed-budget density caveat
 
+Under setup copy A, “never refuse a valid setup” is conditional on the
+512 MiB TMATS managed budget; it is not an unconditional admission guarantee.
+A 128 MiB setup needs attributes averaging at least approximately 8 bytes even
+before other charges. Realistic tens-of-bytes attributes fit the nominal
+single-record example below; pathological very-short-attribute files are
+refused with a typed budget-exhausted error (about 594 MB for 7-byte items).
+
 Setup copy A removes retained-core-fragment amplification, not parser metadata
 amplification. On the current 64-bit layout each retained region costs 24 B.
 For a 128 MiB setup-text accounting example (S = 134,217,728 bytes), the
