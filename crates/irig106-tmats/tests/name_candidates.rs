@@ -196,7 +196,10 @@ fn foreign_group_high_bytes_remain_errors_in_every_scan() {
         for (ordinal, start, len, high_byte) in expected_errors {
             let candidate = scan.next().unwrap();
             assert_eq!(candidate.physical_ordinal(), ordinal);
-            assert_eq!(candidate.raw_item().raw_bytes(), &source[start..start + len]);
+            assert_eq!(
+                candidate.raw_item().raw_bytes(),
+                &source[start..start + len]
+            );
             match candidate.matched_name().unwrap_err() {
                 NameMatchError::Projection(ProjectionError::NonAsciiByte(span)) => {
                     assert_eq!((span.start(), span.len()), (high_byte, 1));
