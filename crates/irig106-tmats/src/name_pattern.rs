@@ -120,7 +120,11 @@ impl NameMatch<'_> {
     pub fn noncanonical_findings(&self) -> impl Iterator<Item = NoncanonicalIndexFinding> + '_ {
         self.occurrence
             .iter()
-            .chain(self.segments.iter().flat_map(|segment| segment.indices.iter()))
+            .chain(
+                self.segments
+                    .iter()
+                    .flat_map(|segment| segment.indices.iter()),
+            )
             .filter_map(IndexToken::noncanonical_finding)
     }
 }
