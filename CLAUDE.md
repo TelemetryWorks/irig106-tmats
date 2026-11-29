@@ -113,8 +113,11 @@ unit tests inject overflowing requests into the actual Grow reserves; probe/
 exact modes never consult the hook. This tests wiring, not real allocator OOM.
 `NameMatch::raw_index_spellings()` borrows the original ordered token tuple;
 `compare_index_spellings()` first gates on complete canonical key identity.
-It is a pair relation only, not a whole-group collision finding or duplicate
-resolution; group reporting/retention accounting remain separate.
+`AdmittedNameCandidates::index_spelling_collisions()` now yields one borrowed
+information notice per canonical key with distinct original tuples, with every
+member/location in source order, exact repeats included. It adds no retained
+allocation; comparison cost is quadratic and membership traversal linear.
+Scalar duplicates, registry discovery and record qualification remain separate.
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.

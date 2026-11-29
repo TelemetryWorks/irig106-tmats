@@ -185,6 +185,7 @@ irig106-tmats/
 │   ├── src/admitted_names.rs Atomic document-local candidate slots/capture heaps; private fault/overflow seams
 │   ├── src/name_candidates.rs Document-local structural/exact-key/partial-binding match/error scans, raw item/ordinal pairing
 │   ├── src/name_pattern.rs Explicit metadata matching, structural identity, index tuple relation, capture inventory and standalone admission
+│   ├── src/index_collisions.rs Borrowed INT-038 full-key information groups/members/locations, no retained index
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
 │   ├── src/raw_items.rs   Borrowed raw views, explicit display decoding and guarded COMMENT/group recognition
@@ -208,6 +209,7 @@ irig106-tmats/
 │   ├── tests/exact_name_candidates.rs Canonical exact-key/shape refusal/ordered duplicate/error and >u64 identity oracles
 │   ├── tests/name_candidates.rs Ordered ordinal/range/duplicate/error/marker/projection and permutation oracles
 │   ├── tests/name_patterns.rs Cited literal/occurrence/nested-index patterns, canonical keys and refusal oracles
+│   ├── tests/index_collisions.rs Literal group/membership/location/order, raw tuple/value/error/scope and permutation oracles
 │   ├── tests/index_tokens.rs Canonical index-token identity/hash, source correspondence and refusal oracles
 │   ├── tests/groups.rs    Literal group vocabulary, unknown retention and encoding-guard oracles
 │   ├── tests/comment.rs   Whole-name COMMENT recognition, case/projection and encoding-guard oracles
@@ -280,3 +282,6 @@ private Grow request injection and real fallible-reserve error propagation.
 
 Research: `research/2026-11-29-admitted-name-candidate-collection.md` records
 the atomic retained candidate collection and embedded capture accounting.
+
+Research: `research/2026-11-29-index-spelling-collision-findings.md` records
+the borrowed document-local INT-038 collision notices and comparison costs.
