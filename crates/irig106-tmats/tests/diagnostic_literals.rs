@@ -119,21 +119,27 @@ fn exhaustive_small_inputs_match_independent_reachability_oracle() {
 
 #[test]
 fn invalid_target_and_unprojected_control_are_request_refusals() {
-    assert_eq!(compare(b"ID", b"", End::Complete), Err(E::EmptyLiteral));
-    for target in [b"I D".as_slice(), b"I*", b"I\\D", b"I\xff", b"I\t"] {
-        assert_eq!(
-            compare(b"ID", target, End::Complete),
-            Err(E::InvalidLiteralByte { offset: 1 })
-        );
-    }
     let controls=b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x7f";
-    for &byte in controls {
-        let observed = [b'I', byte, b'D'];
-        assert_eq!(
-            compare(&observed, b"ID", End::Complete),
-            Err(E::UnprojectedControl { offset: 1 })
-        );
-        assert_eq!(observed, [b'I', byte, b'D']);
+    for end in [End::Complete, End::EofSuffix] {
+        for observed in [b"ID".as_slice(), b""] {
+            assert_eq!(compare(observed, b"", end), Err(E::EmptyLiteral));
+            for target in [b"I D".as_slice(), b"I*", b"I\\D", b"I\xff", b"I\t"] {
+                assert_eq!(
+                    compare(observed, target, end),
+                    Err(E::InvalidLiteralByte { offset: 1 }),
+                    "{observed:?} {target:?} {end:?}"
+                );
+            }
+        }
+        for &byte in controls {
+            let observed = [b'I', byte, b'D'];
+            assert_eq!(
+                compare(&observed, b"ID", end),
+                Err(E::UnprojectedControl { offset: 1 }),
+                "control {byte} {end:?}"
+            );
+            assert_eq!(observed, [b'I', byte, b'D']);
+        }
     }
 }
 
