@@ -376,3 +376,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/diagnostic_eof.rs`: borrowed raw EOF suffix/name/colon evidence and name-end mode, without actual fields or scoped presence.
 - `crates/irig106-tmats/tests/diagnostic_eof_name.rs`: owner EOF witnesses, literal nonzero spans, first-colon boundaries, preserved lookup/framing/replay, padding/high-byte/marker and Debug oracles.
 - `docs/research/2026-11-29-diagnostic-eof-name.md`: approved EOF diagnostic basis, bounded-name versus raw-only region distinction and remaining scope gates.
+
+- `crates/irig106-tmats/tests/located_diagnostic_matching.rs`: checked component ranges, internal-SP handling, actual EOF modes, independent raw projection/DP oracles and request refusals.
+- `docs/research/2026-11-29-located-diagnostic-matching.md`: shared borrowed-cursor matcher, source-range contract and remaining family/parent/presence gates.

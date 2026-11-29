@@ -264,15 +264,20 @@ through a distinct DiagnosticNameProjection, after the whole-document marker
 guard (including raw-only regions). Controls are omitted and whole-name edge SP
 trimmed, with high bytes and absolute offsets retained for diagnostics. It never
 fabricates an EOF/missing-colon name or creates a semantic projection/key; the
-existing high-byte refusal remains. Feeding located bytes into the literal
-matcher, related-family/scope and unknown separator alignment stay separate.
+existing high-byte refusal remains. `component_literal_compatibility` now selects
+a checked raw range inside that name and feeds a borrowed control-filtered iterator to the shared literal kernel,
+without re-trimming component SP or collecting projected bytes. End mode and
+component selection are caller-established; related-family/scope and unknown
+separator alignment remain separate. Outside-name requests are typed errors.
 `RawItem::diagnostic_eof_name` now exposes substantive actual raw EOF suffixes
 separately from framed fields: full raw span/bytes, located diagnostic name prefix,
 first actual colon (if any), and Complete-name versus EofSuffix-name mode. Colon
 closes only the diagnostic name, never the raw item or record. Layout-only tails
 stay silent; marker guard runs before None cases. No field/value/key or presence
-is fabricated. Scoped matching, related-family/parent alignment and assembly/
-record authority stay separate; supplied text EOF is not session finality.
+is fabricated. EOF views can pass their actual name-end mode to the same
+component matcher;
+related-family/parent alignment, scoped presence and assembly/record authority
+stay separate. Supplied text EOF is not session finality.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

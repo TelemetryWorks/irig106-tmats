@@ -4169,3 +4169,22 @@ No L3 acceptance marker: literal matching over these views, related-family and
 readable-parent compatibility, separator ambiguity and scoped presence remain
 pending. EOF means the supplied document text end, not session closure, packet
 finality or governing/record completeness. Intensive tests remain pending.
+
+### Diagnostic matching over located raw component ranges (INT-036/042)
+
+`tests/located_diagnostic_matching.rs` pins explicit source component ranges on
+framed and EOF diagnostic names. Controls disappear only through INT-036; high
+bytes remain zero-or-more unknowns. Leading/trailing internal component SP cannot
+be trimmed again; legitimate whole-name edge trimming remains. Actual EOF view
+end modes distinguish `T-1\I` from `T-1\I:a`, without creating an exact item.
+Outside-name requests, colon/value ranges, before/after-name empty requests and
+usize::MAX descriptors refuse rather than clamp. Valid empty ranges and target
+refusals are covered in both end modes.
+
+16,806 generated comparisons use independent build/trim/select projection and
+reachability-grid oracles; #167's unchanged 24,880-case kernel oracle also passes
+after refactoring to shared shallow-cloned borrowed iterator cursors. Raw bytes,
+raw pointers and located projections stay unchanged. The caller still supplies
+a justified component range/end mode; the API does not infer family, parent
+alignment, separator splits, scoped presence or usable keys. No L3 marker or
+registry activation; intensive tests remain pending.

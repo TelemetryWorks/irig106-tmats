@@ -40,6 +40,19 @@ pub fn diagnostic_literal_compatibility(
     literal: &[u8],
     end: DiagnosticLiteralEnd,
 ) -> Result<DiagnosticLiteralCompatibility, DiagnosticLiteralError> {
+    match_projected(observed.iter().copied(), literal, end)
+}
+
+// Current callers supply finite fused borrowed iterators whose Clone copies only
+// cursor/closure state. No projected byte collection or replacement is stored.
+pub(crate) fn match_projected<I>(
+    observed: I,
+    literal: &[u8],
+    end: DiagnosticLiteralEnd,
+) -> Result<DiagnosticLiteralCompatibility, DiagnosticLiteralError>
+where
+    I: Iterator<Item = u8> + Clone + std::iter::FusedIterator,
+{
     use DiagnosticLiteralCompatibility::{Compatible, Incompatible};
     if literal.is_empty() {
         return Err(DiagnosticLiteralError::EmptyLiteral);
@@ -50,47 +63,45 @@ pub fn diagnostic_literal_compatibility(
     {
         return Err(DiagnosticLiteralError::InvalidLiteralByte { offset });
     }
-    if let Some(offset) = observed.iter().position(|&byte| omitted(byte)) {
+    if let Some(offset) = observed.clone().position(omitted) {
         return Err(DiagnosticLiteralError::UnprojectedControl { offset });
     }
-    let (mut i, mut j) = (0, 0);
-    let mut retry: Option<(usize, usize)> = None;
+    let mut observed = observed.peekable();
+    let mut j = 0;
+    let mut retry: Option<(std::iter::Peekable<I>, usize)> = None;
     while j < literal.len() {
-        debug_assert!(i <= observed.len());
-        if observed.get(i).is_some_and(|&byte| byte >= 0x80) {
-            // Each increment is bounded by the actual slice length, so it fits.
-            while observed.get(i).is_some_and(|&byte| byte >= 0x80) {
-                i += 1;
+        if observed.peek().is_some_and(|&byte| byte >= 0x80) {
+            while observed.peek().is_some_and(|&byte| byte >= 0x80) {
+                let _ = observed.next();
             }
-            retry = Some((i, j));
+            retry = Some((observed.clone(), j));
             continue;
         }
         if observed
-            .get(i)
+            .peek()
             .is_some_and(|byte| byte.eq_ignore_ascii_case(&literal[j]))
         {
-            i += 1;
+            let _ = observed.next();
             j += 1;
             continue;
         }
-        if i == observed.len() && end == DiagnosticLiteralEnd::EofSuffix {
+        if observed.peek().is_none() && end == DiagnosticLiteralEnd::EofSuffix {
             return Ok(Compatible);
         }
         if let Some((after_run, consumed)) = &mut retry {
             if *consumed < literal.len() {
                 *consumed += 1;
                 j = *consumed;
-                i = *after_run;
+                observed = after_run.clone();
                 continue;
             }
         }
         return Ok(Incompatible);
     }
-    // A trailing run may cover zero unknown bytes, but readable bytes cannot vanish.
-    while observed.get(i).is_some_and(|&byte| byte >= 0x80) {
-        i += 1;
+    while observed.peek().is_some_and(|&byte| byte >= 0x80) {
+        let _ = observed.next();
     }
-    Ok(if i == observed.len() {
+    Ok(if observed.peek().is_none() {
         Compatible
     } else {
         Incompatible

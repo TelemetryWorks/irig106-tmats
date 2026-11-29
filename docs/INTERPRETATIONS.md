@@ -1767,8 +1767,12 @@ INT-036 omission/edge trimming and retained high bytes. The semantic projection
 still refuses damage. `tests/diagnostic_eof_name.rs` now pins a separate raw-only
 EOF evidence path: suffix span, diagnostic name prefix before its first colon,
 and Complete/EofSuffix name mode without creating any actual field or key.
-Layout-only EOF material stays silent. Consuming located bytes in the matcher,
-family/parent alignment and scoped presence remain separate. See the
+Layout-only EOF material stays silent. `tests/located_diagnostic_matching.rs`
+now pins checked raw component ranges matched through a borrowed iterator without
+collecting bytes or re-trimming internal component spaces. Source end mode and
+component selection remain caller-established; family/parent alignment and
+scoped presence remain separate. See the
+[located matching record](research/2026-11-29-located-diagnostic-matching.md). See the
 [EOF evidence record](research/2026-11-29-diagnostic-eof-name.md). No L3 acceptance;
 intensive tests remain pending. See the
 [kernel record](research/2026-11-29-diagnostic-literal-kernel.md).
