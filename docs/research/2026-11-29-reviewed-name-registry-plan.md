@@ -176,33 +176,49 @@ hashes is recorded; AI review and passing CI do not replace it. Setup copy A
 implementation proceeds independently under its own plan/ADR-0036 amendment.
 
 
-## Standing owner direction — compare A for every batch (2026-11-29)
+## Earlier standing direction — compare A for every batch (2026-11-29; sheet granularity SUPERSEDED)
 
 Relayed owner direction, verbatim:
 
 > OWNER 2026-11-29: he likes the HTML comparison sheet and intends to personally review ALL tmats registry tables, not just batch 1 (compare A for every batch). For each future vocabulary batch: produce the same reproducible sheet as a CI artifact with a stable link, keep the rows inactive until his exported review is recorded with its hashes, and keep the sheets reasonably sized (one per batch or per table). Record this as standing owner direction in the registry plan.
 
-Apply this to every subsequent registry-table/vocabulary batch, not only the
-initial G/P source slice. Each batch must:
+The per-batch/per-table sheet granularity in that earlier relay is
+**SUPERSEDED** by the later single-document direction below. The owner-review,
+reproducibility, hash-bound export, inactivity and other readiness gates still
+stand. The earlier quote remains historical; it is not the current sheet plan.
 
-- Generate its reproducible rendered-cell/extracted-text HTML sheet in CI,
-  following PDF A's pinned tool, source provenance and never-hand-patched rows.
-  Keep each sheet reasonably sized: one per batch or per table, with every
-  row in that declared scope accounted for. The first sheet's 40 rows are not
-  a new universal row-count limit.
-- Record a fixed CI run/artifact link tied to the exact producer head and
-  sheet/manifest hashes in the batch evidence, not a moving latest-artifact
-  reference. CI artifacts have retention limits; preserve the review and hash
-  bindings in the repository so the evidence does not depend on a moving URL.
-- Keep new rows inactive until the owner's exported human review is recorded
-  with the reviewed source/row, sheet and manifest hashes. Record the export's
-  own hash alongside those bindings. Review marks inside HTML, AI inspection,
-  a planned review time or passing CI do not substitute for that record.
-- Continue to apply the separate source-freshness, interpretation/analysis,
-  independent-review and executable-test gates. Human source-cell comparison
-  does not by itself approve value semantics or enable an unready rule.
+## Later owner direction — ONE all-tables document (2026-11-29)
 
-The initial 40-row comparison and every later batch remain pending until
-their own exported review is recorded; this direction is not a comparison
-acceptance and activates no rows. Other independent implementation work may
-continue while those human comparisons are pending.
+Relayed owner direction, verbatim:
+
+> OWNER 2026-11-29 (refines the previous note): instead of per-batch sheets, he wants ONE single comparison document covering ALL tmats registry tables, preserved in the repo. Please:
+> (1) assess extracting ALL Chapter 9 attribute tables up front (not batch by batch), plus row count and coverage;
+> (2) estimate the size of one HTML with all crops embedded, and propose how to keep it in the repo: commit it directly if it stays reasonable (e.g. under ~25 MB, with compressed crops), or commit the reproducible generator, inputs manifest and hashes plus the owner's review file, with the HTML published as a release asset. NO Git LFS or new dependencies without asking;
+> (3) the review must survive across sittings: the sheet saves progress/export, and his exported review file (row verdicts plus sheet/manifest hashes) is committed;
+> (4) batch-1 rows stay inactive until he reviews; he may now review them within the single document instead.
+> Send me a short plan with numbers before building. Don't merge.
+
+**Single-document implementation/storage plan: PENDING.** Assess coverage and
+size and propose the plan before building. This record selects neither a new
+rendering/storage design nor release publication. The existing 40-row aid is
+not the requested all-tables document. Do not build more per-batch/table sheets
+as the operative workflow.
+
+The standing requirements that remain current are:
+
+- The owner personally reviews all registry tables, using one reproducible
+  comparison document and a fixed CI run/artifact link tied to its exact head.
+- Rows remain inactive until the exported owner review is recorded with its
+  source/row, sheet, manifest and export hashes. Initial G/P rows may be reviewed
+  within the unified document; no scheduled time, AI check or CI result passes
+  the human gate. Source-only artifacts remain unready meanwhile.
+- Review progress must survive multiple sittings, with resumable saved/exported
+  verdicts. Commit the owner's exported review and its hash bindings.
+- Preserve the document in the repository according to the reviewed size/storage
+  plan: direct reasonable-size HTML, or repository generator/input manifest/
+  hashes/review with the HTML as a release asset. No LFS/new dependencies without
+  approval. Fixed artifact URLs have retention limits; do not represent them
+  alone as permanent repository preservation.
+- Source freshness, interpretation/analysis, independent-review and executable
+  verification gates remain separate; human cell comparison does not approve
+  value semantics or enable an unready interpretation. No rows activate here.

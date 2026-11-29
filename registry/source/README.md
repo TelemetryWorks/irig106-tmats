@@ -154,10 +154,12 @@ recorded with the sheet/manifest hashes. Setup-text ownership work is independen
 of this pending source comparison and does not activate the catalogue.
 
 
-Standing owner compare A (2026-11-29) extends this workflow to ALL registry
-tables and every future vocabulary batch, not just these first 40 records.
-Each batch/table gets a reasonably sized reproducible CI sheet and a fixed
-run/artifact link. Record the owner's export and its hash with the reviewed
-source/row, sheet and manifest hashes before activation. The registry plan
-contains the verbatim direction; no current or future comparison is deemed
-accepted merely by generating or merging its sheet.
+The later owner direction (2026-11-29) **SUPERSEDES per-batch/per-table sheets**
+with ONE all-tables comparison document. Its implementation/storage plan is
+PENDING: assess all-table row coverage and embedded HTML size, propose before
+building, and preserve progress across sittings plus a committed exported owner
+review with hashes. This existing 40-row sheet remains an aid, not the all-table
+document. Initial rows stay inactive and may be reviewed within the unified
+document instead. Reproducible CI/fixed links, source/row/sheet/manifest/export
+hash bindings and the separate freshness/interpretation/test gates still apply;
+AI/CI cannot replace the owner. See the registry plan for both verbatim relays.

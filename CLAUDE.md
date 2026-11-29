@@ -135,11 +135,13 @@ Registry source slice 1 adds a CI-only pinned extractor and source-only G/P D/F
 artifacts under `registry/source/`; it is not runtime registry activation.
 Never hand-patch generated rows. Human rendered-cell comparison remains pending;
 source-to-Rust generation and name-readiness gates follow separately.
-Standing owner direction (2026-11-29): compare A applies to ALL registry tables
-and every future vocabulary batch. Produce a reasonably sized reproducible CI
-HTML sheet per batch/table, record its fixed run/artifact link and hashes, and
-keep rows inactive until the owner's exported review and hash bindings are
-recorded. The registry plan carries the verbatim direction.
+Latest owner direction (2026-11-29): ONE all-tables comparison document;
+per-batch/per-table sheet granularity is SUPERSEDED. Its implementation/storage
+plan is PENDING: assess counts/size and propose before building. Preserve the
+document/reproducible inputs and committed exported owner review with hashes,
+support progress across sittings, and retain a fixed CI artifact link. All
+rows remain inactive until the recorded owner review; AI/CI do not replace it.
+The registry plan preserves both relays and the continuing readiness gates.
 
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
