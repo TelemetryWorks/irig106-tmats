@@ -52,6 +52,9 @@ materialize a parsed item/key/index store or qualify semantic data.
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with
 guards, without validating a full name or choosing private H/V/X grammar.
+`index_token(span)` borrows a caller-selected projected decimal token for
+canonical-string identity/hash; it does not find pattern positions, parse
+numeric field values, emit normalization findings or construct a usable key.
 `write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,

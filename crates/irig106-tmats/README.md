@@ -34,6 +34,9 @@ a value or record, or create a group occurrence/path.
 `RawItem::group()` recognizes the baseline group identifier with guards,
 retaining raw spelling/unknown material; it does not validate the rest of
 a name or define private H/V/X grammar.
+`index_token(span)` exposes borrowed canonical decimal-index identity for
+a caller-selected position; it omits controls but never trims SP, and does
+not parse numeric field values or provide full key/registry/range validation.
 The retained parsed item/key/index store is not implemented by this view.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).

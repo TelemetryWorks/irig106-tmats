@@ -492,6 +492,27 @@ rows and separates cited syntax from the owner-approved numeric identity policy.
 Escapes below denote fixture bytes. Synthetic malformed/unknown examples
 are deliberate stimuli, not claims that Chapter 9 defines those attributes.
 
+Family 4 `tests/index_tokens.rs` supplies INT-038 **token prerequisites**:
+caller-selected spans, nonempty projected ASCII digits, raw bytes/absolute
+source correspondence, canonical equality/hash input with no integer conversion,
+40-digit identities/zero prefixes, and all-zero tokens of more than ten digits.
+Independent literal identities drive all pair comparisons and a recording
+Hasher checks the exact canonical bytes plus a prefix-free token boundary.
+That Hash input is not a stable digest/wire format. Projection omits controls
+but never trims token-edge SP; all 256 one-byte tokens and explicit signs,
+fractions/exponents/template letters/separators/blanks/empty controls pin the
+grammar. Markers and actual-source bounds still refuse. The [2,6) raw token
+in `R-1\r\n0\TK1-1:v;` yields digits at offsets 2/5 and keeps the [3,5)
+internal omission notice. Raw bytes and replay remain unchanged.
+
+**L3-READ-023/027/029 stay unmarked:** this primitive does not discover standard
+pattern positions, construct full keys, emit noncanonical/collision findings,
+perform checked numeric conversion, or apply ranges/counters. Their full
+planned rows below remain incomplete. INT-055 numeric FIELD VALUES must not
+use this control-omitting token projection. No per-token string or collection
+indexed by the numeric value is allocated; broader parser/resource evidence
+remains separate.
+
 | Planned check | Fixture or stimulus | Expected observation | Requirement |
 | --- | --- | --- | --- |
 | `comment_is_a_whole_name` (executable) | `comment:v;`, `COMMENT-1:v;`, `COMMENT\X:v;` | First is standalone COMMENT; no fabricated occurrence/path; other two are not COMMENT by prefix matching, remain retained | L3-READ-019 |
