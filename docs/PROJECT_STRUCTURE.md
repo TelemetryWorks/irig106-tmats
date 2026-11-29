@@ -8,7 +8,7 @@ kept here.
 The project is in a documentation-first redesign (see `docs/ROADMAP.md`).
 The prototype code is retired to git tag `prototype-0`; retained prototype-era
 documents are historical, not a specification. Current Rust code supplies version/help
-scaffolds, checked byte spans and owned source-only storage; no TMATS parser
+scaffolds, checked byte spans and owned source/item-span storage; no TMATS parser
 is implemented.
 
 ```text
@@ -172,7 +172,7 @@ irig106-tmats/
 │   ├── src/findings.rs    Located framing findings, merged empty/layout runs and EOF silence
 │   ├── src/framing.rs     Borrowed raw-region cursor and delimiter/component spans, no findings
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
-│   ├── src/document.rs    Owned source, framing/guard/projection entry points and supplied-writer replay
+│   ├── src/document.rs    Owned source/ordered item spans, framing/guard/projection and supplied-writer replay
 │   ├── src/name_pattern.rs Explicit metadata matching, attached borrowed captures and boundary-preserving structural identity
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
 │   ├── src/projection.rs  Borrowed code-name/text projection with original offsets and byte guards
@@ -180,6 +180,7 @@ irig106-tmats/
 │   ├── src/span.rs        Private byte-range bounds, checked construction and borrowed access
 │   ├── tests/spans.rs     Checked-constructor and actual-source access fixtures (family 4)
 │   ├── tests/source.rs    Owned-source mutation/drop and arbitrary-byte storage fixtures
+│   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
 │   ├── tests/index_findings.rs Per-name index-spelling notice completeness/order, raw spans and independent-character fixtures
 │   ├── tests/name_patterns.rs Cited literal/occurrence/nested-index patterns, canonical keys and refusal oracles

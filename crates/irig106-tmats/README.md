@@ -2,8 +2,9 @@
 
 Library scaffold for the documentation-first TMATS redesign. Current
 APIs are the workspace version constant, checked raw byte `Span` ranges and
-owned source-only `TmatsDocument` storage. `copy_source()` retains arbitrary
-bytes with fallible allocation; it is not a parse or validation result.
+owned `TmatsDocument` source/item storage. `copy_source()` retains arbitrary
+bytes once plus ordered literal frame spans, with fallible allocation;
+it is not semantic parsing or a validation result.
 `write_to()` replays that original source through a supplied writer without
 normalization, flushing or a conformance claim.
 `eq_ascii_case_insensitive()` compares supplied byte sequences only, with no
@@ -25,7 +26,8 @@ qualifying fields. Raw-only regions and EOF suffixes remain non-fields.
 `non_ascii_findings()` locates all retained high-byte runs except the
 recognized leading-marker prefix; no bytes are removed or decoded and
 field qualification remains separate.
-`raw_items()` borrows physical regions and original name/value slices.
+`raw_items()` borrows the stored physical region sequence and original
+name/value slices without rescanning or allocating.
 Its explicitly named lossy/Latin-1 decoders are diagnostic display requests,
 not semantic acceptance; guards, raw bytes and replay remain unchanged.
 `RawItem::is_standalone_comment()` recognizes only the whole projected name,
@@ -46,7 +48,8 @@ grammar and registry selection are not inferred. Capture allocation is fallible.
 `NameMatch::noncanonical_findings()` visits every matched index spelling notice
 without allocation, retaining duplicates and independent character findings;
 it does not group cross-item key collisions.
-The retained document item/key/index store is not implemented by this view.
+The physical item sequence is retained; derived-key indexes and ItemIds remain
+separate work. Neither item storage nor explicit matching qualifies a record.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
 

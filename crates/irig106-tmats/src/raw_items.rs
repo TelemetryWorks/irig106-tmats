@@ -3,8 +3,7 @@
 use std::borrow::Cow;
 
 use crate::{
-    ByteProjection, FramedRegion, FramedRegions, NameMatch, NameMatchError, NamePattern,
-    ProjectionError,
+    ByteProjection, FramedRegion, NameMatch, NameMatchError, NamePattern, ProjectionError,
 };
 
 /// Baseline group identifiers from 106-24R1 Ch9 Table 9-1, p. 9-5.
@@ -176,20 +175,20 @@ fn latin1(bytes: &[u8]) -> String {
 
 /// Borrowed physical views, preserving every region's input order/multiplicity.
 ///
-/// Uses the reviewed INT-035 framing cursor. No candidate is removed for being
-/// unknown, malformed, equal to another candidate or a raw-only EOF suffix.
-/// This is not a retained parsed item/key/index store or semantic lookup.
+/// Borrows the document's stored INT-035 physical frame spans. No candidate
+/// is removed for being unknown, malformed, equal to another candidate or a
+/// raw-only EOF suffix. This is not a derived-key index or semantic lookup.
 #[derive(Debug)]
 pub struct RawItems<'a> {
     source: &'a [u8],
-    regions: FramedRegions<'a>,
+    regions: std::slice::Iter<'a, FramedRegion>,
 }
 
 impl<'a> RawItems<'a> {
-    pub(crate) fn new(source: &'a [u8]) -> Self {
+    pub(crate) fn new(source: &'a [u8], regions: &'a [FramedRegion]) -> Self {
         Self {
             source,
-            regions: FramedRegions::new(source),
+            regions: regions.iter(),
         }
     }
 }
@@ -197,7 +196,7 @@ impl<'a> RawItems<'a> {
 impl<'a> Iterator for RawItems<'a> {
     type Item = RawItem<'a>;
     fn next(&mut self) -> Option<Self::Item> {
-        let region = self.regions.next()?;
+        let region = *self.regions.next()?;
         let raw = region.raw_span().get(self.source)?;
         let name = match region.code_name_span() {
             Some(span) => Some(span.get(self.source)?),

@@ -1,4 +1,4 @@
-//! Borrowed physical views; canonical parsed metadata and keys remain future work.
+//! Borrowed views of retained physical items; derived indexes remain future work.
 
 use std::borrow::Cow;
 
@@ -11,7 +11,7 @@ fn replay(document: &TmatsDocument, expected: &[u8]) {
     assert_eq!(document.source_bytes(), expected);
 }
 
-// READ-003 prerequisite: no stored parsed item/key/index sequence is claimed.
+/// Requirements: L3-READ-003
 /// Interpretations: INT-035
 #[test]
 fn raw_items_retain_duplicate_and_malformed_candidates_in_order() {

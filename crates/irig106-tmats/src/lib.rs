@@ -1,4 +1,4 @@
-//! TMATS source storage, literal framing and replay; semantic parsing is not implemented.
+//! Owned TMATS source/items, literal framing and replay; semantic parsing is not implemented.
 //!
 //! The retired prototype is preserved at the repository's `prototype-0` tag.
 //! The required `std` feature is on by default; this is not a `no_std` promise.
