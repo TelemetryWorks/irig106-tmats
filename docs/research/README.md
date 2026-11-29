@@ -15,6 +15,8 @@ dated record.
 | Record | Contents |
 |--------|----------|
 | [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
+
+| [2026-11-29-sequence-source-ranges.md](2026-11-29-sequence-source-ranges.md) | Borrowed sequence-wide packet-piece intersections with independent per-byte oracles; no join/qualification change |
 | [2026-11-29-explicit-setup-pair-adoption.md](2026-11-29-explicit-setup-pair-adoption.md) | Explicit zero-copy ownership grouping with peak/replacement accounting, preserved source on refusal and receipt; no parsing/join/recovery decision |
 | [2026-11-29-atomic-setup-fragment-provenance-pair.md](2026-11-29-atomic-setup-fragment-provenance-pair.md) | One aggregate transaction for current-packet setup text and geometry, actual capacity/rollback/retry, with stream/types/document holds unchanged |
 | [2026-11-29-owned-setup-provenance-map.md](2026-11-29-owned-setup-provenance-map.md) | Charged owned fragment/block geometry and allocation-free raw range mapping; standalone metadata, no stream/recovery or core-association claim |

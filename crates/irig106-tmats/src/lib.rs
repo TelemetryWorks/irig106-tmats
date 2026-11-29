@@ -75,7 +75,10 @@ pub use setup_provenance::{
     SetupProvenanceFragment, SetupProvenanceInput, SetupProvenancePiece, SetupProvenanceRangeError,
     SetupSourcePiece,
 };
-pub use setup_sequence::{OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError};
+pub use setup_sequence::{
+    OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError,
+    SetupSequenceMappedRanges,
+};
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,

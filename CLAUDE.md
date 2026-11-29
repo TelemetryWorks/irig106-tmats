@@ -110,6 +110,10 @@ old/new slot peak before retiring standalone/old-slot control charges, reported
 in a receipt; source stays Some on refusal and becomes None only on success.
 Do not refund adopted payload/map charges. Raw text/maps remain separate;
 framing/semantic use still needs assembled-text scope and qualification.
+`OwnedSetupSequence::map_range` borrows original packet-piece locations in
+sequence-wide text coordinates, keeping empty-pair ordinals and unknown source
+qualifiers without allocation. Geometry is not proof of a joined/usable record;
+stream recovery, core facts and assembled-text parsing remain separate.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

@@ -331,3 +331,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-29-explicit-setup-pair-adoption.md`: ownership and control-charge replacement contract plus held integration boundaries.
 
 - `docs/research/2026-11-29-int011-damaged-a.md`: verbatim owner INT-011 clarification, pending independent check, sequence proof and retained finding evidence.
+
+- `crates/irig106-tmats/tests/setup_sequence_ranges.rs`: literal per-byte global-to-packet source geometry oracles across every range, including empty/duplicate entries and block seams.
+- `docs/research/2026-11-29-sequence-source-ranges.md`: allocation-free sequence range mapping and unchanged qualification/owner holds.
