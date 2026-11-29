@@ -96,7 +96,13 @@ fn group_recognition_uses_projection_but_never_validates_the_rest() {
         assert_eq!(item.group(), Ok(Some(Group::R)));
         assert_eq!(item.raw_bytes(), source);
     }
-    for source in [&b"R 1\\ID:v;"[..], b"R1\\ID:v;", b"R/ID:v;"] {
+    for source in [
+        &b"R 1\\ID:v;"[..],
+        b"R1\\ID:v;",
+        b"R/ID:v;",
+        b"R -1\\ID:v;",
+        b"G \\ID:v;",
+    ] {
         let document = TmatsDocument::copy_source(source).unwrap();
         assert_eq!(document.raw_items().next().unwrap().group(), Ok(None));
     }
