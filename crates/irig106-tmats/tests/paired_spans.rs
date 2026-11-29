@@ -51,8 +51,14 @@ fn capacity_charge_keeps_evidence_identity_and_raw_spans_paired() {
         b"SECRET"
     );
     let debug = format!("{list:?}");
-    assert!(debug.len() < 200);
-    assert!(!debug.contains("SECRET"));
+    assert_eq!(
+        debug,
+        format!(
+            "PairedDataSpans {{ span_count: 3, span_capacity: {}, metadata_bytes: {}, .. }}",
+            list.span_capacity(),
+            expected
+        )
+    );
     let charge = list.metadata_bytes();
     drop(list);
     assert_eq!(budget.charged(), 7 + charge);
@@ -99,6 +105,32 @@ fn changed_iterator_counts_refuse_without_publishing_a_prefix() {
             let count = if calls.get() == 0 { first } else { second };
             calls.set(calls.get() + 1);
             spans.into_iter().take(count)
+        };
+        let mut budget = ManagedBudget::default();
+        budget.try_add(7).unwrap();
+        let before = (budget.limit(), budget.charged());
+        assert!(matches!(
+            PairedDataSpans::admit(factory, &(), &(), &mut budget),
+            Err(SpanListAdmissionError::SpanCountChanged)
+        ));
+        assert_eq!((budget.limit(), budget.charged()), before);
+        assert_eq!(calls.get(), 2);
+    }
+}
+
+#[test]
+fn first_excess_span_refuses_before_pulling_any_further_item() {
+    for count in [0, 1, 3] {
+        let calls = Cell::new(0);
+        let factory = || {
+            let second_pass = calls.get() != 0;
+            calls.set(calls.get() + 1);
+            std::iter::repeat(&b"x"[..])
+                .take(count + usize::from(second_pass))
+                .chain(std::iter::from_fn(move || {
+                    assert!(!second_pass, "pulled past first excess span");
+                    None
+                }))
         };
         let mut budget = ManagedBudget::default();
         budget.try_add(7).unwrap();
