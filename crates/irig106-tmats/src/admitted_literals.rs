@@ -1,7 +1,7 @@
 //! Managed retention of Q5 raw literal scans; no registry or field resolution.
 use crate::{
-    AdmissionPhase, BudgetExhausted, LiteralNameCandidate, LiteralNameQueryError,
-    ManagedBudget, TmatsDocument,
+    AdmissionPhase, BudgetExhausted, LiteralNameCandidate, LiteralNameQueryError, ManagedBudget,
+    TmatsDocument,
 };
 use std::{collections::TryReserveError, fmt, mem::size_of};
 
@@ -68,30 +68,50 @@ impl TmatsDocument {
         query: &[u8],
         budget: &mut ManagedBudget,
     ) -> Result<AdmittedLiteralNameCandidates<'_>, LiteralCandidatesAdmissionError> {
-        let scan = self.literal_name_candidates(query).map_err(LiteralCandidatesAdmissionError::Query)?;
+        let scan = self
+            .literal_name_candidates(query)
+            .map_err(LiteralCandidatesAdmissionError::Query)?;
         let mut count = 0usize;
         for _ in scan {
-            count = count.checked_add(1).ok_or_else(|| overflow(AdmissionPhase::Preflight, (budget.limit(), budget.charged())))?;
+            count = count.checked_add(1).ok_or_else(|| {
+                overflow(
+                    AdmissionPhase::Preflight,
+                    (budget.limit(), budget.charged()),
+                )
+            })?;
         }
         admit_with_builder(count, budget, |count| {
-            let scan = self.literal_name_candidates(query).map_err(LiteralCandidatesAdmissionError::Query)?;
+            let scan = self
+                .literal_name_candidates(query)
+                .map_err(LiteralCandidatesAdmissionError::Query)?;
             build_entries(count, scan, count)
         })
     }
 }
 fn charge(capacity: usize) -> Option<usize> {
-    capacity.checked_mul(size_of::<LiteralNameCandidate<'_>>())?
+    capacity
+        .checked_mul(size_of::<LiteralNameCandidate<'_>>())?
         .checked_add(size_of::<AdmittedLiteralNameCandidates<'_>>())
 }
 fn refusal(error: BudgetExhausted, phase: AdmissionPhase) -> LiteralCandidatesAdmissionError {
     LiteralCandidatesAdmissionError::BudgetExhausted {
-        phase, limit: error.limit(), charged: error.charged(),
-        requested: Some(error.requested()), overflowed: error.overflowed(),
+        phase,
+        limit: error.limit(),
+        charged: error.charged(),
+        requested: Some(error.requested()),
+        overflowed: error.overflowed(),
     }
 }
-fn overflow(phase: AdmissionPhase, (limit, charged): (usize, usize)) -> LiteralCandidatesAdmissionError {
+fn overflow(
+    phase: AdmissionPhase,
+    (limit, charged): (usize, usize),
+) -> LiteralCandidatesAdmissionError {
     LiteralCandidatesAdmissionError::BudgetExhausted {
-        phase, limit, charged, requested: None, overflowed: true,
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
     }
 }
 // Production reserves the measured count. Only tests inject a different request
@@ -102,7 +122,9 @@ fn build_entries<'a>(
     reserve_request: usize,
 ) -> Result<Vec<LiteralNameCandidate<'a>>, LiteralCandidatesAdmissionError> {
     let mut entries = Vec::new();
-    entries.try_reserve_exact(reserve_request).map_err(LiteralCandidatesAdmissionError::Allocation)?;
+    entries
+        .try_reserve_exact(reserve_request)
+        .map_err(LiteralCandidatesAdmissionError::Allocation)?;
     for entry in scan {
         if entries.len() == count {
             return Err(LiteralCandidatesAdmissionError::InconsistentBuild);
@@ -117,14 +139,24 @@ fn admit_with_builder<'a>(
     budget: &mut ManagedBudget,
     build: impl FnOnce(usize) -> Result<Vec<LiteralNameCandidate<'a>>, LiteralCandidatesAdmissionError>,
 ) -> Result<AdmittedLiteralNameCandidates<'a>, LiteralCandidatesAdmissionError> {
-    let planned = charge(count).ok_or_else(|| overflow(AdmissionPhase::Preflight, (budget.limit(), budget.charged())))?;
-    let reservation = budget.reserve(planned).map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+    let planned = charge(count).ok_or_else(|| {
+        overflow(
+            AdmissionPhase::Preflight,
+            (budget.limit(), budget.charged()),
+        )
+    })?;
+    let reservation = budget
+        .reserve(planned)
+        .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
     let entries = build(count)?;
     if entries.len() != count {
         return Err(LiteralCandidatesAdmissionError::InconsistentBuild);
     }
-    let actual = charge(entries.capacity()).ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
-    reservation.commit(actual).map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+    let actual = charge(entries.capacity())
+        .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+    reservation
+        .commit(actual)
+        .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
     Ok(AdmittedLiteralNameCandidates { entries })
 }
 
@@ -139,17 +171,31 @@ mod tests {
         for allowance in [slots, inline] {
             let mut budget = ManagedBudget::new(7 + allowance);
             budget.try_add(7).unwrap();
-            assert!(matches!(admit_with_builder(count, &mut budget, |_| panic!("build before credit")),
-                Err(LiteralCandidatesAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, charged: 7, requested: Some(n), .. }) if n == slots + inline));
+            assert!(
+                matches!(admit_with_builder(count, &mut budget, |_| panic!("build before credit")),
+                Err(LiteralCandidatesAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, charged: 7, requested: Some(n), .. }) if n == slots + inline)
+            );
             assert_eq!(budget.charged(), 7);
         }
         let mut budget = ManagedBudget::new(usize::MAX);
         budget.try_add(7).unwrap();
         let count = usize::MAX / size_of::<LiteralNameCandidate<'_>>() + 1;
-        assert!(matches!(admit_with_builder(count, &mut budget, |_| panic!("overflow reached build")),
-            Err(LiteralCandidatesAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, charged: 7, requested: None, overflowed: true, .. })));
+        assert!(matches!(
+            admit_with_builder(count, &mut budget, |_| panic!("overflow reached build")),
+            Err(LiteralCandidatesAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                charged: 7,
+                requested: None,
+                overflowed: true,
+                ..
+            })
+        ));
         assert_eq!(budget.charged(), 7);
-        println!("pointer_bits={} literal_entry_bytes={}", usize::BITS, size_of::<LiteralNameCandidate<'_>>());
+        println!(
+            "pointer_bits={} literal_entry_bytes={}",
+            usize::BITS,
+            size_of::<LiteralNameCandidate<'_>>()
+        );
     }
     #[test]
     fn reserve_failure_and_count_disagreement_roll_back_without_growth_past_the_plan() {
@@ -157,21 +203,53 @@ mod tests {
         let mut budget = ManagedBudget::new(65536);
         budget.try_add(7).unwrap();
         let error = admit_with_builder(2, &mut budget, |n| {
-            build_entries(n, document.literal_name_candidates(b"odd*").unwrap(), usize::MAX)
-        }).err().unwrap();
-        let LiteralCandidatesAdmissionError::Allocation(error) = error else { panic!("expected fallible reserve") };
+            build_entries(
+                n,
+                document.literal_name_candidates(b"odd*").unwrap(),
+                usize::MAX,
+            )
+        })
+        .err()
+        .unwrap();
+        let LiteralCandidatesAdmissionError::Allocation(error) = error else {
+            panic!("expected fallible reserve")
+        };
         let mut reference = Vec::<LiteralNameCandidate<'_>>::new();
-        assert_eq!(error.to_string(), reference.try_reserve_exact(usize::MAX).unwrap_err().to_string());
+        assert_eq!(
+            error.to_string(),
+            reference
+                .try_reserve_exact(usize::MAX)
+                .unwrap_err()
+                .to_string()
+        );
         assert_eq!(budget.charged(), 7);
         let error = admit_with_builder(1, &mut budget, |n| {
-            let scan = document.literal_name_candidates(b"odd*").unwrap().chain(std::iter::from_fn(|| panic!("pulled past first excess entry")));
+            let scan =
+                document
+                    .literal_name_candidates(b"odd*")
+                    .unwrap()
+                    .chain(std::iter::from_fn(|| {
+                        panic!("pulled past first excess entry")
+                    }));
             build_entries(n, scan, n)
-        }).err().unwrap();
-        assert!(matches!(error, LiteralCandidatesAdmissionError::InconsistentBuild));
+        })
+        .err()
+        .unwrap();
+        assert!(matches!(
+            error,
+            LiteralCandidatesAdmissionError::InconsistentBuild
+        ));
         assert_eq!(budget.charged(), 7);
-        assert!(matches!(admit_with_builder(2, &mut budget, |n| {
-            build_entries(n, document.literal_name_candidates(b"odd*").unwrap().take(1), n)
-        }), Err(LiteralCandidatesAdmissionError::InconsistentBuild)));
+        assert!(matches!(
+            admit_with_builder(2, &mut budget, |n| {
+                build_entries(
+                    n,
+                    document.literal_name_candidates(b"odd*").unwrap().take(1),
+                    n,
+                )
+            }),
+            Err(LiteralCandidatesAdmissionError::InconsistentBuild)
+        ));
         assert_eq!(budget.charged(), 7);
         assert_eq!(document.source_bytes(), b"odd*:a;odd*:a;");
     }

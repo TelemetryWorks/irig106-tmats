@@ -9,8 +9,8 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
-mod admitted_names;
 mod admitted_literals;
+mod admitted_names;
 mod budget;
 mod character;
 mod document;
@@ -36,6 +36,7 @@ mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
+pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
 };
@@ -43,7 +44,6 @@ pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, Man
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
-pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
