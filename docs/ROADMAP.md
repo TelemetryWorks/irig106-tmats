@@ -458,6 +458,9 @@ and release-vocabulary batches, admitted registry discovery, whole-part Q4
 selection, then suggest-only recognizer consumers. Name-only coverage does not
 advance full semantic registry work from 0.2 or edition deltas from 0.4.
 READ-029 needs registry-driven discovery before whole-reader readiness is claimed.
+The source-producing first slice is pending owner approval of a pinned
+Poppler/pdftotext development tool; it must deliver reproducible PDF-to-row
+extraction provenance and --check, not hand-transcribed source cells.
 
 ## Queued for the next release (`[Unreleased]`)
 

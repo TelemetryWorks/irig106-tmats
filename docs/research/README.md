@@ -14,7 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
-| [2026-11-29-reviewed-name-registry-plan.md](2026-11-29-reviewed-name-registry-plan.md) | Sequential source/readiness, static generation, bounded vocabulary, admitted discovery and whole-part selection plan; qualifies READ-029 explicit-pattern scope |
+| [2026-11-29-reviewed-name-registry-plan.md](2026-11-29-reviewed-name-registry-plan.md) | Sequential source/readiness, static generation, bounded vocabulary, discovery and selection plan; explicit reproducible extractor/tool-approval gate and READ-029 scope |
 | [2026-11-29-index-spelling-collision-findings.md](2026-11-29-index-spelling-collision-findings.md) | Borrowed located INT-038 collision information groups over admitted candidates; every occurrence retained, no new storage or scalar resolution |
 | [2026-11-29-admitted-name-candidate-collection.md](2026-11-29-admitted-name-candidate-collection.md) | Atomic document-local candidate collection with slot/embedded-capture heap charges, retained projection errors and actual-capacity reconciliation; no collision/cardinality or whole-parser claim |
 | [2026-11-29-legacy-grow-reserve-failure-seam.md](2026-11-29-legacy-grow-reserve-failure-seam.md) | Private Grow request injection exercises real fallible reserve failures without OOM; production stays one-slot and probe/exact stay isolated |

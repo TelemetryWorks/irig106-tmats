@@ -44,8 +44,8 @@ INT-062 decomposition must stay cannot-evaluate for unavailable vocabulary.
 
 | Slice | Deliverable | Independent acceptance / boundary |
 |---|---|---|
-| 1. Source catalogue and readiness contract | Small source-evidence slice: an initial G-name subset and P D/F exemplars selected from the existing ROADMAP first-registry recommendation; queue the remaining G/P rows in bounded follow-ups. Re-read exact table cells from the hashed archive, retaining parameter/code-name/usage/prose, table/page and source dependencies. Define name-only readiness versus semantic capabilities and the explicit 0.1 coverage manifest. | Compare with the printed cells, not prototype tables. P names are the prototype regression family. Missing/duplicate source IDs, unavailable hashes and unaccounted in-scope rows fail visibly. No runtime activation or inferred values. |
-| 2. Deterministic generation and static name metadata | Standard-library Python generator under scripts, checked-in Rust static metadata, --check drift gate, source/review/analysis/test linkage and readiness refusals. Begin with slice 1's reviewed source only. No build.rs or dependency. | Deterministic bytes/order, real single backslashes, placeholder/arity/segment preservation, duplicate/overlap rejection and deliberately stale/unready inputs. Generate a second time and compare. Never silently refresh an approval by rehashing. |
+| 1. Source catalogue and readiness contract | Small source-evidence slice: an initial G-name subset and P D/F exemplars selected from the existing ROADMAP first-registry recommendation; queue the remaining G/P rows in bounded follow-ups. Deliver a reproducible PDF-to-source-row extractor with --check, pinned tool/version, exact command, input SHA and output hashes (tool approval gate below). Generated rows retain parameter/code-name/usage/prose, table/page and source dependencies; compare them with rendered cells, including wraps. Never hand-transcribe or patch source artifacts. Define name-only readiness versus semantic capabilities and the explicit 0.1 coverage manifest. | Compare with the printed cells, not prototype tables. P names are the prototype regression family. Missing/duplicate source IDs, unavailable hashes and unaccounted in-scope rows fail visibly. No runtime activation or inferred values. |
+| 2. Deterministic generation and static name metadata | Standard-library Python generator under scripts, checked-in Rust static metadata, --check drift gate, source/review/analysis/test linkage and readiness refusals. Begin with slice 1's reviewed source only. No build.rs or new Rust/Python library dependency; the separately approved extraction tool belongs to slice 1. | Deterministic bytes/order, real single backslashes, placeholder/arity/segment preservation, duplicate/overlap rejection and deliberately stale/unready inputs. Generate a second time and compare. Never silently refresh an approval by rehashing. |
 | 3. Bounded vocabulary batches | Extend source evidence/static definitions in small table-related PRs, through all 118 Appendix shapes and then remaining manifest names. Wrapped code-name cells receive explicit source inspection. | Every CSV literal independently maps to its cited whole shape. Pin missing/extra indices/parts, literal digits, ASCII case, controls, high-byte refusal and large canonical indices. List missing manifest entries until the last batch. No full-Chapter-9 coverage claim. |
 | 4. Registry-driven discovery and findings | Connect active name definitions to physical items, with raw item identity/order, located projection errors and per-token/canonical-group information. Reuse admitted captures/collections; reserve any new retained discovery/index metadata before allocation and reconcile actual capacity. | All in-scope names are scanned without callers supplying patterns. Unknown/unready names remain retained/distinct from demonstrated syntax failure. Exact repeats and all collision members survive. Global marker refusal and foreign-name scan diagnostics stay observable; avoid silently suppressing or multiplying source diagnostics through registry loops. Atomic refusal/retry and no double source/capture charge. Only here reassess whole-reader coverage of READ-029 within the declared vocabulary. |
 | 5. Registry selection for Q4/Q5 | Typed whole-name-part/index wildcard selection over active reviewed definitions, then existing structural/bound-index matching. Any-name exact literal raw lookup stays separate. | One whole part/index per '*', no prefix/partial/regex acceptance, canonical bound index identity, exact arity and explicit unsupported coverage. Unknown/vendor names remain exact-literal accessible; private vocabulary is not inferred. No new CLI escaping/argument grammar chosen. |
@@ -63,8 +63,49 @@ recorded by #85 (dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740c
 plus exact edition/table/parameter/code-name/page identity and the full extracted
 row/definition prose. Re-download/check bytes and inspect rendered wrapped
 cells when implementing; this plan does not certify fresh extraction.
-The extractor produces source artifacts; interpretation files do not hand-edit
-those artifacts. Record extraction limitations and provenance separately.
+Slice 1 must **implement the source extractor**, not merely transcribe cells.
+It is separate from slice 2's source-to-Rust generator. The proposed route is
+Poppler's `pdftotext -raw`, orchestrated by standard-library Python; Python
+alone is not proposed as a PDF parser. Tool approval is pending below.
+
+The extractor's reproducibility record must contain:
+
+- the tool/version and pinned distribution or environment identity, plus any
+  extraction-script revision and parser configuration;
+- the exact argv/command and locale/environment, with input archive identity
+  and verified PDF SHA-256;
+- hashes of the raw extracted text and canonical source-row output, with
+  documented encoding/field boundaries and per-row page/text correspondence;
+- a rerunnable --check that actually repeats PDF extraction and row production
+  with that approved toolchain and compares outputs/hashes; checking generated
+  Rust alone is insufficient, and a missing/mismatched tool is a refusal.
+
+For example, the PDF text stage is `pdftotext -raw Chapter9.pdf Chapter9.raw.txt`;
+the actual approved version/environment, complete command record and output
+hashes must accompany the implementation, not be invented by this plan.
+Keep checked-in rows extractor-produced and never hand-edited. Independently
+compare them with rendered table cells, especially wrapped code-name columns;
+retain comparison evidence. If extraction loses/merges a cell, fix and test the
+extractor then rerun it, or leave the affected row unavailable. Interpretation
+files and review notes must not patch the generated source layer. Human PDF
+comparison verifies extraction; it does not become an alternative row producer.
+
+ADR-0004 mentions `pdftotext -raw`, and the historical owner-direction record
+section 16 explains its use as a reason for offline generation. These are
+historical tool references, not a newly pinned extraction-tool approval.
+No reproducible table extractor currently exists in scripts/. **PENDING OWNER:
+approve Poppler/pdftotext as a development-only extraction tool**, with its
+exact version/environment pinned and reviewed in slice 1. Recommendation:
+approve this route; it adds an external maintenance tool and reproduction
+setup cost, but no runtime/Cargo dependency or Python PDF-library dependency.
+Do not install/adopt it for this pipeline until approval is relayed. Current
+standard-library-only generation does not waive that gate.
+
+A manual-transcription fallback is **not selected**. If reproducible extraction
+cannot work, a deviation from ADR-0022's never-hand-edited source-layer rule
+would require an explicit ADR-0033-gated owner decision, independent double-entry
+or rendered-cell comparison evidence, and a documented source/review trail
+before use. Merely labelling a hand-transcribed file as extracted is prohibited.
 
 Document a stable hash encoding with explicit field boundaries that includes
 all cited dependencies, including supporting prose. A missing hash, changed
@@ -101,7 +142,9 @@ independent Appendix/extra-row oracles pass, discovery/retention/refusal cases
 pass, and remaining omissions are explicit. Core/Q22, record qualifications,
 value semantics, report catalogue and release prerequisites remain separate.
 
-No new owner decision blocks the first name-catalogue evidence slice. Any
-ambiguous source shape, unsupported overlap or needed interpretation gets
+The vocabulary/baseline and G/P starting scope are already decided. The first
+source-producing slice is held on the extraction-tool approval above; this
+plan does not imply that approval. Any ambiguous source shape, unsupported
+overlap or needed interpretation gets
 raised under ADR-0033 before activation; no heuristic fallback. This plan adds
 no requirement IDs and leaves current coverage at 26/487.
