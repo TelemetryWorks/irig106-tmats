@@ -1466,10 +1466,13 @@ latter alone is not truncation. Raw extraction follows its separate contract.
 *The open-run budget SHALL be finite and explicit across all retained channels, with a documented byte-accounting model covering retained text, fragment/run metadata, provenance and any assembler-retained snapshots; an operation SHALL use non-wrapping arithmetic to check its additional charge and SHALL NOT accept retained state beyond the budget.*
 
 The model must bound retention, including empty-fragment/empty-text metadata
-and copies, not just concatenate-length totals or one run at a time. Numeric
-limits, allocator overhead accounting and ownership of caller-held snapshots
-remain review work; no implementation may advertise a hard byte bound from
-an incomplete model. A fixture-provided accounting model tests the contract,
+and copies, not just concatenate-length totals or one run at a time. Owner
+"memory A" (Joey, 2026-11-28; verbatim L2-ROB-003 note) selects managed-capacity
+accounting: allocator overhead is outside the budget, reported as uncertainty,
+with no RSS claim. Numeric defaults, failure atomicity and resume remain
+owner-pending; caller-held snapshot/ownership and concrete charge evidence
+still need review. Enforcement waits for the three owner answers; no hard
+byte bound may be advertised from an incomplete model. A fixture-provided accounting model tests the contract,
 not a production model's accuracy. No Chapter 9 maximum is invented.
 
 **L3-ROB-005** · Parent: L2-ROB-003 · Verification: T

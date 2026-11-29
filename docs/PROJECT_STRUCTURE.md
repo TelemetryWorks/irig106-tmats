@@ -50,7 +50,8 @@ irig106-tmats/
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
-│   │                          2026-11-29-compact-regions-and-budget-model.md proposes the accounting model after compact layout/capacity evidence; no aggregate budget approval;
+│   │                          2026-11-29-memory-a-owner-decision-and-budget-brief.md records signed memory A basis and unsigned remaining choices; enforcement held;
+│   │                          2026-11-29-compact-regions-and-budget-model.md records compact layout/capacity evidence and the historical A/B proposal, superseded on basis by memory A; enforcement pending;
 │   │                          2026-11-28-printable-space-acceptance.md records coordinator acceptance of the RFC 20 neighbour reading (not an owner sign-off);
 │   │                          2026-11-28-owner-analysis-acceptance-and-ascii-confirmation.md records both owner confirmations;
 │   │                          2026-11-21-scanner-framing-recovery.md is the INT-035 baseline draft;

@@ -51,8 +51,10 @@ with explicit lossy/Latin-1 diagnostic display requests. These do not
 materialize a derived-key index or qualify semantic data; the ordered physical
 item-span sequence remains the source of truth. Compact frames store only
 start/length/syntax facts; `storage_inventory()` reports checked capacities,
-not an aggregate budget or heap/RSS bound. The accounting model still needs
-review before enforcement (L2-ROB-003/L3-ROB-004).
+not an aggregate budget or heap/RSS bound. Owner "memory A" (2026-11-28)
+selects managed-capacity accounting, with allocator overhead outside the budget
+and reported as uncertainty, no RSS claim. Numeric defaults, failure atomicity
+and resume still need owner answers before enforcement (L2-ROB-003/L3-ROB-004).
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with

@@ -163,9 +163,13 @@ silently choose those policies or manufacture closure on resource exhaustion.
 capacity-budget proposal](research/2026-11-29-compact-regions-and-budget-model.md),
 then charge metadata CAPACITY alongside all other retained owners/state before
 acceptance. A compact layout or a per-document capacity inventory alone does
-not implement the aggregate budget. The proposed managed-capacity model A
-(no heap/RSS claim) versus allocator-inclusive model B remains for review;
-no numeric default or failure/resume policy is chosen here.
+not implement the aggregate budget. Owner "memory A" (Joey, 2026-11-28;
+verbatim L2-ROB-003 note) selects managed-capacity accounting, with allocator
+overhead outside the budget, reported as uncertainty, and no RSS claim.
+The [three remaining choices](research/2026-11-29-memory-a-owner-decision-and-budget-brief.md)
+(numeric defaults, failure atomicity, resume) stay owner-pending; do not
+implement enforcement until those answers arrive. Concrete ownership,
+charging/reservation and Q22 progress evidence remain review gates.
 
 **Owner Q22, 2026-11-28 — reader progress:** cap retained core BlockPool
 credits to leave verified progress capacity; an over-cap run fails/reports a

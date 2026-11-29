@@ -704,9 +704,20 @@ owner after #38 are recorded here; unresolved streaming-use policy stays open.
 
 **Statement**: The assembler SHALL expose and enforce an explicit finite aggregate memory budget for retained per-channel open-run state and SHALL report a typed limit error when a requested operation would exceed that budget, without silently dropping, merging or finalizing any run.
 
-**Rationale**: Owner-relayed reviewer consequence after #38, 2026-11-23. Independent channels can keep several runs open while unrelated traffic continues. L1-ROB-001 requires bounded, non-aborting handling; lossless retention forbids hidden eviction. Accounting must include retained text and metadata, not just one channel's payload. The accounting model, numeric defaults if any, and post-error resume API require review before implementation; the budget is resource policy, not a TMATS default or record-size rule.
+**Rationale**: Owner-relayed reviewer consequence after #38, 2026-11-23. Independent channels can keep several runs open while unrelated traffic continues. L1-ROB-001 requires bounded, non-aborting handling; lossless retention forbids hidden eviction. Accounting must include retained text and metadata, not just one channel's payload. Owner decision "memory A" (Joey, 2026-11-28, recorded below) selects managed-capacity accounting with allocator overhead outside the budget and reported as uncertainty, with no RSS claim. Numeric defaults, failure atomicity and resume remain owner-pending; concrete accounting/API evidence still requires review before enforcement. The budget is resource policy, not a TMATS default or record-size rule.
 
 **Verification Method**: Test (T)
+
+**Owner decision note — Joey, 2026-11-28; verbatim relay:**
+
+> OWNER 2026-11-28: 'memory A': managed-capacity accounting (the same as core 0.2's model; allocator overhead is outside the budget and reported as uncertainty, with no RSS claim).
+
+This approves the accounting basis only. It does not approve a numeric
+limit/default, failure atomicity or resume behavior from the earlier proposal.
+**Enforcement stays on hold until those three answers arrive**, followed by
+reviewed implementation/API evidence. The [remaining owner brief](research/2026-11-29-memory-a-owner-decision-and-budget-brief.md)
+labels every recommendation as unsigned; L2-ROB-003/L3-ROB-004 remain incomplete.
+
 
 
 ## Retransmission interpretation verification (owner-signed INT-046–053)
