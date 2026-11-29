@@ -4125,3 +4125,24 @@ presence/absence. In particular, a run that might hide a separator still require
 INT-040 unassigned handling by the future scoped layer. No L3-VAL-012 marker: its
 readable-parent and whole-source evidence requirements remain pending. INT-042
 now has focused kernel tests, not intensive completion. Registry rows stay inactive.
+
+### Located diagnostic name projection (INT-036/037/042)
+
+`tests/diagnostic_name_projection.rs` pins original raw spans/pointers and
+absolute projected offsets, including later-name positions [12,13,15] in
+`COMMENT:x; <TAB>I<FF><CR>D :v;`. High-byte runs remain raw evidence, and the
+semantic name projection remains refused at the original offset. All 254
+field-safe byte values are checked against an independent literal control set;
+`:` and `;` remain framing syntax, not field payload in that fixture. Name-edge
+SP alone is trimmed; internal SP and high bytes survive.
+
+All recognized leading markers, including marker-only raw regions and later
+ASCII names, refuse before field selection; markers after SP stay diagnostic
+high bytes. Raw-only/missing-colon regions have no fabricated name, while present
+empty/layout names stay present. Exact Debug output is metadata-only. A private
+constructor test rechecks actual bounds and empty-at-end. Views borrow source
+without allocation, source changes or semantic upgrade.
+
+No new L3 marker: matching these located bytes, EOF damaged-suffix projection,
+family discovery, parent/split alignment and scoped presence remain pending.
+Character/high-byte findings remain independent; intensive tests are not complete.

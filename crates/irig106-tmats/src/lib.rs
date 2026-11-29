@@ -15,6 +15,7 @@ mod budget;
 mod character;
 mod decimal_local;
 mod diagnostic_literal;
+mod diagnostic_projection;
 mod document;
 mod encoding;
 mod findings;
@@ -54,6 +55,7 @@ pub use diagnostic_literal::{
     DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
     diagnostic_literal_compatibility,
 };
+pub use diagnostic_projection::DiagnosticNameProjection;
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};

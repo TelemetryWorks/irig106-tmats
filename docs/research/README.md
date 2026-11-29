@@ -167,3 +167,5 @@ dated record.
 - [Decimal local reads](2026-11-29-decimal-local-read.md): raw syntax and caller constraints composed with unchanged evidence, without five-state field resolution.
 
 - [Diagnostic literal kernel](2026-11-29-diagnostic-literal-kernel.md): INT-042 ordered readable characters, high-run unknowns and EOF prefixes, without scoped presence/key construction.
+
+- [Located diagnostic name projection](2026-11-29-diagnostic-name-projection.md): framed name borrowing with high bytes/source offsets retained, separate from semantic projection and scoped presence.
