@@ -3898,3 +3898,21 @@ required i686 job. No full per-fragment provenance history, PacketInfo/trust
 pairing, source-range mapping, EOF/phase/completeness or governing engine is
 claimed. Planned L3 assembler integration remains incomplete; no new marker,
 trace 26/487. Caller-retained event/history/error storage still needs charging.
+
+
+### Owned source-geometry history (independent of pending stream recovery)
+
+`tests/setup_provenance.rs` pins the literal 22-byte three-fragment range
+oracle, block splits, every half-open interval against independent packet byte
+fixtures, invalid cross-source/usize::MAX requests and fused exhaustion. Empty
+fragments and zero-length pieces keep metadata without byte locations. Middle
+and duplicate observations remain ordered; missing identities/block labels stay
+missing, and input mutation/drop cannot change owned metadata.
+
+Exact metadata capacity/inline charging, no refund, explicit relief/retry,
+reported coordinate/length errors and unavailable nonempty text origins are
+covered. Source-unit builders pin all preflight components, allocation/count
+failure, spare fragment/piece capacities, growth guards and native/i686 integer
+overflow/maximum coordinates without large payloads. No changes to #151 state
+or undecidable-stream policy; no new L3 acceptance marker (26/487). Actual core
+association and atomic payload/stream/history integration remain incomplete.

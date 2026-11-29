@@ -177,6 +177,11 @@ owners/control are charged exactly within the declared domain, and that
 source disposition survives refusal without fabricated joining/finality. Arithmetic ledger tests alone
 must not be called full budget enforcement.
 
+**Coordinator hold after #151 (2026-11-29):** unknown-channel lasting
+unavailability versus sequence-based recovery is PENDING OWNER. Do not build
+undecidable-stream handling/recovery before the relay. Independent source
+geometry/history work may proceed without changing #151 continuity decisions.
+
 **Owner setup copy A, 2026-11-29 — reader progress:** supersedes the former
 Q22 retained-core-credit reserve strategy for setup text. Copy CSDW-stripped
 fragments into the configurable aggregate 512 MiB managed budget as they arrive,

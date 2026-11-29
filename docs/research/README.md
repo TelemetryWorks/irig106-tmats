@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-owned-setup-provenance-map.md](2026-11-29-owned-setup-provenance-map.md) | Charged owned fragment/block geometry and allocation-free raw range mapping; standalone metadata, no stream/recovery or core-association claim |
 | [2026-11-29-setup-channel-stream-state.md](2026-11-29-setup-channel-stream-state.md) | Channel-local state, sticky/unknown interruption witnesses and atomic text admission; full source/core-facts history and phase/EOF integration remain separate |
 | [2026-11-29-setup-join-predicate-evidence.md](2026-11-29-setup-join-predicate-evidence.md) | Explicit INT-011 scalar join-predicate witnesses with unavailable/other-channel distinction; per-channel state, source provenance and phase/owned-text integration remain separate |
 | [2026-11-29-owned-setup-fragment-collection.md](2026-11-29-owned-setup-fragment-collection.md) | Atomic explicit owned-fragment collection, peak metadata-overlap charging and retry; joining/provenance/core adapter remain separate |
