@@ -151,6 +151,12 @@ def compare_or_write(outputs, target, check):
             (target / name).write_bytes(data)
 
 
+def count_summary(rows_bytes):
+    rows = [json.loads(line) for line in rows_bytes.splitlines()]
+    selected = sum(row["status"] == "source-only" for row in rows)
+    return f"{len(rows)} source rows, {selected} selected; human comparison pending"
+
+
 def validate_pins(config):
     dockerfile = (ROOT / "Dockerfile").read_text()
     wrapper = (ROOT / "tool.sh").read_text()
@@ -184,7 +190,7 @@ def main():
                         "--mount", f"type=bind,src={work},dst=/output", "tmats-pdf-source", "extract"], check=True)
         outputs = produce(work, config)
         compare_or_write(outputs, args.output, args.check)
-        print("checked" if args.check else "produced", "40 source rows, 37 selected; human comparison pending")
+        print("checked" if args.check else "produced", count_summary(outputs["g-p-df.rows.jsonl"]))
 
 
 if __name__ == "__main__":

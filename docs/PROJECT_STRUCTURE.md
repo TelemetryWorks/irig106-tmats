@@ -296,3 +296,6 @@ Registry source slice 1 (PDF A, CI only):
 - `scripts/registry/scope.json`: explicit G/P D/F source scope, printed pages, column/heading geometry and independent code-cell inventory.
 - `scripts/registry/test_extractor.py`: synthetic cell/continuation/version/drift oracles and source-fixed baseline checks.
 - `registry/source/`: CI-produced row/provenance artifacts and reproduction/review instructions; human comparison pending.
+
+- `scripts/registry/compare-sheet.py`: offline, self-contained PDF/text comparison aid with image/source hashes and non-activating draft review export.
+- `scripts/registry/test_comparison.py`: independent PDF-band, escaping, coverage, hash/raster refusal and pending-gate oracles.
