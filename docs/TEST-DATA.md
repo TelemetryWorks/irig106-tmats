@@ -3916,3 +3916,21 @@ failure, spare fragment/piece capacities, growth guards and native/i686 integer
 overflow/maximum coordinates without large payloads. No changes to #151 state
 or undecidable-stream policy; no new L3 acceptance marker (26/487). Actual core
 association and atomic payload/stream/history integration remain incomplete.
+
+
+### Atomic single-fragment text/source pairing
+
+`tests/provenanced_setup.rs` checks all 512 DATA partitions against literal
+prefix/BOM-bearing text and source ranges, plus all byte values and source/input
+mutation/drop. Independent enclosing inline + text capacity + fragment/piece
+capacity sums pin no duplicate headers. Exact Debug, one metadata fragment even
+for empty text, typed input mismatch, exact preflight boundary, prior-pair
+preservation and explicit relief/retry are covered.
+
+Private builders pin each preflight charge before either build, native/i686
+integer overflow/unknown quantities without large payloads, both allocation
+error variants, independent payload/prefix/map/membership inconsistencies and
+spare text/metadata capacities with rollback then exact actual reconciliation.
+The prepared map facade adds no public unbudgeted path; spare metadata injection
+is cfg(test) only. No stream/recovery, core/types dependency, parser/qualification
+or all-tables document implementation; no L3 marker, trace remains 26/487.

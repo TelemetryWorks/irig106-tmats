@@ -96,6 +96,12 @@ including middle/empty/duplicate metadata, and maps raw ranges without payload
 copies or stream decisions. Source spans are caller-supplied/validated geometry,
 not authenticated core identity; missing source coordinates remain explicit.
 Payload/history atomic pairing and full PacketInfo integration remain pending.
+`ProvenancedSetupFragment` atomically admits one current-packet text copy and
+its #152 source map under one aggregate reservation, charging enclosing inline,
+text capacity and metadata capacities without duplicate child headers. It does
+not adopt/re-copy already admitted bodies or change held stream recovery/types/
+document work. Core facts, real source association and multi-fragment stream/
+history pairing remain separate; no full assembler/record-use claim.
 `Format1Data` borrows already routed non-contiguous DATA, reading one raw
 four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap

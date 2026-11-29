@@ -134,3 +134,18 @@ fn empty_text_and_reported_input_errors_never_publish_a_partial_pair() {
     assert_eq!(budget.charged(), before);
     assert!(empty.fragment().text_bytes().is_empty());
 }
+
+#[test]
+fn public_preflight_includes_text_metadata_and_enclosing_inline() {
+    let spans: &[&[u8]] = &[b"\x01\x02\x03\x04X:a;"];
+    let data = Format1Data::new(spans).unwrap();
+    let pieces = [piece(40, 4, 11)];
+    let planned = size_of::<ProvenancedSetupFragment>() + 4
+        + size_of::<SetupProvenanceFragment>() + size_of::<SetupProvenancePiece>();
+    let mut budget = ManagedBudget::new(7 + planned - 1);
+    budget.try_add(7).unwrap();
+    assert!(matches!(ProvenancedSetupFragment::admit(&data, observation(4), &pieces, &mut budget), Err(ProvenancedSetupAdmissionError::BudgetExhausted { phase: irig106_tmats::AdmissionPhase::Preflight, charged: 7, requested: Some(n), overflowed: false, .. }) if n == planned));
+    assert_eq!(budget.charged(), 7);
+    assert_eq!(data.csdw_bytes(), [1, 2, 3, 4]);
+    assert_eq!(data.text_spans().flatten().copied().collect::<Vec<_>>(), b"X:a;");
+}

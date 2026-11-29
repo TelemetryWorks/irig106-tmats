@@ -24,6 +24,7 @@ mod name_pattern;
 mod owned_setup;
 mod owned_setup_fragments;
 mod paired_spans;
+mod provenanced_setup;
 mod projection;
 mod raw_items;
 mod setup_data;
@@ -76,6 +77,7 @@ pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
+pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
