@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-atomic-setup-fragment-provenance-pair.md](2026-11-29-atomic-setup-fragment-provenance-pair.md) | One aggregate transaction for current-packet setup text and geometry, actual capacity/rollback/retry, with stream/types/document holds unchanged |
 | [2026-11-29-owned-setup-provenance-map.md](2026-11-29-owned-setup-provenance-map.md) | Charged owned fragment/block geometry and allocation-free raw range mapping; standalone metadata, no stream/recovery or core-association claim |
 | [2026-11-29-setup-channel-stream-state.md](2026-11-29-setup-channel-stream-state.md) | Channel-local state, sticky/unknown interruption witnesses and atomic text admission; full source/core-facts history and phase/EOF integration remain separate |
 | [2026-11-29-setup-join-predicate-evidence.md](2026-11-29-setup-join-predicate-evidence.md) | Explicit INT-011 scalar join-predicate witnesses with unavailable/other-channel distinction; per-channel state, source provenance and phase/owned-text integration remain separate |

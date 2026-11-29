@@ -25,6 +25,7 @@ mod owned_setup;
 mod owned_setup_fragments;
 mod paired_spans;
 mod projection;
+mod provenanced_setup;
 mod raw_items;
 mod setup_data;
 mod setup_join;
@@ -61,6 +62,7 @@ pub use owned_setup::{OwnedSetupFragment, SetupFragmentAdmissionError, SetupFrag
 pub use owned_setup_fragments::{OwnedSetupFragments, SetupFragmentsAdmissionError};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
+pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use setup_data::{Format1Data, Format1DataError};
 pub use setup_join::{

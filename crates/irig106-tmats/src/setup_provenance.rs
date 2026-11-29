@@ -243,14 +243,53 @@ impl fmt::Debug for SetupMappedRanges<'_> {
         f.debug_struct("SetupMappedRanges").finish_non_exhaustive()
     }
 }
+// Validated immutable metadata input for a larger enclosing admission transaction.
+// This owns no allocations/credits and is not exported from the crate.
+pub(crate) struct PreparedProvenance<'input, 'pieces> {
+    input: &'input [SetupProvenanceInput<'pieces>],
+    plan: Plan,
+}
+impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
+    pub(crate) fn new(
+        input: &'input [SetupProvenanceInput<'pieces>],
+    ) -> Result<Self, SetupProvenanceAdmissionError> {
+        Ok(Self {
+            input,
+            plan: validate(input)?,
+        })
+    }
+    pub(crate) fn planned_heap_bytes(&self) -> Option<usize> {
+        heap_charge(self.plan.fragments, self.plan.pieces)
+    }
+    // Caller must reserve the complete enclosing charge before calling build.
+    pub(crate) fn build(self) -> Result<SetupProvenance, SetupProvenanceAdmissionError> {
+        let (fragments, pieces) = build(self.input, self.plan)?;
+        if fragments.len() != self.plan.fragments || pieces.len() != self.plan.pieces {
+            return Err(SetupProvenanceAdmissionError::InconsistentBuild);
+        }
+        Ok(SetupProvenance {
+            fragments,
+            pieces,
+            text_len: self.plan.text_len,
+        })
+    }
+}
+impl SetupProvenance {
+    // Enclosing owners count the embedded map header in their own inline size.
+    pub(crate) fn heap_bytes(&self) -> Option<usize> {
+        heap_charge(self.fragments.capacity(), self.pieces.capacity())
+    }
+}
 fn span_end(span: Span) -> Option<usize> {
     span.start().checked_add(span.len())
 }
 fn charge(fragments: usize, pieces: usize) -> Option<usize> {
+    heap_charge(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
+}
+fn heap_charge(fragments: usize, pieces: usize) -> Option<usize> {
     fragments
         .checked_mul(size_of::<SetupProvenanceFragment>())?
-        .checked_add(pieces.checked_mul(size_of::<SetupProvenancePiece>())?)?
-        .checked_add(size_of::<SetupProvenance>())
+        .checked_add(pieces.checked_mul(size_of::<SetupProvenancePiece>())?)
 }
 fn validate(input: &[SetupProvenanceInput<'_>]) -> Result<Plan, SetupProvenanceAdmissionError> {
     let mut plan = Plan {
@@ -413,6 +452,23 @@ fn admit_with_builder(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Only sibling unit tests may inject spare metadata capacity.
+    impl SetupProvenance {
+        pub(crate) fn with_test_spare_capacity(
+            mut self,
+            fragments: usize,
+            pieces: usize,
+        ) -> Result<Self, SetupProvenanceAdmissionError> {
+            self.fragments
+                .try_reserve_exact(fragments)
+                .map_err(SetupProvenanceAdmissionError::Allocation)?;
+            self.pieces
+                .try_reserve_exact(pieces)
+                .map_err(SetupProvenanceAdmissionError::Allocation)?;
+            Ok(self)
+        }
+    }
+
     fn empty_plan() -> Plan {
         Plan {
             fragments: 0,

@@ -1,0 +1,375 @@
+//! Atomic current-packet text copy plus source geometry; no stream decisions.
+use crate::setup_provenance::PreparedProvenance;
+use crate::{
+    AdmissionPhase, BudgetExhausted, Format1Data, ManagedBudget, OwnedSetupFragment,
+    SetupPacketObservation, SetupProvenance, SetupProvenanceAdmissionError, SetupProvenanceInput,
+    SetupSourcePiece,
+};
+use std::{collections::TryReserveError, fmt, mem::size_of};
+
+/// A single copied setup fragment and its owned geometry, published together.
+///
+/// ADR-0036 setup copy A; L2-ROB-003/L3-ROB-004 and L3-CH10-013/014.
+/// 106-24R1 Ch11 section 11.2.7.2 / Figure 11-34 p. 11-50 supplies the
+/// four-byte CSDW/text split through Format1Data. All byte values stay raw.
+/// No second full text copy, generic metadata owner, core lease or source borrow
+/// is retained. Source identities/bounds are host assertions, not authenticated
+/// core provenance. This does not decode, classify, join, recover an undecidable
+/// stream or authorize semantic use. It requires no unpublished types.
+///
+/// Use this INSTEAD OF separately admitting the same source text and map.
+/// It does not adopt/re-copy existing admitted owners or silently transfer/refund
+/// their charge. Missing coordinates remain a mapping capability gap; they do
+/// not forbid separate qualified raw retention/extract via the existing path.
+/// Full PacketInfo, multi-fragment stream/history pairing and reader proof remain
+/// separate obligations. Drop does not refund: release managed_bytes after
+/// actual last-owner release. Allocator overhead is uncertainty, not RSS.
+pub struct ProvenancedSetupFragment {
+    fragment: OwnedSetupFragment,
+    provenance: SetupProvenance,
+}
+impl ProvenancedSetupFragment {
+    /// Validate associations/geometry, reserve the ENTIRE plan, then build privately.
+    /// Any failure drops both private owners and restores the prior ledger charge.
+    /// Retry is caller-explicit with source still available/reacquired; no prefix,
+    /// buffered request, stream stop, EOF or qualification update is published.
+    /// Hold one shared-ledger synchronization guard across the whole call.
+    pub fn admit(
+        data: &Format1Data<'_>,
+        observation: SetupPacketObservation,
+        pieces: &[SetupSourcePiece],
+        budget: &mut ManagedBudget,
+    ) -> Result<Self, ProvenancedSetupAdmissionError> {
+        let prefix = data.csdw_bytes();
+        if let Some(reported) = observation.raw_csdw {
+            if reported != prefix {
+                return Err(ProvenancedSetupAdmissionError::PrefixMismatch {
+                    reported,
+                    actual: prefix,
+                });
+            }
+        }
+        let input = [SetupProvenanceInput {
+            observation,
+            text_len: data.text_len(),
+            pieces,
+        }];
+        let prepared =
+            PreparedProvenance::new(&input).map_err(ProvenancedSetupAdmissionError::Provenance)?;
+        let metadata = prepared.planned_heap_bytes();
+        admit_with_builder(prefix, data.text_len(), metadata, budget, || {
+            let provenance = prepared
+                .build()
+                .map_err(ProvenancedSetupAdmissionError::Provenance)?;
+            let fragment = OwnedSetupFragment::copy_unadmitted(data)
+                .map_err(ProvenancedSetupAdmissionError::PayloadAllocation)?;
+            Ok((fragment, provenance))
+        })
+    }
+    pub fn fragment(&self) -> &OwnedSetupFragment {
+        &self.fragment
+    }
+    pub fn provenance(&self) -> &SetupProvenance {
+        &self.provenance
+    }
+    pub fn managed_bytes(&self) -> Option<usize> {
+        charge(
+            self.fragment.storage_inventory().text_capacity(),
+            self.provenance.heap_bytes()?,
+        )
+    }
+}
+impl fmt::Debug for ProvenancedSetupFragment {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ProvenancedSetupFragment")
+            .field("text_len", &self.fragment.text_bytes().len())
+            .field("source_piece_count", &self.provenance.pieces().len())
+            .field("managed_bytes", &self.managed_bytes())
+            .finish_non_exhaustive()
+    }
+}
+/// Operational/input refusal, not a wire finding or malformed-record verdict.
+#[derive(Debug)]
+pub enum ProvenancedSetupAdmissionError {
+    PrefixMismatch {
+        reported: [u8; 4],
+        actual: [u8; 4],
+    },
+    Provenance(SetupProvenanceAdmissionError),
+    PayloadAllocation(TryReserveError),
+    BudgetExhausted {
+        phase: AdmissionPhase,
+        limit: usize,
+        charged: usize,
+        requested: Option<usize>,
+        overflowed: bool,
+    },
+    InconsistentBuild,
+}
+fn charge(text: usize, metadata: usize) -> Option<usize> {
+    text.checked_add(metadata)?
+        .checked_add(size_of::<ProvenancedSetupFragment>())
+}
+fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> ProvenancedSetupAdmissionError {
+    ProvenancedSetupAdmissionError::BudgetExhausted {
+        phase,
+        limit: e.limit(),
+        charged: e.charged(),
+        requested: Some(e.requested()),
+        overflowed: e.overflowed(),
+    }
+}
+fn overflow(
+    (limit, charged): (usize, usize),
+    phase: AdmissionPhase,
+) -> ProvenancedSetupAdmissionError {
+    ProvenancedSetupAdmissionError::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    }
+}
+fn admit_with_builder(
+    prefix: [u8; 4],
+    text_len: usize,
+    metadata: Option<usize>,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce()
+        -> Result<(OwnedSetupFragment, SetupProvenance), ProvenancedSetupAdmissionError>,
+) -> Result<ProvenancedSetupFragment, ProvenancedSetupAdmissionError> {
+    let before = (budget.limit(), budget.charged());
+    let planned = metadata
+        .and_then(|m| charge(text_len, m))
+        .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+    let reservation = budget
+        .reserve(planned)
+        .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+    let (fragment, provenance) = build()?;
+    if fragment.text_bytes().len() != text_len
+        || fragment.csdw_bytes() != prefix
+        || provenance.text_len() != text_len
+        || provenance.fragments().len() != 1
+    {
+        return Err(ProvenancedSetupAdmissionError::InconsistentBuild);
+    }
+    let actual = provenance
+        .heap_bytes()
+        .and_then(|m| charge(fragment.storage_inventory().text_capacity(), m))
+        .ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
+    reservation
+        .commit(actual)
+        .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+    Ok(ProvenancedSetupFragment {
+        fragment,
+        provenance,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        SetupJoinFields, SetupPacketOrigin, SetupProvenanceFragment, SetupProvenancePiece, Span,
+    };
+    fn observation(len: usize) -> SetupPacketObservation {
+        SetupPacketObservation {
+            origin: SetupPacketOrigin {
+                recording: None,
+                input: Some(0),
+                packet_ordinal: None,
+                packet_offset: None,
+            },
+            fields: SetupJoinFields {
+                channel: None,
+                data_type: None,
+                sequence: None,
+                format: None,
+                rccver: None,
+            },
+            raw_csdw: None,
+            text_span: Span::new(40, len, 80),
+        }
+    }
+    fn map(len: usize) -> SetupProvenance {
+        let pieces = [SetupSourcePiece {
+            packet_span: Span::new(40, len, 80).unwrap(),
+            block: None,
+        }];
+        let input = [SetupProvenanceInput {
+            observation: observation(len),
+            text_len: len,
+            pieces: &pieces,
+        }];
+        PreparedProvenance::new(&input).unwrap().build().unwrap()
+    }
+    fn fragment() -> OwnedSetupFragment {
+        let spans: &[&[u8]] = &[b"\x01\x02\x03\x04X:a;"];
+        OwnedSetupFragment::copy_unadmitted(&Format1Data::new(spans).unwrap()).unwrap()
+    }
+    fn metadata() -> usize {
+        size_of::<SetupProvenanceFragment>() + size_of::<SetupProvenancePiece>()
+    }
+    #[test]
+    fn preflight_components_and_overflow_refuse_before_either_builder() {
+        let inline = size_of::<ProvenancedSetupFragment>();
+        let total = inline + 4 + metadata();
+        let mut budget = ManagedBudget::new(usize::MAX);
+        budget.try_add(7).unwrap();
+        for omitted in [4, metadata(), inline] {
+            budget.try_set_limit(7 + total - omitted).unwrap();
+            assert!(
+                matches!(admit_with_builder([1,2,3,4], 4, Some(metadata()), &mut budget, || panic!("built before full aggregate admission")), Err(ProvenancedSetupAdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, charged: 7, requested: Some(n), .. }) if n == total)
+            );
+            assert_eq!(budget.charged(), 7);
+        }
+        budget.try_set_limit(usize::MAX).unwrap();
+        for (text, heap) in [
+            (usize::MAX, Some(1)),
+            (usize::MAX - inline + 1, Some(0)),
+            (0, Some(usize::MAX)),
+            (0, None),
+        ] {
+            assert!(matches!(
+                admit_with_builder([0; 4], text, heap, &mut budget, || panic!(
+                    "overflow reached builders"
+                )),
+                Err(ProvenancedSetupAdmissionError::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    charged: 7,
+                    requested: None,
+                    overflowed: true,
+                    ..
+                })
+            ));
+            assert_eq!(budget.charged(), 7);
+        }
+        println!("pointer_bits={} paired_inline_bytes={inline}", usize::BITS);
+    }
+    #[test]
+    fn both_allocation_error_paths_and_inconsistent_pairs_restore_prior_charge() {
+        let mut budget = ManagedBudget::new(16384);
+        budget.try_add(7).unwrap();
+        for provenance_failure in [false, true] {
+            let error = admit_with_builder([1, 2, 3, 4], 4, Some(metadata()), &mut budget, || {
+                // Metadata is privately built first; a later payload failure must drop it too.
+                let _map = map(4);
+                let cause = Vec::<u8>::new().try_reserve_exact(usize::MAX).unwrap_err();
+                if provenance_failure {
+                    Err(ProvenancedSetupAdmissionError::Provenance(
+                        SetupProvenanceAdmissionError::Allocation(cause),
+                    ))
+                } else {
+                    Err(ProvenancedSetupAdmissionError::PayloadAllocation(cause))
+                }
+            })
+            .unwrap_err();
+            assert!(matches!(
+                error,
+                ProvenancedSetupAdmissionError::PayloadAllocation(_)
+                    | ProvenancedSetupAdmissionError::Provenance(
+                        SetupProvenanceAdmissionError::Allocation(_)
+                    )
+            ));
+            assert_eq!(budget.charged(), 7);
+        }
+        // Each independently inconsistent owner must refuse before publication.
+        for kind in 0..4 {
+            assert!(matches!(
+                admit_with_builder([1, 2, 3, 4], 4, Some(metadata()), &mut budget, || {
+                    let pair = match kind {
+                        0 => (OwnedSetupFragment::from_test_text(b"X:;".to_vec()), map(4)),
+                        1 => {
+                            let spans: &[&[u8]] = &[b"5678X:a;"];
+                            (
+                                OwnedSetupFragment::copy_unadmitted(
+                                    &Format1Data::new(spans).unwrap(),
+                                )
+                                .unwrap(),
+                                map(4),
+                            )
+                        }
+                        2 => (fragment(), map(3)),
+                        _ => (
+                            fragment(),
+                            PreparedProvenance::new(&[]).unwrap().build().unwrap(),
+                        ),
+                    };
+                    Ok(pair)
+                }),
+                Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        }
+    }
+    #[test]
+    fn empty_payload_still_requires_exactly_one_metadata_fragment() {
+        let mut budget = ManagedBudget::new(16384);
+        budget.try_add(7).unwrap();
+        assert!(matches!(
+            admit_with_builder(
+                [1, 2, 3, 4],
+                0,
+                Some(size_of::<SetupProvenanceFragment>()),
+                &mut budget,
+                || {
+                    Ok((
+                        OwnedSetupFragment::from_test_text(Vec::new()),
+                        PreparedProvenance::new(&[]).unwrap().build().unwrap(),
+                    ))
+                }
+            ),
+            Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+        ));
+        assert_eq!(budget.charged(), 7);
+    }
+    #[test]
+    fn spare_text_and_metadata_capacities_are_reconciled_not_planned_or_double_charged() {
+        for spare_metadata in [false, true] {
+            let normal = size_of::<ProvenancedSetupFragment>() + 4 + metadata();
+            let mut budget = ManagedBudget::new(7 + normal);
+            budget.try_add(7).unwrap();
+            let build = || {
+                let provenance = if spare_metadata {
+                    map(4).with_test_spare_capacity(3, 4).unwrap()
+                } else {
+                    map(4)
+                };
+                let fragment = if spare_metadata {
+                    fragment()
+                } else {
+                    let mut text = Vec::new();
+                    text.try_reserve_exact(12).unwrap();
+                    text.extend_from_slice(b"X:a;");
+                    OwnedSetupFragment::from_test_text(text)
+                };
+                Ok((fragment, provenance))
+            };
+            let actual = size_of::<ProvenancedSetupFragment>()
+                + if spare_metadata {
+                    4 + 4 * size_of::<SetupProvenanceFragment>()
+                        + 5 * size_of::<SetupProvenancePiece>()
+                } else {
+                    12 + metadata()
+                };
+            assert!(
+                matches!(admit_with_builder([1,2,3,4], 4, Some(metadata()), &mut budget, build), Err(ProvenancedSetupAdmissionError::BudgetExhausted { phase: AdmissionPhase::ActualCapacity, charged: 7, requested: Some(n), .. }) if n == actual)
+            );
+            assert_eq!(budget.charged(), 7);
+            budget.try_set_limit(7 + actual).unwrap();
+            let paired =
+                admit_with_builder([1, 2, 3, 4], 4, Some(metadata()), &mut budget, build).unwrap();
+            assert_eq!(paired.fragment().text_bytes(), b"X:a;");
+            assert_eq!(paired.provenance().text_len(), 4);
+            assert_eq!(paired.managed_bytes(), Some(actual));
+            assert_eq!(budget.charged(), 7 + actual);
+            if spare_metadata {
+                assert_eq!(paired.provenance().fragment_capacity(), 4);
+                assert_eq!(paired.provenance().piece_capacity(), 5);
+            } else {
+                assert_eq!(paired.fragment().storage_inventory().text_capacity(), 12);
+            }
+        }
+    }
+}
