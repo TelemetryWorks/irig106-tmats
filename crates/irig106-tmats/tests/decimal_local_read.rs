@@ -187,7 +187,10 @@ fn request_and_guard_refusals_stay_distinct_and_rule_debug_is_bounded() {
         DecimalMembershipError::EmptyCodeSet
     );
     let range_rule = DecimalLocalRule::range(DecimalRange::new(1, 65535).unwrap());
-    assert_eq!(format!("{range_rule:?}"), "DecimalLocalRule { range: DecimalRange { min: 1, max: 65535 }, .. }");
+    assert_eq!(
+        format!("{range_rule:?}"),
+        "DecimalLocalRule { range: DecimalRange { min: 1, max: 65535 }, .. }"
+    );
     let codes = vec![u64::MAX; 65536];
     let rule = DecimalLocalRule::numeric_codes(&codes).unwrap();
     assert_eq!(

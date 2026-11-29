@@ -14,6 +14,7 @@ mod admitted_names;
 mod budget;
 mod character;
 mod decimal_local;
+mod diagnostic_literal;
 mod document;
 mod encoding;
 mod findings;
@@ -48,6 +49,10 @@ pub use character::{
 };
 pub use decimal_local::{
     DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
+};
+pub use diagnostic_literal::{
+    DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
+    diagnostic_literal_compatibility,
 };
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};

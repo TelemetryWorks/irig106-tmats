@@ -4107,3 +4107,21 @@ bounded, and a result survives dropping the caller's set. No L3 acceptance
 marker: supplied metadata is not reviewed dispatch/basis, scalar multiplicity,
 Missing/default/condition handling or record authorization. Intensive tests stay
 pending; no registry row activates.
+
+### Diagnostic literal compatibility kernel (INT-042)
+
+`tests/diagnostic_literals.rs` pins the owner-approved `I<FF>`, `I<FF>D`,
+`ID<FF>`, reversed `D<FF>I`, terminated whole-literal negatives and EOF-prefix
+cases from INT-042/#90. The independent reachability-grid oracle checks 24,880
+small projected input/target/end combinations. All 128 high bytes, long repeated
+readable stretches and runs, all 33 raw control refusals, invalid targets and
+input preservation are tested. `tests/decimal_local_read.rs` also now pins the
+exact range-rule Debug string, killing #166 X7.
+
+The kernel takes already projected component bytes and relative request errors;
+it does not process a full document, apply the leading-marker guard, select a
+related family, align parents/separators, manufacture exact keys or decide
+presence/absence. In particular, a run that might hide a separator still requires
+INT-040 unassigned handling by the future scoped layer. No L3-VAL-012 marker: its
+readable-parent and whole-source evidence requirements remain pending. INT-042
+now has focused kernel tests, not intensive completion. Registry rows stay inactive.

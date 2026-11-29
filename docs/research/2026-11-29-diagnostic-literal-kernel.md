@@ -6,7 +6,7 @@ Table 9-3 T-x\AN1 p.9-18 uses the scoped T-x\ID is-specified condition. The
 high-byte/EOF compatibility rule is the explicit owner clarification in INT-042,
 not an inferred standard grammar. Its source/binding gates are unchanged.
 
-Planned scope: one already projected diagnostic literal component, compared
+Implementation scope: one already projected diagnostic literal component, compared
 with one explicit nonempty ASCII-alphanumeric target literal, case-insensitively.
 Readable bytes must appear in order with no implicit gaps. Each maximal high-byte
 run represents zero or more unknown bytes. A caller-established EOF suffix may
@@ -27,15 +27,25 @@ Algorithm: bounded two-cursor glob-star matching with the most recent high-byte
 run as the only retry point. A retry consumes one more target byte; no possible
 replacement strings or scope completions are constructed. Consecutive high bytes
 are collapsed as one run. State is constant size, allocation-free; worst-case
-work is O(observed length × target length), not exponential. No throughput bound
+work is O((observed length + 1) × (target length + 1)), not exponential. No throughput bound
 or global parser CPU claim follows. Inputs remain immutable and results contain
 no source bytes. Error offsets are relative to the supplied slice, not source
 locations; the eventual scoped caller must retain source provenance separately.
 
-Verification plan: literal owner-analysis cases I<FF>, I<FF>D, ID<FF>, D<FF>I,
+Verification: literal owner-analysis cases I<FF>, I<FF>D, ID<FF>, D<FF>I,
 no implicit gap, EOF prefixes, and multiple readable stretches; independent
 small-grid dynamic-programming oracle over generated inputs; all control-byte
 refusals and target validation. Pin the #166 range-rule Debug string as a separate
 nit. No L3 acceptance marker: L3-VAL-012 still requires scoped damaged evidence
 and unknown separator/parent handling. No registry row activates or owner-held
 work resumes; #157 remains held. Intensive tests stay pending.
+
+Four tests now cover the literal examples, all 128 high bytes, long repeated
+readable/high-run stretches, all raw control refusals and target validation.
+The independent reachability-grid oracle checks 24,880 generated input/target/end
+combinations. Nine compiled local kernel mutants were killed: 0x80 excluded,
+case-sensitive or one-sided case comparison, EOF disabled or allowed to erase
+contradictions, retry disabled, readable tail dropped, controls accepted and
+fixed one-byte run expansion. The #166 X7 range-Debug omission is also killed
+by the added exact assertion. These are maintainer stable-aarch64 probes, not
+independent review or intensive completion. Requirements remain 26/487.

@@ -252,6 +252,13 @@ Explicit; reviewed basis/dispatch, scalar cardinality, defaults/conditions and
 record authorization remain separate. No code-set reference escapes in results.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
+`diagnostic_literal_compatibility` supplies INT-042's allocation-free one-component
+kernel over already projected diagnostic bytes: whole literal, readable order,
+ASCII case folding, high-byte runs as zero-or-more unknown bytes, explicit EOF
+remainder. It refuses controls/invalid targets and returns relevance only, never
+presence or a key. Whole-document marker/projection, related-family discovery,
+readable-parent guards and unknown separator alignment stay with the future
+scoped caller; do not infer them from this result. No L3 marker is claimed.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
