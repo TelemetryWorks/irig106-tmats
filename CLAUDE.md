@@ -58,6 +58,9 @@ numeric field values, collect normalization findings or construct a usable key.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
+`NameMatch::noncanonical_findings()` borrows every occurrence/segment index
+spelling-information notice in source order; cross-item collision grouping
+and document-wide discovery remain separate.
 The token offers an explicit located spelling-information notice and checked
 optional u64 conversion; its equality/hash remain canonical-string based.
 `write_to` replays source through a supplied writer

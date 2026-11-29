@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: allocation-free per-name collection of every located noncanonical
+  index-spelling information notice, preserving source order and duplicates.
+
 - Library: explicit whole-name pattern matching with borrowed segment-attached
   indices, canonical structural equality/hash and fallible metadata capture.
 

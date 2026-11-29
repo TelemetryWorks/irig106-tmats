@@ -43,6 +43,9 @@ optional u64 conversion; conversion never determines equality/hash or range vali
 reviewed-definition metadata, with attached borrowed indices and structural
 equality/hash. A match validates no value, range or record; unknown/private
 grammar and registry selection are not inferred. Capture allocation is fallible.
+`NameMatch::noncanonical_findings()` visits every matched index spelling notice
+without allocation, retaining duplicates and independent character findings;
+it does not group cross-item key collisions.
 The retained document item/key/index store is not implemented by this view.
 Semantic parsing, normalization, registry, time-view and checksum APIs are not implemented. The retired implementation is available at
 [prototype-0](https://github.com/TelemetryWorks/irig106-tmats/tree/prototype-0).
