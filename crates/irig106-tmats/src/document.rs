@@ -44,6 +44,12 @@ impl DocumentStorage {
     pub fn inline_document_bytes(self) -> usize {
         std::mem::size_of::<TmatsDocument>()
     }
+    /// Document admission charge: both vector capacities plus inline headers.
+    /// Excludes allocator-private overhead and the aggregate owner's other state.
+    pub fn managed_document_bytes(self) -> Option<usize> {
+        self.vector_capacity_bytes()?
+            .checked_add(self.inline_document_bytes())
+    }
 }
 
 /// Owns the original source bytes without borrowing the caller's input.
@@ -67,12 +73,19 @@ impl TmatsDocument {
     /// is not semantic parsing/validation; no resource cap or whole-parser
     /// memory bound is implied by successful reservation.
     pub fn copy_source(source: &[u8]) -> Result<Self, TryReserveError> {
+        let count = FramedRegions::new(source).count();
+        Self::copy_source_counted(source, count)
+    }
+
+    // Both callers count the same immutable input before any allocation. The
+    // exact metadata reservation cannot be sized from an untrusted TMATS count.
+    pub(crate) fn copy_source_counted(
+        source: &[u8],
+        count: usize,
+    ) -> Result<Self, TryReserveError> {
         let mut owned = Vec::new();
         owned.try_reserve_exact(source.len())?;
         owned.extend_from_slice(source);
-        // Pre-count physical regions (each consumes >=1 byte), then reserve
-        // metadata once. Avoid retaining old/new buffers during Vec growth.
-        let count = FramedRegions::new(&owned).count();
         let mut items = Vec::new();
         items.try_reserve_exact(count)?;
         items.extend(FramedRegions::new(&owned));
@@ -84,8 +97,9 @@ impl TmatsDocument {
 
     /// Observe actual retained capacities without claiming a memory limit.
     ///
-    /// Includes metadata capacity, not just source length. Checked byte totals
-    /// do not authorize a production charging formula or a process heap bound.
+    /// Includes metadata capacity, not just source length. admit_source charges
+    /// these document capacities plus inline headers; this inventory alone does
+    /// not prove full aggregate ownership accounting or a process heap bound.
     pub fn storage_inventory(&self) -> DocumentStorage {
         DocumentStorage {
             source_len: self.source.len(),
@@ -252,5 +266,125 @@ mod storage_tests {
             ..usage
         };
         assert_eq!(overflow.vector_capacity_bytes(), None);
+        let inline_overflow = DocumentStorage {
+            source_capacity: usize::MAX,
+            region_count: 0,
+            region_capacity: 0,
+            ..usage
+        };
+        assert_eq!(inline_overflow.vector_capacity_bytes(), Some(usize::MAX));
+        assert_eq!(inline_overflow.managed_document_bytes(), None);
+    }
+}
+
+#[cfg(test)]
+mod admission_tests {
+    use super::*;
+    use crate::admission::admit_with_builder;
+    use crate::{AdmissionPhase, DocumentAdmissionError, ManagedBudget};
+    use std::cell::Cell;
+    use std::mem::size_of;
+
+    #[test]
+    fn preflight_refusal_never_invokes_the_builder() {
+        let called = Cell::new(false);
+        let mut budget = ManagedBudget::new(1);
+        budget.try_add(1).unwrap();
+        let result = admit_with_builder(b";", &mut budget, |source, count| {
+            called.set(true);
+            TmatsDocument::copy_source_counted(source, count)
+        });
+        assert!(matches!(
+            result,
+            Err(DocumentAdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
+        assert!(!called.get());
+        assert_eq!((budget.limit(), budget.charged()), (1, 1));
+    }
+
+    #[test]
+    fn deterministic_allocation_failure_rolls_back_the_reserved_charge() {
+        let mut budget = ManagedBudget::new(4096);
+        budget.try_add(7).unwrap();
+        let error = Vec::<u8>::new().try_reserve(usize::MAX).unwrap_err();
+        let result = admit_with_builder(b"X:v;", &mut budget, |_, _| Err(error));
+        assert!(matches!(result, Err(DocumentAdmissionError::Allocation(_))));
+        assert_eq!((budget.limit(), budget.charged()), (4096, 7));
+    }
+
+    #[test]
+    fn excess_actual_source_or_metadata_capacity_refuses_and_restores_prior_state() {
+        let planned = 4 + size_of::<FramedRegion>() + size_of::<TmatsDocument>();
+        for extra_source in [true, false] {
+            let mut budget = ManagedBudget::new(7 + planned);
+            budget.try_add(7).unwrap();
+            let actual = Cell::new(0);
+            let result = admit_with_builder(b"X:v;", &mut budget, |source, count| {
+                let mut document = TmatsDocument::copy_source_counted(source, count)?;
+                if extra_source {
+                    document.source.try_reserve_exact(64)?;
+                } else {
+                    document.items.try_reserve_exact(4)?;
+                }
+                actual.set(
+                    document.source.capacity()
+                        + document.items.capacity() * size_of::<FramedRegion>()
+                        + size_of::<TmatsDocument>(),
+                );
+                Ok(document)
+            });
+            match result.unwrap_err() {
+                DocumentAdmissionError::BudgetExhausted {
+                    phase,
+                    charged,
+                    requested,
+                    ..
+                } => {
+                    assert_eq!(phase, AdmissionPhase::ActualCapacity);
+                    assert_eq!((charged, requested), (7, Some(actual.get())));
+                }
+                other => panic!("unexpected failure: {other:?}"),
+            }
+            assert!(actual.get() > planned);
+            assert_eq!((budget.limit(), budget.charged()), (7 + planned, 7));
+            budget.try_set_limit(4096).unwrap();
+            let retry = TmatsDocument::admit_source(b"X:v;", &mut budget).unwrap();
+            assert_eq!(
+                budget.charged(),
+                7 + retry.storage_inventory().managed_document_bytes().unwrap()
+            );
+            assert_eq!(retry.source_bytes(), b"X:v;");
+        }
+    }
+
+    #[test]
+    fn successful_reconciliation_charges_actual_capacity_not_estimates_or_twice() {
+        let mut budget = ManagedBudget::new(4096);
+        budget.try_add(7).unwrap();
+        let actual = Cell::new(0);
+        let document = admit_with_builder(b"X:v;", &mut budget, |source, count| {
+            let mut document = TmatsDocument::copy_source_counted(source, count)?;
+            document.source.try_reserve_exact(64)?;
+            document.items.try_reserve_exact(4)?;
+            actual.set(
+                document.source.capacity()
+                    + document.items.capacity() * size_of::<FramedRegion>()
+                    + size_of::<TmatsDocument>(),
+            );
+            Ok(document)
+        })
+        .unwrap();
+        assert_eq!(budget.charged(), 7 + actual.get());
+        assert_eq!(
+            document.storage_inventory().managed_document_bytes(),
+            Some(actual.get())
+        );
+        drop(document);
+        assert_eq!(budget.charged(), 7 + actual.get());
+        budget.try_release(actual.get()).unwrap();
+        assert_eq!(budget.charged(), 7);
     }
 }

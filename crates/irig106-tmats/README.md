@@ -63,6 +63,11 @@ See the [release contract](https://github.com/TelemetryWorks/irig106-tmats/blob/
 `ManagedBudget` provides the owner-selected configurable 512 MiB default and
 checked aggregate charge/release/limit operations. A refused add leaves every
 ledger field unchanged; capacity relief never automatically retries it.
-It owns no input/run state and is not yet connected to document construction
-or the assembler. Actual capacity/owner charging and Q22 progress evidence
-remain required; neither this ledger nor inventory alone is an RSS bound.
+`TmatsDocument::admit_source()` connects it to source/region/inline document
+charges: preflight before allocation, private build, actual-capacity reconciliation,
+and atomic commit or rollback. Input stays caller-owned on refusal for explicit
+retry. Documents remain charged until the owner actually releases them, then
+explicitly refunds their immutable inventory charge. Thread sharing requires
+one external synchronization guard across the entire admission. `copy_source()`
+stays unbudgeted. Assembler/shared-owner/Q22 integration remains separate;
+there is no allocator/RSS bound or automatic refund/retry promise.

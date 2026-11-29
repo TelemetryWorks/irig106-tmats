@@ -57,8 +57,11 @@ and reported as uncertainty, no RSS claim. Owner budget decisions (2026-11-28) s
 default, all-or-nothing add refusal with prior state unchanged, and explicit
 caller retry after relief, without buffering/automatic retry/run termination.
 `ManagedBudget` supplies the first checked aggregate ledger/default with
-atomic typed refusal and explicit release/retry. It does not yet budget
-document construction or assembler retention; Q22 integration and actual charge evidence remain required.
+atomic typed refusal and explicit release/retry. `TmatsDocument::admit_source`
+reserves source/region/inline charges before private construction, reconciles
+actual capacities and rolls back on failure. `copy_source` remains unbudgeted;
+aggregate owner tracking and assembler/Q22 progress integration remain required.
+Thread-shared ledgers need one external lock covering the entire transaction.
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
 `RawItem::group()` separately recognizes baseline group identifiers with
