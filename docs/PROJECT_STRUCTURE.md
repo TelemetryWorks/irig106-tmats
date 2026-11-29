@@ -305,3 +305,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/src/owned_setup.rs`: setup-copy-A single-fragment owned text admission, actual-capacity inventory and private failure/overflow seams.
 - `crates/irig106-tmats/tests/owned_setup.rs`: raw partition/byte/prefix oracles, source release, paired-span copy source, atomic refusal and explicit retry.
+
+- `crates/irig106-tmats/src/owned_setup_fragments.rs`: budgeted explicit collection retention, capacity/overlap accounting and private transaction failure tests; no joining/provenance verdict.
+- `crates/irig106-tmats/tests/owned_setup_fragments.rs`: independent ordered text/prefix, source release, prior-state refusal and shared-ledger relief/retry oracles.
+- `docs/research/2026-11-29-owned-setup-fragment-collection.md`: ownership, peak/final charging and remaining integration boundaries.
