@@ -182,6 +182,7 @@ irig106-tmats/
 │   ├── src/lib.rs         Byte-only ASCII equality and VERSION/Span/TmatsDocument exports
 │   ├── src/document.rs    Owned source/ordered items, checked capacity inventory, framing/projection and replay
 │   ├── src/literal_name_candidates.rs Any-name literal raw lookup, name-projection/error context, no registry/index grammar
+│   ├── src/admitted_names.rs Atomic document-local candidate slots/capture heaps; private fault/overflow seams
 │   ├── src/name_candidates.rs Document-local structural/exact-key/partial-binding match/error scans, raw item/ordinal pairing
 │   ├── src/name_pattern.rs Explicit metadata matching, structural identity, index tuple relation, capture inventory and standalone admission
 │   ├── src/index_token.rs Borrowed index identity/hash, located spelling notice and checked optional conversion
@@ -197,6 +198,7 @@ irig106-tmats/
 │   ├── tests/region_storage.rs Before/after layout measurement and actual retained-capacity inventory fixtures
 │   ├── tests/retained_items.rs Owned physical item spans, duplicate-key retention and independent partition fixtures
 │   ├── tests/raw_items.rs Borrowed physical item/field bytes and explicit display-decoding oracles
+│   ├── tests/admitted_name_candidates.rs Ordered match/error membership, single-charge oracle, refusal/relief/retry and marker/hostile metadata
 │   ├── tests/name_capture_admission.rs Exact fit, atomic refusal/retry/release, hostile metadata and encoding-neutral ledger oracles
 │   ├── tests/name_capture_storage.rs Nested actual capacity arithmetic, source/identity/ledger invariance and borrowed long tokens
 │   ├── tests/index_spelling_relation.rs Literal key/tuple class matrix, borrowed raw spans, controls/large/empty/boundary cases
@@ -275,3 +277,6 @@ shared structural probing and atomic standalone capture admission boundaries.
 
 Research: `research/2026-11-29-legacy-grow-reserve-failure-seam.md` records
 private Grow request injection and real fallible-reserve error propagation.
+
+Research: `research/2026-11-29-admitted-name-candidate-collection.md` records
+the atomic retained candidate collection and embedded capture accounting.

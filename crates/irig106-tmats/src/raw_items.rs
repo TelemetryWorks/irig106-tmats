@@ -83,6 +83,18 @@ impl<'a> RawItem<'a> {
         NameMatch::read(self.source, span, pattern)
     }
 
+    pub(crate) fn probe_name_match(&self, pattern: &NamePattern<'_>) -> Result<bool, NameMatchError> {
+        let Some(span) = self.region.code_name_span() else { return Ok(false); };
+        if self.group()? != Some(pattern.group()) { return Ok(false); }
+        NameMatch::probe(self.source, span, pattern)
+    }
+
+    pub(crate) fn capture_name_exact(&self, pattern: &NamePattern<'_>) -> Result<Option<NameMatch<'a>>, NameMatchError> {
+        if !self.probe_name_match(pattern)? { return Ok(None); }
+        let Some(span) = self.region.code_name_span() else { return Ok(None); };
+        NameMatch::read_exact(self.source, span, pattern)
+    }
+
     /// Admit one standalone structural capture against the shared ledger.
     ///
     /// Probe the complete name without allocation, reserve measured capture

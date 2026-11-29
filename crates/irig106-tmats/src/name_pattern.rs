@@ -58,6 +58,12 @@ impl<'a> NamePattern<'a> {
             .try_fold(0usize, |total, part| total.checked_add(part.indices))
     }
 
+    // Only use after a complete source match proves the metadata shape.
+    pub(crate) fn capture_heap_plan(&self) -> Option<usize> {
+        self.parts.len().checked_mul(std::mem::size_of::<NameSegment<'_>>())?
+            .checked_add(self.index_binding_count()?.checked_mul(std::mem::size_of::<IndexToken<'_>>())?)
+    }
+
     // Shape only: index values/ranges/cardinality remain separate.
     pub(crate) fn accepts_key(&self, key: &NameMatch<'_>) -> bool {
         self.group == key.group
@@ -288,6 +294,25 @@ impl<'a> NameRead<'a> {
     }
 }
 impl<'a> NameMatch<'a> {
+    pub(crate) fn probe(source: &'a [u8], raw_name: Span, pattern: &NamePattern<'_>) -> Result<bool, NameMatchError> {
+        Ok(NameRead::scan(source, raw_name, pattern, CaptureMode::Probe)?.is_some())
+    }
+
+    // Caller must first probe this immutable source/pattern before Exact allocates.
+    pub(crate) fn read_exact(source: &'a [u8], raw_name: Span, pattern: &NamePattern<'_>) -> Result<Option<Self>, NameMatchError> {
+        Ok(NameRead::scan(source, raw_name, pattern, CaptureMode::Exact)?
+            .map(|read| read.into_match(pattern.group, raw_name)))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn reserve_spare_for_test(&mut self) -> Result<(), TryReserveError> {
+        self.segments.try_reserve_exact(5)?;
+        for segment in &mut self.segments {
+            segment.indices.try_reserve_exact(5)?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn read(
         source: &'a [u8],
         raw_name: Span,

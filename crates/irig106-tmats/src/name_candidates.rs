@@ -18,6 +18,9 @@ pub struct NameCandidate<'a> {
     matched: Result<NameMatch<'a>, NameMatchError>,
 }
 impl<'a> NameCandidate<'a> {
+    pub(crate) fn from_parts(ordinal: usize, item: RawItem<'a>, matched: Result<NameMatch<'a>, NameMatchError>) -> Self {
+        Self { ordinal, item, matched }
+    }
     /// Zero-based physical region ordinal, local to this immutable document.
     /// Counts malformed/layout regions too; not a persisted/cross-document ID.
     pub fn physical_ordinal(&self) -> usize {
