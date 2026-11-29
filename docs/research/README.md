@@ -14,6 +14,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-budgeted-document-admission.md](2026-11-29-budgeted-document-admission.md) | Source/region/inline-capacity admission transaction, rollback/retry oracles and external synchronization; aggregate assembler/Q22 integration deferred |
 | [2026-11-29-budget-default-atomicity-resume-owner-decision.md](2026-11-29-budget-default-atomicity-resume-owner-decision.md) | Verbatim owner 512 MiB/atomic-refusal/explicit-retry decisions, composed with memory A/Q22; first ledger versus remaining production integration |
 | [2026-11-29-memory-a-owner-decision-and-budget-brief.md](2026-11-29-memory-a-owner-decision-and-budget-brief.md) | Memory A accounting choice and historical unsigned numeric-default/atomicity/resume brief; superseded by the budget decision record |
 | [2026-11-29-compact-regions-and-budget-model.md](2026-11-29-compact-regions-and-budget-model.md) | Compact region layout/capacity evidence and historical A/B proposal (basis superseded by memory A); enforcement remains pending |
