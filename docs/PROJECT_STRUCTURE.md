@@ -337,3 +337,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/setup_text_ranges.rs`: exhaustive partition/range and byte-address borrowing oracles for raw owned-sequence access; no sink/record authorization.
 - `docs/research/2026-11-29-borrowed-setup-text-ranges.md`: checked borrowed range handoff, accounting scope and remaining integration gates.
+
+- `crates/irig106-tmats/src/admitted_literals.rs`: atomic managed retention of Q5 raw-name scan entries; capacity/inline accounting, no nested capture heap or qualification.
+- `crates/irig106-tmats/tests/admitted_literal_candidates.rs`: literal source/error/order, query lifetime, refusal/release/retry and capacity inventory oracles.
+- `docs/research/2026-11-29-admitted-literal-candidates.md`: guarded literal-scan retention, source/backing boundary and held scanner/registry integration.

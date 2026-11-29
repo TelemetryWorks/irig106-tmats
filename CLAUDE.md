@@ -165,6 +165,12 @@ against the shared ledger. Refusal rolls back and retry/release remain explicit.
 errors under a single atomic reservation. Candidate capacity contains embedded
 capture headers; only nested capture heaps are added. Actual capacities are
 reconciled before return; release/retry are explicit. Source backing is separate.
+`admit_literal_name_candidates` separately retains the existing Q5 raw-name
+matches/errors under one atomic inline/slot reservation with actual-capacity
+reconciliation, no nested capture/text/query allocation, and explicit release.
+It borrows document backing; query lifetime ends at the call. It selects no
+registry/wildcard or scalar/record use. Scanner handoff over setup fragments
+still requires completeness under L3-CH10-012, not mere ownership grouping.
 Legacy streaming lookup/match paths remain unbudgeted; collision-group findings,
 qualified access and aggregate owner/assembler integration remain separate.
 A private growth-request seam keeps production try_reserve(1) behavior while

@@ -16,6 +16,7 @@ dated record.
 |--------|----------|
 | [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
 
+| [2026-11-29-admitted-literal-candidates.md](2026-11-29-admitted-literal-candidates.md) | Atomic Q5 raw-name collection retention with actual slot capacity, preserved errors and query-lifetime independence |
 | [2026-11-29-borrowed-setup-text-ranges.md](2026-11-29-borrowed-setup-text-ranges.md) | Raw borrowed text-range access across owned buffers, exhaustive partition/address oracles; no coalescing or qualification |
 | [2026-11-29-sequence-source-ranges.md](2026-11-29-sequence-source-ranges.md) | Borrowed sequence-wide packet-piece intersections with independent per-byte oracles; no join/qualification change |
 | [2026-11-29-explicit-setup-pair-adoption.md](2026-11-29-explicit-setup-pair-adoption.md) | Explicit zero-copy ownership grouping with peak/replacement accounting, preserved source on refusal and receipt; no parsing/join/recovery decision |
