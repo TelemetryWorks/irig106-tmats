@@ -25,7 +25,7 @@ pub use document::TmatsDocument;
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
-pub use index_token::IndexToken;
+pub use index_token::{IndexToken, NoncanonicalIndexFinding};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use span::Span;

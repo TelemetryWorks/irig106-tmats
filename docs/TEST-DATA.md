@@ -506,12 +506,27 @@ in `R-1\r\n0\TK1-1:v;` yields digits at offsets 2/5 and keeps the [3,5)
 internal omission notice. Raw bytes and replay remain unchanged.
 
 **L3-READ-023/027/029 stay unmarked:** this primitive does not discover standard
-pattern positions, construct full keys, emit noncanonical/collision findings,
-perform checked numeric conversion, or apply ranges/counters. Their full
-planned rows below remain incomplete. INT-055 numeric FIELD VALUES must not
+pattern positions, construct full keys, collect document-wide/collision
+findings or apply ranges/counters. Their full planned rows below remain
+incomplete. INT-055 numeric FIELD VALUES must not
 use this control-omitting token projection. No per-token string or collection
 indexed by the numeric value is allocated; broader parser/resource evidence
 remains separate.
+
+Token helpers add `noncanonical_finding()` (a typed information notice
+on the entire original token span) and optional `checked_u64()` conversion.
+`noncanonical_index_is_visible_on_the_original_token_span` pins [2,4) and
+[9,11) in `R-00\TK1-01:v;`; canonical 0/1 and controls alone give no spelling
+notice. `index_spelling_notice_keeps_controls_and_character_notices_independent`
+keeps raw [2,6), CR/LF information [3,5), canonical 1 and the spelling notice
+together for a zero-prefixed controlled token. No source bytes change.
+Literal numeric oracles cover u64::MAX, MAX-1, MAX+1/MAX+2, multiplication
+overflow and 40-digit identities, including redundant zeros. Overflow keeps
+identity/raw bytes/notices; a successful conversion proves representability
+only. A 0..999 counter independently rendered with std formatting checks
+place-value accumulation. Eq/Hash still use canonical strings, never u64.
+These are caller-selected token tests, not whole-document discovery or
+READ-023/027 completion; normalization-only key collisions remain deferred.
 
 | Planned check | Fixture or stimulus | Expected observation | Requirement |
 | --- | --- | --- | --- |

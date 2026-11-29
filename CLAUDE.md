@@ -54,7 +54,9 @@ with encoding guards; raw data/findings and value/record qualification remain un
 guards, without validating a full name or choosing private H/V/X grammar.
 `index_token(span)` borrows a caller-selected projected decimal token for
 canonical-string identity/hash; it does not find pattern positions, parse
-numeric field values, emit normalization findings or construct a usable key.
+numeric field values, collect normalization findings or construct a usable key.
+The token offers an explicit located spelling-information notice and checked
+optional u64 conversion; its equality/hash remain canonical-string based.
 `write_to` replays source through a supplied writer
 without flushing/normalizing. Literal `framed_regions()` supplies raw delimiter/component spans only;
 `framing_findings()` supplies located malformed-region/empty-name findings,

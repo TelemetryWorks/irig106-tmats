@@ -108,8 +108,10 @@ impl TmatsDocument {
     /// not an effective-field state or permission to repair a name.
     ///
     /// The caller must identify an index position from a reviewed pattern;
-    /// this primitive does not discover positions, emit findings, qualify a
-    /// record/key or implement INT-055's raw-byte numeric field rules.
+    /// this primitive does not discover positions, collect findings, qualify a
+    /// record/key or implement INT-055's raw-byte numeric field rules. The token
+    /// offers an explicit spelling-notice request and optional checked u64
+    /// conversion, separate from its canonical-string equality/hash.
     pub fn index_token(&self, span: Span) -> Result<Option<IndexToken<'_>>, ProjectionError> {
         IndexToken::new(&self.source, span)
     }

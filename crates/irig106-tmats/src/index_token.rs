@@ -4,6 +4,23 @@ use std::hash::{Hash, Hasher};
 
 use crate::{ByteProjection, ProjectionError, Span};
 
+/// INT-038 information notice for redundant leading zeros in an index token.
+///
+/// The information level is owner-approved; no wire code, rendered message or
+/// report ordering is selected here. This never changes the retained spelling
+/// or implies that zero/another identity is legal in an entry's range.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct NoncanonicalIndexFinding {
+    span: Span,
+}
+
+impl NoncanonicalIndexFinding {
+    /// Entire original token span, including omitted controls and leading zeros.
+    pub fn span(self) -> Span {
+        self.span
+    }
+}
+
 /// A caller-selected decimal index token with borrowed original bytes.
 ///
 /// INT-038 (owner-approved 2026-11-22) uses a canonical digit string, not an
@@ -13,7 +30,7 @@ use crate::{ByteProjection, ProjectionError, Span};
 /// code name. Name/character findings remain independently available.
 ///
 /// This does not locate a standard pattern's index position, qualify a key,
-/// establish an entry range or emit normalization/collision findings. Never
+/// establish an entry range or collect document-wide/collision findings. Never
 /// use this projection to parse numeric FIELD VALUES (INT-055 uses raw bytes).
 #[derive(Debug)]
 pub struct IndexToken<'a> {
@@ -65,6 +82,30 @@ impl<'a> IndexToken<'a> {
         self.located_digits()
             .skip(self.skip_zeroes)
             .map(|(_, byte)| byte)
+    }
+
+    /// Request the INT-038 information notice for this token's original span.
+    ///
+    /// Controls alone are not a spelling difference: comparison uses the
+    /// projected digits. Character notices remain independent. This does not
+    /// discover index positions or collect normalization-only key collisions.
+    pub fn noncanonical_finding(&self) -> Option<NoncanonicalIndexFinding> {
+        self.has_leading_zeroes().then_some(NoncanonicalIndexFinding {
+            span: self.raw_span(),
+        })
+    }
+
+    /// Convert the canonical identity to u64 only when every step fits.
+    ///
+    /// Overflow returns None without wrapping, clipping, truncating, changing
+    /// string identity or suppressing its spelling notice. Leading zeros do
+    /// not overflow. Success proves representability only, never a legal
+    /// index range or numeric-field value; Eq/Hash do not use this conversion.
+    pub fn checked_u64(&self) -> Option<u64> {
+        self.canonical_digits().try_fold(0_u64, |value, digit| {
+            // Construction proved every surviving byte is an ASCII digit.
+            value.checked_mul(10)?.checked_add(u64::from(digit - b'0'))
+        })
     }
 
     /// Whether projected spelling contains redundant leading zeros.

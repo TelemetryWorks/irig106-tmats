@@ -203,7 +203,7 @@ fn noncanonical_index_is_visible_on_the_original_token_span() {
         assert_eq!(token.canonical_digits().collect::<Vec<_>>(), expected);
         assert_eq!(token.raw_bytes(), &source[start..start + 2]);
     }
-    for raw in [&b"0"[..], b"1", b"10", b"1\r\n0"] {
+    for raw in [&b"0"[..], b"1", b"10", b"1\r\n0", b"0\r\n"] {
         let document = TmatsDocument::copy_source(raw).unwrap();
         assert!(whole_token(&document).noncanonical_finding().is_none());
     }
@@ -252,6 +252,9 @@ fn checked_index_conversion_never_wraps_clips_or_invalidates_identity() {
         let token = whole_token(&document);
         let before = token.canonical_digits().collect::<Vec<_>>();
         let notice = token.noncanonical_finding();
+        if raw == b"001234567890123456789012345678901234567890" {
+            assert_eq!(notice.unwrap().span(), Span::new(0, 42, 42).unwrap());
+        }
         assert_eq!(token.checked_u64(), expected);
         assert_eq!(token.canonical_digits().collect::<Vec<_>>(), before);
         assert_eq!(token.noncanonical_finding(), notice);
