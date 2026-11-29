@@ -3,8 +3,7 @@
 use std::borrow::Cow;
 
 use crate::{
-    ByteProjection, FramedRegion, NameMatch, NameMatchError, NamePattern,
-    ProjectionError,
+    ByteProjection, FramedRegion, NameMatch, NameMatchError, NamePattern, ProjectionError,
 };
 
 /// Baseline group identifiers from 106-24R1 Ch9 Table 9-1, p. 9-5.

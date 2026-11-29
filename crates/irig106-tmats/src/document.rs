@@ -37,7 +37,10 @@ impl TmatsDocument {
             items.try_reserve(1)?;
             items.push(region);
         }
-        Ok(Self { source: owned, items })
+        Ok(Self {
+            source: owned,
+            items,
+        })
     }
 
     /// Borrow all original bytes without mutable source access or decoding.

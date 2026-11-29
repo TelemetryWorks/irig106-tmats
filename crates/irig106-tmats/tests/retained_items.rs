@@ -15,14 +15,24 @@ fn ordered_items_retain_duplicates_even_when_full_keys_compare_equal() {
     let document = Box::new(document); // Moving the owner cannot invalidate spans.
     let items: Vec<_> = document.raw_items().collect();
     let expected: &[&[u8]] = &[
-        b"D-01\\MN-001-02:a;", b"d-1\\mn-1-2:b;", b"BROKEN;", b"Z-1\\X:\xff;", b"cut",
+        b"D-01\\MN-001-02:a;",
+        b"d-1\\mn-1-2:b;",
+        b"BROKEN;",
+        b"Z-1\\X:\xff;",
+        b"cut",
     ];
     assert_eq!(items.len(), 5);
     let mut offset = 0;
     for (item, &raw) in items.iter().zip(expected) {
         assert_eq!(item.raw_bytes(), raw);
-        assert_eq!(item.region().raw_span(), Span::new(offset, raw.len(), source.len()).unwrap());
-        assert_eq!(item.raw_bytes().as_ptr(), document.source_bytes()[offset..].as_ptr());
+        assert_eq!(
+            item.region().raw_span(),
+            Span::new(offset, raw.len(), source.len()).unwrap()
+        );
+        assert_eq!(
+            item.raw_bytes().as_ptr(),
+            document.source_bytes()[offset..].as_ptr()
+        );
         offset += raw.len();
     }
     assert_eq!(offset, source.len());
@@ -64,10 +74,22 @@ fn stored_spans_keep_absent_empty_and_suffix_components_distinct() {
         assert_eq!(item.region().raw_span(), span(raw));
         assert_eq!(item.region().code_name_span(), name.map(span));
         assert_eq!(item.region().value_span(), value.map(span));
-        assert_eq!(item.raw_code_name(), name.map(|bounds| span(bounds).get(source).unwrap()));
-        assert_eq!(item.raw_value(), value.map(|bounds| span(bounds).get(source).unwrap()));
+        assert_eq!(
+            item.raw_code_name(),
+            name.map(|bounds| span(bounds).get(source).unwrap())
+        );
+        assert_eq!(
+            item.raw_value(),
+            value.map(|bounds| span(bounds).get(source).unwrap())
+        );
     }
-    assert!(TmatsDocument::copy_source(b"").unwrap().raw_items().next().is_none());
+    assert!(
+        TmatsDocument::copy_source(b"")
+            .unwrap()
+            .raw_items()
+            .next()
+            .is_none()
+    );
     let mut replay = Vec::new();
     document.write_to(&mut replay).unwrap();
     assert_eq!(replay, source);
@@ -92,7 +114,10 @@ fn retained_item_enumeration_partitions_generated_source() {
             for raw in expected {
                 let item = items.next().unwrap();
                 assert_eq!(item.raw_bytes(), raw);
-                assert_eq!(item.region().raw_span().get(document.source_bytes()), Some(raw));
+                assert_eq!(
+                    item.region().raw_span().get(document.source_bytes()),
+                    Some(raw)
+                );
                 reconstructed.extend_from_slice(item.raw_bytes());
             }
             assert!(items.next().is_none());
