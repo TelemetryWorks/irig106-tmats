@@ -1607,7 +1607,15 @@ counters or missing entries are repaired.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
-**Implementation scope (aligned parent guard only)**:
+**Implementation scope (ASCII shape and aligned parent guard only)**:
+`tests/ascii_name_shape.rs` now pins an allocation-free complete-ASCII shape
+probe over actual framed names, explicit literal/arity metadata and raw spans.
+Bad/empty index slots are not removed, but no index/parent/key is constructed.
+Different complete ASCII path lengths are literal-family mismatches, not
+unassigned wrong-arity evidence. WrongShape requires the exact literal group/path.
+High bytes produce interim needs-analysis metadata, never scoped absence or a
+final cannot-evaluate decision for provably excluded scopes. See the
+[shape probe record](research/2026-11-29-ascii-name-shape-probe.md).
 `tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
 positions unconstrained and known contradictions decisive. This helper validates
 array shape, not source-position mapping or membership; malformed/wrong-arity

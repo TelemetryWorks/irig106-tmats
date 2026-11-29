@@ -11,6 +11,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod admission;
 mod admitted_literals;
 mod admitted_names;
+mod ascii_shape;
 mod budget;
 mod character;
 mod decimal_local;
@@ -46,6 +47,7 @@ pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmi
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
 };
+pub use ascii_shape::{AsciiNameShape, AsciiNameShapeProbe};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,

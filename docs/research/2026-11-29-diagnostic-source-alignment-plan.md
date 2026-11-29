@@ -106,3 +106,8 @@ The shared parent guard does not merge those two evidence policies.
 No requirement or test acceptance is claimed by this plan. Existing tested counts
 and requirements are unchanged. #157's storage answer and all registry human-review
 activation gates remain held; no core/types dependency is added here.
+
+Slice 1's first implementation is recorded separately in
+[the complete-ASCII shape probe note](2026-11-29-ascii-name-shape-probe.md).
+Its results are source observations only; source slots, scoped prefix proofs and
+presence/counter outcomes remain the later slices above.
