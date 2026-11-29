@@ -77,7 +77,7 @@ pub use setup_provenance::{
 };
 pub use setup_sequence::{
     OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError,
-    SetupSequenceMappedRanges,
+    SetupSequenceMappedRanges, SetupTextRangeError, SetupTextRanges,
 };
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
