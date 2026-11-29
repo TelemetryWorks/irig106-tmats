@@ -591,7 +591,11 @@ fn damaged_a_does_not_cure_missing_sequences_or_other_current_unknown_guards() {
         assert_eq!(event.kind(), SetupStreamEventKind::Unavailable);
         let expected_continuity = if missing < 2 { None } else { Some(true) };
         assert_eq!(
-            event.check().unwrap().predicates().no_same_channel_intervener,
+            event
+                .check()
+                .unwrap()
+                .predicates()
+                .no_same_channel_intervener,
             expected_continuity
         );
         assert_eq!(stream.first_unavailable(), Some(finding));
@@ -641,7 +645,6 @@ fn recovered_join_budget_refusal_preserves_history_then_explicit_retry_joins() {
     assert_eq!(stream.last_fragment(), Some(next));
 }
 
-
 /// Interpretations: INT-011
 #[test]
 fn damaged_a_recovery_uses_the_last_admitted_fragment_not_the_first() {
@@ -669,7 +672,11 @@ fn damaged_a_recovery_uses_the_last_admitted_fragment_not_the_first() {
     assert_eq!(event.kind(), SetupStreamEventKind::Joined);
     assert_eq!(event.check().unwrap().before(), second.fields);
     assert_eq!(
-        event.check().unwrap().predicates().no_same_channel_intervener,
+        event
+            .check()
+            .unwrap()
+            .predicates()
+            .no_same_channel_intervener,
         Some(true)
     );
     assert_eq!(stream.first_fragment(), Some(first));
@@ -703,7 +710,11 @@ fn unknown_channel_gap_and_missing_sequence_do_not_claim_proven_continuity() {
             .unwrap();
         assert_eq!(event.kind(), expected);
         assert_eq!(
-            event.check().unwrap().predicates().no_same_channel_intervener,
+            event
+                .check()
+                .unwrap()
+                .predicates()
+                .no_same_channel_intervener,
             None
         );
         assert_eq!(stream.last_fragment(), Some(first));
