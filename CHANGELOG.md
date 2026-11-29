@@ -32,6 +32,9 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: whole-name standalone COMMENT recognition after guarded name
+  projection, preserving raw bytes and independent findings.
+
 - Library: borrowed raw item/field views and explicit lossy UTF-8/Latin-1
   diagnostic display decoding, preserving source bytes and all candidates.
 
