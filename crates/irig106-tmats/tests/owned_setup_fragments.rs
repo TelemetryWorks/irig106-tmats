@@ -1,5 +1,5 @@
 use irig106_tmats::{
-    Format1Data, ManagedBudget, OwnedSetupFragments, SetupFragmentsAdmissionError,
+    Format1Data, ManagedBudget, OwnedSetupFragment, OwnedSetupFragments, SetupFragmentsAdmissionError,
 };
 use std::mem::size_of;
 
@@ -34,7 +34,15 @@ fn ordered_fragments_keep_one_prefix_each_without_combining_or_borrowing_sources
     assert_eq!(retained.fragments()[0].csdw_bytes(), [1, 2, 3, 4]);
     assert_eq!(retained.fragments()[1].csdw_bytes(), [5, 6, 7, 8]);
     assert_eq!(retained.fragments()[2].csdw_bytes(), [9, 10, 11, 12]);
-    assert_eq!(budget.charged(), retained.managed_bytes().unwrap());
+    // Independent formula: ten literal text bytes, slot capacity, collection inline.
+    assert_eq!(retained.fragments()[0].storage_inventory().text_capacity(), 6);
+    assert_eq!(retained.fragments()[1].storage_inventory().text_capacity(), 4);
+    assert_eq!(retained.fragments()[2].storage_inventory().text_capacity(), 0);
+    let expected = size_of::<OwnedSetupFragments>()
+        + retained.fragment_capacity() * size_of::<OwnedSetupFragment>()
+        + 10;
+    assert_eq!(budget.charged(), expected);
+    assert_eq!(retained.managed_bytes(), Some(expected));
     assert_eq!(
         format!("{retained:?}"),
         format!(
@@ -56,6 +64,7 @@ fn refusal_keeps_prior_bytes_capacities_pointers_and_charge_then_explicit_retry(
     let before = retained.managed_bytes().unwrap();
     let pointer = retained.fragments()[0].text_bytes().as_ptr();
     let slots = retained.fragment_capacity();
+    let slot_pointer = retained.fragments().as_ptr();
     budget.try_set_limit(before).unwrap();
     assert!(matches!(
         retained.try_append(&data, &mut budget),
@@ -64,6 +73,7 @@ fn refusal_keeps_prior_bytes_capacities_pointers_and_charge_then_explicit_retry(
     assert_eq!(budget.charged(), before);
     assert_eq!(retained.managed_bytes(), Some(before));
     assert_eq!(retained.fragment_capacity(), slots);
+    assert_eq!(retained.fragments().as_ptr(), slot_pointer);
     assert_eq!(retained.text_len(), 4);
     assert_eq!(retained.fragments().len(), 1);
     assert_eq!(retained.fragments()[0].text_bytes(), b"X:a;");

@@ -286,14 +286,14 @@ mod tests {
         let mut retained = OwnedSetupFragments::admit_empty(&mut budget).unwrap();
         retained.try_append(&data(), &mut budget).unwrap();
         let before = budget.charged();
-        let old_slots = slot_bytes(retained.fragments.capacity()).unwrap();
-        let planned = append_charge(4, retained.fragments.len() + 1).unwrap();
+        let old_slots = retained.fragments.capacity() * size_of::<OwnedSetupFragment>();
+        let planned = 4 + (retained.fragments.len() + 1) * size_of::<OwnedSetupFragment>();
         let build = |_: Option<usize>| {
             let mut slots = Vec::new();
             slots.try_reserve_exact(3)?;
             Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
         };
-        let actual_peak = append_charge(4, 3).unwrap();
+        let actual_peak = 4 + 3 * size_of::<OwnedSetupFragment>();
         assert!(before + actual_peak - old_slots <= before + planned);
         budget.try_set_limit(before + planned).unwrap();
         assert!(matches!(
