@@ -83,6 +83,10 @@ numeric field values, collect normalization findings or construct a usable key.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
+`TmatsDocument::name_candidates()` scans one document using explicit reviewed
+NamePattern metadata, preserving source order, duplicate raw items, physical
+ordinals and matching errors. It is diagnostic structural retrieval only,
+not a registry/wildcard/exact-key query or qualified-record/field result.
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
 and document-wide discovery remain separate.

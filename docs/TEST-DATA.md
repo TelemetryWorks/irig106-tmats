@@ -3548,3 +3548,28 @@ same slices/order and supply correctly associated evidence/identity. Borrowed
 backing allocations, host evidence storage and core credits are excluded from
 this metadata-only charge, not asserted free or admitted. Actual core pairing,
 aggregate owner charging and Q22 wait for the core design. Trace stays 25/487.
+
+### In-memory structural candidate scan prerequisite (2026-11-29)
+
+`tests/name_candidates.rs` uses reviewed R-x\TK1-n metadata (106-24R1 Ch9
+Table 9-4 p. 9-48), not a generated registry or wildcard query. It exercises
+prerequisites of L3-VIEW-058/060/061/062/064, with no new acceptance markers.
+No typed field/record state or INT-031 semantic-access acceptance is claimed.
+
+| Fixture | Independent oracle / retained limits |
+|---------|--------------------------------------|
+| candidates_keep_literal_ordinals_ranges_duplicates_and_raw_values | Literal ordinals 2/3/4/5, raw ranges [2,14)/[14,25)/[25,39)/[39,51), values a/empty/FF/a; repeated traversal, pointer identity and byte-exact replay; cut suffix never fabricated into a name |
+| value_lookalikes_wrong_group_and_malformed_names_do_not_match | COMMENT value text, wrong group/separators, extra indices/path/blank, missing-colon and raw EOF material yield no structural match; no prefix repair |
+| matching_errors_keep_the_raw_item_and_do_not_become_empty_success | Raw high-byte name gives located error at [5,6) and ordinal 0; ordinal 1 still matches despite FF value; raw bytes retained |
+| document_marker_blocks_before_iteration_without_removing_raw_access | Each INT-037 offset-zero signature refuses before scanning, including marker-only input; raw data remains accessible |
+| name_projection_keeps_character_findings_and_canonical_index_evidence | Mixed ASCII case, name-edge layout, controls and leading-zero index spellings retain original bytes and independent character/index evidence |
+| candidate_order_follows_source_permutations_and_scope_is_document_local | Six independently listed permutations retain source order/duplicate multiplicity; another document cannot supply candidates |
+
+Physical ordinals are zero-based positions within the borrowed immutable
+source's retained region sequence, not persisted/global item IDs. Matching
+errors are observable entries, not usable keys or proof of absence; successful
+exhaustion also does not evaluate semantic presence/defaults. Capture allocation
+is fallible per the existing matcher, but aggregate capture retention is not
+budgeted. Registry/exact-key/ANY-name literal lookup, bound queries, field
+states, record qualifications/provenance and access remain separate. Trace
+stays 25/487; core adapter and Q22 still wait on the core design.
