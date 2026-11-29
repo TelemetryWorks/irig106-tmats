@@ -343,7 +343,7 @@ says reserved 0x0000 "as of 106-13"; 106-24R1 §11.2.1.1 b, p. 11-5, says
 including older single-multiplexer qualifications. This source-review item
 changes no joining predicate, approved status or historical threshold policy.
 
-**Owner clarification — damaged A (Joey, 2026-11-29; independent check pending)**:
+**Owner clarification — damaged A (Joey, 2026-11-29; independent check CONCUR at #156 `0ad21bbcef99168edc8d41555e0502ea486172d3`)**:
 an unknown-channel observation does not permanently block joining. An exact
 available sequence +1 modulo 256 from the last admitted fragment proves the
 no-intervener condition; retain the unknown packet as finding evidence. A gap

@@ -180,8 +180,9 @@ must not be called full budget enforcement.
 **Owner damaged A (2026-11-29):** replaces the #151 unknown-channel hold.
 Exact available +1 modulo-256 sequence from the last admitted fragment proves
 continuity; keep the unknown packet as finding evidence. Gaps/known stops and
-other unknown guards retain INT-011/#150 behavior. Independent review of the
-[owner-signed clarification](research/2026-11-29-int011-damaged-a.md) remains required.
+other unknown guards retain INT-011/#150 behavior. The
+[owner-signed clarification](research/2026-11-29-int011-damaged-a.md) independently
+CONCURS at #156 0ad21bb; the requested test delta still awaits review.
 
 **Owner setup copy A, 2026-11-29 — reader progress:** supersedes the former
 Q22 retained-core-credit reserve strategy for setup text. Copy CSDW-stripped

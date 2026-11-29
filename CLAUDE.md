@@ -92,7 +92,8 @@ Owner damaged A (2026-11-29) supersedes #151's lasting-uncertainty hold:
 exact available sequence +1 from the last admitted fragment proves continuity
 despite an unknown-channel observation. Keep that observation as finding evidence;
 known stops/gaps still stop and other current unknowns retain #150 precedence.
-The owner-signed INT-011 clarification awaits independent review.
+The owner-signed INT-011 clarification independently CONCURS at #156
+0ad21bb; the requested test delta still awaits review.
 `SetupProvenance` separately admits ordered fragment/block source descriptors,
 including middle/empty/duplicate metadata, and maps raw ranges without payload
 copies or stream decisions. Source spans are caller-supplied/validated geometry,

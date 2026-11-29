@@ -589,6 +589,11 @@ fn damaged_a_does_not_cure_missing_sequences_or_other_current_unknown_guards() {
             .try_append_fragment(next, context, &data(), &mut budget)
             .unwrap();
         assert_eq!(event.kind(), SetupStreamEventKind::Unavailable);
+        let expected_continuity = if missing < 2 { None } else { Some(true) };
+        assert_eq!(
+            event.check().unwrap().predicates().no_same_channel_intervener,
+            expected_continuity
+        );
         assert_eq!(stream.first_unavailable(), Some(finding));
         assert!(stream.first_stop().is_none());
         assert_eq!(stream.last_fragment(), Some(first));
@@ -634,4 +639,76 @@ fn recovered_join_budget_refusal_preserves_history_then_explicit_retry_joins() {
     );
     assert_eq!(stream.first_unavailable(), Some(finding));
     assert_eq!(stream.last_fragment(), Some(next));
+}
+
+
+/// Interpretations: INT-011
+#[test]
+fn damaged_a_recovery_uses_the_last_admitted_fragment_not_the_first() {
+    let mut budget = ManagedBudget::new(16384);
+    let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+    let first = observation(7, 10, 1);
+    let second = observation(7, 11, 2);
+    stream
+        .try_append_fragment(first, scope(), &data(), &mut budget)
+        .unwrap();
+    assert_eq!(
+        stream
+            .try_append_fragment(second, scope(), &data(), &mut budget)
+            .unwrap()
+            .kind(),
+        SetupStreamEventKind::Joined
+    );
+    let mut unknown = observation(7, 90, 3);
+    unknown.fields.channel = None;
+    let finding = stream.observe_intervening(unknown);
+    let third = observation(7, 12, 4);
+    let event = stream
+        .try_append_fragment(third, scope(), &data(), &mut budget)
+        .unwrap();
+    assert_eq!(event.kind(), SetupStreamEventKind::Joined);
+    assert_eq!(event.check().unwrap().before(), second.fields);
+    assert_eq!(
+        event.check().unwrap().predicates().no_same_channel_intervener,
+        Some(true)
+    );
+    assert_eq!(stream.first_fragment(), Some(first));
+    assert_eq!(stream.last_fragment(), Some(third));
+    assert_eq!(stream.first_unavailable(), Some(finding));
+    assert!(stream.first_stop().is_none());
+    assert_eq!(stream.fragments().len(), 3);
+}
+
+/// Interpretations: INT-011
+#[test]
+fn unknown_channel_gap_and_missing_sequence_do_not_claim_proven_continuity() {
+    for (sequence, expected) in [
+        (Some(12), SetupStreamEventKind::NotJoinable),
+        (None, SetupStreamEventKind::Unavailable),
+    ] {
+        let mut budget = ManagedBudget::new(16384);
+        let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+        let first = observation(7, 10, 1);
+        stream
+            .try_append_fragment(first, scope(), &data(), &mut budget)
+            .unwrap();
+        let mut unknown = observation(7, 90, 2);
+        unknown.fields.channel = None;
+        let finding = stream.observe_intervening(unknown);
+        let mut next = observation(7, 12, 3);
+        next.fields.sequence = sequence;
+        let before = budget.charged();
+        let event = stream
+            .try_append_fragment(next, scope(), &data(), &mut budget)
+            .unwrap();
+        assert_eq!(event.kind(), expected);
+        assert_eq!(
+            event.check().unwrap().predicates().no_same_channel_intervener,
+            None
+        );
+        assert_eq!(stream.last_fragment(), Some(first));
+        assert_eq!(stream.first_unavailable(), Some(finding));
+        assert_eq!(stream.fragments().len(), 1);
+        assert_eq!(budget.charged(), before);
+    }
 }
