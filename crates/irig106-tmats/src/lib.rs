@@ -19,6 +19,7 @@ mod index_token;
 mod name_pattern;
 mod projection;
 mod raw_items;
+mod setup_data;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
@@ -34,6 +35,7 @@ pub use index_token::{IndexToken, NoncanonicalIndexFinding};
 pub use name_pattern::{NameMatch, NameMatchError, NamePartPattern, NamePattern, NameSegment};
 pub use projection::{ByteProjection, ProjectionError};
 pub use raw_items::{Group, RawItem, RawItems};
+pub use setup_data::{Format1Data, Format1DataError};
 pub use span::Span;
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).

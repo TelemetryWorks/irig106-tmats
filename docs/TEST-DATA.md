@@ -3502,3 +3502,24 @@ SHA-256, in <https://github.com/TelemetryWorks/rcc-106-standards>
 (`python scripts/fetch.py --edition 106-24R1 --chapter 9`). Standards from
 other bodies that IRIG 106 references — MIL-STD-1553B, ARINC 429, IEEE 1588,
 IEEE 754 — are cited, not mirrored.
+
+### Borrowed DATA slicing prerequisite (2026-11-29)
+
+`tests/setup_data.rs` tests the library primitive for L3-CLI-006/008, with
+no acceptance markers: core-backed routing/evidence and assembler integration
+are not implemented. No additional requirement is counted as implemented.
+
+| Fixture | Oracle / remaining scope |
+|---------|--------------------------|
+| every_partition_preserves_prefix_text_and_borrows | All 512 partitions of ten literal bytes; exact CSDW/text, pointer identity, stable repeated iteration; includes synthetic CSDW-straddles-blocks (core 0.2 default 512 KiB blocks keep a real CSDW in block one) |
+| short_data_and_empty_spans_never_fabricate_text | DATA lengths 0–3 typed refusal, empty spans skipped, exactly four bytes gives empty text without completeness |
+| all_text_bytes_are_raw_and_empty_pieces_are_skipped | All 256 values survive unchanged, two borrowed nonempty pieces, no marker/control/padding interpretation |
+| synthetic_256_spans_have_no_production_span_cap_or_per_span_prefix_skip | 128 MiB logical extent, 256 references to one 512 KiB backing array; one four-byte removal; synthetic aliasing, NOT core block inventory or budget/progress proof |
+| logical_length_overflow_is_not_wrapped_or_clipped | Integer-only lengths seam, exact-fit/overflow; no large allocations |
+
+The [published-core inspection](research/2026-11-29-borrowed-setup-data-and-core-progress-gap.md)
+records the concrete Q22 API/contract gap. Retained-owner capacity/credits,
+reader progress reserve, unchanged core evidence pass-through, per-channel
+joining/provenance and atomic fragment admission/retry remain unimplemented.
+No bytes from the borrowed span list are charged here as if they represented
+actual owner capacity; no hard aggregate/RSS bound is claimed.
