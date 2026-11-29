@@ -362,14 +362,19 @@ mod tests {
         let capacity = retained.fragments.capacity();
         let slot_pointer = retained.fragments.as_ptr();
         let text_pointer = retained.fragments[0].text_bytes().as_ptr();
-        let error = retained.append_with(4, &mut budget, |request| {
-            assert_eq!(request, Some(2));
-            let mut slots = Vec::new();
-            slots.try_reserve_exact(request.unwrap() - 1)?;
-            assert_eq!(slots.capacity(), 1);
-            Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
-        }).unwrap_err();
-        assert!(matches!(error, SetupFragmentsAdmissionError::InconsistentBuild));
+        let error = retained
+            .append_with(4, &mut budget, |request| {
+                assert_eq!(request, Some(2));
+                let mut slots = Vec::new();
+                slots.try_reserve_exact(request.unwrap() - 1)?;
+                assert_eq!(slots.capacity(), 1);
+                Ok((slots, OwnedSetupFragment::copy_unadmitted(&data())?))
+            })
+            .unwrap_err();
+        assert!(matches!(
+            error,
+            SetupFragmentsAdmissionError::InconsistentBuild
+        ));
         assert_eq!(budget.charged(), before);
         assert_eq!(retained.fragments.capacity(), capacity);
         assert_eq!(retained.fragments.as_ptr(), slot_pointer);
@@ -423,10 +428,12 @@ mod tests {
         assert_eq!(retained.text_len, 8);
         assert_eq!(retained.fragments[0].text_bytes().as_ptr(), text_pointer);
         assert_eq!(retained.fragments[1].text_bytes(), b"X:a;");
-        assert_eq!(retained.fragments[1].storage_inventory().text_capacity(), 12);
+        assert_eq!(
+            retained.fragments[1].storage_inventory().text_capacity(),
+            12
+        );
         let expected = size_of::<OwnedSetupFragments>() + new_slot_bytes + 4 + 12;
         assert_eq!(retained.managed_bytes(), Some(expected));
         assert_eq!(budget.charged(), expected);
     }
-
 }
