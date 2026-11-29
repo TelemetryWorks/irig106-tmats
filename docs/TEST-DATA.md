@@ -483,8 +483,31 @@ all-or-nothing arithmetic independently. The ledger holds no bytes or run
 state and never buffers/retries/terminates. These tests are prerequisites,
 **not full L3-ROB-004/005/006 coverage**: actual component capacities, aggregate
 owner identity/control state, run/source atomicity and Q22 core-credit progress
-are not proven by supplied numerical charges. `copy_source()` remains unbudgeted
-until a reviewed document-admission slice connects its actual capacity inventory.
+are not proven by supplied numerical charges. `copy_source()` remains unbudgeted;
+explicit document admission now connects its capacity inventory as described below.
+
+## Document admission capacity and atomicity
+
+`tests/document_admission.rs` tests the actual source/region/inline admission
+path through one shared ledger. Literal 4,096-semicolon charge calculations
+refuse before acceptance; prior ledger state/input remain unchanged. Two real
+documents cannot spend the same capacity: refusal leaves the first's raw bytes
+and spans intact, and only explicit drop/release then retry succeeds. Empty
+text still charges inline control metadata. Unknown/high-byte/marker/raw-tail
+material remains byte-exact: budget admission does not cure semantic guards.
+A two-worker test holds one external Mutex guard across each entire transaction.
+
+Private deterministic builder tests prove that preflight denial never calls
+the builder; allocation failure restores the reserved charge; actual source
+OR metadata overcapacity refuses with prior charge reported and state restored;
+and successful reconciliation charges actual capacities once. Injected failure
+is a capacity-error fixture, not a real allocator-OOM experiment. Arithmetic
+overflow is tested with integer-only planned quantities, not huge source buffers.
+See the [document transaction](research/2026-11-29-budgeted-document-admission.md).
+These component tests do not complete L3-ROB-004/005/006/017/018: actual aggregate
+run/provenance/snapshot/error ownership, source disposition and Q22 core-credit
+progress remain separately required. Neither accepted capacity nor preflight
+claims a process/RSS or allocator-transient bound.
 
 ## Family 2 batch 4: code-name acceptance specifications
 

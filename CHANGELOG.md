@@ -35,6 +35,10 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: ledger-backed document admission with metadata preflight, actual
+  capacity reconciliation and reservation rollback; explicit caller retry and
+  externally synchronized thread-sharing contract.
+
 - Library: owner-selected 512 MiB configurable aggregate ledger with checked
   all-or-nothing charge refusal and explicit release/retry; actual document
   and assembler charging integration remains separate.

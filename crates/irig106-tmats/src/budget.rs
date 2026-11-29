@@ -54,6 +54,9 @@ pub enum BudgetEditError {
 /// No source/run state is owned here. Its owner's admission must also be
 /// all-or-nothing; ledger tests alone do not prove source/run atomicity,
 /// actual document charging or Q22's retained-core-credit progress cap.
+/// Shared-thread use requires external synchronization (e.g. Mutex). Hold the
+/// same guard across an entire admission transaction; this ledger supplies
+/// no lock or poison-recovery policy and is not a concurrent allocator.
 #[derive(Debug)]
 pub struct ManagedBudget {
     limit: usize,
@@ -80,24 +83,14 @@ impl ManagedBudget {
     /// Accept the entire additional charge or leave all ledger state unchanged.
     /// Checked overflow is a typed budget refusal; no failed request is stored.
     pub fn try_add(&mut self, requested: usize) -> Result<(), BudgetExhausted> {
-        let Some(next) = self.charged.checked_add(requested) else {
-            return Err(BudgetExhausted {
-                limit: self.limit,
-                charged: self.charged,
-                requested,
-                overflowed: true,
-            });
-        };
-        if next > self.limit {
-            return Err(BudgetExhausted {
-                limit: self.limit,
-                charged: self.charged,
-                requested,
-                overflowed: false,
-            });
-        }
-        self.charged = next;
+        self.charged = checked_total(self.limit, self.charged, requested)?;
         Ok(())
+    }
+
+    pub(crate) fn reserve(&mut self, requested: usize) -> Result<BudgetReservation<'_>, BudgetExhausted> {
+        let before = self.charged;
+        self.try_add(requested)?;
+        Ok(BudgetReservation { budget: self, before, committed: false })
     }
 
     /// Record relief only AFTER the corresponding in-domain retention is released.
@@ -125,5 +118,38 @@ impl ManagedBudget {
         }
         self.limit = requested_limit;
         Ok(())
+    }
+}
+
+
+fn checked_total(limit: usize, charged: usize, requested: usize) -> Result<usize, BudgetExhausted> {
+    let Some(next) = charged.checked_add(requested) else {
+        return Err(BudgetExhausted { limit, charged, requested, overflowed: true });
+    };
+    if next > limit {
+        return Err(BudgetExhausted { limit, charged, requested, overflowed: false });
+    }
+    Ok(next)
+}
+
+// Exclusive borrow prevents other ledger operations during private construction.
+// Dropping any unsuccessful transaction restores the exact prior charge.
+pub(crate) struct BudgetReservation<'a> {
+    budget: &'a mut ManagedBudget,
+    before: usize,
+    committed: bool,
+}
+impl BudgetReservation<'_> {
+    pub(crate) fn before_state(&self) -> (usize, usize) { (self.budget.limit, self.before) }
+    pub(crate) fn commit(mut self, actual: usize) -> Result<(), BudgetExhausted> {
+        let next = checked_total(self.budget.limit, self.before, actual)?;
+        self.budget.charged = next;
+        self.committed = true;
+        Ok(())
+    }
+}
+impl Drop for BudgetReservation<'_> {
+    fn drop(&mut self) {
+        if !self.committed { self.budget.charged = self.before; }
     }
 }

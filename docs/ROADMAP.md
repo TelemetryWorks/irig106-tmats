@@ -170,9 +170,11 @@ Owner [budget decisions](research/2026-11-29-budget-default-atomicity-resume-own
 (Joey, 2026-11-28) select a configurable 512 MiB aggregate default,
 all-or-nothing refused adds with prior state unchanged, and explicit retry
 after relief, with no buffering/automatic retry/run termination. Continue
-reviewed enforcement slices: document admission with actual capacity charges
-and construction rollback, then aggregate run/provenance/snapshot/error
-ownership and Q22 credit/progress evidence. Arithmetic ledger tests alone
+reviewed enforcement slices: integrate the [document admission transaction](research/2026-11-29-budgeted-document-admission.md)
+with aggregate run/provenance/snapshot/error ownership and Q22 credit/progress
+evidence. Verify that release follows actual last-owner relief, that shared
+owners/control are charged exactly within the declared domain, and that
+source disposition survives refusal without fabricated joining/finality. Arithmetic ledger tests alone
 must not be called full budget enforcement.
 
 **Owner Q22, 2026-11-28 — reader progress:** cap retained core BlockPool
