@@ -88,6 +88,18 @@ fn decoded_field_views_keep_absent_and_empty_distinct() {
 }
 
 /// Requirements: L3-READ-002
+#[test]
+fn name_display_preserves_edge_spaces_and_controls() {
+    let source = b" \tCOMMENT\r\n :v;";
+    let document = TmatsDocument::copy_source(source).unwrap();
+    let item = document.raw_items().next().unwrap();
+    assert_eq!(item.raw_code_name(), Some(&b" \tCOMMENT\r\n "[..]));
+    assert_eq!(item.code_name_as_str_lossy().unwrap(), " \tCOMMENT\r\n ");
+    assert_eq!(item.code_name_as_latin1().unwrap(), " \tCOMMENT\r\n ");
+    replay(&document, source);
+}
+
+/// Requirements: L3-READ-002
 /// Interpretations: INT-037
 #[test]
 fn explicit_decoding_never_upgrades_semantic_projection() {
