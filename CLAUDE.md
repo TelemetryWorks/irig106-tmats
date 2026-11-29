@@ -66,6 +66,10 @@ four-byte prefix and borrowing text pieces without coalescing. It does not
 retain core owners or prove reader progress. The published core 0.2 API gap
 and next integration prerequisites are recorded in
 `docs/research/2026-11-29-borrowed-setup-data-and-core-progress-gap.md`.
+`PairedDataSpans` admits only span-list/inline metadata and pairs the original
+borrowed host evidence/source identity; actual core adapter/owner accounting
+remain incomplete. Its two-pass iterator factory must repeat the same slices.
+Debug for both span views is bounded and never renders payload/evidence.
 Thread-shared ledgers need one external lock covering the entire transaction.
 CI includes bounded i686 library unit tests; a module-private synthetic-count
 seam pins overflow-to-refusal wiring without allocating a large source.

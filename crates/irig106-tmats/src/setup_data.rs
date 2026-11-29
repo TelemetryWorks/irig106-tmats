@@ -20,7 +20,6 @@ pub enum Format1DataError {
 /// No text is copied, coalesced, decoded or normalized. The span list and its
 /// owners remain caller-owned and must outlive this view. This is not an owner
 /// inventory, managed-capacity admission or Q22 progress-reserve proof.
-#[derive(Debug)]
 pub struct Format1Data<'a> {
     spans: &'a [&'a [u8]],
     data_len: usize,
@@ -85,6 +84,16 @@ impl<'a> Format1Data<'a> {
 
 fn checked_length(lengths: impl Iterator<Item = usize>) -> Option<usize> {
     lengths.into_iter().try_fold(0usize, usize::checked_add)
+}
+
+impl std::fmt::Debug for Format1Data<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Format1Data")
+            .field("span_count", &self.spans.len())
+            .field("data_len", &self.data_len)
+            .field("csdw", &self.csdw)
+            .finish_non_exhaustive()
+    }
 }
 
 #[cfg(test)]
