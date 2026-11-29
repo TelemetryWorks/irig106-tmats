@@ -1469,19 +1469,34 @@ The model must bound retention, including empty-fragment/empty-text metadata
 and copies, not just concatenate-length totals or one run at a time. Owner
 "memory A" (Joey, 2026-11-28; verbatim L2-ROB-003 note) selects managed-capacity
 accounting: allocator overhead is outside the budget, reported as uncertainty,
-with no RSS claim. Numeric defaults, failure atomicity and resume remain
-owner-pending; caller-held snapshot/ownership and concrete charge evidence
-still need review. Enforcement waits for the three owner answers; no hard
-byte bound may be advertised from an incomplete model. A fixture-provided accounting model tests the contract,
+with no RSS claim. Owner budget decisions (Joey, 2026-11-28, quoted below)
+select the configurable aggregate 512 MiB default, all-or-nothing add refusal
+with unchanged prior state, and explicit retry after relief without buffering,
+automatic retry or run termination. Concrete retained-owner/charge evidence
+and Q22 progress integration still need review; no hard byte bound may be
+advertised from an incomplete model. A fixture-provided accounting model tests the contract,
 not a production model's accuracy. No Chapter 9 maximum is invented.
+
+**Owner budget decisions — Joey, 2026-11-28; verbatim relay:**
+
+> (1) default = 512 MiB aggregate managed-capacity budget, configurable;
+> (2) atomicity = all-or-nothing per operation: a refused add leaves the prior state exactly unchanged, with a typed 'budget exhausted' result;
+> (3) resume = explicit caller retry after capacity relief; no automatic buffering or retry, and the run is not terminated by a refusal.
+
+These apply together with memory A and Q22; a refusal never fabricates a
+joining stop, EOF, finality or run termination. Numeric defaults are resource
+policy, not a TMATS/record-size maximum. Full aggregate production evidence
+remains required beyond arithmetic/ledger tests.
 
 **L3-ROB-005** · Parent: L2-ROB-003 · Verification: T
 *Budget exhaustion SHALL return a typed limit error identifying the configured limit, charged state and rejected operation's channel/run evidence, retaining or returning accepted/rejected bytes and provenance through an explicit failure path rather than silently dropping data; arithmetic overflow SHALL report a typed limit failure rather than wrap or panic.*
 
 The operation may not silently evict another channel, truncate its text,
-reclassify a run as complete or pretend an error was EOF. Detailed failure
-atomicity, resumability and caller ownership need review before code; the
-caller must be able to identify what was accepted versus rejected. This
+reclassify a run as complete or pretend an error was EOF. Owner budget
+policy selects all-or-nothing per operation and explicit retry after capacity
+relief, with prior state exactly unchanged and no automatic buffering/retry
+or run termination. Concrete caller-ownership/API evidence still needs review;
+the caller must identify what was accepted versus rejected. This
 requirement does not permit unlimited error-buffer retention or local spill
 I/O (ADR-0010). It selects no concrete Rust error name or numeric threshold.
 
@@ -3624,15 +3639,17 @@ A budget for open-run state is not a bound on the caller's entire heap/RSS.
 
 Selected policies must cover their claimed domain, including metadata-only
 streams, backing retention and failure/snapshot state. This does not decide
-allocator overhead or shared/caller charging. An unavailable required quantity
+shared/caller charging by itself. Owner memory A separately places allocator
+private overhead outside the budget, reported as uncertainty, with no RSS
+claim. An unavailable required quantity
 is a readiness limitation, not zero charge or a fabricated successful proof.
 Owner Q9 selects the zero-allocation steady-state non-setup host rule;
 L1-PERF-002/L2-PERF-003 carry its separate measured acceptance.
 
 Retained pool credits stay inside this domain. Owner Q22 (2026-11-28)
 requires a verified cap/reserve that leaves the core reader able to progress.
-An over-cap run SHALL fail/report a typed assembly budget exhausted error;
-reader traversal SHALL continue without a silent eviction, synthetic EOF,
+A refused add SHALL report a typed assembly budget exhausted error, with
+prior run state unchanged and no run termination; reader traversal SHALL continue without a silent eviction, synthetic EOF,
 Complete result, intact-run retry or required early copy. Record/release
 failed-run ownership truthfully; caller-held references/core admission credit
 needs must enter the reserve proof. No arbitrary cap, one-block reserve or
@@ -3643,8 +3660,9 @@ numeric default is invented; actual core APIs/accounting require evidence.
 
 Tests may provide a small independent integer domain and charges. Equality
 with the byte limit does not exceed that limit, though another declared
-constraint may still reject. This fixes no default, fragment-size cap or
-atomicity: a future selected policy must still define actual acceptance.
+constraint may still reject. Apply the signed 512 MiB configurable default
+and all-or-nothing operation policy under L3-ROB-004; no fragment-size cap is
+invented here. Production source acceptance still needs concrete evidence.
 No integer-sized source allocation is needed to test arithmetic boundaries.
 
 **L3-ROB-018** · Parent: L2-ROB-007 · Verification: T
@@ -3652,7 +3670,8 @@ No integer-sized source allocation is needed to test arithmetic boundaries.
 
 Source disposition must be truthful under whichever reviewed failure contract
 is eventually selected. Do not infer all-or-nothing rollback, partial-prefix
-support or safe retry/resume from this ledger; those remain review items.
+support or proven source-retry safety from this ledger. The signed explicit
+retry policy still needs concrete source/ownership/API evidence.
 Failure reporting itself is retained state if the assembler owns it, not an
 escape from the existing budget. No spill I/O, forced eviction or renderer
 format is authorized. Missing input cannot be repaired with an empty record.

@@ -704,7 +704,7 @@ owner after #38 are recorded here; unresolved streaming-use policy stays open.
 
 **Statement**: The assembler SHALL expose and enforce an explicit finite aggregate memory budget for retained per-channel open-run state and SHALL report a typed limit error when a requested operation would exceed that budget, without silently dropping, merging or finalizing any run.
 
-**Rationale**: Owner-relayed reviewer consequence after #38, 2026-11-23. Independent channels can keep several runs open while unrelated traffic continues. L1-ROB-001 requires bounded, non-aborting handling; lossless retention forbids hidden eviction. Accounting must include retained text and metadata, not just one channel's payload. Owner decision "memory A" (Joey, 2026-11-28, recorded below) selects managed-capacity accounting with allocator overhead outside the budget and reported as uncertainty, with no RSS claim. Numeric defaults, failure atomicity and resume remain owner-pending; concrete accounting/API evidence still requires review before enforcement. The budget is resource policy, not a TMATS default or record-size rule.
+**Rationale**: Owner-relayed reviewer consequence after #38, 2026-11-23. Independent channels can keep several runs open while unrelated traffic continues. L1-ROB-001 requires bounded, non-aborting handling; lossless retention forbids hidden eviction. Accounting must include retained text and metadata, not just one channel's payload. Owner decision "memory A" (Joey, 2026-11-28, recorded below) selects managed-capacity accounting with allocator overhead outside the budget and reported as uncertainty, with no RSS claim. Owner budget decisions (Joey, 2026-11-28, recorded below) select a configurable 512 MiB aggregate default, all-or-nothing refusal and explicit caller retry after relief. Concrete accounting/API and Q22 reader-progress evidence still require review before claiming full enforcement. The budget is resource policy, not a TMATS default or record-size rule.
 
 **Verification Method**: Test (T)
 
@@ -712,11 +712,19 @@ owner after #38 are recorded here; unresolved streaming-use policy stays open.
 
 > OWNER 2026-11-28: 'memory A': managed-capacity accounting (the same as core 0.2's model; allocator overhead is outside the budget and reported as uncertainty, with no RSS claim).
 
-This approves the accounting basis only. It does not approve a numeric
-limit/default, failure atomicity or resume behavior from the earlier proposal.
-**Enforcement stays on hold until those three answers arrive**, followed by
-reviewed implementation/API evidence. The [remaining owner brief](research/2026-11-29-memory-a-owner-decision-and-budget-brief.md)
-labels every recommendation as unsigned; L2-ROB-003/L3-ROB-004 remain incomplete.
+**Owner budget decisions — Joey, 2026-11-28; verbatim relay:**
+
+> (1) default = 512 MiB aggregate managed-capacity budget, configurable;
+> (2) atomicity = all-or-nothing per operation: a refused add leaves the prior state exactly unchanged, with a typed 'budget exhausted' result;
+> (3) resume = explicit caller retry after capacity relief; no automatic buffering or retry, and the run is not terminated by a refusal.
+
+These combine with memory A above and owner Q22's retained-core-credit cap:
+a typed failure is reported while the reader continues. The [decision record](research/2026-11-29-budget-default-atomicity-resume-owner-decision.md)
+supersedes the unsigned remaining choices in the earlier brief. Enforcement
+may now proceed in small reviewed slices; actual retention/source disposition,
+aggregate ownership accounting and reader-progress integration still need
+executable evidence before L2-ROB-003/L3-ROB-004 can be called complete.
+
 
 
 
@@ -1556,8 +1564,10 @@ keeps the full 0.1 library obligation distinct from the later CLI clean-up.
 
 ## Open-run retention and limit evidence (family 2, batch 42)
 
-These refine L2-ROB-003's finite aggregate budget under ADR-0036 without
-choosing numeric defaults, a charging formula or failure atomicity/resume.
+These refine L2-ROB-003's finite aggregate budget under ADR-0036. Owner
+memory A and the signed budget note above now select the accounting basis,
+512 MiB configurable default, atomic refusal and explicit retry; concrete
+production charging/ownership and progress evidence remain required.
 The [contract/gate note](research/2026-11-27-retention-limit-evidence.md)
 separates an observable retained-resource inventory from a policy that turns
 that inventory into charges. Production accounting and API evidence remain
@@ -1569,7 +1579,7 @@ required; synthetic policy inputs do not certify a hard memory bound.
 
 **Statement**: The assembler SHALL retain a testable inventory of its in-scope retained text/owners, span/fragment/run metadata, provenance, retained snapshots and error-path state across all open channels, identifying shared ownership and known size/capacity or unavailable quantity, with core BlockPool credits held by retained DATA spans inside the budget domain; it SHALL bind accounting claims to the declared budget domain and selected reviewed model rather than infer memory use from logical text length or zero payload copies.
 
-**Rationale**: ADR-0036 requires borrowed blocks to stay alive and accounts for retained block owners/span metadata; L3-ROB-004 already covers aggregate text/metadata/snapshots with no hard-bound claim from an incomplete model. Owner identity/reference facts are distinct from the still-open charging/overhead and caller-owned accounting choices. This adds no packet metadata field, numeric limit or allocation threshold. Retained pool credits are not excluded as caller-owned storage. Owner Q22 (ADR-0038, 2026-11-28) requires a retained-credit cap that leaves the reader able to progress; an over-cap run fails/reports a typed assembly budget exhausted error and the reader continues. Verified reserve/accounting/API evidence is still required, not a guessed cap or early-copy policy.
+**Rationale**: ADR-0036 requires borrowed blocks to stay alive and accounts for retained block owners/span metadata; L3-ROB-004 already covers aggregate text/metadata/snapshots with no hard-bound claim from an incomplete model. Owner identity/reference facts still need concrete charging and caller-ownership evidence. Owner memory A places allocator-private overhead outside the budget and requires reporting it as uncertainty, with no RSS claim. This adds no packet metadata field, numeric limit or allocation threshold. Retained pool credits are not excluded as caller-owned storage. Owner Q22 (ADR-0038, 2026-11-28) requires a retained-credit cap that leaves the reader able to progress; a refused add reports a typed assembly budget exhausted error, leaves the prior run state unchanged and does not terminate it, while the reader continues. Verified reserve/accounting/API evidence is still required, not a guessed cap or early-copy policy.
 
 **Verification Method**: Test (T)
 

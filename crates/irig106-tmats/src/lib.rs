@@ -8,6 +8,7 @@
 /// Library version, shared with the CLI through the workspace manifest.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+mod budget;
 mod character;
 mod document;
 mod encoding;
@@ -19,6 +20,7 @@ mod projection;
 mod raw_items;
 mod span;
 
+pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
