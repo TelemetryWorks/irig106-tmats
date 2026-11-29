@@ -17,7 +17,7 @@ reported consistency with core 0.2; that review is not the owner's signature.
 
 ## Remaining owner brief — recommendations, NOT decisions
 
-- **Numeric default:** 256 MiB (core's number, but short-attribute maximum-size setups may be refused), a larger finite default such as at least 384 MiB plus headroom (fewer refusals, more memory), or explicit-only (no surprise default, more caller work); **recommend configurable 256 MiB**, with that refusal tradeoff visible.
+- **Numeric default:** 256 MiB (core's number, but short-attribute maximum-size setups may be refused), a larger finite default such as 384 or 512 MiB (fewer refusals, more memory; retained-state headroom still needed), or explicit-only (no surprise default, more caller work); **recommend configurable 256 MiB**, with that refusal tradeoff visible.
 - **Failure atomicity:** all-or-nothing admission (prior state unchanged, caller must retain/retry rejected input) or reported prefix (keeps some progress but leaves a partial run under INT-034/045 cut rules); **recommend all-or-nothing per operation**.
 - **Resume:** explicit retry after capacity relief (recoverable, but caller retains input/provenance and coordinates recovery) or terminal failure for the affected run (simpler lifecycle, but a transient squeeze loses that channel's run); **recommend explicit caller retry**.
 
@@ -48,7 +48,8 @@ refusal, not a claim that the TMATS or recording is malformed.
 
 A larger finite default sized from H, for example at least `3 * H` (about
 384 MiB), accommodates the nominal 12-byte case for one channel, but needs
-additional headroom for other retained state. It reduces refusals at the
+additional headroom for other retained state. A 512 MiB option provides another
+128 MiB of headroom beyond that nominal case, at a higher permitted-memory cost. It reduces refusals at the
 cost of more permitted memory, and does not guarantee admission for every
 legal maximum-size setup or all concurrent channels. Explicit-only limits
 avoid a surprising built-in refusal threshold but add configuration work for
