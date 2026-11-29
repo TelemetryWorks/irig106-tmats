@@ -96,6 +96,10 @@ qualified access remains separate. `literal_name_candidates()` supplies Q5
 raw-name retrieval without registry/private grammar, using approved name
 projection and ASCII case equality but no index interpretation. It returns
 original items and observable name errors, not effective field/record states.
+`NameMatch::storage_inventory()` and `index_storage()` report actual inline/
+segment/nested-index capture capacities with checked arithmetic. These exclude
+borrowed document storage and do not admit/charge/refund captures automatically;
+aggregate capture/grouping admission remains separate.
 `NameMatch::raw_index_spellings()` borrows the original ordered token tuple;
 `compare_index_spellings()` first gates on complete canonical key identity.
 It is a pair relation only, not a whole-group collision finding or duplicate
