@@ -68,8 +68,9 @@ pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use projection::{ByteProjection, ProjectionError};
 pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
 pub use raw_decimal::{
-    DecimalNoTokenEvidence, DecimalNoTokenReason, DecimalNoTokenReasonKind, DecimalRepresentation,
-    DecimalSyntax, DecimalTokenError, NoncanonicalDecimalWarning, RawDecimalRead, RawDecimalToken,
+    DecimalNoTokenEvidence, DecimalNoTokenReason, DecimalNoTokenReasonKind, DecimalRange,
+    DecimalRangeError, DecimalRangeVerdict, DecimalRepresentation, DecimalSyntax,
+    DecimalTokenError, NoncanonicalDecimalWarning, RawDecimalRead, RawDecimalToken,
 };
 pub use raw_items::{Group, RawItem, RawItems};
 pub use setup_data::{Format1Data, Format1DataError};

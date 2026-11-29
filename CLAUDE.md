@@ -233,7 +233,11 @@ Leading SP never hides other defects; reasons remain facts, not field states.
 Digits/Unavailable/Invalid outcomes: only a leading-SP-only defect is unavailable;
 any independently proved failure is Invalid, retaining every category. No
 rescan/allocation/ledger mutation occurs. This is not effective-field five-state
-resolution; dispatch/range/enum/default/condition/record composition stays separate.
+resolution; dispatch/enum/default/condition/record composition stays separate.
+`DecimalRange` checks caller-bound order; `RawDecimalToken::check_range` borrows
+an accepted token and compares canonical u64 against inclusive bounds, retaining
+raw/warning access on failure. Within is not Explicit or numeric enum membership;
+correct reviewed field bounds/basis are still the caller's responsibility.
 No built-in source row activates; non-decimal/unknown metadata must not enter
 this path. INT-055 intensive coverage and field/record qualification remain pending.
 Effective-field/record qualification and semantic parsing are not implemented. The
