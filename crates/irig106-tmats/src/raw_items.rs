@@ -72,6 +72,26 @@ impl<'a> RawItem<'a> {
         crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
     }
 
+    /// Scoped per-item presence evidence against a fully bound reviewed key.
+    /// Marker then key/pattern validation precede every no-name/data result.
+    /// Exact means an actual terminated canonical name, irrespective of values;
+    /// compatible damage is a blocker only when a complete document query has
+    /// zero exact items. Unfinished separator/index/arity analysis stays distinct.
+    /// Proven family/index exclusions decide first. A failed separator-free
+    /// completion witness never excludes alternate unknown splits. No absence,
+    /// key repair, value/default selection or INT-031 record authority is implied.
+    /// EOF remains raw-only. Query key supplies identity, not imported evidence.
+    /// Allocation-free; retain original item/ordinal/findings and charge retained
+    /// controls/backing/query storage to the same aggregate owner. Document-wide
+    /// reduction, coverage and alternate-split analysis are not supplied here.
+    pub fn diagnostic_presence_evidence(
+        &self,
+        pattern: &NamePattern<'_>,
+        key: &NameMatch<'_>,
+    ) -> Result<crate::DiagnosticPresenceEvidence, crate::DiagnosticPresenceError> {
+        crate::presence_evidence::assess(self.source, self, pattern, key)
+    }
+
     /// Necessary literal-family exclusions from the actual diagnostic name only.
     /// First readable group/literal contradictions and impossible path counts
     /// decide; literal alignment stops at ANY high byte, including in an index.

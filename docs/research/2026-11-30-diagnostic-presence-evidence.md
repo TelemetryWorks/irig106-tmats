@@ -85,9 +85,26 @@ No counter membership/coverage, registry activation or L3 completion; #157 and
 human-review holds remain. Full alternate separator/partial-component analysis
 and the document reduction still require reviewed slices.
 
-Verification planned: exact empty/invalid/duplicate values and arbitrary bytes,
+Verification: exact empty/invalid/duplicate values and arbitrary bytes,
 canonical/case/control/>u64 identity, signed bad-parent positions and known-false
 precedence, all known/unknown index combinations, compatible literal/EOF witnesses,
 high bytes hiding separators (failed witness stays unfinished), extra/wrong arity,
 request-before-no-name, source-relative spans and raw EOF integrity, unchanged
 managed owner/ledger and independent literal/scoped oracles.
+
+
+The independent scope matrix covers 32 unknown-position sets × 32 query variants
+(1,024 cases), with literal raw spans/classes for 0/00, CRLF, >u64, and distinct
+above-u64 strings. All 128 high-byte literal variants and all 256 value bytes are
+swept. Nested MNF/N examples pin zero-index literal parts, closed literal ends,
+canonical scopes and failed-witness uncertainty beyond damage. Existing managed
+source/query/owner storage is unchanged by repeated assessments.
+
+Local verification: eight focused tests and all 378 workspace tests pass; fmt,
+Clippy/rustdoc with warnings denied, trace and diff checks pass. Nineteen compiled
+mutants are killed across request validation, unknown-slot/exclusion precedence,
+raw/fixed-width identity, lost family/prefix exclusions, failed-witness promotion
+or exclusion, missing header/index/arity/high-byte checks, ignored literal
+compatibility, wrong per-literal EOF mode and lost EOF evidence. Completion
+witnesses are a review boundary before any document-wide false/cannot-evaluate
+reduction. Requirement coverage stays 26/487; intensive completion is pending.

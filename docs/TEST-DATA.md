@@ -4387,3 +4387,39 @@ stays with its separate exact framed-literal gate; EOF/high-byte presence eviden
 is not membership. Full separator-hiding/partial-component analysis and aggregate
 rule discovery remain pending. No L3 marker: coverage stays 26/487, intensive
 completion and registry activation are not claimed.
+
+
+### Scoped per-item presence evidence (slice 5a, not the document reducer)
+
+`tests/diagnostic_presence_evidence.rs` uses T-x\ID (106-24R1 Ch9 Table 9-3
+p.9-18, AN1 condition), D-x\WP-y-n-m-e / MNF/N (Table 9-7 p.9-117),
+R-x\TK1-n (Table 9-4 p.9-48) and G\106 (Table 9-2 p.9-10).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `exact_presence_ignores_values_and_keeps_all_canonical_duplicates` | Literal per-region result list for empty/FF/bad/equal values and canonical spelling/control/case repeats; another query document supplies identity only; raw replay unchanged |
+| `aligned_bad_parent_never_shifts_governed_index_and_known_mismatch_wins` | Signed WP (1,1,1,unknown,e=2) compatible for both m=1/2; readable e=2 excludes e=3 despite earlier unknown m. Wrong arity stays unfinished, occurrence still excludes |
+| `separator_free_witnesses_confirm_blockers_without_creating_fields_or_keys` | Literal/EOF owner oracles produce compatible completion only; clean occurrence contradiction excludes first; hidden header separator/I<FF>2 stays AnalysisRequired, D<FF>I excludes before damage |
+| `request_errors_precede_no_name_and_markers_still_refuse_first` | Key/pattern mismatch before every data/no-name result, after all leading-marker guards |
+| `nested_completion_is_an_existential_witness_not_a_unique_split` | MNF/N literal-only damage with exact readable canonical indices has one completion; wrong header/component arity, bad/high index or mismatching query beyond damage leaves unfinished analysis; open index 4 is not excluded for query 45 |
+| `independent_all_slot_damage_and_scope_matrix_keeps_positions_and_canonical_identity` | 32 unknown-position sets × 32 scope variants = 1,024 cases. Independent literal index classes/spans including zero, CRLF and >u64 identity; first known contradiction wins regardless of unknowns |
+| `all_high_bytes_and_eof_mode_preserve_only_safe_literal_completion_witnesses` | All 128 high bytes in literal variants, damaged header unresolved, Complete I before colon cannot acquire D; actual '-' and nonfinal '\' close a high-byte literal even at overall EOF; all 256 value bytes never select presence |
+| `existing_managed_owner_and_query_storage_do_not_change_during_assessment` | Source and query/key retention charged before assessment, owner pointer/ledger/source unchanged over repeats; metadata-only Debug and unindexed G without defaulted occurrence |
+
+An aligned ASCII unusable position is unknown, never silently compacted. A
+separator-free completion witness proves existence only: no guessed split is
+used to exclude another completion. Literal replacements use target alphanumeric
+bytes; index bytes must already be readable and canonically match the query.
+Existing #167/#170 kernels supply the literal proof with correct per-component
+Complete/EOF ends. Failed witnesses stay AnalysisRequired. All known exclusions
+precede unfinished analysis. Counter gates, raw EOF, semantic high-byte refusal,
+source/finding retention and scope/record authorization stay separate.
+
+No allocation/managed debit or new captured key is introduced; retained controls,
+query/key/backing and source stay the host's same-ledger responsibility. Per-item
+Exact is a presence witness only. Compatible damage blocks a FALSE answer only
+in a later complete document query with zero exact matches. NoDiagnosticName does
+not prove absence, including unresolved raw regions. Document-wide reduction,
+coverage, complement/default selection and full alternate-split/partial-component
+analysis remain pending. No L3 marker; coverage remains 26/487, intensive completion
+and registry activation are not claimed.

@@ -159,3 +159,16 @@ verdict. Combine earlier proven parent exclusions before readiness decisions.
 The #177 no-name request fixture now pins data-independent validation after the
 encoding guard. Full separator-hiding/partial-component analysis and aggregate
 rule discovery remain pending before slice-5 presence; all activation holds stand.
+
+Slice 5a adds [scoped per-item evidence and safe completion witnesses](2026-11-30-diagnostic-presence-evidence.md),
+not the document reducer. Exact framed canonical names prove physical presence;
+fully aligned ASCII unusable slots provide known compatible damage when no
+readable position contradicts. Otherwise family/prefix exclusions decide first.
+A restricted existential witness completes only literals with alphanumeric bytes
+and keeps every readable index equal to the fully bound key, never assuming a
+unique separator split. Failure stays AnalysisRequired, not incompatibility or
+automatic cannot-evaluate. Raw-only EOF never becomes Exact. Full alternate
+separator/partial-component analysis remains unfinished. The NEXT reviewed slice
+must reduce across all original items, preserve every candidate/finding, let any
+exact item prove presence and withhold absence without coverage. No per-item
+NoDiagnosticName/AnalysisRequired outcome authorizes a false condition/default.

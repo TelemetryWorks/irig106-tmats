@@ -360,6 +360,20 @@ nothing, store no pattern and do not change managed owner/source charges. Full
 separator-hiding/partial-component analysis and aggregate rule discovery remain
 pending before scoped presence. Parent request validation (after the encoding
 guard) precedes all data/no-name results, pinned for BROKEN;/empty/layout/padding.
+Slice 5a adds `RawItem::diagnostic_presence_evidence` for ONE item and a fully
+bound reviewed pattern/key. A framed exact canonical identity is Exact regardless
+of values/duplicates; aligned ASCII unusable slots without readable contradiction
+are CompatibleIndexDamage. Otherwise proven family/prefix exclusions decide
+before readiness. A restricted completion witness matches literals with only
+alphanumeric expansion and all readable indices equal to the query, confirming
+compatible damage without inventing a unique split or key. Failed witnesses stay
+AnalysisRequired, never absence/incompatibility/automatic cannot-evaluate. EOF
+stays raw-only; NoDiagnosticName is not coverage. No allocation/ledger mutation
+or pattern/capture copy; existing query/source/control need aggregate accounting.
+The document reducer is NEXT: exact presence overrides extra damage, while zero
+matches require full coverage/analysis. No per-item result alone proves absence,
+chooses a scalar/default or authorizes governing/record use. Full alternate-split
+and partial-component analysis, registry/qualification and #157 gates stay held.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
