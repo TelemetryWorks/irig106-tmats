@@ -1689,3 +1689,9 @@ and unknown result from the scoped owner, then admit retained inventory and comp
 local reads per exact candidate before designing the actual effective resolver.
 Keep zero exact matches separate from absence/default and all local results
 separate from unique usable operands and semantic qualification.
+
+The [fresh scoped operand scan](research/2026-11-30-counter-operand-candidates.md)
+implements source-selection stage 2: every physical item, fresh exact-position
+mapping and distinct unaligned/error evidence, with marker/actual-arity guards.
+Next is managed retained inventory (stage 3), followed by independent local raw
+reads per exact name (stage 4). No resolver, usable N or row activation follows.

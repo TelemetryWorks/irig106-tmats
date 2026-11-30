@@ -305,10 +305,14 @@ was content-APPROVED and merged as #210 at 87cc3682. Its first code slice adds
 CounterOperandBinding: explicit complete counter-name slot/query metadata,
 checked arity, data-independent position/query/duplicate/count request validation
 and borrowed original mapping order. No source or value is read and metadata
-success grants no review/role/basis authority. Next add fresh all-physical source
-candidates from the scoped owner, then managed retention and per-candidate raw
-range reads. The next entry must guard marker then actual query arity even for
-empty/no-name input. NoExact never means Missing/default; local Accepted never
+success grants no review/role/basis authority. The second slice adds
+[fresh scoped operand candidates](docs/research/2026-11-30-counter-operand-candidates.md):
+marker then actual query-arity guards, every physical item in source order,
+fresh alignment and canonical comparisons through explicit positions. All
+unaligned shapes, errors, repeats and unknown slots remain inspectable; readable
+contradictions win without discarding unknown evidence. No values are read and
+no allocation or ledger change occurs. Next add managed retention, then
+per-candidate raw range reads. NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as

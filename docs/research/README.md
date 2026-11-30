@@ -251,3 +251,5 @@ dated record.
 - [Proposed counter operand source contract](2026-11-30-counter-operand-source-contract.md): complete explicit name-slot/query mapping, actual scoped-source candidate retention and per-candidate raw local reads, with scalar/default/basis/record resolution kept separate.
 
 - [Explicit counter operand binding](2026-11-30-counter-operand-binding.md): first #210 code slice, borrowed complete slot/query metadata and deterministic typed request errors, no source scan/resolver, native/i686 overflow and permutation/Debug oracles.
+
+- [Fresh scoped counter operand candidates](2026-11-30-counter-operand-candidates.md): second #210 slice, all physical items and fresh positional canonical name evidence; managed retention, value reads and resolver deferred.

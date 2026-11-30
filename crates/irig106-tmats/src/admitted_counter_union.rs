@@ -183,11 +183,17 @@ impl<'d, 's, 'p, 'm, 'q> AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q> {
     // Absent from release; normal construction always verifies its own source.
     #[cfg(test)]
     pub(crate) fn with_test_document<'short>(
-        self, document: &'short TmatsDocument,
+        self,
+        document: &'short TmatsDocument,
     ) -> AdmittedScopedCounterUnion<'short, 's, 'p, 'm, 'q>
-    where 'd: 'short,
+    where
+        'd: 'short,
     {
-        AdmittedScopedCounterUnion { document, requested: self.requested, union: self.union }
+        AdmittedScopedCounterUnion {
+            document,
+            requested: self.requested,
+            union: self.union,
+        }
     }
 
     /// Actual receiving object, never content equality or a persistent record ID.

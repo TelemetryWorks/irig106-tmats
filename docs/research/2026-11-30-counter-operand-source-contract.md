@@ -205,6 +205,7 @@ duplicate target, gaps or out-of-range result refuses and preserves the original
 malformed-old-value replacement retains its separately conditioned allowance.
 
 Implementation staging: the [first metadata descriptor slice](2026-11-30-counter-operand-binding.md)
-now supplies complete explicit mapping validation only. Fresh scoped-source
-selection, managed retention and local per-candidate reads remain separate
-subsequent code slices; no actual field/resolver or usable N is claimed.
+supplies complete explicit mapping validation. The [second source slice](2026-11-30-counter-operand-candidates.md)
+adds a lazy fresh all-physical scan from the actual scoped owner. Managed
+retention and local per-candidate reads remain separate subsequent code slices;
+no actual field/resolver or usable N is claimed.

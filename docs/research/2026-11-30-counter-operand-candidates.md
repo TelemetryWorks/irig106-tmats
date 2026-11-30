@@ -62,3 +62,24 @@ in supplied mappings, with no throughput claim or magnitude-sized work.
 All registry rows remain inactive and comparison/checkpoint hashes fixed. No new
 L3 marker, definition/basis/record/default/effective-field proof or interpretation.
 All INT-031/034/048 and INT-066 A conditions remain unchanged.
+
+## Validation
+
+MSRV 1.85 full workspace/all-features: 579 tests passed, including four scoped
+owner lifetime doctests. Stable Clippy all targets/features with warnings denied,
+rustdoc with warnings denied, fmt, trace freshness, diff whitespace and relative
+Markdown file targets passed. Coverage remains 28/487; only existing INT rows
+acquire tests. Required CI/i686/CodeQL job names, dependencies and registry source/
+comparison/checkpoint files are unchanged. Native validation does not claim a
+local i686 run; the unchanged CI job runs all library units on that target.
+
+Seventeen compiled mutations were run with separate target selection and no
+integration-name filter: lib plus operand candidates, binding and scoped-union
+integration targets, with --no-fail-fast. All were killed: arity/marker guards
+removed; raw equality; query zero instead of explicit index; last rather than
+first mapping contradiction; unknown accepted; missing slot-count guard;
+unreadable count erased; wrong span/ordinal; first item skipped; first item only;
+payload Debug; unknown hides contradiction; unmapped slot accepted; position
+shift; contradiction ignored. Source restored after every run. The marker kill
+uses the explicitly artificial cfg(test) owner, and defensive error retention
+uses the private injected reader; neither is a release construction path.

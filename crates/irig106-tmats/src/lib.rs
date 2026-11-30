@@ -23,6 +23,7 @@ mod counter_candidates;
 mod counter_identity_index;
 mod counter_indices;
 mod counter_operand_binding;
+mod counter_operand_candidates;
 mod counter_property_items;
 mod counter_property_set;
 mod counter_union_gaps;
@@ -199,3 +200,8 @@ pub use standalone_comments::{StandaloneCommentEntry, StandaloneComments};
 pub fn eq_ascii_case_insensitive(left: &[u8], right: &[u8]) -> bool {
     left.eq_ignore_ascii_case(right)
 }
+
+pub use counter_operand_candidates::{
+    CounterOperandCandidate, CounterOperandNameEvidence, CounterOperandNameRead,
+    CounterOperandNameRelation, CounterOperandSourceError,
+};
