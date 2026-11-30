@@ -255,10 +255,10 @@ fn small_synthetic_shapes_and_all_mnf_permutations_prove_complete_position_cover
     let parts = mnf_parts();
     let pattern = mnf(&parts);
     let mut seen = 0;
-    for a in 0..4 {
-        for b in 0..4 {
-            for c in 0..4 {
-                for d in 0..4 {
+    for (a, &ma) in MAP.iter().enumerate() {
+        for (b, &mb) in MAP.iter().enumerate() {
+            for (c, &mc) in MAP.iter().enumerate() {
+                for (d, &md) in MAP.iter().enumerate() {
                     if [a, b, c, d]
                         .iter()
                         .enumerate()
@@ -266,7 +266,7 @@ fn small_synthetic_shapes_and_all_mnf_permutations_prove_complete_position_cover
                     {
                         continue;
                     }
-                    let mapping = [MAP[a], MAP[b], MAP[c], MAP[d]];
+                    let mapping = [ma, mb, mc, md];
                     let binding = Binding::new(pattern, 4, &mapping).unwrap();
                     assert!(std::ptr::eq(binding.mappings(), &mapping[..]));
                     assert_eq!(binding.mappings(), mapping);

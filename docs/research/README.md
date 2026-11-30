@@ -249,3 +249,5 @@ dated record.
 - [Fresh scoped counter union](2026-11-30-scoped-counter-union.md): actual receiving document/query retention including empty unions, strict full-framing and raw-pointer validation before commit, atomic enclosing inventory and lifetime/source-corruption tests; no record/rule/basis/operand authority.
 
 - [Proposed counter operand source contract](2026-11-30-counter-operand-source-contract.md): complete explicit name-slot/query mapping, actual scoped-source candidate retention and per-candidate raw local reads, with scalar/default/basis/record resolution kept separate.
+
+- [Explicit counter operand binding](2026-11-30-counter-operand-binding.md): first #210 code slice, borrowed complete slot/query metadata and deterministic typed request errors, no source scan/resolver, native/i686 overflow and permutation/Debug oracles.

@@ -55,3 +55,38 @@ check and before every data/no-name result, as #210 specifies. All later source,
 record/rule/basis/effective-operand/default/candidate-completeness gates stand.
 No L3 marker, row activation or comparison/checkpoint change. Counter rewriting
 remains outside this work under all signed INT-066 A conditions.
+
+
+## Implementation and mutation evidence
+
+The descriptor is Copy borrowed control with original pattern/mapping accessors
+and scalar logical arity. Its error variants carry only request ordinals,
+positions/counts, never a field Invalid or semantic state. Constructor success
+proves complete distinct syntactic position coverage, not actual query length
+or review/role/range/basis authority. The declared-position helper changes from
+module-private to crate-private only; its body is identical to the old selector.
+
+All 21 compiled Rust 1.85 mutants were killed and restored:
+
+| Scope | Mutations killed |
+| --- | --- |
+| Total slots (4) | occurrence omitted, part arities omitted, overflow becomes zero, occurrence addition wraps |
+| Pair/coverage/error contract (10) | declared check removed, query upper equality allowed, query check removed, duplicates keyed by logical index, duplicate guard removed, inner/outer pair order reversed, complete count check removed, duplicate ordinals swapped, duplicate check before basic pair errors |
+| Retained getters/Debug (4) | logical arity replaced by mapping length, mapping getter drops first row, Debug dumps mapping array or full pattern literal |
+| Shared declared-position helper (3) | undeclared occurrence accepted, part position ignored, index-arity upper equality accepted |
+
+Runs used --no-fail-fast over all lib tests plus new binding and legacy counter
+position-selection integration tests. A first draft of the part-arity mutant
+needed an explicit usize zero literal to compile; it was corrected and rerun.
+No compile failure or equivalent survivor is counted as a kill. The scalar
+arithmetic unit runs in the existing required i686 lib job unchanged; no local
+32-bit run is claimed. Allocation freedom follows the inspected borrowed/loop/
+checked-scalar code; no allocator/RSS instrumentation or source coverage claim.
+
+Final validation: 570 workspace tests pass on Rust 1.85.0. A test-only
+permutation loop was then rewritten as equivalent enumerated iteration for
+Clippy; its six-test target and all-target/all-feature Clippy pass afterwards.
+Rustdoc (all features, no dependencies) passes with warnings denied. Fmt, diff
+and trace freshness pass; 304 relative Markdown links resolve. No new test
+markers: trace byte-identical at 28/487. Registry/source/comparison/checkpoint
+artifacts, Cargo files and CI/CodeQL names are unchanged; rows inactive.

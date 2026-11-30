@@ -118,10 +118,11 @@ now retains original document/query inputs and validates all receiving regions b
 full framing and raw pointer before commit. This establishes construction origin,
 not an effective counter, record qualification, reviewed rule authority or final
 report; the remaining bindings are still required before 5b/6 can be completed.
-The [proposed counter operand source contract](2026-11-30-counter-operand-source-contract.md)
-now makes the next source-selection/local-read steps concrete for independent
-review before implementation. It provides no Missing/default/Explicit or usable-N
-shortcut and preserves unresolved candidate and all record/rule/basis gates.
+The [reviewed counter operand source contract](2026-11-30-counter-operand-source-contract.md)
+was content-APPROVED and merged as #210 at 87cc3682. The [first descriptor slice](2026-11-30-counter-operand-binding.md)
+validates explicit complete metadata mappings only. Source selection, retained
+inventory and local reads remain next; no Missing/default/Explicit or usable-N
+shortcut is provided, and all candidate/record/rule/basis gates stand.
 
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-

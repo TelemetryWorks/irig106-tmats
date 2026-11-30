@@ -1,6 +1,6 @@
 # Counter operand source binding and local reads
 
-Status: **proposed implementation contract, independent review before code**.
+Status: **content independently APPROVED as #210 at 87cc3682, merged**.
 After merged #209's [fresh scoped union](2026-11-30-scoped-counter-union.md), the
 next milestone is locating actual counter-field candidates in THAT document for
 THAT retained parent query, then reading each raw value without choosing a winner.
@@ -203,3 +203,8 @@ evidence and k within its cited range. No cardinality-despite-gaps, highest-inde
 renumbering/insertion or guessed opaque X/private count. Unknown evidence,
 duplicate target, gaps or out-of-range result refuses and preserves the original;
 malformed-old-value replacement retains its separately conditioned allowance.
+
+Implementation staging: the [first metadata descriptor slice](2026-11-30-counter-operand-binding.md)
+now supplies complete explicit mapping validation only. Fresh scoped-source
+selection, managed retention and local per-candidate reads remain separate
+subsequent code slices; no actual field/resolver or usable N is claimed.

@@ -5102,3 +5102,29 @@ views remain unchanged. Release scoped managed_bytes only once, not also the
 embedded union subtotal; source/property/query backing stays separately in the
 SAME ledger. All uncertain relations remain available, no L3 marker/row activation,
 owner comparison/checkpoint hashes and INT-066 A restrictions unchanged.
+
+
+### Counter operand binding metadata (first #210 slice)
+
+Reviewed #210 specifies API-support/ownership restrictions only. Actual MNF
+mapping cites 106-24R1 Table 9-7 p.9-117; G\106 and R-x\TK1-n are zero-slot/
+indexed API-shape fixtures (Tables 9-2 p.9-10 / 9-4 p.9-48), not counter claims.
+Synthetic altered arities and long literals below are deliberately API-only.
+
+| Test | Independent oracle |
+| --- | --- |
+| `counter_operand_binding::explicit_mnf_mapping_retains_original_pattern_slice_and_order_without_inference` | Unsorted complete Occ/P1-I0/I1/I2 mapping retains exact input slice/order and explicit logical arity; copied pattern observed through existing ASCII probe gives ExactShape for MNF versus LiteralMismatch for MML |
+| `counter_operand_binding::every_mapping_checks_declared_position_then_logical_query_bound` | Every pair ordinal checks zero-arity/extra/MAX part/index positions and query index=arity/MAX; position error wins when both invalid, indices below arity accepted, occurrence without declaration refuses |
+| `counter_operand_binding::basic_pair_errors_precede_duplicate_pairs_then_binding_count` | Every pair checked before duplicate/count checks; early query error wins over later bad position, late bad position wins over earlier duplicates, three same counter positions report (0,1), identical repeated pair still refuses, 0..3 distinct bindings report exact missing total 4 |
+| `counter_operand_binding::repeated_and_unused_query_positions_zero_slots_and_full_width_metadata_are_supported` | Distinct counter slots may share query 0, unused logical positions accepted; zero slots accepts empty mappings even logical MAX; 2-slot metadata bound to MAX-1 is valid under arity MAX, index MAX refuses. No large allocation/arity enumeration |
+| `counter_operand_binding::small_synthetic_shapes_and_all_mnf_permutations_prove_complete_position_coverage` | 32 bounded synthetic occurrence/part-arity shapes: enumerate the small independent position set, remove each position to require count failure; all 24 MNF permutations preserve exact original references/order |
+| `counter_operand_binding::metadata_debug_is_exact_and_bounded_even_for_long_literals_and_mappings` | 10,000-byte caller literal and 512 complete mappings produce exact count-only Debug and bounded pretty form without dumping literal or mapping arrays; original metadata pointer/bytes unchanged |
+| `counter_operand_binding::tests::checked_slot_totals_refuse_overflow_and_max_without_enumerating_slots` | Part-sum and occurrence-add overflow refuse before bad pair checks; representable MAX totals return exact count mismatch with no hypothetical slot enumeration. Tiny real metadata slices run in the unchanged required native/i686 library job |
+
+No source/scoped query length, numeric value/default/range/cardinality or semantic
+state is read by this descriptor. The shared declared-position helper changes
+visibility only, preserving existing selector logic. No allocation/ledger effect;
+retained descriptor/control/metadata stays in the aggregate caller domain. Source
+marker and actual query-length guards are required in the NEXT source API, even
+empty/no-name. No L3 marker, active row or registry comparison/checkpoint change.
+All remaining INT-031/034/048 and INT-066 A restrictions stand.

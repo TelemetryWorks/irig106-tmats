@@ -83,7 +83,7 @@ impl fmt::Debug for CounterIndexSelection<'_, '_> {
             .finish_non_exhaustive()
     }
 }
-fn declared(pattern: &NamePattern<'_>, position: AsciiIndexPosition) -> bool {
+pub(crate) fn declared(pattern: &NamePattern<'_>, position: AsciiIndexPosition) -> bool {
     match position {
         AsciiIndexPosition::Occurrence => pattern.has_occurrence(),
         AsciiIndexPosition::PartIndex { part, index } => pattern
