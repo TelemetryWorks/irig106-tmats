@@ -149,7 +149,7 @@ pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
-pub use sorted_index_witnesses::{IndexWitnessOrderError, SortedIndexWitnesses};
+pub use sorted_index_witnesses::{IndexWitnessOrderError, ObservedIndexGap, SortedIndexWitnesses};
 pub use span::Span;
 pub use standalone_comments::{StandaloneCommentEntry, StandaloneComments};
 

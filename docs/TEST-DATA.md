@@ -4635,3 +4635,27 @@ number. Materializing/retaining their output is caller-owned aggregate retention
 L3-VAL-003 remains unmarked: complete compact interval output, member/rule binding,
 domain/coverage evaluation and counter eligibility are separate obligations.
 No registry activation or owner-review artifact/hash change occurs.
+
+### Compact interior observed-index gaps
+
+`tests/observed_index_gaps.rs` composes INT-038 identity, #186 ordering, #187
+witness groups and #188 endpoint digits under L3-VAL-003's compact-bound intent.
+Indexed-entry context: 106-24R1 Ch9 §9.5.1 a pp.9-5–6. These are mathematical
+holes strictly between observations, not semantic missing-field findings.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_inclusive_gaps_keep_both_complete_witness_groups` | 0/00,1,3/03,4,7,10 -> [2,2], [5,6], [8,9], literal before/after slice ranges and every original token pointer retained; all aliases and metadata-only Debug |
+| `no_interior_gap_never_implies_leading_trailing_or_domain_coverage` | Empty, singleton 0 or 3, repeated 3, and contiguous 0..1 or 3..4 stay gap-free without inferring domain edges; 0 to 3 gives [1,2] with zero retained |
+| `every_small_subset_matches_an_independent_integer_missing_interval_oracle` | All 128 subsets of 0..6, each identity with two raw spellings; bounded integer set difference and run compression gives expected inclusive intervals independently; both boundary groups keep both witnesses |
+| `carry_borrow_and_above_u64_intervals_remain_exact` | 8..11, 99..101, 1098..1101, u64 boundary, two gapped above-u64 observations, zero to 2^64 and control-spelled 99..101; exact explicit bounds |
+| `enormous_gap_is_one_borrowed_view_with_fresh_bounded_endpoint_iterators` | Zero to 10,000 nines -> one interval [1, 9...98], no magnitude expansion; fused endpoint/gap iterators, fresh upper traversal, original source pointer and bounded Debug; gap outlives temporary view/cursor |
+| `original_spans_spelling_notices_and_ledger_survive_gap_traversal` | R-0 CR LF 1 occurrence span (2,4), repeated same pointer to its witness, following 003 -> [2,2]; raw/notices/replay/ledger unchanged. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+| `canonical_aliases_and_adjacent_above_u64_values_never_create_a_gap` | Two alias groups at 2^64 and 2^64+1 remain adjacent with no gap and all four witnesses retained |
+
+No source sorting, allocation, ledger change, index-to-machine conversion or
+work sized by the represented gap. Caller-collected intervals/digits still need
+aggregate retention accounting. This authenticates no rule/record/parent scope,
+source independence or required damage/coverage. It supplies no domain N or
+leading/trailing interval proof; no gap never means semantic absence or pass.
+L3-VAL-003 stays unmarked. All registry/review gates and comparison hashes stand.

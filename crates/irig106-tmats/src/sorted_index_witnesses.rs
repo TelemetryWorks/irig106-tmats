@@ -59,6 +59,37 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
         self.witnesses.chunk_by(|left, right| *left == *right)
     }
 
+    /// Mathematical holes strictly between consecutive observed identities.
+    ///
+    /// Each nonempty interval has explicit inclusive lower/upper digit views and
+    /// retains both complete boundary witness groups. Equal aliases and adjacent
+    /// identities create no gap. No leading/trailing domain is inferred: empty
+    /// output never proves a counter pass, document coverage or semantic absence.
+    /// Zero/excess observations stay retained; record/rule/parent binding and all
+    /// damage/coverage qualification remain the caller's responsibility.
+    ///
+    /// Fresh fused borrowed traversal; no allocation, ledger mutation, sorting or
+    /// work sized by a represented value. Collecting gap views/digits elsewhere
+    /// is additional caller retention in the aggregate managed-capacity domain.
+    pub fn interior_gaps(&self) -> impl FusedIterator<Item = ObservedIndexGap<'a, 't, 's>> + 'a {
+        self.groups()
+            .zip(self.groups().skip(1))
+            .filter_map(|(before, after)| {
+                // chunk_by groups are nonempty and distinct in validated numeric order.
+                let (&left, &right) = (before.first()?, after.first()?);
+                if left.successor_digits().eq(right.canonical_digits()) {
+                    None
+                } else {
+                    Some(ObservedIndexGap {
+                        before,
+                        after,
+                        left,
+                        right,
+                    })
+                }
+            })
+    }
+
     /// Number of observed canonical identities, not a semantic counter verdict.
     /// This traverses groups anew without retaining an additional index.
     pub fn distinct_count(&self) -> usize {
@@ -71,5 +102,52 @@ impl fmt::Debug for SortedIndexWitnesses<'_, '_, '_> {
         f.debug_struct("SortedIndexWitnesses")
             .field("witness_count", &self.witnesses.len())
             .finish_non_exhaustive()
+    }
+}
+
+/// One compact mathematical interval absent from a supplied witness inventory.
+///
+/// Bounds are inclusive: the previous observed identity plus one through the
+/// next observed identity minus one. This is not a missing-field finding or a
+/// rule-bound gap/domain/coverage verdict. Construction is private and possible
+/// only between strictly increasing, non-adjacent canonical groups. No source
+/// spelling is repaired and every supplied boundary witness is retained.
+///
+/// The fixed-size view borrows caller storage and owns no heap. Any retained
+/// collection/digits still require aggregate managed-capacity accounting.
+pub struct ObservedIndexGap<'a, 't, 's> {
+    before: &'a [&'t IndexToken<'s>],
+    after: &'a [&'t IndexToken<'s>],
+    left: &'t IndexToken<'s>,
+    right: &'t IndexToken<'s>,
+}
+
+impl<'a, 't, 's> ObservedIndexGap<'a, 't, 's> {
+    /// Every supplied occurrence of the preceding identity, in reference order.
+    pub fn before_witnesses(&self) -> &'a [&'t IndexToken<'s>] {
+        self.before
+    }
+
+    /// Every supplied occurrence of the following identity, in reference order.
+    pub fn after_witnesses(&self) -> &'a [&'t IndexToken<'s>] {
+        self.after
+    }
+
+    /// Fresh canonical inclusive lower-bound digits; not a new observed token.
+    pub fn lower_digits(&self) -> impl FusedIterator<Item = u8> + '_ {
+        self.left.successor_digits()
+    }
+
+    /// Fresh canonical inclusive upper-bound digits; not a new observed token.
+    pub fn upper_digits(&self) -> impl FusedIterator<Item = u8> + '_ {
+        // Private construction proves right > left >= 0, hence right is nonzero
+        // and predecessor_digits is Some. Flatten needs no panic or digit copy.
+        self.right.predecessor_digits().into_iter().flatten().fuse()
+    }
+}
+
+impl fmt::Debug for ObservedIndexGap<'_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ObservedIndexGap").finish_non_exhaustive()
     }
 }

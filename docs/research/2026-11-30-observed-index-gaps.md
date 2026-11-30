@@ -38,3 +38,19 @@ witness groups and pointers, empty/singleton/no-edge behavior, zero and carry/
 borrow, >u64 and 10,000-digit bounds, all bounded subsets against an independent
 integer set-difference/interval oracle, fresh fused cursors and interval lifetime,
 source spans/notices/accounting unchanged. No L3 acceptance marker is claimed.
+
+## Local verification
+
+Seven focused tests pass, including the independent integer set-difference and
+run-compression oracle over all 128 subsets of 0..6. All 436 workspace tests
+pass. Formatting, Clippy/rustdoc with warnings denied, trace drift and diff
+checks pass. Coverage stays 28/487; no L3 acceptance is claimed for this partial
+contract. No comparison artifact/hash, dependency or CI job-name changes occur.
+
+Fourteen compiled mutation probes are killed: zip the same group twice, skip a
+boundary group, emit adjacent identities, drop all gaps, use raw adjacency digits,
+use optional machine-width arithmetic for adjacency, keep either endpoint
+exclusive, derive the upper bound from the preceding identity, return the wrong
+before group, truncate either witness group, print payload in Debug, or stop
+after the first gap. The production source was restored afterward. This is
+mechanism evidence, not whole-reader intensive completion or a memory/RSS proof.
