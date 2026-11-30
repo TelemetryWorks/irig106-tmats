@@ -74,3 +74,28 @@ empty admission and no-query lifetime; prior-owner refusal/release/retry; bounde
 owner/group/witness Debug. Private tests cover independent charge components,
 all arithmetic stages on native/i686, either allocation failing, excess tripwire,
 invalid index positions, retained error and spare capacity in either buffer.
+
+## Verification
+
+Initial source-oracle fixtures were committed before implementation. The final
+Rust 1.85.0 workspace suite passes all 497 tests: seven new integration and five
+new private unit tests. Native arithmetic output is pointer_bits=64,
+entry_bytes=360, arithmetic_cases=4; the existing required i686 library job runs
+those same bounded tests. The synthetic counts exercise integer stages, not
+constructible huge source histories or a real allocator OOM.
+
+Twenty-two compiled local mutations on 1.85.0 are killed: build before reserve;
+commit planned; omit index/entry/inline charge; actual entry/index capacity from
+length; index inventory from length; omit index push guard or sequence proof;
+ignore contradictory or unknown parents; drop zero; group or sort raw spelling;
+omit/reverse the physical tie-break; reserve zero; overflow as zero; deduplicate
+canonical witnesses; omit either final count check. The 96-entry interleaving
+kills omission of the source tie-break, not just its inversion. Probes were
+restored before final tests. Sort non-allocation is independently audited from
+the pinned standard-library contract/source; no allocator tracer or unsafe code
+was added. These probes are local evidence, not an independent PR review.
+
+Clippy/rustdoc with warnings denied, fmt, trace freshness and diff checks pass.
+Requirement coverage stays 28/487, with no acceptance marker added. Owner review
+artifacts/checkpoints/hashes, registry activation, dependencies and required
+CI/CodeQL job names are unchanged.

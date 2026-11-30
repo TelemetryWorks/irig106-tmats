@@ -119,7 +119,7 @@ fn overflow(
 }
 // Production reserves the measured count. Only tests inject a different request
 // into the real fallible reserve, without provoking actual allocator OOM.
-fn build_entries<'a, 'm>(
+pub(crate) fn build_entries<'a, 'm>(
     count: usize,
     scan: impl Iterator<Item = CounterIndexCandidate<'a, 'm>>,
     reserve_request: usize,

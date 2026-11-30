@@ -225,3 +225,5 @@ dated record.
 - [Complete physical counter evidence scan](2026-11-30-counter-index-candidates.md): document-associated original items/ordinals with selector errors/unaligned probes preserved, negative prefix constraints and later managed/semantic boundaries.
 
 - [Atomic counter physical-evidence retention](2026-11-30-admitted-counter-candidates.md): slice 3a of the reviewed source-bound plan; complete entry retention, managed-capacity admission, refusal/retry oracles and deferred identity index.
+
+- [Atomic scoped counter identity index](2026-11-30-counter-identity-index.md): slice 3b admits complete entries and a compact canonical governed-identity index together, preserving source witnesses and all unindexed evidence without a semantic counter verdict.
