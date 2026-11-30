@@ -5,7 +5,8 @@ This refines slice 5 of the [source-bound counter plan](2026-11-30-source-bound-
 after #203's retained property union. It selects API responsibilities and limits,
 not a new interpretation, effective-field implementation or registry activation.
 Names below describe responsibilities. The [first 5a code slice](2026-11-30-counter-union-count-domain.md)
-implements count/domain views only; compact union gaps and bound reports remain later.
+implements count/domain views. The [second 5a code slice](2026-11-30-counter-union-gaps.md)
+adds compact union intervals; actual bound reports remain later.
 
 ## Authority and the missing bindings
 

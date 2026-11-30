@@ -19,6 +19,9 @@ impl<'i, 'd, 'm> CounterUnionDomainGroup<'i, 'd, 'm> {
     pub fn group(&self) -> &CounterUnionGroup<'i, 'd, 'm> {
         &self.group
     }
+    pub(crate) fn into_group(self) -> CounterUnionGroup<'i, 'd, 'm> {
+        self.group
+    }
     /// Mathematical 1..=N relation only. Zero is outside even when N=0.
     pub fn relation(&self) -> IndexDomainRelation {
         self.relation

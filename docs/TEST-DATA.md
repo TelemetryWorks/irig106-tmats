@@ -5017,3 +5017,30 @@ and native/i686 cardinality-unit oracles remain required regression coverage.
 Collected output/control and borrowed source/metadata remain in-domain. No gap,
 record classifier, effective-field resolver, new L3 marker or registry activation;
 owner review document/checkpoint hashes remain unchanged.
+
+
+### Compact union gaps (second slice 5a)
+
+Authority: independently reviewed #204 contract, #205 domain views, signed
+INT-038/039/040/055 and #192 compact interval rules. Source fixture citations:
+106-24R1 §9.4.2 p.9-2, §9.5.1 a pp.9-5–6 and WP/WI Table 9-7 p.9-117.
+No active/exhaustive MNF rule, usable effective N, coverage or pass is claimed.
+
+| Test in `tests/counter_union_gaps.rs` | Independent oracle |
+| --- | --- |
+| `literal_edges_and_interior_gaps_retain_all_original_neighbor_associations` | Zero/1/3/5/10 against 0006 -> [2,2], [4,4], [6,6]; complete literal physical/property neighbours, virtual upper edge, original pointer/span/token identity and all aliases/adjacent equal repeats/bad/empty/FF values retained. Zero/Above independently visible |
+| `all_small_source_sets_and_bounds_match_independent_missing_runs_and_witnesses` | All 256 subsets of 0..7 × ten N = 2,560 source-backed cases, each identity with three cross-property physical occurrences. Independent integer missing-run oracle checks inclusive endpoints, virtual edges and ALL neighbour contributor ordinals |
+| `canonical_adjacent_right_aliases_and_digit_length_changes_do_not_invent_gaps` | {2,03,3} or {2,0 CR LF 3,3} against 3 gives only [1,1], with right aliases intact; {9,10,11,19,20,99,100} against 100 gives [1,8], [12,18], [21,98], never lexical/inverted adjacency holes |
+| `empty_zero_and_huge_excess_keep_one_compact_domain_interval_without_expansion` | Empty or {0,2^64+1,10,000 nines}, N=0/02/9999999999 -> none or exactly [1,canonical N] with two virtual edges; no fixed-width conversion, missing-member enumeration or magnitude-sized buffer |
+| `empty_gap_output_cannot_erase_zero_excess_or_compatible_unknown_evidence` | Positive {1,2} vs 2 has no gaps while zero/9, unknown parent, wrong arity and high-byte evidence remain across all fourteen original associations; count/domain remain independent |
+| `enum_refusal_precedes_empty_and_zero_shortcuts_and_preserves_the_token` | Empty/layout/zero/nonzero inventories × enum N=0/0002/max always refuse; tag/raw/canonical pointers/span/warning and ledger unchanged |
+| `source_and_property_permutations_preserve_each_neighbor_occurrence` | Six source permutations × both property orders: [2,2] always retains every 1 and 3 contributor in physical order with exact remapped property ordinals |
+| `gap_debug_and_digit_views_stay_bounded_fused_and_leave_all_storage_intact` | 1 MiB FF value, original 01 notice, exact normal/pretty metadata-only Debug, fused/replayable cursor/digit views and unchanged source/owner capacities/ledger |
+
+Boundary digit iteration and numeric inverted-interval comparison are shared
+crate-private helpers with the existing SortedIndexWitnesses gap views. Both
+legacy interval and new source-backed suites must pass after changes. Endpoints
+have no fabricated source spans; None is a mathematical edge, never absence of
+unknown evidence. Views allocate nothing; retained/collected output/control and
+all backing remain in the aggregate domain. No L3 marker/row activation; owner
+comparison/checkpoint hashes and all INT-066 A rewrite restrictions remain.
