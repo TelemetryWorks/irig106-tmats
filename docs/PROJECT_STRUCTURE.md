@@ -481,3 +481,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-position-selection.md`: first counter positional selector's syntax/source/semantic/resource limits and explicit INT-066 A rewrite boundary.
 
 - `crates/irig106-tmats/src/counter_indices.rs`: borrowed one-pattern parent/governed syntactic descriptor, fresh-source selection and original aligned evidence with typed request/shape/unknown boundaries; no membership or counter verdict.
+
+- `crates/irig106-tmats/tests/counter_index_candidates.rs`: full physical scan and source ordinals, duplicate/no-name/value retention, guarded empty requests, separate negative-prefix proofs, borrowing/fused/Debug and unchanged accounting oracles.
+- `docs/research/2026-11-30-counter-index-candidates.md`: document-associated counter evidence scan, exact versus negative-prefix/readiness boundaries and deferred managed/semantic obligations.
