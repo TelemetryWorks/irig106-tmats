@@ -249,16 +249,17 @@ Both actual capacities and enclosing control are charged, with atomic rollback
 and explicit release/retry. No sort heap scratch or self-references are created.
 This does not establish reviewed rule membership, usable N, readiness, coverage,
 record qualification or pass; property-rule union and bound reports remain next.
-Next counter slice 4 first needs the [property-union request/provenance contract](docs/research/2026-11-30-counter-property-union-contract.md)
-independently reviewed, as #194 requires before implementation. The current
-proposal supports one explicitly declared group/logical parent arity and
-pairwise distinct literal families; repeated/case-equivalent/overloaded families
-refuse as unsupported metadata requests, not Invalid TMATS. One physical item
-must remain distinct from its multiple property assessments; an exclusion for
-one property never erases another property's unassigned/unfinished evidence.
-Do not implement union code before that contract review, infer an active rule,
-activate rows or expose a pass from these prerequisites. No new owner INT is
-asserted by the proposal; semantic questions still go through ADR-0033.
+Counter slice 4 follows the [property-union request/provenance contract](docs/research/2026-11-30-counter-property-union-contract.md),
+independently APPROVED and merged as #200 at 944ade94. `CounterPropertySet`
+now supplies 4a's allocation-free borrowed descriptor: explicit group/parent
+arity, complete per-property checks before lexicographic family-pair checks,
+and typed unsupported-request refusal for repeated/case-equivalent/overloaded
+families. This is not Invalid TMATS, semantic role agreement or active metadata.
+One physical item must remain distinct from its multiple property assessments;
+an exclusion for one property never erases another's unassigned/unfinished
+result. Source assessments (4b) and the retained union/index (4c) remain next.
+No source union, active rule, pass or row activation is supplied by this descriptor;
+new semantic choices still go through ADR-0033 and the owner.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
