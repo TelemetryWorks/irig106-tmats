@@ -466,3 +466,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/index_domain.rs`: borrowed grouped Zero/Within/Above mathematical observations against a raw decimal upper bound, with data-independent typed representation refusal; preserves all witnesses without counter/rule/coverage qualification.
 
 - `docs/research/2026-11-30-index-domain-upper-refusal.md`: data-independent typed representation refusal for the positive-domain request API; numeric field/kernel semantics remain separate.
+
+- `crates/irig106-tmats/tests/positive_domain_gaps.rs`: independent full-domain missing-run oracles, domain edges, clipped excess/zero evidence, complete neighboring witness groups, raw-upper refusal and source/accounting retention.
+- `docs/research/2026-11-30-positive-domain-gaps.md`: compact mathematical leading/interior/trailing interval derivation and remaining rule-bound semantic/coverage/resource obligations.
