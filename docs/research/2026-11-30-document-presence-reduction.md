@@ -93,3 +93,12 @@ pass. Twenty compiled mutation probes are killed, covering precedence, known-onl
 negation, request/marker guards, no-name classification, exhaustive traversal,
 checked totals/categories, operational-error propagation and payload-free Debug.
 These are focused regression oracles, not an intensive-coverage completion claim.
+
+## Composing gate follow-up
+
+[Record-gated presence](2026-11-30-qualified-presence.md) now separates diagnostic
+bool accessors (`diagnostic_known_is_specified` / `diagnostic_known_is_not_specified`)
+from plain qualified booleans. Diagnostic Absent on an empty or excluded cut
+suffix remains observable, but cannot authorize semantic false. Caller-supplied
+INT-034/048 facts and explicit per-query INT-031 policy gate the composed answer;
+no classifier or automatic record upgrade is implied.

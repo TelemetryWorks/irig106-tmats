@@ -193,3 +193,5 @@ dated record.
 - [Per-item presence evidence and completion witnesses](2026-11-30-diagnostic-presence-evidence.md): first slice-5 proof step; exact names, confirmed damage and unfinished alternate splits remain distinct before document reduction.
 
 - [Document presence reduction](2026-11-30-document-presence-reduction.md): slice 5b, exhaustive item/error access, complete checked summaries and distinct known blockers versus unfinished analysis.
+
+- [Record-gated presence](2026-11-30-qualified-presence.md): composing adapter blocks semantic booleans before complete/non-Ambiguous record qualification or explicit labelled ambiguity acceptance; cuts always block.

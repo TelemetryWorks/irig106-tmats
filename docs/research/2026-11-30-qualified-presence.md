@@ -43,9 +43,22 @@ aggregate accounting. Source facts are explicit caller assertions, not fabricate
 assembler proof; unavailable linked scope/registry/basis is not cured here.
 No L3 completion or intensive-coverage claim. Existing owner holds remain.
 
-Tests planned before implementation: complete/ambiguous/unknown/cut truth table
+Tests specified before implementation and now executable: complete/ambiguous/unknown/cut truth table
 for present and absent text; cut unrelated EOF suffix, empty/padding/empty-region
 bodies even with supplied Complete; every boundary-layout byte and high-byte
 counterexamples; retained leading cuts; labelled per-query opt-in and no leakage
 to later strict calls; known-only negation; diagnostic evidence/pointers/replay
 and budget unchanged; metadata-only Debug and request/marker guard propagation.
+
+The literal record-facet table gives 144 source/policy cases, plus all 256 final
+byte values against a literal boundary-layout set. Twenty compiled mutation
+probes are killed: omitted record/cut/boundary gates, strict/unknown ambiguity
+accepted, ignored opt-in, discarded no-substantive check, first-terminator or
+high-byte-padding shortcuts, blocked booleans/negation, lost/unguarded labels,
+metadata Debug leakage and uncertainty coerced into absence.
+
+Final local validation: 392 workspace tests pass, formatting and trace checks
+pass, and Clippy/rustdoc pass with warnings denied. The three newly tested INTs
+(031/034/048) are now traced to these narrow adapter tests; their full record
+classification/development-intensive coverage remains pending. L3 coverage stays
+26/487. No manifest, dependency, workflow or required job name changes.
