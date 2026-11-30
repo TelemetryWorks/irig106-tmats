@@ -4483,3 +4483,19 @@ scalar/default selection is added, and no L3 marker/intensive completion is
 claimed. Operational errors withhold a report through the existing complete-scan
 error path. Fixed report/context/label/backing retention remains in the host's
 aggregate managed-capacity domain; runtime code allocates and copies nothing.
+
+### Follow-up boundary fact oracles (#157 / #181)
+
+- `scripts/registry/test_all_tables.py::ColumnStraddlingWordTests` supplies a
+  literal word box crossing the parameter/code boundary alongside a legitimate
+  parameter word. Only the crossing word stays page context; its neighbor must
+  remain in the parameter cell. Original word boxes stay in merged-line metadata.
+  Both the reviewed W3 force-to-parameter mutant and ignoring the word's right
+  boundary are killed. No producer, row, manifest or HTML bytes change.
+- `qualified_presence.rs::high_byte_only_body_is_substantive_even_when_semantic_status_cannot_decide`
+  checks all 128 high bytes as otherwise high-byte-only bodies with `;`, with
+  `;` plus layout, and with an unterminated CR/LF suffix: 384 cases. INT-034/Q25
+  reports Terminated versus Unterminated, never NoSubstantiveAttributes. The
+  semantic result stays CannotEvaluate, raw evidence/replay unchanged; the
+  boundary fact itself kills #181's Q11 survivor. A boundary is not Complete
+  evidence. No new L3 completion or intensive-coverage claim is made.

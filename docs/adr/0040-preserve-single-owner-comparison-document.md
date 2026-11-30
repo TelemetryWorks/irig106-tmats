@@ -20,3 +20,9 @@ Implementation correction (#157 independent review): the complete inventory is
 its hashes; the exact current size is recorded in comparison/VALIDATION.md. The
 owner's quoted 27.6 MB was the earlier storage measurement, not a row-count or
 human-comparison approval. The doc B storage decision and inactive gate stand.
+
+Owner confirmation relayed 2026-11-30: **'27.7 OK'**, confirming preservation of
+the corrected **27,744,141-byte** comparison document (#157 at 56213a1). The owner
+now reviews that single document; all rows stay inactive until his exported
+review is recorded. The 733-card document rejects old 716-card checkpoints;
+earlier progress must be redone rather than imported under new hashes.

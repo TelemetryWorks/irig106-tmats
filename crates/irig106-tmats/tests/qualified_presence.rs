@@ -310,3 +310,52 @@ fn qualified_view_preserves_diagnostics_source_and_budget_with_bounded_debug() {
     doc.write_to(&mut replay).unwrap();
     assert_eq!(replay, b"T-1\\ID:;T-1\\I\xffD:bad;");
 }
+
+/// Interpretations: INT-034, INT-035, INT-037, INT-042
+#[test]
+fn high_byte_only_body_is_substantive_even_when_semantic_status_cannot_decide() {
+    // INT-034/Q25: no high byte belongs to boundary layout. A terminated high-
+    // byte body is substantive, though this never proves record completeness.
+    // T-x\ID: 106-24R1 Ch9 Table 9-3 p.9-18 (AN1 condition).
+    let parts = [NamePartPattern::new(b"ID", 0).unwrap()];
+    let p = NamePattern::new(Group::T, true, &parts).unwrap();
+    let kd = TmatsDocument::copy_source(b"T-1\\ID:q;").unwrap();
+    let key = kd
+        .raw_items()
+        .next()
+        .unwrap()
+        .match_name(&p)
+        .unwrap()
+        .unwrap();
+    for byte in 0x80..=u8::MAX {
+        for (suffix, boundary) in [
+            (&b";"[..], B::Terminated),
+            (&b";\r\n\0\x7f"[..], B::Terminated),
+            (&b"\r\n"[..], B::Unterminated),
+        ] {
+            let mut source = vec![byte];
+            source.extend_from_slice(suffix);
+            let doc = TmatsDocument::copy_source(&source).unwrap();
+            let query = doc.diagnostic_presence(p, &key).unwrap();
+            let result = query
+                .qualified_summary(
+                    evidence(C::Complete, A::NonAmbiguous, false),
+                    PresenceAccess::Strict,
+                )
+                .unwrap();
+            assert_eq!(
+                result.text_boundary(),
+                boundary,
+                "byte={byte}, suffix={suffix:?}"
+            );
+            assert_eq!(result.diagnostic_summary().status(), D::AnalysisRequired);
+            assert_eq!(result.status(), S::CannotEvaluate);
+            assert_eq!(result.known_is_specified(), None);
+            assert_eq!(result.known_is_not_specified(), None);
+            assert_eq!(doc.source_bytes(), source);
+            let mut replay = Vec::new();
+            doc.write_to(&mut replay).unwrap();
+            assert_eq!(replay, source);
+        }
+    }
+}

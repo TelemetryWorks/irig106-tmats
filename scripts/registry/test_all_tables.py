@@ -164,4 +164,30 @@ class IndependentWordCoverageTests(unittest.TestCase):
             A.check_word_anchors([line],1,[40,150,225,480,752],[A.record(line,1)])
 
 
+
+class ColumnStraddlingWordTests(unittest.TestCase):
+    def test_straddling_word_stays_context_without_swallowing_parameter_neighbor(self):
+        old_tables,old_context=A.TABLES,A.CONTEXT_PAGES
+        document=A.ET.fromstring(b'''<html xmlns="http://www.w3.org/1999/xhtml"><page width="792" height="612">
+<line xMin="40" yMin="70" xMax="100" yMax="80"><word xMin="40" yMin="70" xMax="100" yMax="80">Table 9-2.</word></line>
+<line xMin="155" yMin="100" xMax="220" yMax="110"><word xMin="155" yMin="100" xMax="220" yMax="110">Code Name</word></line>
+<line xMin="155" yMin="120" xMax="190" yMax="130"><word xMin="155" yMin="120" xMax="190" yMax="130">G\\PN</word></line>
+<line xMin="41" yMin="145" xMax="160" yMax="155"><word xMin="41" yMin="145" xMax="100" yMax="155">PARAMETER</word><word xMin="145" yMin="145" xMax="160" yMax="155">STRADDLE</word></line>
+<line xMin="390" yMin="556" xMax="430" yMax="566"><word xMin="390" yMin="556" xMax="430" yMax="566">9--5</word></line>
+</page></html>''')
+        try:
+            A.TABLES=[('9-2',1,1,[40,150,225,480,752],1)];A.CONTEXT_PAGES=[]
+            rows,pages=A.extract(A.ET.tostring(document))
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0]['cells']['parameter'],[[1,'41','145','100','155','PARAMETER']])
+            self.assertEqual(rows[0]['cells']['code_name'],[[1,'155','120','190','130',r'G\PN']])
+            self.assertEqual(pages['1']['context'],[[1,'145','145','160','155','STRADDLE']])
+            self.assertEqual(rows[0]['cells']['usage'],[])
+            self.assertEqual(rows[0]['cells']['definition'],[])
+            # The original merged line and both exact word boxes remain metadata.
+            self.assertEqual(pages['1']['merged_lines'][0]['original'][-1],'PARAMETER STRADDLE')
+            self.assertEqual([w[-1] for w in pages['1']['merged_lines'][0]['words']],['PARAMETER','STRADDLE'])
+        finally:
+            A.TABLES,A.CONTEXT_PAGES=old_tables,old_context
+
 if __name__=='__main__':unittest.main()
