@@ -4954,3 +4954,40 @@ unfinished. This allocation-free borrowed access does not pre-admit caller-
 retained rows/assessments/backing: 4c must charge all physical/association/index
 capacities. No membership/readiness/coverage/pass reducer, L3 marker or active
 row; INT-066 A and owner comparison/checkpoint hashes remain untouched.
+
+### Counter slice 4c: atomic managed physical/property identity union
+
+`tests/admitted_counter_property_union.rs` follows independently approved #200,
+#201–202 source/property proof and #199 canonical numeric ordering. MNF/WP/WI
+fixtures: 106-24R1 Table 9-7 p.9-117; §9.4.2 p.9-2 / §9.5.1 a pp.9-5–6 give
+case/index context. These are structural observations, not an exhaustive active
+MNF rule, usable effective N, record readiness or a semantic pass.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_wp_wi_union_keeps_one_physical_inventory_all_relations_and_every_witness` | #200 literal seven physical pieces, 14 source/property associations, groups 1:[(1,WP),(2,WI)] and 2:[(3,WP),(4,WI),(5,WP),(6,WP)]. Counter ordinal 0 not a property. Every original physical/assessment/token pointer, metadata selection-slice identity, FF/empty payload, 01 notice and adjacent repeats retained. Query backing dies after admission, property backing stays live; owner move preserves all views/charges |
+| `all_unindexed_unknown_unassigned_and_raw_only_relations_are_retained` | Ten original pieces and 20 associations, zero positives. Unknown parent with readable e=2, contradictory parent, unusable governed, wrong arity, damage, negative prefix facts, unrelated/missing-colon/EOF retained; no filter or wildcard property creation. Full rectangular tags/spans remain exact |
+| `source_and_property_permutations_keep_cross_property_ties_in_physical_order` | Six source permutations × two descriptor orders with distinct explicit role maps. Governed 1/01 contributors from WP/WI stay in original physical order regardless of property ID; governed 2 follows; all association provenance follows descriptor remapping |
+| `arbitrary_length_and_zero_identities_union_across_properties_without_conversion` | Zero, 2^64, 2^64+1, 10,000 nines and 1 followed by 10,000 zeros; cross-property padded 2^64 alias retained. Independent physical order [3,2,5,1,4,0], five identity groups, six witnesses; no fixed-width/magnitude-sized operation |
+| `refusal_preserves_prior_union_and_drop_needs_explicit_release_before_retry` | Prior physical/assessment/source pointers, all three capacities, witnesses and ledger unchanged on Preflight refusal. Drop retains charge; explicit release then retry restores the prior total, with no buffering/replay |
+| `empty_request_guards_and_semicolon_only_budget_admission_are_explicit` | Empty charges enclosing control and records the borrowed descriptor, with all capacities zero. Marker outranks bad query; query errors precede debit even no-name/empty source. 4,096 semicolons + two properties -> 4,096 physical and 8,192 association slots, no index; owner-only planned-minus-one refuses at Preflight with exact prior 7 and source unchanged |
+| `metadata_only_debug_and_fused_views_never_expand_large_opaque_payload` | 1 MiB FF value: exact scalar owner/group/witness Debug, bounded pretty form, unchanged value pointer/source/ledger, fused group/member traversal |
+| `admitted_counter_union::tests::all_four_charge_components_and_seven_arithmetic_stages_refuse_before_build` | Physical/assessment/index/inline allowances independently insufficient before panicking builder. Seven synthetic stage cases cover Cartesian product, three multiplies, two subtotal adds and inline add on native/i686. A separate production-preflight property-count injection isolates product overflow from downstream charge overflow, with only two synthetic rows; no huge slice/input allocated |
+| `admitted_counter_union::tests::every_allocation_failure_restores_credit_without_publishing_earlier_buffers` | Real CapacityOverflow injected at each of three reserves, plus post-physical-build Request failure; all privately allocated earlier buffers drop, exact 7 restored |
+| `admitted_counter_union::tests::each_buffer_stops_at_first_excess_and_short_buffers_refuse_before_later_allocation` | First-excess tripwires for all buffer types, counts 0/1; short physical/assessment inputs must refuse BEFORE the later reserve hook could fail. Cartesian dimension mismatch never invokes builder |
+| `admitted_counter_union::tests::bad_physical_association_and_index_links_refuse_before_sorting` | Corrupt physical tag, physical/property association tags, duplicate/out-of-bounds/unindexable/reordered index and foreign NoFramedName span all give InconsistentBuild before sorting; 7 restored. Index count alone is insufficient |
+| `admitted_counter_union::tests::foreign_read_source_and_multiple_aligned_properties_never_fabricate_occurrences` | Equal byte/span foreign source read rejected by pointer check. Forged second Aligned property on the same physical item rejected even with matching source/payload, tags and positive-count plan; no dedupe or first-definition-wins |
+| `admitted_counter_union::tests::selector_errors_remain_associations_and_do_not_stop_later_properties_or_rows` | Existing cfg-only malformed-read seam preserves error/raw span and all four relations; later physical/property witness still indexed and every original item charged |
+| `admitted_counter_union::tests::spare_capacity_of_each_buffer_refuses_atomically_and_retry_charges_all_once` | Planned 2/4/2 versus actual 8/4/2, 2/8/2, 2/4/8 or 8/8/8; each ActualCapacity refusal preserves prior owner's two buffer pointers, witnesses and charge. After relief, all capacities charged once; Drop and explicit release remain exact |
+
+The 4b raw-header move and owning-assessment iterator share the original source
+reader/prefix factory and retain no temporary Vec. Private cfg(test) read/location
+seams are absent from release; only tests corrupt associations. Production uses
+fresh immutable source scans. Native/i686 scalar preflight injection is not a
+constructible metadata history or allocator/RSS proof. All nested evidence is
+borrowed/inline, so only three capacities and enclosing control are owned;
+source/property/parent backing stays separately in the SAME budget. Sort remains
+in-place under the #199 audited std contract, without a heap tracer. Complete
+unassigned/error evidence remains available for future readiness—empty numeric
+gaps or matching cardinality never authorizes a pass. No L3 marker/row activation;
+owner comparison/checkpoint hashes and all INT-066 A restrictions stand.

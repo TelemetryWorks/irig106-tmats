@@ -38,6 +38,28 @@ pub struct CounterPropertyAssessment<'d, 'm> {
     prefix: Result<Option<DiagnosticParentPrefixRelation>, DiagnosticParentPrefixError>,
 }
 impl<'d, 'm> CounterPropertyAssessment<'d, 'm> {
+    // Private malformed-read seam, absent from release; publication validates
+    // source identity/uniqueness and error retention without fabricating input.
+    #[cfg(test)]
+    pub(crate) fn with_test_read(
+        mut self,
+        read: Result<CounterIndexRead<'d, 'm>, CounterIndexSelectionError>,
+    ) -> Self {
+        self.read = read;
+        self
+    }
+    #[cfg(test)]
+    pub(crate) fn with_test_location(
+        mut self,
+        physical: usize,
+        property: usize,
+        raw_span: Span,
+    ) -> Self {
+        self.physical = physical;
+        self.property = property;
+        self.raw_span = raw_span;
+        self
+    }
     pub fn physical_ordinal(&self) -> usize {
         self.physical
     }
@@ -96,15 +118,38 @@ impl<'d, 's, 'p, 'm, 'q> CounterPropertyItem<'d, 's, 'p, 'm, 'q> {
             .enumerate()
             .map(move |(property, selection)| {
                 let read = read(property, &self.item, selection);
-                let prefix =
-                    property_prefix_constraint(&self.item, selection, self.requested, &read);
-                CounterPropertyAssessment {
-                    physical: self.ordinal,
-                    property,
-                    raw_span: self.item.region().raw_span(),
-                    read,
-                    prefix,
-                }
+                self.make_assessment(property, selection, read)
+            })
+    }
+    fn make_assessment(
+        &self,
+        property: usize,
+        selection: &CounterIndexSelection<'p, 'm>,
+        read: Result<CounterIndexRead<'d, 'm>, CounterIndexSelectionError>,
+    ) -> CounterPropertyAssessment<'d, 'm> {
+        let prefix = property_prefix_constraint(&self.item, selection, self.requested, &read);
+        CounterPropertyAssessment {
+            physical: self.ordinal,
+            property,
+            raw_span: self.item.region().raw_span(),
+            read,
+            prefix,
+        }
+    }
+    // Crate-private moves for the flat 4c owner; no payload/header clone or Vec.
+    pub(crate) fn into_source_item(self) -> (usize, RawItem<'d>) {
+        (self.ordinal, self.item)
+    }
+    pub(crate) fn into_assessments(
+        self,
+    ) -> impl FusedIterator<Item = CounterPropertyAssessment<'d, 'm>> {
+        let properties = self.properties.properties();
+        properties
+            .iter()
+            .enumerate()
+            .map(move |(property, selection)| {
+                let read = self.item.select_counter_indices(selection, self.requested);
+                self.make_assessment(property, selection, read)
             })
     }
 }

@@ -1,0 +1,976 @@
+//! Atomic physical inventory, all property relations and a structural identity union.
+use crate::{
+    AdmissionPhase, BudgetExhausted, CounterCandidatesAdmissionError as Error, CounterIndexRead,
+    CounterPropertyAssessment, CounterPropertySet, DiagnosticParentCompatibility, IndexToken,
+    ManagedBudget, RawItem, TmatsDocument,
+};
+use std::{fmt, iter::FusedIterator, mem::size_of};
+
+/// One original physical header/ordinal, never one invented item per property.
+/// Source remains borrowed; this does not authenticate global record identity.
+pub struct CounterUnionItem<'d> {
+    ordinal: usize,
+    item: RawItem<'d>,
+}
+impl<'d> CounterUnionItem<'d> {
+    pub fn physical_ordinal(&self) -> usize {
+        self.ordinal
+    }
+    pub fn raw_item(&self) -> &RawItem<'d> {
+        &self.item
+    }
+}
+impl fmt::Debug for CounterUnionItem<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CounterUnionItem")
+            .field("physical_ordinal", &self.ordinal)
+            .field("raw_span", &self.item.region().raw_span())
+            .finish_non_exhaustive()
+    }
+}
+/// All physical items and ALL per-property results, plus a compact scoped union.
+/// ONE admission charges enclosing control and every actual buffer capacity.
+/// Source/property/parent backing stays separately in the SAME managed ledger.
+/// Drop never refunds; release managed_bytes explicitly after actual release.
+/// This is structural observation, not an active/exhaustive member rule, usable
+/// counter, same-record/basis/review authority, readiness, coverage or pass.
+pub struct AdmittedCounterPropertyUnion<'d, 's, 'p, 'm> {
+    items: Vec<CounterUnionItem<'d>>,
+    assessments: Vec<CounterPropertyAssessment<'d, 'm>>,
+    positions: Vec<usize>,
+    properties: CounterPropertySet<'s, 'p, 'm>,
+}
+impl<'d, 's, 'p, 'm> AdmittedCounterPropertyUnion<'d, 's, 'p, 'm> {
+    pub fn physical_items(&self) -> &[CounterUnionItem<'d>] {
+        &self.items
+    }
+    /// Complete physical-major, property-minor relations, including all errors,
+    /// unknowns/unassigned/unfinished/no-name/unrelated source evidence.
+    pub fn assessments(&self) -> &[CounterPropertyAssessment<'d, 'm>] {
+        &self.assessments
+    }
+    pub fn property_set(&self) -> CounterPropertySet<'s, 'p, 'm> {
+        self.properties
+    }
+    /// A view/request miss only, never semantic absence or rule exclusion.
+    pub fn assessments_for(&self, physical: usize) -> Option<&[CounterPropertyAssessment<'d, 'm>]> {
+        self.items.get(physical)?;
+        let count = self.properties.properties().len();
+        let start = physical.checked_mul(count)?;
+        self.assessments.get(start..start.checked_add(count)?)
+    }
+    pub fn physical_capacity(&self) -> usize {
+        self.items.capacity()
+    }
+    pub fn assessment_capacity(&self) -> usize {
+        self.assessments.capacity()
+    }
+    pub fn index_capacity(&self) -> usize {
+        self.positions.capacity()
+    }
+    /// All three actual capacities + enclosing control (including descriptor).
+    /// No nested owned heap; borrowed backing is not claimed free.
+    pub fn managed_bytes(&self) -> Option<usize> {
+        charge(
+            self.items.capacity(),
+            self.assessments.capacity(),
+            self.positions.capacity(),
+        )
+    }
+    pub fn identity_witnesses(
+        &self,
+    ) -> impl FusedIterator<Item = CounterUnionWitness<'_, 'd, 'm>> + '_ {
+        let items = self.items.as_slice();
+        let assessments = self.assessments.as_slice();
+        self.positions
+            .iter()
+            .map(move |&p| witness(items, assessments, p))
+    }
+    /// Canonical governed identities across declared properties for the explicit
+    /// scope; retain EVERY original contributor in physical source order. No
+    /// value winner or complete membership/coverage/semantic result is supplied.
+    pub fn identity_groups(&self) -> impl FusedIterator<Item = CounterUnionGroup<'_, 'd, 'm>> + '_ {
+        let items = self.items.as_slice();
+        let assessments = self.assessments.as_slice();
+        self.positions
+            .chunk_by(move |&l, &r| {
+                witness(items, assessments, l).token == witness(items, assessments, r).token
+            })
+            .map(move |positions| CounterUnionGroup {
+                items,
+                assessments,
+                positions,
+            })
+    }
+}
+impl fmt::Debug for AdmittedCounterPropertyUnion<'_, '_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AdmittedCounterPropertyUnion")
+            .field("physical_count", &self.items.len())
+            .field("property_count", &self.properties.properties().len())
+            .field("assessment_count", &self.assessments.len())
+            .field("identity_witness_count", &self.positions.len())
+            .finish_non_exhaustive()
+    }
+}
+pub struct CounterUnionWitness<'i, 'd, 'm> {
+    physical: &'i CounterUnionItem<'d>,
+    assessment: &'i CounterPropertyAssessment<'d, 'm>,
+    token: &'i IndexToken<'d>,
+}
+impl<'i, 'd, 'm> CounterUnionWitness<'i, 'd, 'm> {
+    pub fn physical_item(&self) -> &'i CounterUnionItem<'d> {
+        self.physical
+    }
+    pub fn assessment(&self) -> &'i CounterPropertyAssessment<'d, 'm> {
+        self.assessment
+    }
+    pub fn token(&self) -> &'i IndexToken<'d> {
+        self.token
+    }
+}
+impl fmt::Debug for CounterUnionWitness<'_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CounterUnionWitness")
+            .field("physical_ordinal", &self.physical.ordinal)
+            .field("property_ordinal", &self.assessment.property_ordinal())
+            .finish_non_exhaustive()
+    }
+}
+pub struct CounterUnionGroup<'i, 'd, 'm> {
+    items: &'i [CounterUnionItem<'d>],
+    assessments: &'i [CounterPropertyAssessment<'d, 'm>],
+    positions: &'i [usize],
+}
+impl<'i, 'd, 'm> CounterUnionGroup<'i, 'd, 'm> {
+    /// First original token supplies identity only; no preferred spelling/value.
+    pub fn identity(&self) -> &'i IndexToken<'d> {
+        witness(self.items, self.assessments, self.positions[0]).token
+    }
+    pub fn witnesses(&self) -> impl FusedIterator<Item = CounterUnionWitness<'i, 'd, 'm>> + 'i {
+        let items = self.items;
+        let assessments = self.assessments;
+        self.positions
+            .iter()
+            .map(move |&p| witness(items, assessments, p))
+    }
+}
+impl fmt::Debug for CounterUnionGroup<'_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CounterUnionGroup")
+            .field("witness_count", &self.positions.len())
+            .finish_non_exhaustive()
+    }
+}
+fn scoped_token<'i, 'd, 'm>(
+    a: &'i CounterPropertyAssessment<'d, 'm>,
+) -> Option<&'i IndexToken<'d>> {
+    let CounterIndexRead::Aligned(e) = a.read().ok()? else {
+        return None;
+    };
+    if e.parent_compatibility() != DiagnosticParentCompatibility::Compatible
+        || e.unreadable_parent_count() != 0
+    {
+        return None;
+    }
+    e.governed().token()
+}
+fn eligible<'i>(
+    assessments: &'i [CounterPropertyAssessment<'_, '_>],
+) -> impl Iterator<Item = usize> + 'i {
+    assessments
+        .iter()
+        .enumerate()
+        .filter_map(|(i, a)| scoped_token(a).map(|_| i))
+}
+fn witness<'i, 'd, 'm>(
+    items: &'i [CounterUnionItem<'d>],
+    assessments: &'i [CounterPropertyAssessment<'d, 'm>],
+    position: usize,
+) -> CounterUnionWitness<'i, 'd, 'm> {
+    // All references, eligibility and uniqueness are validated before sort/publish;
+    // the owner has no mutable buffer access and groups are nonempty chunks.
+    let assessment = &assessments[position];
+    let physical = &items[assessment.physical_ordinal()];
+    let token = scoped_token(assessment).expect("validated counter union position");
+    CounterUnionWitness {
+        physical,
+        assessment,
+        token,
+    }
+}
+#[derive(Clone, Copy)]
+struct Counts {
+    items: usize,
+    assessments: usize,
+    positives: usize,
+}
+#[derive(Clone, Copy)]
+struct Reserves {
+    items: usize,
+    assessments: usize,
+    index: usize,
+}
+impl From<Counts> for Reserves {
+    fn from(c: Counts) -> Self {
+        Self {
+            items: c.items,
+            assessments: c.assessments,
+            index: c.positives,
+        }
+    }
+}
+struct Built<'d, 'm> {
+    items: Vec<CounterUnionItem<'d>>,
+    assessments: Vec<CounterPropertyAssessment<'d, 'm>>,
+    positions: Vec<usize>,
+}
+impl TmatsDocument {
+    /// Admit full #202 physical/property evidence and its scoped canonical union
+    /// under ONE aggregate reservation. Marker/query guards precede all counts;
+    /// actual immutable scans build three flat buffers only after full credit.
+    /// Joint actual-capacity reconciliation publishes all or nothing. Refusal
+    /// leaves source/prior owners/ledger unchanged, with explicit release/retry.
+    /// No payload copy or per-property temporary Vec; metadata stays borrowed,
+    /// while query tokens need not outlive admission. Use the SAME aggregate
+    /// ledger for backing/metadata and hold any external lock for the whole call.
+    /// INT-035–040 / reviewed #200 contract; 106-24R1 Ch9 §9.4.2 / §9.5.1 a.
+    /// No rule/record/basis/operand eligibility, complete coverage or pass follows.
+    pub fn admit_counter_property_union<'d, 's, 'p, 'm>(
+        &'d self,
+        properties: CounterPropertySet<'s, 'p, 'm>,
+        requested: &[&IndexToken<'_>],
+        budget: &mut ManagedBudget,
+    ) -> Result<AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>, Error> {
+        let scan = self
+            .counter_property_items(properties, requested)
+            .map_err(Error::Request)?;
+        let mut c = Counts {
+            items: 0,
+            assessments: 0,
+            positives: 0,
+        };
+        for row in scan {
+            c.items = c.items.checked_add(1).ok_or_else(|| {
+                overflow(
+                    AdmissionPhase::Preflight,
+                    (budget.limit(), budget.charged()),
+                )
+            })?;
+            for a in row.assessments() {
+                c.assessments = c.assessments.checked_add(1).ok_or_else(|| {
+                    overflow(
+                        AdmissionPhase::Preflight,
+                        (budget.limit(), budget.charged()),
+                    )
+                })?;
+                if scoped_token(&a).is_some() {
+                    c.positives = c.positives.checked_add(1).ok_or_else(|| {
+                        overflow(
+                            AdmissionPhase::Preflight,
+                            (budget.limit(), budget.charged()),
+                        )
+                    })?;
+                }
+            }
+        }
+        admit_with_builder(properties, c, budget, |c| {
+            let items = self
+                .counter_property_items(properties, requested)
+                .map_err(Error::Request)?
+                .map(|row| row.into_source_item());
+            let assessments = self
+                .counter_property_items(properties, requested)
+                .map_err(Error::Request)?
+                .flat_map(|row| row.into_assessments());
+            build_parts(c, items, assessments, c.into())
+        })
+    }
+}
+fn charge(items: usize, assessments: usize, index: usize) -> Option<usize> {
+    items
+        .checked_mul(size_of::<CounterUnionItem<'_>>())?
+        .checked_add(assessments.checked_mul(size_of::<CounterPropertyAssessment<'_, '_>>())?)?
+        .checked_add(index.checked_mul(size_of::<usize>())?)?
+        .checked_add(size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>())
+}
+fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> Error {
+    Error::BudgetExhausted {
+        phase,
+        limit: e.limit(),
+        charged: e.charged(),
+        requested: Some(e.requested()),
+        overflowed: e.overflowed(),
+    }
+}
+fn overflow(phase: AdmissionPhase, (limit, charged): (usize, usize)) -> Error {
+    Error::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    }
+}
+// One generic guarded buffer builder: real exact reserve, first excess stops
+// before push, and final count. Only private tests change count/request/iterator.
+fn build_buffer<T>(
+    count: usize,
+    scan: impl Iterator<Item = T>,
+    request: usize,
+) -> Result<Vec<T>, Error> {
+    let mut out = Vec::new();
+    out.try_reserve_exact(request).map_err(Error::Allocation)?;
+    for value in scan {
+        if out.len() == count {
+            return Err(Error::InconsistentBuild);
+        }
+        out.push(value);
+    }
+    if out.len() != count {
+        return Err(Error::InconsistentBuild);
+    }
+    Ok(out)
+}
+fn build_parts<'d, 'm>(
+    c: Counts,
+    items: impl Iterator<Item = (usize, RawItem<'d>)>,
+    assessments: impl Iterator<Item = CounterPropertyAssessment<'d, 'm>>,
+    r: Reserves,
+) -> Result<Built<'d, 'm>, Error> {
+    let items = build_buffer(
+        c.items,
+        items.map(|(ordinal, item)| CounterUnionItem { ordinal, item }),
+        r.items,
+    )?;
+    let assessments = build_buffer(c.assessments, assessments, r.assessments)?;
+    let positions = build_buffer(c.positives, eligible(&assessments), r.index)?;
+    Ok(Built {
+        items,
+        assessments,
+        positions,
+    })
+}
+fn validate(b: &Built<'_, '_>, c: Counts, properties: usize) -> Result<(), Error> {
+    if properties == 0
+        || b.items.len() != c.items
+        || b.assessments.len() != c.assessments
+        || b.positions.len() != c.positives
+    {
+        return Err(Error::InconsistentBuild);
+    }
+    for (i, item) in b.items.iter().enumerate() {
+        if item.ordinal != i {
+            return Err(Error::InconsistentBuild);
+        }
+    }
+    let mut last_aligned = None;
+    for (i, a) in b.assessments.iter().enumerate() {
+        let physical = i / properties;
+        let property = i % properties;
+        let item = b.items.get(physical).ok_or(Error::InconsistentBuild)?;
+        if a.physical_ordinal() != physical
+            || a.property_ordinal() != property
+            || a.raw_span() != item.item.region().raw_span()
+        {
+            return Err(Error::InconsistentBuild);
+        }
+        if let Ok(CounterIndexRead::Aligned(e)) = a.read() {
+            if last_aligned == Some(physical)
+                || e.raw_span() != a.raw_span()
+                || !std::ptr::eq(e.raw_bytes(), item.item.raw_bytes())
+            {
+                return Err(Error::InconsistentBuild);
+            }
+            last_aligned = Some(physical);
+        }
+    }
+    if !b.positions.iter().copied().eq(eligible(&b.assessments)) {
+        return Err(Error::InconsistentBuild);
+    }
+    Ok(())
+}
+// Production supplies the actual validated metadata-slice length. Only unit
+// tests inject another scalar to isolate Cartesian overflow without a huge slice.
+fn preflight(c: Counts, property_count: usize, before: (usize, usize)) -> Result<usize, Error> {
+    let expected = c
+        .items
+        .checked_mul(property_count)
+        .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
+    if expected != c.assessments {
+        return Err(Error::InconsistentBuild);
+    }
+    charge(c.items, c.assessments, c.positives)
+        .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))
+}
+fn admit_with_builder<'d, 's, 'p, 'm>(
+    properties: CounterPropertySet<'s, 'p, 'm>,
+    c: Counts,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
+) -> Result<AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>, Error> {
+    let count = properties.properties().len();
+    let planned = preflight(c, count, (budget.limit(), budget.charged()))?;
+    let reservation = budget
+        .reserve(planned)
+        .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+    let mut built = build(c)?;
+    validate(&built, c, count)?;
+    built.positions.sort_unstable_by(|&l, &r| {
+        let left = witness(&built.items, &built.assessments, l);
+        let right = witness(&built.items, &built.assessments, r);
+        left.token
+            .cmp_numeric(right.token)
+            .then_with(|| left.physical.ordinal.cmp(&right.physical.ordinal))
+    });
+    let actual = charge(
+        built.items.capacity(),
+        built.assessments.capacity(),
+        built.positions.capacity(),
+    )
+    .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+    reservation
+        .commit(actual)
+        .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+    Ok(AdmittedCounterPropertyUnion {
+        items: built.items,
+        assessments: built.assessments,
+        positions: built.positions,
+        properties,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        AsciiIndexPosition, CounterIndexSelection, CounterIndexSelectionError, Group,
+        NamePartPattern, NamePattern, ProjectionError,
+    };
+    fn with_fixture(test: impl FnOnce(&TmatsDocument, CounterPropertySet<'_, '_, 'static>)) {
+        let doc = TmatsDocument::copy_source(b"D-1\\WP-1-1-1-2:v;D-1\\WI-1-1-1-1:v;").unwrap();
+        let wp = [NamePartPattern::new(b"WP", 4).unwrap()];
+        let wi = [NamePartPattern::new(b"WI", 4).unwrap()];
+        let declared = [
+            CounterIndexSelection::new(
+                NamePattern::new(Group::D, true, &wp).unwrap(),
+                &[],
+                AsciiIndexPosition::PartIndex { part: 0, index: 3 },
+            )
+            .unwrap(),
+            CounterIndexSelection::new(
+                NamePattern::new(Group::D, true, &wi).unwrap(),
+                &[],
+                AsciiIndexPosition::PartIndex { part: 0, index: 3 },
+            )
+            .unwrap(),
+        ];
+        let set = CounterPropertySet::new(Group::D, 0, &declared).unwrap();
+        test(&doc, set);
+    }
+    fn counts() -> Counts {
+        Counts {
+            items: 2,
+            assessments: 4,
+            positives: 2,
+        }
+    }
+    fn items<'d, 's, 'p, 'm>(
+        doc: &'d TmatsDocument,
+        set: CounterPropertySet<'s, 'p, 'm>,
+    ) -> impl Iterator<Item = (usize, RawItem<'d>)> {
+        doc.counter_property_items(set, &[])
+            .unwrap()
+            .map(|r| r.into_source_item())
+    }
+    fn assessments<'d, 's, 'p, 'm>(
+        doc: &'d TmatsDocument,
+        set: CounterPropertySet<'s, 'p, 'm>,
+    ) -> impl Iterator<Item = CounterPropertyAssessment<'d, 'm>> {
+        doc.counter_property_items(set, &[])
+            .unwrap()
+            .flat_map(|r| r.into_assessments())
+    }
+    fn build<'d, 's, 'p, 'm>(
+        doc: &'d TmatsDocument,
+        set: CounterPropertySet<'s, 'p, 'm>,
+        c: Counts,
+        r: Reserves,
+    ) -> Result<Built<'d, 'm>, Error> {
+        build_parts(c, items(doc, set), assessments(doc, set), r)
+    }
+    #[test]
+    fn all_four_charge_components_and_seven_arithmetic_stages_refuse_before_build() {
+        with_fixture(|_, set| {
+            let c = counts();
+            let physical = 2 * size_of::<CounterUnionItem<'_>>();
+            let associations = 4 * size_of::<CounterPropertyAssessment<'_, '_>>();
+            let index = 2 * size_of::<usize>();
+            let inline = size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>();
+            let total = physical + associations + index + inline;
+            for missing in [physical, associations, index, inline] {
+                let limit = 7 + total - missing;
+                let mut budget = ManagedBudget::new(limit);
+                budget.try_add(7).unwrap();
+                assert!(
+                    matches!(admit_with_builder(set,c,&mut budget,|_|panic!("build before full credit")),Err(Error::BudgetExhausted {phase:AdmissionPhase::Preflight,limit:l,charged:7,requested:Some(n),overflowed:false}) if l==limit && n==total)
+                );
+                assert_eq!(budget.charged(), 7);
+            }
+            let physical_over = usize::MAX / size_of::<CounterUnionItem<'_>>() + 1;
+            let assoc_over = usize::MAX / (2 * size_of::<CounterPropertyAssessment<'_, '_>>()) + 1;
+            let sum_over = usize::MAX
+                / (size_of::<CounterUnionItem<'_>>()
+                    + 2 * size_of::<CounterPropertyAssessment<'_, '_>>())
+                + 1;
+            assert!(
+                assoc_over
+                    .checked_mul(size_of::<CounterUnionItem<'_>>())
+                    .is_some()
+            );
+            assert!(
+                (assoc_over * 2)
+                    .checked_mul(size_of::<CounterPropertyAssessment<'_, '_>>())
+                    .is_none()
+            );
+            assert!(
+                sum_over
+                    .checked_mul(size_of::<CounterUnionItem<'_>>())
+                    .is_some()
+            );
+            assert!(
+                (sum_over * 2)
+                    .checked_mul(size_of::<CounterPropertyAssessment<'_, '_>>())
+                    .is_some()
+            );
+            let near_index = usize::MAX / size_of::<usize>();
+            let cases = [
+                Counts {
+                    items: usize::MAX / 2 + 1,
+                    assessments: 0,
+                    positives: 0,
+                },
+                Counts {
+                    items: physical_over,
+                    assessments: physical_over * 2,
+                    positives: 0,
+                },
+                Counts {
+                    items: assoc_over,
+                    assessments: assoc_over * 2,
+                    positives: 0,
+                },
+                Counts {
+                    items: 0,
+                    assessments: 0,
+                    positives: near_index + 1,
+                },
+                Counts {
+                    items: sum_over,
+                    assessments: sum_over * 2,
+                    positives: 0,
+                },
+                Counts {
+                    items: 1,
+                    assessments: 2,
+                    positives: near_index,
+                },
+                Counts {
+                    items: 0,
+                    assessments: 0,
+                    positives: near_index,
+                },
+            ];
+            for c in cases {
+                let mut budget = ManagedBudget::new(usize::MAX);
+                budget.try_add(7).unwrap();
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |_| panic!("overflow reached builder")),
+                    Err(Error::BudgetExhausted {
+                        phase: AdmissionPhase::Preflight,
+                        charged: 7,
+                        requested: None,
+                        overflowed: true,
+                        ..
+                    })
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+            // Isolate Cartesian overflow from downstream slot-charge overflow:
+            // wrapping gives zero associations and a small, otherwise valid charge.
+            let c = Counts {
+                items: 2,
+                assessments: 0,
+                positives: 0,
+            };
+            assert!(charge(c.items, c.assessments, c.positives).is_some());
+            assert!(matches!(
+                preflight(c, usize::MAX / 2 + 1, (usize::MAX, 7)),
+                Err(Error::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    charged: 7,
+                    requested: None,
+                    overflowed: true,
+                    ..
+                })
+            ));
+            assert_eq!(charge(0, 0, 0), Some(inline));
+            assert_eq!(charge(2, 4, 2), Some(total));
+            println!(
+                "counter union pointer_bits={} physical_bytes={} assessment_bytes={} arithmetic_cases=7",
+                usize::BITS,
+                size_of::<CounterUnionItem<'_>>(),
+                size_of::<CounterPropertyAssessment<'_, '_>>()
+            );
+        });
+    }
+    #[test]
+    fn every_allocation_failure_restores_credit_without_publishing_earlier_buffers() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            for r in [
+                Reserves {
+                    items: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    index: usize::MAX,
+                    ..c.into()
+                },
+            ] {
+                let error =
+                    admit_with_builder(set, c, &mut budget, |c| build(doc, set, c, r)).unwrap_err();
+                let Error::Allocation(error) = error else {
+                    panic!("expected CapacityOverflow")
+                };
+                let mut reference = Vec::<usize>::new();
+                assert_eq!(
+                    error.to_string(),
+                    reference
+                        .try_reserve_exact(usize::MAX)
+                        .unwrap_err()
+                        .to_string()
+                );
+                assert_eq!(budget.charged(), 7);
+            }
+            let error = CounterIndexSelectionError::Projection(ProjectionError::OutOfBounds);
+            assert!(
+                matches!(admit_with_builder(set,c,&mut budget,|c| {let _private=build_buffer(c.items,items(doc,set),c.items)?;Err(Error::Request(error))}),Err(Error::Request(e)) if e==error)
+            );
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn each_buffer_stops_at_first_excess_and_short_buffers_refuse_before_later_allocation() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            for n in [0, 1] {
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |_| {
+                        let input = items(doc, set).take(n + 1).chain(std::iter::from_fn(|| {
+                            panic!("pulled beyond first excess physical item")
+                        }));
+                        let _ = build_buffer(n, input, n)?;
+                        panic!("excess physical input returned success")
+                    }),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |_| {
+                        let input =
+                            assessments(doc, set)
+                                .take(n + 1)
+                                .chain(std::iter::from_fn(|| {
+                                    panic!("pulled beyond first excess assessment")
+                                }));
+                        let _ = build_buffer(n, input, n)?;
+                        panic!("excess assessment input returned success")
+                    }),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |_| {
+                        let input =
+                            [0, 3].into_iter().take(n + 1).chain(std::iter::from_fn(|| {
+                                panic!("pulled beyond first excess index position")
+                            }));
+                        let _ = build_buffer(n, input, n)?;
+                        panic!("excess index input returned success")
+                    }),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+            // Later reserve hooks would fail with Allocation: the earlier short
+            // buffer must give InconsistentBuild BEFORE those requests occur.
+            assert!(matches!(
+                admit_with_builder(set, c, &mut budget, |c| build_parts(
+                    c,
+                    items(doc, set).take(1),
+                    assessments(doc, set),
+                    Reserves {
+                        assessments: usize::MAX,
+                        ..c.into()
+                    }
+                )),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+            assert!(matches!(
+                admit_with_builder(set, c, &mut budget, |c| build_parts(
+                    c,
+                    items(doc, set),
+                    assessments(doc, set).take(3),
+                    Reserves {
+                        index: usize::MAX,
+                        ..c.into()
+                    }
+                )),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+            assert!(matches!(
+                admit_with_builder(
+                    set,
+                    Counts {
+                        assessments: 3,
+                        ..c
+                    },
+                    &mut budget,
+                    |_| panic!("bad Cartesian dimensions reached build")
+                ),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn bad_physical_association_and_index_links_refuse_before_sorting() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            assert!(matches!(
+                admit_with_builder(set, c, &mut budget, |c| {
+                    let mut b = build(doc, set, c, c.into())?;
+                    b.items[0].ordinal = 1;
+                    Ok(b)
+                }),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+            for (physical, property) in [(1, 0), (0, 1)] {
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |c| {
+                        let mut b = build(doc, set, c, c.into())?;
+                        let a = b.assessments.remove(0);
+                        let span = a.raw_span();
+                        b.assessments
+                            .insert(0, a.with_test_location(physical, property, span));
+                        Ok(b)
+                    }),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+            for positions in [[0, 0], [0, 9], [0, 1], [3, 0]] {
+                assert!(matches!(
+                    admit_with_builder(set, c, &mut budget, |c| {
+                        let mut b = build(doc, set, c, c.into())?;
+                        b.positions = positions.to_vec();
+                        Ok(b)
+                    }),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+            // Wrong span with NoFramedName has no Aligned pointer check to mask it.
+            let other = TmatsDocument::copy_source(b"BROKEN;").unwrap();
+            assert!(matches!(
+                admit_with_builder(set, Counts { positives: 1, ..c }, &mut budget, |c| {
+                    let mut b = build(doc, set, counts(), counts().into())?;
+                    b.assessments[0] = assessments(&other, set).next().unwrap();
+                    b.positions = vec![3];
+                    assert_eq!(c.positives, 1);
+                    Ok(b)
+                }),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn foreign_read_source_and_multiple_aligned_properties_never_fabricate_occurrences() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            let foreign = TmatsDocument::copy_source(doc.source_bytes()).unwrap();
+            assert!(matches!(
+                admit_with_builder(set, c, &mut budget, |c| {
+                    let mut b = build(doc, set, c, c.into())?;
+                    let read = foreign
+                        .raw_items()
+                        .next()
+                        .unwrap()
+                        .select_counter_indices(&set.properties()[0], &[]);
+                    let a = b.assessments.remove(0);
+                    b.assessments.insert(0, a.with_test_read(read));
+                    Ok(b)
+                }),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+            // Same original source but forged second Aligned relation; reject,
+            // never first-definition-win, dedupe or create a second occurrence.
+            assert!(matches!(
+                admit_with_builder(set, Counts { positives: 3, ..c }, &mut budget, |_| {
+                    let mut b = build(doc, set, c, c.into())?;
+                    let read = doc
+                        .raw_items()
+                        .next()
+                        .unwrap()
+                        .select_counter_indices(&set.properties()[0], &[]);
+                    let a = b.assessments.remove(1);
+                    b.assessments.insert(1, a.with_test_read(read));
+                    b.positions = vec![0, 1, 3];
+                    Ok(b)
+                }),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn selector_errors_remain_associations_and_do_not_stop_later_properties_or_rows() {
+        with_fixture(|doc, set| {
+            let c = Counts {
+                positives: 1,
+                ..counts()
+            };
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            let error = CounterIndexSelectionError::Projection(ProjectionError::OutOfBounds);
+            let owner = admit_with_builder(set, c, &mut budget, |c| {
+                let scan = assessments(doc, set).enumerate().map(|(i, a)| {
+                    if i == 0 {
+                        a.with_test_read(Err(error))
+                    } else {
+                        a
+                    }
+                });
+                build_parts(c, items(doc, set), scan, c.into())
+            })
+            .unwrap();
+            assert_eq!(owner.physical_items().len(), 2);
+            assert_eq!(owner.assessments().len(), 4);
+            assert_eq!(owner.assessments()[0].read().err(), Some(&error));
+            assert_eq!(
+                owner.assessments()[0].raw_span(),
+                owner.physical_items()[0].raw_item().region().raw_span()
+            );
+            assert_eq!(
+                owner
+                    .identity_witnesses()
+                    .map(|w| (
+                        w.physical_item().physical_ordinal(),
+                        w.assessment().property_ordinal()
+                    ))
+                    .collect::<Vec<_>>(),
+                [(1, 1)]
+            );
+            assert_eq!(budget.charged(), 7 + owner.managed_bytes().unwrap());
+        });
+    }
+    #[test]
+    fn spare_capacity_of_each_buffer_refuses_atomically_and_retry_charges_all_once() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            for r in [
+                Reserves {
+                    items: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    index: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    items: 8,
+                    assessments: 8,
+                    index: 8,
+                },
+            ] {
+                let mut budget = ManagedBudget::new(65536);
+                budget.try_add(7).unwrap();
+                let prior = doc
+                    .admit_counter_property_union(set, &[], &mut budget)
+                    .unwrap();
+                let prior_bytes = prior.managed_bytes().unwrap();
+                let before = budget.charged();
+                let pointers = (
+                    prior.physical_items().as_ptr(),
+                    prior.assessments().as_ptr(),
+                );
+                budget
+                    .try_set_limit(before + charge(c.items, c.assessments, c.positives).unwrap())
+                    .unwrap();
+                let actual = charge(r.items, r.assessments, r.index).unwrap();
+                assert!(
+                    matches!(admit_with_builder(set,c,&mut budget,|c|build(doc,set,c,r)),Err(Error::BudgetExhausted {phase:AdmissionPhase::ActualCapacity,charged,requested:Some(n),overflowed:false,..}) if charged==before && n==actual)
+                );
+                assert_eq!(budget.charged(), before);
+                assert_eq!(
+                    (
+                        prior.physical_items().as_ptr(),
+                        prior.assessments().as_ptr()
+                    ),
+                    pointers
+                );
+                assert_eq!(prior.identity_witnesses().count(), 2);
+                budget.try_set_limit(before + actual).unwrap();
+                let owner =
+                    admit_with_builder(set, c, &mut budget, |c| build(doc, set, c, r)).unwrap();
+                assert_eq!(
+                    (
+                        owner.physical_capacity(),
+                        owner.assessment_capacity(),
+                        owner.index_capacity()
+                    ),
+                    (r.items, r.assessments, r.index)
+                );
+                assert_eq!(owner.managed_bytes(), Some(actual));
+                assert_eq!(budget.charged(), before + actual);
+                assert_eq!(
+                    owner
+                        .identity_witnesses()
+                        .map(|w| w.physical_item().physical_ordinal())
+                        .collect::<Vec<_>>(),
+                    [1, 0]
+                );
+                drop(owner);
+                assert_eq!(budget.charged(), before + actual);
+                budget.try_release(actual).unwrap();
+                assert_eq!(budget.charged(), before);
+                drop(prior);
+                assert_eq!(budget.charged(), before);
+                budget.try_release(prior_bytes).unwrap();
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+}

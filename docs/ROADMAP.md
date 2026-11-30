@@ -1667,8 +1667,9 @@ and coverage as independent prerequisites before semantic evaluation. Do not
 import presence's wildcard/EOF evidence into counter membership or activate
 registry rows before the owner's recorded review and the other existing gates.
 Follow the independently reviewed [property-union metadata and provenance contract](research/2026-11-30-counter-property-union-contract.md)
-(#200): after the 4a descriptor and 4b source/property assessments, add the atomic
-retained union/index as 4c. Keep unsupported metadata refusals
+(#200): after the 4a descriptor, 4b source/property assessments and 4c atomic
+retained structural union, proceed to provenance-bound mathematical reports
+and only then qualified evaluation, once their prerequisites are concrete. Keep unsupported metadata refusals
 distinct from TMATS Invalid, and retain one physical item with
 all per-property evidence. The descriptor alone must never supply a source union,
 active member rule, coverage or semantic pass.

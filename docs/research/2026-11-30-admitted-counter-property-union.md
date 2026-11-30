@@ -72,3 +72,33 @@ citation binding, semantic readiness/coverage/pass or L3 acceptance is supplied.
 Those remain slices 5–6; source evidence is not eligibility. Rows stay inactive,
 owner review/checkpoint hashes stay unchanged, and all owner-approved INT-066 A
 recompute restrictions remain in force. No dependency or CI-name change.
+
+## Verification
+
+Initial literal/state oracles were committed before implementation. Rust 1.85.0
+passes all 527 workspace tests, including seven new integration and seven new
+private unit tests. Native layout prints pointer_bits=64, physical_bytes=96,
+assessment_bytes=296, arithmetic_cases=7. The existing required i686 job runs
+all bounded arithmetic/build tests; no large input or allocation is needed.
+Synthetic counts are not claimed constructible source/metadata histories.
+
+Twenty-seven compiled local mutations on 1.85.0 are killed: build before reserve;
+commit planned; omit any of the four charge components; any actual capacity from
+length; remove excess/final buffer guards; remove physical/association/property/
+span/source-pointer/Aligned-uniqueness/index-sequence proof; ignore contradictory
+or unreadable parents; raw grouping/sorting; property-ID tie instead of physical
+order; zero reserve; overflow as zero; wrapping Cartesian product; canonical
+witness deduplication. The initial wrapping-product probe was masked by a later
+checked charge. The real production preflight helper now has an integer-only
+property-count seam: two rows × (MAX/2+1) must overflow while downstream charges
+would fit if the product wrapped to zero. That isolated probe kills the mutant.
+Production always uses the actual validated metadata length. This helper exists
+in release; only tests inject an unconstructible scalar, not an alternate public
+admission path. All probes were restored before final checks.
+
+Clippy/rustdoc with warnings denied, fmt, trace freshness and diff checks pass.
+Coverage remains 28/487; no acceptance marker is added. No allocator tracer,
+unsafe code, RSS/whole-parser claim, active registry row, owner checkpoint/hash,
+dependency or required CI/CodeQL name changes. All private malformed-read/location
+hooks are cfg(test) only. The 4b move/owning iterators reuse its fresh reader and
+prefix construction without changing the public borrowed-assessment behavior.
