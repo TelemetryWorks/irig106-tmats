@@ -231,3 +231,5 @@ dated record.
 - [Proposed counter property-union contract](2026-11-30-counter-property-union-contract.md): slice-4 pre-implementation review gate, deliberately limited metadata requests, physical-versus-assessment provenance, independent WP/WI union oracles and atomic budget plan.
 
 - [Borrowed counter property-set validation](2026-11-30-counter-property-set.md): slice 4a implements #200's reviewed metadata restrictions, full family comparison, diagnostic precedence, original slice/role borrowing and hostile-metadata oracles without source union.
+
+- [Physical rows with all property assessments](2026-11-30-counter-property-assessments.md): slice 4b source/query guards, one physical item versus multiple property relations, shared #197 prefix gating, lazy replay/lifetimes and deferred managed union.

@@ -82,6 +82,14 @@ original selection/role, validates basic metadata before overlap, and exposes
 no source/property assessments or rule union. Those are 4b/4c; no semantic
 readiness, coverage or pass follows from descriptor construction.
 
+[4b](2026-11-30-counter-property-assessments.md) adds lazy source-associated
+physical rows and all per-property read/prefix results, without collecting or
+reducing them. One property's exclusion cannot hide another's unassigned result;
+errors and no-name rows remain visible. Query/pattern controls need not outlive
+produced assessment values, while rows require them for lazy replay. Managed
+physical/assessment/index retention and union remain 4c, with no new semantic
+readiness/coverage claim.
+
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
 alignment proof gaps are raised under ADR-0033 before using them semantically.

@@ -4923,3 +4923,34 @@ Allocation-free refers to fixed borrowed control and iteration over actual
 metadata, not an allocator trace; caller-retained metadata/control still needs
 aggregate accounting later. Existing semantic/INT-066 A and registry-owner
 review gates stand. No L3 marker; owner comparison/checkpoint hashes unchanged.
+
+### Counter slice 4b: one source row, every property relation
+
+`tests/counter_property_items.rs` follows independently approved #200/#201,
+#196/#197 source facts and INT-035–040. MNF/WP/WI: 106-24R1 Table 9-7 p.9-117;
+case/index context §9.4.2 p.9-2 / §9.5.1 a pp.9-5–6. This is not an active or
+complete MNF property rule; actual managed union remains 4c.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `seven_physical_wp_wi_items_keep_all_fourteen_property_relations_and_raw_values` | Literal #200 pieces, seven original source ordinals/pointers/spans and 14 ordered property relations; aligned (physical,property,canonical e): (1,0,1)/(2,1,1)/(3,0,2)/(4,1,2)/(5,0,2)/(6,0,2). Counter at physical 0 unrelated to both. FF/empty values, 01 notice and adjacent WP copies remain unchanged; fused outer scan/replay and ledger pinned |
+| `unknown_unassigned_and_proved_exclusions_stay_property_specific` | Unknown WP m with readable e=2 remains separate from WI LiteralMismatch. Wrong-arity D-2 WP retains known occurrence exclusion; damaged D-1/D-2/T-1 yields two assessments of ONE physical item with NoContradiction/ExcludedParent/ExcludedGroup; WI unusable governed token is not repaired. A separate API role/permutation oracle keeps WP ExcludedParent versus WI NoContradiction for the SAME damaged row; each prefix uses its own mapping |
+| `every_region_no_name_and_eof_stays_one_physical_row_with_all_assessments` | Empty/layout/BROKEN/unrelated/value look-alikes, missing-colon and EOF names (including high bytes) all remain original physical rows; every property still returned, prefix None, no fabricated counter name/member; repeated inner/outer exhaustion and source pointers pinned |
+| `marker_then_query_guards_precede_empty_or_no_name_success` | Too few/many query tokens refuse even empty/layout/no-name/unrelated input; all encoding marker forms outrank bad arity. Valid empty scan stays empty/fused |
+| `property_mappings_permutations_replay_and_assessment_lifetimes_are_explicit` | API-only different per-property positions for the common (1,2) query, non-final occurrence governed for WI, descriptor permutations preserve original association meaning. Row outlives outer cursor, fresh inner replay does not drain it, produced assessment survives row/query/pattern/set controls while original source/parent roles stay live |
+| `owner_and_assessment_debug_never_expand_a_large_payload` | 1 MiB opaque value: exact row/assessment metadata Debug, bounded pretty output, unchanged value pointer/source/ledger. No payload rendered/copied |
+| `counter_property_items::tests::injected_error_keeps_both_property_relations_and_later_physical_rows` | Private production reader seam injects property-0 OutOfBounds with same original physical ordinal/raw span; property 1 still Aligned, later physical row still appears, replay/source unchanged. Production always uses fresh #196 selection |
+
+The requested #201 F10 follow-up is
+`three_same_family_properties_report_the_earliest_second_ordinal` in
+`tests/counter_property_set.rs`: [WP,wp,Wp] must refuse with overlap (0,1), never
+(0,2). This pins inner-pair diagnostic precedence without changing production
+metadata validation.
+
+Shared prefix gating was extracted from #197 without changing behavior. Only
+framed wrong-shape/damaged names get negative prefix results; errors stay typed,
+None never hides a read error or implies absence, and NoContradiction is still
+unfinished. This allocation-free borrowed access does not pre-admit caller-
+retained rows/assessments/backing: 4c must charge all physical/association/index
+capacities. No membership/readiness/coverage/pass reducer, L3 marker or active
+row; INT-066 A and owner comparison/checkpoint hashes remain untouched.
