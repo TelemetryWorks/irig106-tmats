@@ -1666,3 +1666,8 @@ effective counters, rule/record/parent binding, compatible unassigned evidence
 and coverage as independent prerequisites before semantic evaluation. Do not
 import presence's wildcard/EOF evidence into counter membership or activate
 registry rows before the owner's recorded review and the other existing gates.
+The next step is independent review of the [concrete property-union metadata and provenance contract](research/2026-11-30-counter-property-union-contract.md),
+as the existing plan requires before coding. Keep its proposed unsupported-
+metadata refusals distinct from TMATS Invalid, and retain one physical item with
+all per-property evidence. Implement the descriptor, source assessments and
+atomic retained union in separate reviewed slices after that contract review.

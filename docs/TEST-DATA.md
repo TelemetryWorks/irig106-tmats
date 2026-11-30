@@ -4885,3 +4885,15 @@ pins scope queries 0 and 2^64, their zero-prefixed original parent aliases, and
 a contradictory 1 / 2^64+1 parent. Only physical ordinals [1,0] enter numerical
 governed order; all three entries stay present. These structural facts never
 certify a legal parent domain or allow an unusable ancestor to hide a child.
+
+
+### Planned counter property-union oracles (not executable evidence)
+
+The [slice-4 proposed contract](research/2026-11-30-counter-property-union-contract.md)
+contains the literal WP/WI source/ordinal oracle and the proposed metadata-
+refusal, physical-versus-assessment, per-property uncertainty, permutation and
+multi-buffer budget tests. Those are future tests, not executed fixtures,
+trace markers or acceptance evidence. Existing #196–199 one-pattern tests do
+not prove a property union. Require independent contract review before code,
+then tests before each implementation slice. All owner review/activation and
+INT-066 recompute gates remain; owner comparison/checkpoint hashes are unchanged.
