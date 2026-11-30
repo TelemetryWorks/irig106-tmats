@@ -273,6 +273,12 @@ preserves prior owners/source/ledger; Drop does not refund, release/retry remain
 explicit. Unknown/error/unassigned relations stay outside positive indexing
 but fully retained. This is structural union only; bound mathematical reports
 and effective operand/rule/record/readiness qualification remain slices 5–6.
+Next review the [slice-5 observation/report contract](docs/research/2026-11-30-counter-observation-report-contract.md)
+before implementation: 5a may borrow the retained union for independent count,
+domain and compact-gap observations, while 5b needs a separately reviewed actual
+source/query/rule/basis/effective-operand binding. #203 releases query controls;
+never reconstruct its fixed tuple from positives or certify a foreign raw N as
+a usable same-record counter. Mathematical agreement supplies no semantic gate.
 No active member rule, semantic pass or row activation follows from these structural APIs;
 new semantic choices still go through ADR-0033 and the owner.
 `RawItem::match_name()` matches an entire guarded name against explicit

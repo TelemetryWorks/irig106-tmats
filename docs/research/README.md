@@ -235,3 +235,5 @@ dated record.
 - [Physical rows with all property assessments](2026-11-30-counter-property-assessments.md): slice 4b source/query guards, one physical item versus multiple property relations, shared #197 prefix gating, lazy replay/lifetimes and deferred managed union.
 
 - [Atomic managed counter property union](2026-11-30-admitted-counter-property-union.md): slice 4c retains each original physical item and all per-property results once, indexes structural governed identities across properties, and jointly admits/reconciles three flat buffers without a semantic counter verdict.
+
+- [Proposed counter observation/report contract](2026-11-30-counter-observation-report-contract.md): slice 5a source-preserving union mathematics, separate 5b source/scope/rule/basis/effective-operand gate, ownership/cost boundaries and independent development oracles before implementation.
