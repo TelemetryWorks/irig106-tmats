@@ -227,3 +227,5 @@ dated record.
 - [Atomic counter physical-evidence retention](2026-11-30-admitted-counter-candidates.md): slice 3a of the reviewed source-bound plan; complete entry retention, managed-capacity admission, refusal/retry oracles and deferred identity index.
 
 - [Atomic scoped counter identity index](2026-11-30-counter-identity-index.md): slice 3b admits complete entries and a compact canonical governed-identity index together, preserving source witnesses and all unindexed evidence without a semantic counter verdict.
+
+- [Proposed counter property-union contract](2026-11-30-counter-property-union-contract.md): slice-4 pre-implementation review gate, deliberately limited metadata requests, physical-versus-assessment provenance, independent WP/WI union oracles and atomic budget plan.

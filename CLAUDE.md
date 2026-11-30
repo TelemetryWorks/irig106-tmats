@@ -249,6 +249,16 @@ Both actual capacities and enclosing control are charged, with atomic rollback
 and explicit release/retry. No sort heap scratch or self-references are created.
 This does not establish reviewed rule membership, usable N, readiness, coverage,
 record qualification or pass; property-rule union and bound reports remain next.
+Next counter slice 4 first needs the [property-union request/provenance contract](docs/research/2026-11-30-counter-property-union-contract.md)
+independently reviewed, as #194 requires before implementation. The current
+proposal supports one explicitly declared group/logical parent arity and
+pairwise distinct literal families; repeated/case-equivalent/overloaded families
+refuse as unsupported metadata requests, not Invalid TMATS. One physical item
+must remain distinct from its multiple property assessments; an exclusion for
+one property never erases another property's unassigned/unfinished evidence.
+Do not implement union code before that contract review, infer an active rule,
+activate rows or expose a pass from these prerequisites. No new owner INT is
+asserted by the proposal; semantic questions still go through ADR-0033.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
