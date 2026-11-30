@@ -98,6 +98,13 @@ publication. This finishes the planned one-group structural-union mechanism,
 not active rule completeness, effective-counter eligibility, record readiness
 or semantic coverage/pass; those remain the separately gated slices 5–6.
 
+Slice 5's [proposed observation/report contract](2026-11-30-counter-observation-report-contract.md)
+separates source-preserving union mathematics (5a) from the later actual
+source/scope/rule/basis/effective-operand report (5b). Review that contract before
+code; mathematical agreement alone never supplies the missing bindings or a
+pass. #203 does not retain the requested parent tuple, so it cannot reconstruct
+that provenance from positive witnesses, especially on empty input.
+
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
 alignment proof gaps are raised under ADR-0033 before using them semantically.
