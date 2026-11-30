@@ -148,7 +148,7 @@ impl std::fmt::Debug for DiagnosticOccurrencePrefix<'_> {
     }
 }
 // 106-24R1 Ch9 Table 9-1 p.9-5: only the declared group's literal, no aliases.
-fn group_literal(group: Group) -> u8 {
+pub(crate) fn group_literal(group: Group) -> u8 {
     match group {
         Group::G => b'G',
         Group::T => b'T',

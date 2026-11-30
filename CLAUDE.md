@@ -333,6 +333,21 @@ NoContradiction is NOT final compatible/cannot-evaluate/absence/presence or exac
 family relevance. EOF remains raw-only; INT-040 counter relevance still requires
 its separate exact-literal gate. No allocation/new owned retention is added;
 per-path proofs and managed unassigned rule-level retention remain slice-4 work.
+Alignment slice 4b adds `diagnostic_parent_prefix`: only exact completed header/
+path components in an uninterrupted proven prefix supply canonical facts. Stop
+at a wrong literal/arity, high byte or unclosed component; never resynchronise a
+later suffix. Actual '\' closes a component; Complete diagnostic name end can
+close only the declared final part, while EOF without a colon cannot. Earlier
+facts still exclude contradictory parent scopes first. All parent selections
+must be declared by caller-reviewed metadata; valid but unproved source slots
+are unknown. NoContradiction remains NOT a scoped/family/coverage verdict.
+`admit_diagnostic_name` separately retains one RawItem/physical ordinal under an
+exact fixed-inline charge, with no pattern/heap/source copy. Drop does not refund,
+release/retry are explicit and backing is separately charged to the same ledger.
+Retaining raw evidence never establishes rule relevance: use fresh counter shape
+or presence diagnostics separately. Full damaged-literal family compatibility,
+partial-component/separator-hiding proofs and aggregate rule discovery remain
+slice-4 work before scoped presence. #157/registry gates remain held.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

@@ -77,9 +77,29 @@ intensive-coverage claim. Runtime work follows actual source bytes/parent-list
 length, never declared arity or numeric value; repeated queries are O(P*N), with
 no throughput claim or allocation.
 
-Verification planned: literal raw spans, source pointers and original ordinals;
+Verification: literal raw spans, source pointers and original ordinals;
 completed prefix versus wrong-arity/high-byte/EOF suffix; exact prior components
 versus wrong literal/arity; all known/unknown parent combinations and first
 contradiction in caller order; signed bad-m/e separation; zero/control/>u64
 identity; request validation; bounded hostile metadata; inline-only exact fit,
 refusal without change, overflow, explicit release/retry and bounded Debug.
+
+
+The independent scope matrix uses ten literal source/class/proof-cutoff fixtures,
+two parent orders and 32 scopes (640 combinations). High-byte sweeps exercise all
+128 values in components and at the first byte; a literal 33-control table pins
+raw coordinates/omission. Standard nested MNF/N fixtures keep zero-index literal
+parts and absolute offsets. These supplement the signed WP and budget oracles.
+
+Memory A remains managed-capacity accounting; allocator-private overhead is outside
+the budget and no RSS bound is claimed.
+
+Local verification: seven prefix tests and three retention tests pass; all 363
+workspace tests, fmt, Clippy/rustdoc with warnings denied, trace and diff checks
+pass. Thirty-one meaningful compiled mutants are killed: high-byte/arity/end
+proof weakening, guessed suffix resynchronisation, prefix literal matching,
+position/span/case/control errors, fixed-width/raw identity, request-validation
+bypasses, forced occurrence, and missing/wrong inline debit, ordinal, inventory,
+no-name/EOF eligibility and Debug leakage. No native result is substituted for
+cross-platform/MSRV CI or independent proof review. Requirement coverage stays
+26/487; these are focused tests, not intensive-completion evidence.

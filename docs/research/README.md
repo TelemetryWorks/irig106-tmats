@@ -185,3 +185,5 @@ dated record.
 - [Managed aligned ASCII evidence](2026-11-29-admitted-ascii-indices.md): slice 3, one physical item's admitted slots and explicit caller-selected parent guard; no scoped membership/presence.
 
 - [Diagnostic occurrence-prefix proof](2026-11-29-diagnostic-occurrence-prefix.md): first part of slice 4; known prefix exclusions precede unresolved suffix analysis, without a scoped verdict.
+
+- [Completed parent prefixes and managed raw evidence](2026-11-30-diagnostic-parent-prefix.md): slice 4b, exact closed component proofs plus separately admitted original item/ordinal; no family/coverage verdict.

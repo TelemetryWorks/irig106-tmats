@@ -4321,3 +4321,37 @@ managed unassigned evidence retention and full diagnostic compatibility remain
 slice-4 work, before slice-5 scoped composition. Existing counter exact-family
 gates stay unchanged; no high-byte/EOF member is created. No L3 marker, registry
 activation or intensive completion: coverage remains 26/487.
+
+
+### Completed parent prefixes and managed raw evidence (alignment slice 4b)
+
+`tests/diagnostic_parent_prefix.rs` reuses 106-24R1 Ch9 Table 9-7 p.9-117
+D-x\WP-y-n-m-e and D-x\MNF\N-y-n-m. A/B/C part fixtures are labelled API-only
+metadata, not new attribute rules. Query TK1 identities cite Table 9-4 p.9-48.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `complete_name_keeps_bad_parent_in_position_and_never_borrows_governed_suffix` | Signed WP (1,1,1,unknown) with e=2, framed and colon-closed raw EOF names; caller-order contradiction with original span |
+| `earlier_completed_components_exclude_before_later_unknowns_without_resynchronising` | Earlier A fact survives bad B arity/literal/high byte/cut; later C never resynchronised; header arity failure prevents path proof |
+| `exact_prior_arity_is_required_even_when_extra_token_looks_like_the_parent` | Missing/extra/open/high-byte WP component proves no WP token, but occurrence still excludes |
+| `all_request_positions_are_validated_before_any_exclusion_and_unproved_is_not_undeclared` | Both arity directions, undeclared part/index/occurrence, valid hostile usize::MAX metadata bounded by source, no-name None, readable group contradiction, first high byte unknown, marker-before-request errors |
+| `independent_known_unknown_scope_matrix_keeps_completed_components_only` | Ten literal fixture/class/proof-cutoff tables × two parent orders × 32 scopes = 640 cases, independent first contradiction and exact original token spellings; zero/control/>u64 equality and distinctness |
+| `nested_standard_parts_keep_zero_index_literal_parts_and_exact_raw_coordinates` | MNF with no indices, N with three, lowercase/control literal, nonzero offsets, redundant zeros and whole-name trailing layout; Complete end does not close a nonfinal part/header; invalid selection beats group exclusion |
+| `high_byte_and_control_tables_pin_component_boundaries_without_suffix_recovery` | All 128 high bytes in index/literal/first name position, independent 33-control table with exact token spans, actual path separator and internal-SP/empty-literal boundaries |
+
+`tests/admitted_diagnostic_name.rs` retains one physical item at a time, with the
+original RawItem and ordinal (including earlier empty/malformed regions). Literal
+source ranges/pointers pin a borrow and raw-only EOF preservation. The independent
+charge is size_of the standalone owner, with no heap/nested/source allocation.
+Exact-fit success, aggregate refusal with prior pointer/source/ledger intact,
+checked overflow, no-name/marker-before-charge, drop without refund and explicit
+release/retry are tested. Debug is an exact metadata string and Send+Sync is pinned.
+
+NoContradiction is a necessary prefix constraint only, not final compatible,
+cannot-evaluate, coverage or presence/absence. Proof stops at an unproved component;
+earlier contradictions decide before remaining analysis. Retained raw evidence is
+not rule relevance: INT-040 counter membership still requires the separate fresh
+framed exact-literal gate, while EOF/high-byte presence compatibility is separate.
+Full damaged-family compatibility, partial-component/separator-hiding proofs and
+aggregate rule discovery remain pending. No L3 marker or registry activation;
+requirement coverage stays 26/487, intensive completion is not claimed.

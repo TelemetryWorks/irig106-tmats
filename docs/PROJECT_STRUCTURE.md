@@ -401,3 +401,9 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/diagnostic_occurrence.rs`: slice-4a closed occurrence-prefix constraint before unresolved suffix analysis; no full family relevance or scoped verdict.
 - `crates/irig106-tmats/tests/diagnostic_occurrence_prefix.rs`: clean/damaged/unclosed headers, independent byte/group tables, EOF/raw integrity, canonical identity and bounded Debug.
 - `docs/research/2026-11-29-diagnostic-occurrence-prefix.md`: closed-header alignment proof, narrow exclusion semantics and remaining slice-4 work.
+
+- `crates/irig106-tmats/src/diagnostic_parent_prefix.rs`: completed exact-component prefix constraints with declared request validation and no suffix resynchronisation/scoped verdict.
+- `crates/irig106-tmats/src/admitted_diagnostic_name.rs`: fixed-inline managed retention of one original diagnostic RawItem/ordinal, without pattern, heap or source copy.
+- `crates/irig106-tmats/tests/diagnostic_parent_prefix.rs`: literal prefix/arity/EOF cases, independent known/unknown scope matrix, canonical identities and high-byte/control sweeps.
+- `crates/irig106-tmats/tests/admitted_diagnostic_name.rs`: original identity/borrow, exact inline budget, unchanged refusal/overflow and explicit release/retry.
+- `docs/research/2026-11-30-diagnostic-parent-prefix.md`: slice-4b component proof, managed raw retention and remaining family/partial-component work.
