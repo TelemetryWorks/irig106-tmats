@@ -285,11 +285,14 @@ endpoint controls allocate nothing and create no source spans or field findings.
 Zero/excess and all uncertain assessments remain separately available; empty
 interval output never means coverage or pass. 5b still needs a separately reviewed
 actual source/query/rule/basis/effective-operand binding.
-Next review the [fresh scoped-admission contract](docs/research/2026-11-30-counter-scope-admission-contract.md)
-before code: retain the actual document object and exact borrowed parent-query
-slice at fresh construction, including empty unions, under one enclosing-owner
-admission. This proposal establishes only document/query retention; it supplies
-no record identity, reviewed rule/basis, effective operand or final report.
+The [fresh scoped-admission contract](docs/research/2026-11-30-counter-scope-admission-contract.md)
+was independently APPROVED and merged as #207 at 63d0b101. Its first code slice
+prepares private typed-output transaction plumbing: reserve/reconcile the actual
+enclosing inline once and run the private infallible constructor only after
+commit. The public unscoped API and charges stay unchanged; larger-layout tests
+are cfg(test) only. Next add the fresh scoped owner, actual document/query borrows
+and receiving-source consistency checks. Those are not yet implemented, and no
+record identity, reviewed rule/basis, effective operand or final report follows.
 #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as
 a usable same-record counter. Mathematical agreement supplies no semantic gate.

@@ -1,7 +1,7 @@
 # Counter slice 5b prerequisite: fresh document/query-bound admission
 
-Status: **proposed API/construction contract, independent review required before
-code**. [#204](2026-11-30-counter-observation-report-contract.md) requires a
+Status: **API/construction contract independently APPROVED as #207 at 63d0b101,
+merged**. [#204](2026-11-30-counter-observation-report-contract.md) requires a
 concrete source/scope construction and accounting review before a bound report.
 [#203](2026-11-30-admitted-counter-property-union.md) and the mathematical
 [#205](2026-11-30-counter-union-count-domain.md)/[#206](2026-11-30-counter-union-gaps.md)
@@ -34,7 +34,7 @@ The new constructor must retain them from its actual inputs before that loss.
 ## Proposed construction and observable API
 
 Add a separate `TmatsDocument::admit_scoped_counter_union` entry point returning
-an `AdmittedScopedCounterUnion`. Names describe the proposed API; none exists yet.
+an `AdmittedScopedCounterUnion`. Names describe the planned scoped API; none exists yet.
 Keep the existing `admit_counter_property_union` API and query-lifetime freedom
 unchanged. The new owner has private fields and only the fresh document method
 can construct it. No public constructor/Default, from_parts, wrapping/adoption
@@ -181,3 +181,8 @@ All registry rows remain inactive pending the owner's recorded export and the
 separate freshness/interpretation/test gates. The comparison/checkpoint hashes
 stay fixed. No interpretation, dependency, L3 marker, CI/CodeQL rename, core
 adapter, publishing or merge is part of this proposal.
+
+Implementation staging: the [private enclosing-output transaction](2026-11-30-counter-enclosing-admission.md)
+now prepares the shared charge/commit path only. The fresh scoped public owner,
+receiving-source validation and borrowed document/query retention remain the next
+separately reviewed code slice. No binding or final report is claimed yet.

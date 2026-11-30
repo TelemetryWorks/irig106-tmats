@@ -288,11 +288,16 @@ impl TmatsDocument {
     }
 }
 fn charge(items: usize, assessments: usize, index: usize) -> Option<usize> {
+    charge_for::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(items, assessments, index)
+}
+// Private output types contain the union exactly once. Use the complete owner
+// inline in BOTH reservation and reconciliation, never a post-build surcharge.
+fn charge_for<Output>(items: usize, assessments: usize, index: usize) -> Option<usize> {
     items
         .checked_mul(size_of::<CounterUnionItem<'_>>())?
         .checked_add(assessments.checked_mul(size_of::<CounterPropertyAssessment<'_, '_>>())?)?
         .checked_add(index.checked_mul(size_of::<usize>())?)?
-        .checked_add(size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>())
+        .checked_add(size_of::<Output>())
 }
 fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> Error {
     Error::BudgetExhausted {
@@ -392,7 +397,11 @@ fn validate(b: &Built<'_, '_>, c: Counts, properties: usize) -> Result<(), Error
 }
 // Production supplies the actual validated metadata-slice length. Only unit
 // tests inject another scalar to isolate Cartesian overflow without a huge slice.
-fn preflight(c: Counts, property_count: usize, before: (usize, usize)) -> Result<usize, Error> {
+fn preflight<Output>(
+    c: Counts,
+    property_count: usize,
+    before: (usize, usize),
+) -> Result<usize, Error> {
     let expected = c
         .items
         .checked_mul(property_count)
@@ -400,7 +409,7 @@ fn preflight(c: Counts, property_count: usize, before: (usize, usize)) -> Result
     if expected != c.assessments {
         return Err(Error::InconsistentBuild);
     }
-    charge(c.items, c.assessments, c.positives)
+    charge_for::<Output>(c.items, c.assessments, c.positives)
         .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))
 }
 fn admit_with_builder<'d, 's, 'p, 'm>(
@@ -409,8 +418,19 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
     budget: &mut ManagedBudget,
     build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
 ) -> Result<AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>, Error> {
+    admit_with_builder_into(properties, c, budget, build, |union| union)
+}
+// No public caller can supply this factory or select an arbitrary output size.
+// Production finish paths perform infallible control/buffer moves only.
+fn admit_with_builder_into<'d, 's, 'p, 'm, Output>(
+    properties: CounterPropertySet<'s, 'p, 'm>,
+    c: Counts,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
+    finish: impl FnOnce(AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>) -> Output,
+) -> Result<Output, Error> {
     let count = properties.properties().len();
-    let planned = preflight(c, count, (budget.limit(), budget.charged()))?;
+    let planned = preflight::<Output>(c, count, (budget.limit(), budget.charged()))?;
     let reservation = budget
         .reserve(planned)
         .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
@@ -423,7 +443,7 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
             .cmp_numeric(right.token)
             .then_with(|| left.physical.ordinal.cmp(&right.physical.ordinal))
     });
-    let actual = charge(
+    let actual = charge_for::<Output>(
         built.items.capacity(),
         built.assessments.capacity(),
         built.positions.capacity(),
@@ -432,12 +452,12 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
     reservation
         .commit(actual)
         .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
-    Ok(AdmittedCounterPropertyUnion {
+    Ok(finish(AdmittedCounterPropertyUnion {
         items: built.items,
         assessments: built.assessments,
         positions: built.positions,
         properties,
-    })
+    }))
 }
 
 #[cfg(test)]
@@ -605,7 +625,11 @@ mod tests {
             };
             assert!(charge(c.items, c.assessments, c.positives).is_some());
             assert!(matches!(
-                preflight(c, usize::MAX / 2 + 1, (usize::MAX, 7)),
+                preflight::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(
+                    c,
+                    usize::MAX / 2 + 1,
+                    (usize::MAX, 7)
+                ),
                 Err(Error::BudgetExhausted {
                     phase: AdmissionPhase::Preflight,
                     charged: 7,
@@ -969,6 +993,352 @@ mod tests {
                 drop(prior);
                 assert_eq!(budget.charged(), before);
                 budget.try_release(prior_bytes).unwrap();
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+
+    // A larger TEST-ONLY owner exercises enclosing control accounting. It does
+    // not retain a query/document or implement #207's future scoped API.
+    #[derive(Debug)]
+    struct Enclosing<'d, 's, 'p, 'm> {
+        union: AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>,
+        controls: [usize; 4],
+    }
+    fn enclose<'d, 's, 'p, 'm>(
+        union: AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>,
+    ) -> Enclosing<'d, 's, 'p, 'm> {
+        Enclosing {
+            union,
+            controls: [10, 20, 30, 40],
+        }
+    }
+    fn enclosing_bytes(owner: &Enclosing<'_, '_, '_, '_>) -> usize {
+        // Independent actual-capacity inventory, not the production charge helper.
+        size_of::<Enclosing<'_, '_, '_, '_>>()
+            + owner.union.physical_capacity() * size_of::<CounterUnionItem<'_>>()
+            + owner.union.assessment_capacity() * size_of::<CounterPropertyAssessment<'_, '_>>()
+            + owner.union.index_capacity() * size_of::<usize>()
+    }
+    #[test]
+    fn enclosing_control_and_each_buffer_are_required_before_build_or_finish() {
+        with_fixture(|_, set| {
+            let c = counts();
+            let inline = size_of::<Enclosing<'_, '_, '_, '_>>();
+            let physical = 2 * size_of::<CounterUnionItem<'_>>();
+            let associations = 4 * size_of::<CounterPropertyAssessment<'_, '_>>();
+            let index = 2 * size_of::<usize>();
+            let total = inline + physical + associations + index;
+            for missing in [1, physical, associations, index, inline] {
+                let mut budget = ManagedBudget::new(7 + total - missing);
+                budget.try_add(7).unwrap();
+                let finish = std::cell::Cell::new(false);
+                let result = admit_with_builder_into(
+                    set,
+                    c,
+                    &mut budget,
+                    |_| panic!("enclosing owner built without full credit"),
+                    |u| {
+                        finish.set(true);
+                        enclose(u)
+                    },
+                );
+                assert!(matches!(result, Err(Error::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight, charged: 7,
+                    requested: Some(n), overflowed: false, ..
+                }) if n == total));
+                assert!(!finish.get());
+                assert_eq!(budget.charged(), 7);
+            }
+            // Empty owner: fitting the old standalone inline is insufficient.
+            let empty = Counts {
+                items: 0,
+                assessments: 0,
+                positives: 0,
+            };
+            let old = size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>();
+            assert!(inline > old);
+            for allowance in [old, inline - 1] {
+                let mut budget = ManagedBudget::new(7 + allowance);
+                budget.try_add(7).unwrap();
+                assert!(matches!(admit_with_builder_into(set, empty, &mut budget,
+                    |_| panic!("empty enclosing header not reserved"), enclose),
+                    Err(Error::BudgetExhausted { phase: AdmissionPhase::Preflight,
+                        charged: 7, requested: Some(n), .. }) if n == inline));
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+    #[test]
+    fn enclosing_inline_overflow_is_isolated_from_the_standalone_charge() {
+        with_fixture(|_, set| {
+            let old = size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>();
+            let index = (usize::MAX - old) / size_of::<usize>();
+            let c = Counts {
+                items: 0,
+                assessments: 0,
+                positives: index,
+            };
+            assert!(charge(0, 0, index).is_some());
+            assert_eq!(charge_for::<Enclosing<'_, '_, '_, '_>>(0, 0, index), None);
+            let mut budget = ManagedBudget::new(usize::MAX);
+            budget.try_add(7).unwrap();
+            assert!(matches!(
+                admit_with_builder_into(
+                    set,
+                    c,
+                    &mut budget,
+                    |_| panic!("enclosing inline overflow reached build"),
+                    enclose
+                ),
+                Err(Error::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    charged: 7,
+                    requested: None,
+                    overflowed: true,
+                    ..
+                })
+            ));
+            assert_eq!(budget.charged(), 7);
+            println!(
+                "enclosing union pointer_bits={} standalone_inline={} enclosing_inline={}",
+                usize::BITS,
+                old,
+                size_of::<Enclosing<'_, '_, '_, '_>>()
+            );
+        });
+    }
+    #[test]
+    fn enclosing_allocation_and_consistency_failures_never_reach_finish() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            for r in [
+                Reserves {
+                    items: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    index: usize::MAX,
+                    ..c.into()
+                },
+            ] {
+                let finish = std::cell::Cell::new(false);
+                assert!(matches!(
+                    admit_with_builder_into(
+                        set,
+                        c,
+                        &mut budget,
+                        |c| build(doc, set, c, r),
+                        |u| {
+                            finish.set(true);
+                            enclose(u)
+                        }
+                    ),
+                    Err(Error::Allocation(_))
+                ));
+                assert!(!finish.get());
+                assert_eq!(budget.charged(), 7);
+            }
+            for broken in 0..3 {
+                let finish = std::cell::Cell::new(false);
+                assert!(matches!(
+                    admit_with_builder_into(
+                        set,
+                        c,
+                        &mut budget,
+                        |c| {
+                            let mut b = build(doc, set, c, c.into())?;
+                            match broken {
+                                0 => b.items[0].ordinal = 1,
+                                1 => {
+                                    b.assessments.pop();
+                                }
+                                _ => b.positions[1] = b.positions[0],
+                            }
+                            Ok(b)
+                        },
+                        |u| {
+                            finish.set(true);
+                            enclose(u)
+                        }
+                    ),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert!(!finish.get());
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+    #[test]
+    fn enclosing_actual_capacity_refusal_preserves_prior_owner_then_retries_exactly_once() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let inline = size_of::<Enclosing<'_, '_, '_, '_>>();
+            let planned = inline
+                + 2 * size_of::<CounterUnionItem<'_>>()
+                + 4 * size_of::<CounterPropertyAssessment<'_, '_>>()
+                + 2 * size_of::<usize>();
+            for r in [
+                Reserves {
+                    items: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    index: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    items: 8,
+                    assessments: 8,
+                    index: 8,
+                },
+            ] {
+                let mut budget = ManagedBudget::new(65536);
+                budget.try_add(7).unwrap();
+                let prior = doc
+                    .admit_counter_property_union(set, &[], &mut budget)
+                    .unwrap();
+                let before = budget.charged();
+                let pointers = (
+                    prior.items.as_ptr(),
+                    prior.assessments.as_ptr(),
+                    prior.positions.as_ptr(),
+                );
+                let actual = inline
+                    + r.items * size_of::<CounterUnionItem<'_>>()
+                    + r.assessments * size_of::<CounterPropertyAssessment<'_, '_>>()
+                    + r.index * size_of::<usize>();
+                budget.try_set_limit(before + planned).unwrap();
+                let finish = std::cell::Cell::new(0);
+                assert!(matches!(admit_with_builder_into(set, c, &mut budget,
+                    |c| build(doc, set, c, r), |u| { finish.set(finish.get()+1); enclose(u) }),
+                    Err(Error::BudgetExhausted { phase: AdmissionPhase::ActualCapacity,
+                        charged, requested: Some(n), overflowed: false, .. }) if charged == before && n == actual));
+                assert_eq!(finish.get(), 0);
+                assert_eq!(budget.charged(), before);
+                assert_eq!(
+                    (
+                        prior.items.as_ptr(),
+                        prior.assessments.as_ptr(),
+                        prior.positions.as_ptr()
+                    ),
+                    pointers
+                );
+                assert_eq!(
+                    prior
+                        .identity_witnesses()
+                        .map(|w| w.physical_item().physical_ordinal())
+                        .collect::<Vec<_>>(),
+                    [1, 0]
+                );
+                budget.try_set_limit(before + actual).unwrap();
+                let owner = admit_with_builder_into(
+                    set,
+                    c,
+                    &mut budget,
+                    |c| build(doc, set, c, r),
+                    |u| {
+                        finish.set(finish.get() + 1);
+                        enclose(u)
+                    },
+                )
+                .unwrap();
+                assert_eq!(finish.get(), 1);
+                assert_eq!(owner.controls, [10, 20, 30, 40]);
+                assert_eq!(enclosing_bytes(&owner), actual);
+                assert_eq!(budget.charged(), before + actual);
+                drop(owner);
+                assert_eq!(budget.charged(), before + actual);
+                budget.try_release(actual).unwrap();
+                assert_eq!(budget.charged(), before);
+                let prior_bytes = prior.managed_bytes().unwrap();
+                drop(prior);
+                budget.try_release(prior_bytes).unwrap();
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+    #[test]
+    fn typed_finish_moves_all_buffers_and_control_without_embedded_inline_double_charge() {
+        with_fixture(|doc, set| {
+            for empty in [false, true] {
+                let c = if empty {
+                    Counts {
+                        items: 0,
+                        assessments: 0,
+                        positives: 0,
+                    }
+                } else {
+                    counts()
+                };
+                let pointers = std::cell::Cell::new(None);
+                let mut budget = ManagedBudget::new(65536);
+                budget.try_add(7).unwrap();
+                let owner = admit_with_builder_into(
+                    set,
+                    c,
+                    &mut budget,
+                    |c| {
+                        let b = if empty {
+                            Built {
+                                items: Vec::new(),
+                                assessments: Vec::new(),
+                                positions: Vec::new(),
+                            }
+                        } else {
+                            build(doc, set, c, c.into())?
+                        };
+                        pointers.set(Some((
+                            b.items.as_ptr(),
+                            b.assessments.as_ptr(),
+                            b.positions.as_ptr(),
+                        )));
+                        Ok(b)
+                    },
+                    enclose,
+                )
+                .unwrap();
+                assert_eq!(
+                    Some((
+                        owner.union.items.as_ptr(),
+                        owner.union.assessments.as_ptr(),
+                        owner.union.positions.as_ptr()
+                    )),
+                    pointers.get()
+                );
+                assert_eq!(owner.controls, [10, 20, 30, 40]);
+                assert!(std::ptr::eq(
+                    owner.union.properties.properties(),
+                    set.properties()
+                ));
+                let actual = enclosing_bytes(&owner);
+                assert_eq!(budget.charged(), 7 + actual);
+                assert_eq!(
+                    owner.union.managed_bytes().unwrap() + size_of::<Enclosing<'_, '_, '_, '_>>()
+                        - size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(),
+                    actual
+                );
+                assert_eq!(
+                    owner
+                        .union
+                        .identity_witnesses()
+                        .map(|w| w.physical_item().physical_ordinal())
+                        .collect::<Vec<_>>(),
+                    if empty { vec![] } else { vec![1, 0] }
+                );
+                drop(owner);
+                assert_eq!(budget.charged(), 7 + actual);
+                budget.try_release(actual).unwrap();
                 assert_eq!(budget.charged(), 7);
             }
         });

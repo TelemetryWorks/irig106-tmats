@@ -243,3 +243,5 @@ dated record.
 - [Compact union gaps with original neighbours](2026-11-30-counter-union-gaps.md): second 5a views retain complete source/property witnesses around mathematical inclusive intervals, share legacy endpoint rules and keep uncertainty/effective-operand/report gates independent.
 
 - [Proposed fresh scoped counter admission](2026-11-30-counter-scope-admission-contract.md): retain the actual document and ordered borrowed parent query, including empty unions, through one enclosing-owner admission; source/lifetime/accounting oracles and separate record/rule/basis/operand gates.
+
+- [Private enclosing-owner union admission](2026-11-30-counter-enclosing-admission.md): first #207 code slice, actual typed-output inline accounting and post-commit infallible construction, tested on larger cfg-only layouts with all legacy APIs unchanged.
