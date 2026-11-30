@@ -217,3 +217,5 @@ dated record.
 - [Compact positive-domain missing runs](2026-11-30-positive-domain-gaps.md): mathematical leading/interior/trailing intervals with explicit domain edges, guarded raw upper bounds, complete neighboring witness groups and separate semantic counter/coverage obligations.
 
 - [Observed distinct cardinality comparison](2026-11-30-index-cardinality-comparison.md): all observed identities versus raw N, fixed-buffer scalar count formatting and pointer-width tests, with domain/gap/semantic counter qualification separate.
+
+- [Source-bound counter evidence plan](2026-11-30-source-bound-counter-plan.md): source/role/rule/record association and unassigned-evidence gates after the independent math primitives; first implementation restricted to one-pattern positional selection.

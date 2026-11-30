@@ -474,3 +474,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/index_cardinality_comparison.rs`: independent distinct-count/bound relations, zero/excess retention and domain/gap orthogonality, raw-tag refusal, width/huge identities and owned metadata/source/accounting oracles.
 - `docs/research/2026-11-30-index-cardinality-comparison.md`: source-bounded observed cardinality comparison, fixed-buffer decimal derivation, width seams and remaining rule-bound semantic obligations.
+
+- `docs/research/2026-11-30-source-bound-counter-plan.md`: staged positional/member-evidence, managed retention, rule/property union, provenance and qualified counter evaluation plan; required oracles are explicitly unimplemented.

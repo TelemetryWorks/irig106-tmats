@@ -4756,3 +4756,15 @@ aggregate retention; no ledger mutation or whole-reader/RSS bound. Equal alone
 never authorizes pass: field/record/rule/scope/applicability and required damaged
 membership/coverage qualification are still absent. L3-VAL-001/002/003 stay
 unmarked; owner-review artifacts/hashes and inactive registry rows stand.
+
+### Planned source-bound counter evidence oracles
+
+The [source-bound counter plan](research/2026-11-30-source-bound-counter-plan.md)
+contains the required next development oracles for actual parent/governed source
+selection, wrong-arity/unrelatedness, field-value independence, unassigned scope
+compatibility, effective counter usability, record cuts, managed refusal/retry
+and rule/property provenance. These are PLANNED only, not new executable tests,
+markers, intensive completion or registry activation. Existing #187–193 tests
+prove mathematical prerequisites only; semantic counters still require source/
+rule/record/operand binding and complete membership/coverage evidence. The
+owner's review document, rows and hashes are not changed by this plan.
