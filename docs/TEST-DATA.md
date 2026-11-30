@@ -4613,3 +4613,25 @@ before using observations for a counter. Caller-retained reference/token/source
 storage still needs aggregate accounting. L3-VAL-001/003 remain unmarked; no
 whole-parser bound, intensive completion or registry activation is claimed.
 Owner comparison artifacts/hashes are unchanged.
+
+### Borrowed inclusive index-bound digit prerequisites
+
+`tests/index_boundary_digits.rs` follows INT-038 canonical decimal identity,
+L3-VAL-003's compact-inclusive-bound requirement and the approved index/counter
+analysis (#86). Indexed-entry context: 106-24R1 §9.5.1 a pp.9-5–6. These are
+mathematical digit views, not observed members or complete gap findings.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_carries_borrows_and_machine_width_boundaries_are_canonical` | Literal successor/predecessor bytes for 0/000, 1/01, 9/10/99/100, unchanged prefixes, internal controls, u32/u64 boundaries and a 40-digit all-9 value; zero has no predecessor, one has the single digit zero |
+| `bounded_arithmetic_oracle_checks_every_value_and_fresh_fused_iterators` | Every u32 value 0..10000, with raw leading zeros, against independent checked/bounded std arithmetic and formatting; exact digit output and repeated exhaustion, fresh successor traversal |
+| `source_sized_huge_endpoints_never_expand_to_the_represented_magnitude` | 10,000 nines -> one 1 plus exactly 10,000 zeros; 1 plus 10,000 zeros -> exactly 10,000 nines; original source untouched |
+| `nonzero_source_offsets_notices_and_aggregate_retention_are_unchanged` | R-0 CR LF 1 occurrence span (2,4), raw pointer and noncanonical/character notices intact; admitted ledger unchanged. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+| `endpoint_inverses_preserve_the_original_canonical_identity` | Successor then predecessor, and predecessor then successor when defined, restore the canonical original for zero aliases, internal controls, power-of-ten boundaries, above-u64 and 40-digit input |
+
+The opaque fused iterators borrow the token; they allocate nothing, make a
+bounded number of passes over supplied bytes and never enumerate the represented
+number. Materializing/retaining their output is caller-owned aggregate retention.
+L3-VAL-003 remains unmarked: complete compact interval output, member/rule binding,
+domain/coverage evaluation and counter eligibility are separate obligations.
+No registry activation or owner-review artifact/hash change occurs.

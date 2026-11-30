@@ -105,6 +105,70 @@ impl<'a> IndexToken<'a> {
             .then_with(|| self.canonical_digits().cmp(other.canonical_digits()))
     }
 
+    /// Lazily emit canonical digits for this identity plus one, without allocation.
+    ///
+    /// A compact missing interval can use these as an inclusive lower bound.
+    /// The view borrows the original token, with a bounded number of passes over
+    /// supplied bytes and no integer/big-integer conversion or magnitude expansion.
+    /// It creates no observed member, key, legal range or counter verdict and
+    /// never changes source spelling/notices. Retained output needs host accounting.
+    pub fn successor_digits(&self) -> impl std::iter::FusedIterator<Item = u8> + '_ {
+        let pivot = self
+            .canonical_digits()
+            .enumerate()
+            .filter(|(_, byte)| *byte != b'9')
+            .map(|(position, _)| position)
+            .last();
+        pivot
+            .is_none()
+            .then_some(b'1')
+            .into_iter()
+            .chain(
+                self.canonical_digits()
+                    .enumerate()
+                    .map(move |(position, byte)| match pivot {
+                        Some(p) if position < p => byte,
+                        // Construction proves digits; this pivot is not 9.
+                        Some(p) if position == p => byte + 1,
+                        _ => b'0',
+                    }),
+            )
+            .fuse()
+    }
+
+    /// Lazily emit canonical digits for this identity minus one; zero gives None.
+    ///
+    /// A compact missing interval can use these as an inclusive upper bound.
+    /// No allocation, integer conversion, mutation or new observed identity is
+    /// involved. This is mathematical endpoint output, never an INT-055 field
+    /// parser or approval of any counter operand/range. Caller-retained output
+    /// remains in the aggregate retention domain.
+    pub fn predecessor_digits(&self) -> Option<impl std::iter::FusedIterator<Item = u8> + '_> {
+        let pivot = self
+            .canonical_digits()
+            .enumerate()
+            .filter(|(_, byte)| *byte != b'0')
+            .last()?;
+        let drop_first = pivot == (0, b'1') && self.canonical_digits().count() > 1;
+        Some(
+            self.canonical_digits()
+                .enumerate()
+                .filter_map(move |(position, byte)| {
+                    if position == 0 && drop_first {
+                        None
+                    } else if position < pivot.0 {
+                        Some(byte)
+                    } else if position == pivot.0 {
+                        // The selected digit is 1..=9, so subtraction cannot underflow.
+                        Some(byte - 1)
+                    } else {
+                        Some(b'9')
+                    }
+                })
+                .fuse(),
+        )
+    }
+
     /// Request the INT-038 information notice for this token's original span.
     ///
     /// Controls alone are not a spelling difference: comparison uses the

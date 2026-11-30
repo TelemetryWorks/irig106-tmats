@@ -574,10 +574,13 @@ an ordering API or select a new resource-budget number; the owner-approved
 aggregate managed-capacity contract applies to retained member/gap metadata.
 
 Implementation scope note: IndexToken::cmp_numeric now supplies explicit
-length/lexical numeric comparison only, without Ord/PartialOrd traits, machine
-conversion or source reordering. Compact interval output, governed-member set
+length/lexical numeric comparison, without Ord/PartialOrd traits, machine
+conversion or source reordering. Lazy successor/predecessor digit views also
+supply mathematical inclusive-bound endpoints only (zero has no predecessor),
+without allocating a new numeric identity. Compact interval output, governed-member set
 binding and coverage evaluation remain unimplemented; L3-VAL-003 stays unmarked.
-See [the comparison derivation](research/2026-11-30-canonical-index-order.md).
+See [the comparison derivation](research/2026-11-30-canonical-index-order.md)
+and [endpoint derivation](research/2026-11-30-index-boundary-digits.md).
 
 **L3-VAL-004** · Parent: L2-VAL-002 · Verification: T
 *Missing, Invalid or Ambiguous counter operands, unresolved applicability, unreviewed membership rules or required members whose governed identity/scope cannot be established SHALL produce cannot-evaluate with the blocking basis, never a guessed N, fabricated empty member set or positive result from partial evidence; every scope compatible with unassigned evidence SHALL report partial/cannot-evaluate, NEVER pass.*

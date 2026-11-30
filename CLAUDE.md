@@ -162,6 +162,12 @@ full-key sorting, compact gaps or counter verdict is introduced. Never route
 INT-055 field values through this projected index kernel. Caller-retained
 sorted indexes/backing still need aggregate accounting; L3-VAL-003 stays
 unmarked until its full compact-gap contract is implemented.
+`IndexToken::successor_digits` / `predecessor_digits` add lazy canonical
+inclusive-bound digits for future compact gaps, borrowing the token without
+integer conversion/allocation. Zero has no predecessor. These are mathematical
+endpoints, never observed members/keys, INT-055 field parsing, legal ranges or
+counter verdicts; generated retained output still needs aggregate accounting.
+Compact interval scanning, member/rule binding and coverage remain pending.
 `SortedIndexWitnesses` borrows a caller-ordered array of index-token references,
 refusing the first numeric inversion before exposing any groups. It preserves
 all supplied occurrences/pointers in canonical-equal groups and reports their

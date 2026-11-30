@@ -37,3 +37,20 @@ identities; independent bounded u32 arithmetic oracle; inverse endpoint laws;
 10,000-digit carry/borrow without magnitude expansion; fresh fused iterators,
 nonzero offsets and original pointers/spelling/character notices/ledger intact.
 All registry rows stay inactive and owner comparison artifacts/hashes unchanged.
+
+## Local verification
+
+Five focused tests pass, including all 10,001 bounded values and the explicit
+10,000-digit carry/borrow cases. All 429 workspace tests pass; formatting,
+Clippy/rustdoc with warnings denied, trace drift and diff checks pass. Marker
+coverage remains 28/487; the prerequisite claims no full L3-VAL-003 acceptance.
+No dependency, CI job name or owner comparison artifact/hash changes occur.
+
+Thirteen compiled mutation probes are killed: first rather than last pivot for
+each direction, wrong all-9 carry prefix, missing successor pivot increment,
+wrong carry tail/preserved prefix, raw rather than projected successor positions,
+a fabricated zero predecessor, missing predecessor decrement, wrong borrow
+tail/preserved prefix, retained leading zero after a power-of-ten borrow, and
+the single digit one becoming an empty predecessor. The production source was
+restored after probing. This is mechanism evidence, not whole-reader intensive
+completion, an allocator/RSS proof, a gap scan or a counter result.
