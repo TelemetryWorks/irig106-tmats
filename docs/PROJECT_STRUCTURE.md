@@ -464,3 +464,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-index-domain-observations.md`: supplied positive-domain mathematical observations versus usable-counter and rule/record/coverage obligations.
 
 - `crates/irig106-tmats/src/index_domain.rs`: borrowed grouped Zero/Within/Above mathematical observations against a raw decimal upper bound, preserving all witnesses without counter/rule/coverage qualification.
+
+- `docs/research/2026-11-30-index-domain-upper-refusal.md`: data-independent typed representation refusal for the positive-domain request API; numeric field/kernel semantics remain separate.
