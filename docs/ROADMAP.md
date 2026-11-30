@@ -1677,3 +1677,8 @@ and only then qualified evaluation, once their prerequisites are concrete. Keep 
 distinct from TMATS Invalid, and retain one physical item with
 all per-property evidence. The descriptor alone must never supply a source union,
 active member rule, coverage or semantic pass.
+Review the [proposed scoped-admission construction](research/2026-11-30-counter-scope-admission-contract.md)
+before the next code slice: preserve the original document object and ordered
+query even with no positives, jointly admitting the enclosing control and all
+union capacities. Keep semantic record identity, effective operand and rule/basis
+binding as separate later prerequisites; no retrospective relabelling of a union.

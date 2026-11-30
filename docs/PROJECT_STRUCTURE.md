@@ -514,3 +514,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-union-gaps.md`: second 5a mathematical interval design, shared endpoint helper boundaries and before-code test/mutation evidence.
 
 - `crates/irig106-tmats/src/counter_union_gaps.rs`: fused borrowed mathematical 1..N intervals retaining complete physical/property neighbour groups and explicit virtual edges, with shared canonical endpoints and no semantic gate.
+
+- `docs/research/2026-11-30-counter-scope-admission-contract.md`: proposed fresh document/query-bound union admission, borrowed lifetime/identity limits, single enclosing-owner charge, source checks and independent development oracles before code.
