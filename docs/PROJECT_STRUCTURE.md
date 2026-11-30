@@ -527,3 +527,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/counter_operand_binding.rs`: explicit complete metadata mapping, position/query/refusal order, support-domain/permutation and bounded Debug oracles.
 - `crates/irig106-tmats/src/counter_operand_binding.rs`: counter-name/query metadata descriptor, checked complete-slot validation and native/i686 scalar overflow seams; no source or value resolution.
 - `docs/research/2026-11-30-counter-operand-binding.md`: first #210 descriptor design, validation-order/ownership boundaries, before-code oracles and implementation evidence.
+
+- `crates/irig106-tmats/tests/counter_operand_candidates.rs`: fresh all-physical exact-name/unaligned/contradiction source results, canonical mappings/offsets, query guards, replay and bounded Debug oracles.
+- `crates/irig106-tmats/src/counter_operand_candidates.rs`: scoped-owner lazy counter-name source observations, complete slot comparisons, original provenance and private defensive error/guard seams; no field/value resolution.
+- `docs/research/2026-11-30-counter-operand-candidates.md`: second #210 source-selection design, interpretation/status limits, before-code tests and validation/mutation evidence.
