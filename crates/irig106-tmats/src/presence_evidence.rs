@@ -1,4 +1,4 @@
-//! Per-item scoped evidence; whole-document reduction/coverage is not implemented.
+//! Per-item scoped evidence used by the diagnostic document reducer.
 use crate::diagnostic_parent_prefix::{component, exact, token};
 use crate::projection::name_bounds;
 use crate::{
@@ -40,6 +40,8 @@ pub enum DiagnosticPresenceError {
     Literal(DiagnosticNameMatchError),
     /// Private slot/query arity invariant failed; never silently drop positions.
     ProofMismatch,
+    /// Checked document-summary count could not be represented.
+    CountOverflow,
 }
 pub(crate) fn assess(
     source: &[u8],

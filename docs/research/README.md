@@ -191,3 +191,5 @@ dated record.
 - [Necessary literal-family constraints](2026-11-30-diagnostic-family-constraints.md): slice 4c, readable exclusions and path-count bounds before unknown separators; includes no-name request validation.
 
 - [Per-item presence evidence and completion witnesses](2026-11-30-diagnostic-presence-evidence.md): first slice-5 proof step; exact names, confirmed damage and unfinished alternate splits remain distinct before document reduction.
+
+- [Document presence reduction](2026-11-30-document-presence-reduction.md): slice 5b, exhaustive item/error access, complete checked summaries and distinct known blockers versus unfinished analysis.

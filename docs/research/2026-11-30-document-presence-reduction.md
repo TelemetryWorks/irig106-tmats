@@ -72,10 +72,24 @@ component analysis and aggregate rule/registry discovery remain pending. #157
 and human-review/release/qualification gates are unchanged. No L3 completion or
 intensive-coverage claim.
 
-Verification planned: all result precedence combinations/orders and duplicates;
+Verification: all result precedence combinations/orders and duplicates;
 exact bad/empty values versus additional damage; known blocker versus unfinished
 analysis; proven unrelated/parent exclusions versus tentative uncertainty; EOF
 and wrong-arity cases; independent 34-byte layout table versus missing-colon raw
 regions; empty documents and other-document keys; request/marker guards before
 empty success; source pointers/ordinals/replay/fused traversal; unchanged managed
 retention; private typed-error/checked-count cases and bounded Debug.
+
+
+Live oracle coverage includes 32 source-category subsets × three source orders
+(96 documents), plus a private independent 243-case count truth table. The layout
+oracle is a literal 34-byte table, checked over all nonframing byte bodies. Private
+error/overflow wiring uses only fixed-size synthetic state and tiny source; no
+allocation-failure seam is necessary for this borrowing-only layer.
+
+Local validation: 387 workspace tests pass; formatting, Clippy with warnings
+ denied, rustdoc with warnings denied, trace regeneration/check and diff check
+pass. Twenty compiled mutation probes are killed, covering precedence, known-only
+negation, request/marker guards, no-name classification, exhaustive traversal,
+checked totals/categories, operational-error propagation and payload-free Debug.
+These are focused regression oracles, not an intensive-coverage completion claim.

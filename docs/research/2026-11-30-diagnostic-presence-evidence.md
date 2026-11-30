@@ -108,3 +108,7 @@ or exclusion, missing header/index/arity/high-byte checks, ignored literal
 compatibility, wrong per-literal EOF mode and lost EOF evidence. Completion
 witnesses are a review boundary before any document-wide false/cannot-evaluate
 reduction. Requirement coverage stays 26/487; intensive completion is pending.
+
+The next reduction step is now implemented separately in
+[the slice-5b document query](2026-11-30-document-presence-reduction.md); per-item
+NoDiagnosticName/AnalysisRequired still do not themselves authorize absence.
