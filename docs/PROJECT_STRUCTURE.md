@@ -456,3 +456,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/index_boundary_digits.rs`: literal/independent arithmetic endpoint oracles, carry/borrow and width boundaries, large source-sized views and unchanged offsets/notices/accounting.
 - `docs/research/2026-11-30-index-boundary-digits.md`: borrowed canonical successor/predecessor derivation and remaining compact-gap/counter obligations.
+
+- `crates/irig106-tmats/tests/observed_index_gaps.rs`: literal inclusive interior gaps, both witness groups/pointers, all bounded subsets, no-domain edges, large endpoints and unchanged retention.
+- `docs/research/2026-11-30-observed-index-gaps.md`: borrowed interior interval derivation, mathematical-versus-semantic boundaries, resource limits and remaining counter contracts.
