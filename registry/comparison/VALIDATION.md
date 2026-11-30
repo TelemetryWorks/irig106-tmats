@@ -13,7 +13,7 @@ all 40 old rows match and CRC keeps its prior boundary expansion. The manifest
 contains that full correspondence. ROW-COUNT-AUDIT.md identifies the 17 restored
 rows, the two existing C-row coordinate/label corrections, and all continuations.
 
-24 Python tests pass, including the 17 literal merged source lines, complete
+25 Python tests pass, including the 17 literal merged source lines, complete
 three-row reassignment oracles for each, and a word-witness refusal independent
 of expected table counts. Every matching code-column word must start its own
 anchor, not disappear into context or another row. The producer records original
@@ -46,3 +46,10 @@ card. Existing PNG/tool/pin/no-activation behavior is unchanged.
 
 The 392 workspace tests, formatting, trace and diff checks pass; runtime crate
 behavior and all CI/CodeQL job names are unchanged.
+
+Follow-up after #157 merge: a mixed parameter/column-straddling-word fixture now
+pins that only the straddling word remains page context while its valid neighbor
+stays a parameter. The review's W3 mutant and an ignored-right-boundary variant
+are killed. This changes tests only; producer, generated file hashes and owner
+review bindings remain unchanged. Owner confirmation **'27.7 OK'** is recorded
+in ADR-0040; human comparison and row activation remain pending.

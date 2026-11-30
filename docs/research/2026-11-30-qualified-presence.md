@@ -62,3 +62,13 @@ pass, and Clippy/rustdoc pass with warnings denied. The three newly tested INTs
 (031/034/048) are now traced to these narrow adapter tests; their full record
 classification/development-intensive coverage remains pending. L3 coverage stays
 26/487. No manifest, dependency, workflow or required job name changes.
+
+Follow-up to independent #181 review: the high-byte-only body fixture now sweeps
+80–FF with three literal endings, pinning the reported text boundary separately
+from semantic CannotEvaluate. The review's Q11 mutant (high bytes counted as
+non-substantive) is killed. This preserves INT-034/Q25's exact layout definition;
+no classifier or semantic authorization changes.
+Local follow-up validation: all 393 workspace tests and 25 Python tests pass;
+formatting, Clippy with warnings denied, trace and diff checks pass. The three
+focused mutation probes are killed. Runtime/source-row behavior and existing
+L3 coverage are unchanged; owner review remains pending.

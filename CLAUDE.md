@@ -204,6 +204,11 @@ document/reproducible inputs and committed exported owner review with hashes,
 support progress across sittings, and retain a fixed CI artifact link. All
 rows remain inactive until the recorded owner review; AI/CI do not replace it.
 The registry plan preserves both relays and the continuing readiness gates.
+Owner confirmation relayed 2026-11-30: '27.7 OK' confirms the corrected
+27,744,141-byte single document (#157). The owner now reviews all 733 cards.
+Rows remain inactive until the exported review with hashes is recorded; old
+716-card checkpoints cannot be imported under the corrected hashes.
+
 
 `NameMatch::noncanonical_findings()` borrows every occurrence/segment index
 spelling-information notice in source order; cross-item collision grouping
