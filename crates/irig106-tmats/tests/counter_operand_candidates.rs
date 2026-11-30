@@ -251,6 +251,51 @@ fn unreadable_slots_never_shift_and_first_mapping_contradiction_keeps_all_unknow
 }
 
 #[test]
+fn reordered_pairs_read_declared_query_indices_instead_of_mapping_ordinals() {
+    let pieces: &[&[u8]] = &[
+        br"D-1\MNF\N-1-1-2:v;",
+        br"D-1\MNF\N-1-1-1:v;",
+        br"D-2\MNF\N-1-1-2:v;",
+    ];
+    let source = pieces.concat();
+    fixture(&source, [b"1", b"1", b"1", b"2"], |owner, budget| {
+        let charge = budget.charged();
+        let parts = mnf_parts();
+        let map = [MAP[3], MAP[0], MAP[1], MAP[2]];
+        let b = binding(&parts, &map, 4);
+        let cs = owner
+            .counter_operand_candidates(b)
+            .unwrap()
+            .collect::<Vec<_>>();
+        assert_eq!(cs.len(), 3);
+        assert_eq!(aligned(&cs[0]).relation(), Relation::Exact);
+        assert_eq!(
+            aligned(&cs[1]).relation(),
+            Relation::Contradictory {
+                mapping: 0,
+                position: P::PartIndex { part: 1, index: 2 },
+                span: Span::new(pieces[0].len() + 14, 1, source.len()).unwrap(),
+            }
+        );
+        assert_eq!(
+            aligned(&cs[2]).relation(),
+            Relation::Contradictory {
+                mapping: 1,
+                position: P::Occurrence,
+                span: Span::new(pieces[0].len() + pieces[1].len() + 2, 1, source.len()).unwrap(),
+            }
+        );
+        for (ordinal, candidate) in cs.iter().enumerate() {
+            assert_eq!(candidate.physical_ordinal(), ordinal);
+            assert_eq!(aligned(candidate).unreadable_slot_count(), 0);
+            assert!(std::ptr::eq(candidate.binding().mappings(), map.as_slice()));
+        }
+        assert_eq!(budget.charged(), charge);
+        assert_eq!(owner.document().source_bytes(), source);
+    });
+}
+
+#[test]
 fn actual_query_arity_is_guarded_before_empty_layout_or_no_name_success() {
     for raw in [b"".as_slice(), b";;", b"BROKEN;", b"D-1\\MNF\\N-1-1-1:v"] {
         fixture(raw, [b"1"; 4], |owner, budget| {
