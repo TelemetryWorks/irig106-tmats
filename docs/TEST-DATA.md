@@ -4499,3 +4499,27 @@ aggregate managed-capacity domain; runtime code allocates and copies nothing.
   semantic result stays CannotEvaluate, raw evidence/replay unchanged; the
   boundary fact itself kills #181's Q11 survivor. A boundary is not Complete
   evidence. No new L3 completion or intensive-coverage claim is made.
+
+### Located scalar findings with explicit definition cardinality
+
+`tests/scalar_duplicates.rs` uses approved INT-039 scalar examples PROGRAM NAME
+G\PN (106-24R1 Table 9-2 p.9-10), group COMMENTS G\COM/R-x\COM (pp.9-13/9-84),
+R-x\TK1-n (Table 9-4 p.9-48) and D-x\MN-y-n (#86 key oracle; Table 9-7 p.9-117).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `identical_empty_and_invalid_values_are_all_located_without_a_winner` | Literal physical ordinals 1/3/4/5, whole-name (start,len) tuples (1,4)/(21,4)/(27,4)/(34,4), raw values a/empty/FF/a; exact Debug, raw pointers/replay, foreign error and unchanged ledger |
+| `each_numbered_slot_is_separate_with_all_repeats_in_source_order` | Two independent keys yield ordinals [0,2,3] and [1,4]; a singleton differing index is silent; padded canonical identity, separate normalization/collision findings retained |
+| `cardinality_is_explicit_and_group_com_is_not_a_comment_collection` | Unknown/ordered cardinality refuses, including after an explicit scalar call; group COM repeats give a scalar finding while separate standalone COMMENT bytes remain raw ordered items |
+| `all_six_orders_keep_equal_repeats_without_value_selection` | All six literal input orders retain every a/a/FF occurrence; independent name (start,len) tuples (0,4)/(7,4)/(14,4); duplicates exist with no index-spelling collision |
+| `nested_tuple_positions_and_above_u64_identities_are_never_flattened_or_narrowed` | MN (1,23) differs from (12,3) and (23,1); 2^64 differs from 0 and 2^64+1; padded equal keys produce exactly [0,2] and [3,5] groups |
+| `empty_singleton_and_error_only_scans_do_not_infer_scalar_uniqueness` | No groups for 0/1 exact matches, but errors and explicit cardinality refusals remain visible even on empty/error-only data; fused exhaustion and unchanged retention |
+| `errors_before_and_between_distinct_duplicate_groups_never_stop_the_scan` | Original errors at ordinals 0/3 remain in entries; groups [1,4] then [2,5] retain every original and independent/repeated member traversal |
+
+L3-READ-031 markers cover only the explicit reviewed-pattern located finding
+mechanism. L3-READ-030 assembly/provenance, READ-032's full COMMENT collection,
+READ-033's checksum composition and VIEW-003/004 singular field resolution remain
+unclaimed. L2-READ-013 stays partial; no automatic NonAmbiguous record facts,
+checksum/stamping permission or runtime vocabulary is introduced. A successful
+empty group iterator does not prove absence, uniqueness or sufficient damage
+coverage. All owner review-document hashes and inactive registry gates stand.

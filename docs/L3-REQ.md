@@ -440,6 +440,12 @@ in section 9.4.2, page 9-2. Repeating the same numbered slot is different
 from supplying several different numbered entries. Severity/profile mapping
 is deferred; lowering severity cannot manufacture a unique value.
 
+Implementation scope note: current L3-READ-031 markers cover located findings
+from one admitted scan with caller-supplied reviewed scalar cardinality. They do
+not establish registry-driven reader-wide discovery, a standalone COMMENT
+collection, fragment provenance composition or singular effective-field state.
+L2-READ-013 stays partial until its other obligations are implemented.
+
 **L3-READ-032** · Parent: L2-READ-013 · Verification: T
 *Unknown or unreviewed cardinality SHALL remain explicitly unclassified for scalar-duplicate conformance, while raw multiplicity remains visible; standalone COMMENT items SHALL be exposed as a retained ordered collection rather than diagnosed as duplicate scalar attributes merely for repeating.*
 
