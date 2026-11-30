@@ -108,3 +108,7 @@ warnings denied; fmt, trace freshness and diff checks pass. Relative Markdown
 links resolve. Trace adds interpretation-test references only; L3 acceptance
 remains 28/487. Registry/source, the owner review HTML/checkpoints, Cargo files
 and CI/CodeQL job names are unchanged.
+
+Follow-up: the [second 5a code slice](2026-11-30-counter-union-gaps.md) adds
+compact mathematical union intervals only. It does not complete the bound-report
+provenance/operand gate or authorize semantic evaluation.

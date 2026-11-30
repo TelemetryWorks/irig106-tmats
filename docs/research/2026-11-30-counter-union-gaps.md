@@ -73,3 +73,39 @@ refuses the missing positive_domain_gaps method. Independent oracles include:
 
 Old and new interval tests/mutants must both exercise the shared endpoint helpers.
 No L3 marker or final bound/qualified report is claimed. Validation follows code.
+
+
+## Implementation and mutation evidence
+
+The new CounterUnionGap is privately constructed by the union method. Each
+boundary group is moved from a domain wrapper into a fixed-size interval view;
+no contributor is reselected or collected. The original Boundary digit logic
+is unchanged, now crate-private. The original inclusive emptiness expression
+is extracted unchanged into bounds_are_empty and called by both view families.
+Legacy gap traversal and public signatures are unchanged. The original union
+count/domain view gains only the crate-private consuming into_group accessor.
+
+All 24 compiled Rust 1.85 mutations were killed and then restored:
+
+| Scope | Mutations killed |
+| --- | --- |
+| Neighbours/edges (8) | before-only, after-only and both sides accept Zero/Above; lower/upper virtual edge removed; lower edge 0; raw-spelling N; fixed upper 0 |
+| Union endpoints/provenance (5) | lower uses predecessor, upper uses successor; before returns after, after returns before; upper digit accessor returns lower |
+| Union interval/guard/Debug (5) | inverted intervals kept, singleton gaps dropped, first pair only, domain-tag guard removed, Debug leaks raw neighbour payload |
+| Shared canonical endpoints/emptiness (6) | successor becomes identity, predecessor becomes successor, lexical-only inversion, length-only inversion, singleton considered empty, fixed endpoint first digit dropped |
+
+Mutation targets include the new source-backed and legacy positive/interior-gap
+and union-count/domain tests. All six shared-helper mutations were additionally
+run with --no-fail-fast against BOTH new and legacy positive-domain-gap suites;
+each compiled mutant fails each suite independently. This confirms regression
+sensitivity on both sides of the shared helper, not just an early failure in the
+first Cargo target. No compile failure or equivalent survivor is counted as a kill.
+Allocation freedom follows the inspected borrowed iterator/endpoint code; unchanged
+ledger/capacity assertions are regression evidence, not an allocator/RSS bound.
+
+Final validation: all 542 workspace tests pass on Rust 1.85.0. Clippy
+(all targets/features) and rustdoc (all features, no dependencies) pass with
+warnings denied. Fmt, trace freshness and diff checks pass; 356 relative
+Markdown links resolve. Interpretation test references are regenerated with
+no new L3 marker (28/487). Registry/source/comparison/checkpoint artifacts,
+Cargo files and CI/CodeQL job names are unchanged; rows remain inactive.

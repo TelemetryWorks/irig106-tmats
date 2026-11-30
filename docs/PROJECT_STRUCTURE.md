@@ -512,3 +512,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/counter_union_gaps.rs`: source-backed inclusive union-gap bounds, complete neighbour provenance, independent small-set oracle, edge/alias/width/refusal and unchanged uncertainty/accounting tests.
 - `docs/research/2026-11-30-counter-union-gaps.md`: second 5a mathematical interval design, shared endpoint helper boundaries and before-code test/mutation evidence.
+
+- `crates/irig106-tmats/src/counter_union_gaps.rs`: fused borrowed mathematical 1..N intervals retaining complete physical/property neighbour groups and explicit virtual edges, with shared canonical endpoints and no semantic gate.

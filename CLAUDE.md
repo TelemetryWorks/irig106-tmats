@@ -278,8 +278,13 @@ was independently APPROVED and merged as #204 at 371640bc. Its first 5a code
 slice adds union distinct_count, compare_distinct_count and positive_domain_groups,
 borrowing the existing union with full source/property groups. Upper-tag refusal
 precedes counting/cursors; shared canonical count/domain math allocates nothing
-and leaves all unindexed uncertainty visible. Compact union gaps remain next;
-5b still needs a separately reviewed actual source/query/rule/basis/effective-operand binding. #203 releases query controls;
+and leaves all unindexed uncertainty visible. Union positive_domain_gaps now
+composes only Within groups into compact inclusive intervals, retaining full
+physical/property neighbour groups and explicit virtual edges. Shared canonical
+endpoint controls allocate nothing and create no source spans or field findings.
+Zero/excess and all uncertain assessments remain separately available; empty
+interval output never means coverage or pass. 5b still needs a separately reviewed
+actual source/query/rule/basis/effective-operand binding. #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as
 a usable same-record counter. Mathematical agreement supplies no semantic gate.
 No active member rule, semantic pass or row activation follows from these structural APIs;

@@ -239,3 +239,5 @@ dated record.
 - [Proposed counter observation/report contract](2026-11-30-counter-observation-report-contract.md): slice 5a source-preserving union mathematics, separate 5b source/scope/rule/basis/effective-operand gate, ownership/cost boundaries and independent development oracles before implementation.
 
 - [Union count/domain observations](2026-11-30-counter-union-count-domain.md): first slice-5a views reuse pure canonical math while borrowing complete source/property groups; independent integer/source/lifetime/refusal oracles and deferred compact-gap/bound-report gates.
+
+- [Compact union gaps with original neighbours](2026-11-30-counter-union-gaps.md): second 5a views retain complete source/property witnesses around mathematical inclusive intervals, share legacy endpoint rules and keep uncertainty/effective-operand/report gates independent.

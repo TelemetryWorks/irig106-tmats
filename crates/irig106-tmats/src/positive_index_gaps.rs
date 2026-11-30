@@ -5,13 +5,13 @@ use crate::{
 use std::{fmt, iter::FusedIterator};
 
 #[derive(Clone, Copy)]
-enum Boundary<'q, 's> {
+pub(crate) enum Boundary<'q, 's> {
     Fixed(&'q [u8]),
     Successor(&'q IndexToken<'s>),
     Predecessor(&'q IndexToken<'s>),
 }
 impl Boundary<'_, '_> {
-    fn digits(&self) -> impl FusedIterator<Item = u8> + '_ {
+    pub(crate) fn digits(&self) -> impl FusedIterator<Item = u8> + '_ {
         let (fixed, after, before) = match *self {
             Self::Fixed(bytes) => (bytes, None, None),
             Self::Successor(index) => (&[][..], Some(index), None),
@@ -27,6 +27,17 @@ impl Boundary<'_, '_> {
             }))
             .fuse()
     }
+}
+
+// Shared pure inclusive-bound test. Canonical endpoints are created only by
+// guarded positive-domain traversals; no source span or missing item is invented.
+pub(crate) fn bounds_are_empty(lower: Boundary<'_, '_>, upper: Boundary<'_, '_>) -> bool {
+    lower
+        .digits()
+        .count()
+        .cmp(&upper.digits().count())
+        .then_with(|| lower.digits().cmp(upper.digits()))
+        .is_gt()
 }
 
 /// One inclusive missing interval within a supplied mathematical positive domain.
@@ -63,11 +74,7 @@ impl<'q, 's> PositiveIndexGap<'q, 's> {
         self.upper.digits()
     }
     fn is_empty(&self) -> bool {
-        self.lower_digits()
-            .count()
-            .cmp(&self.upper_digits().count())
-            .then_with(|| self.lower_digits().cmp(self.upper_digits()))
-            .is_gt()
+        bounds_are_empty(self.lower, self.upper)
     }
 }
 impl fmt::Debug for PositiveIndexGap<'_, '_> {
