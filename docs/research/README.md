@@ -257,3 +257,5 @@ dated record.
 - [Managed counter operand candidates](2026-11-30-admitted-counter-operands.md): #210 stage 3, whole-inventory admission with actual scoped/binding identity, exact rollback and capacity reconciliation; no local values or usable N.
 
 - [Counter operand raw local reads](2026-11-30-counter-operand-local.md): #210 stage 4, each exact original value independently range-checked as DecimalInteger; full other evidence/errors retained, no singular resolver or usable N.
+
+- [Counter operand candidate coverage and resolution gate](2026-11-30-counter-operand-resolution-contract.md): proposed post-#214 diagnostic target/presence/coverage slices, separating known presence from uniqueness and retaining the real effective rule/basis/record gates; independent review before code.

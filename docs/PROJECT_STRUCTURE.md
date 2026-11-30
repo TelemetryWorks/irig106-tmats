@@ -539,3 +539,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/counter_operand_local.rs`: explicit raw range read per exact-name candidate, unchanged non-exact evidence and typed errors; no effective resolver.
 - `crates/irig106-tmats/tests/counter_operand_local.rs`: per-occurrence raw results/warnings/spans, range dispatch, unchanged evidence, pointer/lifetime and bounded Debug fixtures.
 - `docs/research/2026-11-30-counter-operand-local.md`: #210 stage 4 design/tests and semantic boundaries.
+
+- `docs/research/2026-11-30-counter-operand-resolution-contract.md`: proposed post-#214 bound-target presence/coverage diagnostics and the concrete gate before effective operand resolution.

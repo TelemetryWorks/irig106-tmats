@@ -1693,15 +1693,17 @@ separate from unique usable operands and semantic qualification.
 The [fresh scoped operand scan](research/2026-11-30-counter-operand-candidates.md)
 implements source-selection stage 2: every physical item, fresh exact-position
 mapping and distinct unaligned/error evidence, with marker/actual-arity guards.
-Next is managed retained inventory (stage 3), followed by independent local raw
-reads per exact name (stage 4). No resolver, usable N or row activation follows.
+Managed retained inventory (stage 3) and independent local raw reads per exact
+name (stage 4) are now merged as #213/#214. No resolver, usable N or row activation
+follows.
 
 The [managed operand inventory](research/2026-11-30-admitted-counter-operands.md)
 implements #210 stage 3 after #212's approved fresh source scan: one enclosing
 reservation, exact private construction of every physical result, input-origin
 validation and actual-capacity reconciliation. Scope/binding references survive
-even empty scans. Stage 4 is independent raw decimal local reading per exact
-candidate; resolution, applicability/default/basis and record gates stay separate.
+even empty scans. #214 implements stage 4 independent raw decimal local reading
+per exact candidate; resolution, applicability/default/basis and record gates
+stay separate.
 
 [Counter operand local reads](research/2026-11-30-counter-operand-local.md)
 complete #210 stage 4 after #213: fresh raw range checks per exact original
@@ -1712,3 +1714,14 @@ Further semantic operand resolution needs its own reviewed concrete contract:
 all candidate/absence evidence, applicability/default origin, actual reviewed
 range/rule/freshness/applied basis and assembled-record INT-031/034/048 gates.
 Do not promote Accepted to Explicit/usable N or choose a duplicate/uncertain N.
+
+Follow the proposed [counter operand coverage/resolution gate contract](research/2026-11-30-counter-operand-resolution-contract.md)
+after approved/merged #214: first private target adaptation without a NameMatch
+capture, then fresh bound per-item presence proofs, then a complete checked
+source-bound diagnostic summary. Independent review precedes code. Keep presence
+status separate from residual candidate uncertainty: one exact accepted value
+plus related damage is Present but not unique usable N. NoExact is not absence;
+no diagnostic summary authorizes Missing/default, a semantic false accessor,
+five-state field resolution or record-qualified counter use. The real reviewed
+rule/freshness/applied basis, conditions/default origin and assembled-record
+INT-031/034/048 gates remain outstanding; do not fabricate placeholder proofs.
