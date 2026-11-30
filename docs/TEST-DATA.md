@@ -4423,3 +4423,40 @@ not prove absence, including unresolved raw regions. Document-wide reduction,
 coverage, complement/default selection and full alternate-split/partial-component
 analysis remain pending. No L3 marker; coverage remains 26/487, intensive completion
 and registry activation are not claimed.
+
+
+### Complete supplied-document presence reduction (slice 5b)
+
+`tests/document_presence.rs` reuses T-x\ID (106-24R1 Ch9 Table 9-3 p.9-18,
+AN1 condition) and D-x\WP-y-n-m-e (Table 9-7 p.9-117). Metadata/full key are
+explicit caller-reviewed scope; no registry activation or record binding occurs.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `complete_scan_exact_presence_wins_and_every_duplicate_and_diagnostic_survives` | Literal nine-region source with three equal-canonical exacts, compatible damage, unfinished header, unframed data, exclusions and layout. Exact wins; all counts/ordinals/raw pointers/replay and findings survive |
+| `zero_exact_distinguishes_confirmed_blockers_unfinished_analysis_and_proven_absence` | Literal status/count table: known blocker beats extra unfinished evidence, compatible EOF versus excluded other scope/family, unknown hidden separator not CE, missing-colon raw data not ignored, empty text scoped absence; known-only negation |
+| `no_name_is_harmless_only_for_the_independent_layout_set` | Literal 34-byte SP/00-1F/7F set over all 254 nonframing byte bodies, actual semicolon removed exactly once, maximal layout runs/EOF padding harmless, arbitrary substantive raw bytes unfinished |
+| `factory_validates_empty_and_no_name_requests_and_markers_first` | Empty/no-name/actual data cannot hide key-pattern mismatch; every leading signature refuses before validation or empty query success |
+| `independent_category_subsets_and_orders_pin_reduction_and_complete_counts` | 32 fixture subsets × three source orders = 96 live documents. Independent presence/blocker/analysis truth table plus all five category counts and complete scan count; late exact wins |
+| `canonical_full_keys_wrong_arity_and_other_documents_never_invent_presence` | Signed bad-m/e scopes, padded identities, readable contradictions allow absence despite damage, wrong arity remains unfinished, another document's key supplies no candidates/default |
+| `borrowed_exhaustive_items_are_fused_independent_and_metadata_debug_only` | Item iteration outlives temporary query, exact Debug for query/iterator/item, summary does not consume another cursor, every physical region retained, raw pointer and ledger unchanged with admitted source/query/key |
+
+Private tests independently exercise all 243 category-count combinations (0..2
+per five categories), checked total/per-category overflow without large inputs,
+and operational failure AFTER an Exact with a tripwire. No partial report is
+published; private counters stay unchanged on failure and item errors retain the
+original raw view. The existing required i686 library job runs these unit seams
+without a job rename. No public constructor/Default can forge an empty summary.
+
+This is raw-text diagnostic reduction conditional on the caller's supplied
+available document/full-key scope. It does not prove record completeness, linked
+scope availability, source trust, field validity or INT-031 governing eligibility.
+Exact presence ignores values/duplicates, never chooses a scalar winner. Known
+negation complements only Present/Absent. Confirmed compatible damage is not the
+same as unfinished analysis. NoDiagnosticName is harmless only for proved layout;
+substantive unframed data stays AnalysisRequired as an implementation limitation,
+not a new permanent rule blocking every scope. Source/findings remain intact.
+No runtime collection/allocation/managed debit; retained query/report/items/key/
+backing remain host aggregate accounting. Full alternate-split/partial-component
+analysis, registry/discovery/qualification and existing release holds remain
+pending. No L3 marker; coverage stays 26/487 and intensive completion is pending.

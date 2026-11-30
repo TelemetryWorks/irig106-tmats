@@ -26,6 +26,7 @@ mod diagnostic_parent;
 mod diagnostic_parent_prefix;
 mod diagnostic_projection;
 mod document;
+mod document_presence;
 mod encoding;
 mod findings;
 mod framing;
@@ -84,6 +85,10 @@ pub use diagnostic_parent::{
 pub use diagnostic_parent_prefix::{DiagnosticParentPrefixError, DiagnosticParentPrefixRelation};
 pub use diagnostic_projection::{DiagnosticNameMatchError, DiagnosticNameProjection};
 pub use document::{DocumentStorage, TmatsDocument};
+pub use document_presence::{
+    DiagnosticPresenceItem, DiagnosticPresenceItems, DiagnosticPresenceQuery,
+    DiagnosticPresenceStatus, DiagnosticPresenceSummary,
+};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};

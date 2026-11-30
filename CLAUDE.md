@@ -370,10 +370,25 @@ compatible damage without inventing a unique split or key. Failed witnesses stay
 AnalysisRequired, never absence/incompatibility/automatic cannot-evaluate. EOF
 stays raw-only; NoDiagnosticName is not coverage. No allocation/ledger mutation
 or pattern/capture copy; existing query/source/control need aggregate accounting.
-The document reducer is NEXT: exact presence overrides extra damage, while zero
-matches require full coverage/analysis. No per-item result alone proves absence,
+The slice-5b document reducer below preserves exact presence over extra damage,
+while zero matches require sufficient coverage/analysis. No per-item result alone proves absence,
 chooses a scalar/default or authorizes governing/record use. Full alternate-split
 and partial-component analysis, registry/qualification and #157 gates stay held.
+Slice 5b adds `TmatsDocument::diagnostic_presence`, a borrowed full-key query with
+fresh exhaustive items() and complete summary() scans. Marker/request checks
+precede even empty results. Every original ordinal/raw item/evidence/error remains
+available; duplicates/values/findings are not filtered. Status precedence is any
+Exact -> Present; else confirmed compatible damage -> CannotEvaluate; else
+unfinished/unframed substantive data -> AnalysisRequired; otherwise Absent for
+this supplied available text/key scope. Only proved SP/00-1F/7F layout bodies
+(actual semicolon removed) are harmless no-name regions; arbitrary missing-colon
+data stays unfinished. Known bool/negation accessors never coerce either unknown
+state. Counts are checked, errors withhold partial reports, no public default
+summary exists. Query/traversal/reduction allocate nothing or mutate the ledger;
+retained control/key/backing still need host accounting. This does not establish
+record completeness, linked-scope availability, registry/default/value state or
+INT-031 authorization. Full alternate-split/partial-component analysis remains
+pending and is observable; #157/human-review/release holds are unchanged.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed

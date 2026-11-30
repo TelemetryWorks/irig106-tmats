@@ -1851,6 +1851,17 @@ leaves AnalysisRequired, never excludes another hidden split. This does not
 materialise a key, promote EOF to presence or implement document-wide reduction/
 absence/coverage. Retain source/ordinal and all independent findings. See the
 [per-item proof record](research/2026-11-30-diagnostic-presence-evidence.md).
+`tests/document_presence.rs` adds slice-5b's complete supplied-document reduction:
+any exact match proves Present despite compatible/unfinished evidence, otherwise
+known compatible damage gives CannotEvaluate, otherwise unfinished analysis stays
+a distinct AnalysisRequired. Absent requires every scanned region excluded or
+proved layout-only. Substantive unframed no-name data is not silently ignored.
+All originals/ordinals/errors remain accessible, duplicates/values stay independent,
+known negation preserves uncertainty and typed errors withhold partial reports.
+This diagnostic result does not supply record/scope qualification or defaults;
+full alternate-split/partial-component analysis remains pending. See the
+[document reduction record](research/2026-11-30-document-presence-reduction.md).
+
 
 
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-23-condition-scope-draft.md)

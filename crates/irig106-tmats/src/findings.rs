@@ -57,7 +57,7 @@ impl<'a> FramingFindings<'a> {
 }
 
 // Exactly SP and the approved omitted controls, never Unicode whitespace.
-fn is_layout(byte: &u8) -> bool {
+pub(crate) fn is_layout(byte: &u8) -> bool {
     *byte <= 0x20 || *byte == 0x7f
 }
 

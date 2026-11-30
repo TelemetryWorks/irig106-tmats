@@ -172,3 +172,15 @@ separator/partial-component analysis remains unfinished. The NEXT reviewed slice
 must reduce across all original items, preserve every candidate/finding, let any
 exact item prove presence and withhold absence without coverage. No per-item
 NoDiagnosticName/AnalysisRequired outcome authorizes a false condition/default.
+
+Slice 5b now supplies [document-wide diagnostic reduction](2026-11-30-document-presence-reduction.md)
+over one caller-supplied available text/full-key scope. It reuses #179's evidence,
+retains access to EVERY original item/result, scans to exhaustion and counts all
+duplicates without value filtering. Any exact match wins; with zero exact matches,
+a confirmed blocker yields CannotEvaluate, otherwise unfinished analysis stays
+AnalysisRequired, otherwise reviewed exclusions/layout coverage allow Absent.
+Substantive unframed NoDiagnosticName is unfinished, not silently discarded.
+Known-only negation complements Present/Absent and preserves both unknown states.
+Operational/count errors withhold complete reports. No allocation or record/
+linked-scope/registry authorization is introduced. Full alternate-split/partial-
+component analysis and the existing activation/release holds remain pending.

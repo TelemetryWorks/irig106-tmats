@@ -415,3 +415,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/presence_evidence.rs`: scoped per-item exact/excluded/compatible/unfinished evidence with existential literal completion witnesses; no document reducer or absence verdict.
 - `crates/irig106-tmats/tests/diagnostic_presence_evidence.rs`: full-key scope matrix, actual values/duplicates, safe high-byte/EOF witnesses, failed-split uncertainty, request precedence and owner/source preservation.
 - `docs/research/2026-11-30-diagnostic-presence-evidence.md`: slice-5a proof/accounting limits and required next document reduction.
+
+- `crates/irig106-tmats/src/document_presence.rs`: exhaustive borrowed document/full-key query, original item/error views, checked complete reduction and known-only negation; no record authorization.
+- `crates/irig106-tmats/tests/document_presence.rs`: status/count precedence, source-order/coverage, layout versus unframed analysis, request/marker validation, canonical scopes and unchanged retention.
+- `docs/research/2026-11-30-document-presence-reduction.md`: slice-5b conditional text-scope semantics, proof/error/resource boundaries and remaining analysis.
