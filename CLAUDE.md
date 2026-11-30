@@ -167,14 +167,20 @@ inclusive-bound digits for future compact gaps, borrowing the token without
 integer conversion/allocation. Zero has no predecessor. These are mathematical
 endpoints, never observed members/keys, INT-055 field parsing, legal ranges or
 counter verdicts; generated retained output still needs aggregate accounting.
-Compact interval scanning, member/rule binding and coverage remain pending.
+Rule-bound interval scanning, member/rule binding and coverage remain pending.
 `SortedIndexWitnesses` borrows a caller-ordered array of index-token references,
 refusing the first numeric inversion before exposing any groups. It preserves
 all supplied occurrences/pointers in canonical-equal groups and reports their
 observed distinct count without allocation or sorting. It authenticates no
 record/definition/parent binding or source-order relationship and supplies no
-counter range/gap/coverage/pass verdict. Caller-owned array/token/backing
+counter range/coverage/pass verdict. Caller-owned array/token/backing
 retention remains in-domain; L3-VAL-001/003 stay unmarked for this prerequisite.
+`SortedIndexWitnesses::interior_gaps` now emits compact mathematical intervals
+strictly between consecutive supplied identities, with lazy inclusive endpoint
+digits and both complete witness groups retained. No domain N, leading/trailing
+coverage, missing-field finding or counter result is inferred. Empty output is
+not a pass or semantic absence; zero/excess evidence remains. No allocation or
+ledger mutation; caller-collected intervals/digits still require accounting.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

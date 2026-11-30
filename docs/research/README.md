@@ -207,3 +207,5 @@ dated record.
 - [Sorted canonical index witness inventory](2026-11-30-sorted-index-witnesses.md): immutable validation/grouping of caller-supplied references retains every witness, with an observed distinct count but no counter membership, domain, gap or pass verdict.
 
 - [Borrowed inclusive-bound digit views](2026-11-30-index-boundary-digits.md): source-sized canonical successor/predecessor output without numeric conversion, source repair or interval/counter verdicts.
+
+- [Compact observed interior gaps](2026-11-30-observed-index-gaps.md): borrowed inclusive mathematical intervals with both boundary witness groups, no domain, semantic absence, leading/trailing coverage or counter result.
