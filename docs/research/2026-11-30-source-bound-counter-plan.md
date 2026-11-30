@@ -109,6 +109,11 @@ mathematical views only; the concrete 5b provenance/operand gate still stands. M
 supplies the missing bindings or a pass. #203 does not retain the requested
 parent tuple, so it cannot reconstruct
 that provenance from positive witnesses, especially on empty input.
+The [proposed fresh scoped-admission contract](2026-11-30-counter-scope-admission-contract.md)
+now specifies original document/query borrowing and one enclosing-owner charge
+as a prerequisite, pending independent review before implementation. It supplies
+no effective counter, record qualification, reviewed rule authority or final
+report; those bindings remain required before 5b/6 can be completed.
 
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
