@@ -48,3 +48,22 @@ counted once, source-relative notices/pointers/ledger unchanged, result lifetime
 independent of inputs, typed enum-tag refusal, and integer-only formatter/width
 oracles including usize::MAX. Guard comparison is factored privately for reuse;
 existing #191 refusals remain data-independent and otherwise unchanged.
+
+## Local verification
+
+Seven integration tests and two integer-only unit tests pass. The integration
+oracle checks all 16,641 bounded count/bound pairs; formatter tests independently
+check 0..10000 plus full-width extrema against std formatting. Native output is
+pointer_bits=64, usize_max_digits=20. Existing i686 CI runs the same library tests;
+no real usize::MAX-sized inventory is allocated or claimed. All 461 workspace
+tests pass; formatting, Clippy/rustdoc with warnings denied, trace drift and diff
+checks pass. Coverage stays 28/487; no L3 acceptance or registry activation.
+
+Sixteen compiled mutations are killed: count references, only Within groups,
+a fabricated zero, the largest index or raw-spelling groups; compare lexically,
+by length alone, with raw N or in reverse; omit the tag guard/bypass zero N;
+format zero as empty, reverse digits, use a wrong radix or undersized buffer;
+or report the wrong observed scalar. Source restored afterward. No owner-review
+artifact/hash, dependency or CI job-name changes. This is mechanism evidence,
+not whole-reader intensive completion, qualified counter validation or an
+allocator/RSS bound.

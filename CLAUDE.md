@@ -201,6 +201,14 @@ output is a pass or semantic absence: valid/usable count, record/rule/parent
 binding, cardinality/domain and compatible damaged-membership evidence still
 need independent qualification. Views allocate nothing; retained output/backing
 needs aggregate accounting. Rule-bound counter validation remains pending.
+`SortedIndexWitnesses::compare_distinct_count` independently compares the count
+of all observed canonical groups (zero/excess included) with a guarded raw
+DecimalInteger N. The Copy result owns only observed_count and Ordering, never
+a pass/field verdict or membership/coverage authority. Actual usize cardinality
+is formatted into a fixed stack buffer; no index/upper integer conversion,
+allocation or ledger mutation occurs. Equal still requires separate domain/gaps
+and full usable-counter/rule/record/parent/damage qualification. Retained report
+basis/results/backing still need aggregate accounting.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
