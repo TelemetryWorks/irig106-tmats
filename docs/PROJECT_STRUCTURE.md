@@ -471,3 +471,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-positive-domain-gaps.md`: compact mathematical leading/interior/trailing interval derivation and remaining rule-bound semantic/coverage/resource obligations.
 
 - `crates/irig106-tmats/src/positive_index_gaps.rs`: borrowed maximal inclusive 1..N missing-run views with virtual domain boundaries, complete neighboring witness groups, request-guard reuse and no semantic counter verdict.
+
+- `crates/irig106-tmats/tests/index_cardinality_comparison.rs`: independent distinct-count/bound relations, zero/excess retention and domain/gap orthogonality, raw-tag refusal, width/huge identities and owned metadata/source/accounting oracles.
+- `docs/research/2026-11-30-index-cardinality-comparison.md`: source-bounded observed cardinality comparison, fixed-buffer decimal derivation, width seams and remaining rule-bound semantic obligations.
