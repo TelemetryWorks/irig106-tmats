@@ -443,6 +443,20 @@ mod tests {
             assert!(
                 matches!(owner.entries()[1].read(),Ok(crate::CounterOperandNameRead::Aligned(e))if e.relation()==crate::CounterOperandNameRelation::Exact)
             );
+            let mut items = owner.diagnostic_presence_items().unwrap();
+            let first = items.next().unwrap();
+            assert!(std::ptr::eq(first.candidate(), &owner.entries()[0]));
+            assert_eq!(
+                first.evidence(),
+                Err(crate::CounterOperandPresenceError::Name(error))
+            );
+            let later = items.next().unwrap();
+            assert_eq!(later.physical_ordinal(), 1);
+            assert_eq!(
+                later.evidence(),
+                Ok(crate::DiagnosticPresenceEvidence::Exact)
+            );
+            assert!(items.next().is_none());
             assert_eq!(budget.charged(), 7 + owner.managed_bytes().unwrap());
         });
     }
