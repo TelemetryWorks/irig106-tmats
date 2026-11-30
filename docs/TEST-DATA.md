@@ -4523,3 +4523,25 @@ unclaimed. L2-READ-013 stays partial; no automatic NonAmbiguous record facts,
 checksum/stamping permission or runtime vocabulary is introduced. A successful
 empty group iterator does not prove absence, uniqueness or sufficient damage
 coverage. All owner review-document hashes and inactive registry gates stand.
+
+### Explicit scalar-proof to record-ambiguity accumulation
+
+`tests/duplicate_record_ambiguity.rs` composes existing INT-039 findings and
+INT-048 priority with the INT-031/034/042 qualified predicate gate. It uses cited
+G\PN and G\SHA (106-24R1 Table 9-2 pp.9-10/9-13) and R-x\TK1-n (Table 9-4 p.9-48).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `every_prior_facet_combination_keeps_completeness_and_cut_but_forces_ambiguity` | Real equal PN duplicate over all 18 prior completeness/ambiguity/cut combinations; direct proof and fresh helper force only Ambiguous, remain idempotent, keep all members/source/replay and ledger |
+| `record_ambiguity_blocks_present_and_absent_predicates_and_never_cures_a_cut` | Same-record PN present and COM absent queries become CannotEvaluate in strict mode after aggregation; labelled opt-in works only in the literal complete/uncut row, never for retained leading cut, incomplete/unavailable evidence or a visible other-group EOF cut |
+| `no_duplicate_never_certifies_nonambiguous_and_bad_cardinality_still_refuses` | Four empty/singleton/error shapes × 18 prior states: prior stays identical, including previous Ambiguous/Unavailable. Both unreviewed and ordered metadata refuse; no ledger or source change |
+| `duplicate_sha_is_not_exempt_even_when_raw_values_are_identical` | Equal/different deliberately opaque SHA values still force record Ambiguous; this is NOT a digest/verification oracle or positive F1 permission |
+| `errors_and_all_duplicate_groups_survive_first_witness_aggregation` | Foreign-name error remains at physical ordinal 0; first group [1,3] and second [2,4] stay independently traversable after aggregation; no source/replay/charge changes |
+
+This is a positive-proof adapter over explicit host-bound record facets. It does
+not authenticate a record/revision, classify whole assembly/matrix outcomes,
+merge records, discover registry definitions, resolve scalar values, certify
+source/closure, verify digests or authorize governing/stamping. L3-REG-015 stays
+unmarked (whole-matrix/digest/provenance obligations remain); interpretation
+markers record the narrower tests only. All owner-review hashes and inactive
+vocabulary gates stand.

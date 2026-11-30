@@ -1,5 +1,7 @@
-//! Located INT-039 duplicate findings over one admitted diagnostic definition scan.
-use crate::{AdmittedNameCandidates, NameCandidate, NameMatch, Span};
+//! INT-039 findings and explicit INT-048 facet accumulation for a host-bound record.
+use crate::{
+    AdmittedNameCandidates, NameCandidate, NameMatch, PresenceRecordEvidence, RecordAmbiguity, Span,
+};
 use std::{
     fmt,
     iter::{Enumerate, FusedIterator},
@@ -24,12 +26,27 @@ pub enum ScalarDuplicateRefusal {
 }
 /// A full canonical scalar key occurs at least twice. Under INT-039 its singular
 /// value is ambiguous regardless of value equality/validity. No winner/effective
-/// value, record qualification, severity/wire code, checksum or stamping verdict.
+/// value, inferred completeness/eligibility, severity/wire code or integrity verdict.
 pub struct ScalarDuplicate<'c, 'd> {
     entries: &'c [NameCandidate<'d>],
     key: &'c NameMatch<'d>,
 }
 impl<'c, 'd> ScalarDuplicate<'c, 'd> {
+    /// INT-048: this established scalar ambiguity forces the record ambiguity
+    /// facet, preserving completeness and EVERY retained-cut flag unchanged.
+    ///
+    /// The host MUST bind this proof and prior facets to the same record/revision.
+    /// This accumulates findings, not authenticated source/closure classification.
+    /// No equality/digest exception, lost-cut repair, semantic opt-in, governance
+    /// or integrity/stamping verdict. Original members/findings remain accessible.
+    pub fn apply_record_ambiguity(
+        &self,
+        mut prior: PresenceRecordEvidence,
+    ) -> PresenceRecordEvidence {
+        prior.ambiguity = RecordAmbiguity::Ambiguous;
+        prior
+    }
+
     /// Every original occurrence in input order; equal repeats are never merged.
     pub fn members(&self) -> impl FusedIterator<Item = &'c NameCandidate<'d>> + 'c {
         let key = self.key;
@@ -50,6 +67,28 @@ pub struct ScalarDuplicates<'c, 'd> {
     remaining: Enumerate<slice::Iter<'c, NameCandidate<'d>>>,
 }
 impl AdmittedNameCandidates<'_> {
+    /// Accumulate known scalar ambiguity for the SAME host-bound record/revision.
+    /// Metadata must describe this collection's reviewed definition/basis. A fresh
+    /// gated scan uses its first proved duplicate; one is sufficient under INT-048.
+    /// No finding returns prior UNCHANGED, never infers NonAmbiguous or Complete.
+    /// Unreviewed/ordered cardinality refuses even on empty/error-only scans.
+    ///
+    /// Original entries/errors and all groups remain available through independent
+    /// scans. This does not claim complete discovery, bind/authenticate a record ID,
+    /// choose a follower, classify assembly/consistency or select an effective value.
+    /// Allocation-free with unchanged ledger/source; retained context/backing remain
+    /// in the host's aggregate accounting domain. Existing scan complexity applies.
+    pub fn record_evidence_with_scalar_duplicates(
+        &self,
+        cardinality: DefinitionCardinality,
+        prior: PresenceRecordEvidence,
+    ) -> Result<PresenceRecordEvidence, ScalarDuplicateRefusal> {
+        Ok(match self.scalar_duplicates(cardinality)?.next() {
+            Some(proof) => proof.apply_record_ambiguity(prior),
+            None => prior,
+        })
+    }
+
     /// INT-039; 106-24R1 Ch9 §9.4.2 p.9-2 and the supplied reviewed definition
     /// establish scalar slots. The caller MUST bind cardinality to this exact
     /// collection's definition/basis. Unknown/ordered cardinality refuses before

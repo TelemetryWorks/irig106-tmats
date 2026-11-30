@@ -195,6 +195,17 @@ winner, defaults, automatic NonAmbiguous record facts, checksum/stamping verdict
 or built-in row activation. Standalone COMMENT raw collection and qualified
 field resolution are separate. L3-READ-031 markers cover explicit-pattern
 findings only; reader-wide registry discovery remains pending.
+`ScalarDuplicate::apply_record_ambiguity` explicitly composes a proved scalar
+finding into prior record facets: force Ambiguous, preserve completeness/cut.
+`record_evidence_with_scalar_duplicates` supplies a fresh cardinality-gated scan;
+one proved group is enough and no finding returns prior exactly unchanged. It
+never infers NonAmbiguous/Complete. The host MUST bind proof/metadata/facets to
+the same record/document/revision; this is finding accumulation, not a record-ID
+authenticator, R0 consistency/assembly classifier or governing selection. Strict
+qualified presence/absence then blocks; labelled INT-031 acceptance still never
+cures cuts/incomplete/unavailable text. Original errors and all groups remain
+available. No digest exception, positive F1/stamping, source or ledger mutation.
+
 READ-029 markers cover explicit-pattern collections only, not reader-wide
 registry discovery. The sequential name-vocabulary plan is
 `docs/research/2026-11-29-reviewed-name-registry-plan.md`; it does not activate

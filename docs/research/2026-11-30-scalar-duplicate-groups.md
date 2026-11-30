@@ -63,3 +63,9 @@ Final local checks: all 400 workspace tests pass; formatting, Clippy/rustdoc
 with warnings denied, trace and diff checks pass. L3 marker coverage is 27/487;
 L2-READ-013 is Partially Implemented. No manifest, dependencies, workflow names
 or owner comparison artifact/hash files changed.
+
+The separate [record-facet adapter](2026-11-30-duplicate-record-ambiguity.md)
+now permits explicit host accumulation from these proofs: known duplicates force
+Ambiguous, never clear cut or promote completeness. No-finding scans preserve
+prior facts. Full record/matrix classification and actual record-ID/scope binding
+remain separate; no registry/review artifact or checksum gate is waived.

@@ -2252,6 +2252,19 @@ any bytes, cut locations or findings. See the [exact-head review follow-up](rese
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-retransmission-development-analysis.md) (independent analysis APPROVE: [#94 at `cc416dd`](https://github.com/TelemetryWorks/irig106-tmats/pull/94/commits/cc416dd5132914766f87b53a1ff611a7a5e38f33); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
+**Implementation scope (explicit scalar-proof facet accumulation)**:
+`tests/duplicate_record_ambiguity.rs` now composes #183's private-constructed
+scalar duplicate witness into explicit host record facets. Ambiguity becomes
+Ambiguous with completeness/retained-cut unchanged; no witness leaves all prior
+facets unchanged, never proving NonAmbiguous. Unknown/ordered cardinality still
+refuses. The host binds proof/metadata/prior facts to the same record/revision.
+Strict semantic predicates block, and a labelled per-query ambiguity assumption
+never cures cut/incomplete/unavailable text. This is not a full assembler,
+consistency/identity/digest classifier, registry discovery or governing proof;
+no F1 verification/stamping permission follows. Full L3-REG-015/matrix/digest/
+provenance acceptance stays unmarked. See the
+[adapter derivation](research/2026-11-30-duplicate-record-ambiguity.md).
+
 **Decision record**: [dated owner sign-off and alternatives](research/2026-11-25-retransmission-owner-signoffs.md); [explicit matrix](research/2026-11-23-retransmission-decision-matrix.md). Source freshness, development analysis and executable tests still block implementation; completed semantic review does not waive these gates.
 
 ### INT-049
