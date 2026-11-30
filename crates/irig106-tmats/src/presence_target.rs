@@ -41,6 +41,11 @@ mod tests {
             let target=ScopedTarget::new(scoped,binding).unwrap();for position in target.positions(){assert!(std::ptr::eq(target.expected(position).unwrap(),scoped.requested_parents()[1]));}
             let wrong=CounterOperandBinding::new(pattern,5,&map).unwrap();
             assert_eq!(ScopedTarget::new(scoped,wrong).unwrap_err(),CounterOperandSourceError::ParentArityMismatch{expected:5,supplied:4});
+            let zero_parts=[NamePartPattern::new(b"106",0).unwrap()];
+            let zero=CounterOperandBinding::new(NamePattern::new(Group::G,false,&zero_parts).unwrap(),4,&[]).unwrap();
+            let zero=ScopedTarget::new(scoped,zero).unwrap();assert_eq!(zero.positions().count(),0);
+            assert_eq!(zero.expected(P::Occurrence).unwrap_err(),DiagnosticPresenceError::ProofMismatch);
+            assert_eq!(zero.binding().pattern().group(),Group::G);
             assert_eq!(budget.charged(),before);
         });
     }
@@ -58,7 +63,7 @@ mod tests {
         assert!(format!("{target:?}").len()<128);assert!(format!("{target:#?}").len()<128);
     }
     #[test]
-    fn scoped_target_debug_never_dumps_large_query_or_mapping_backing() {
+    fn target_debug_is_exact_and_never_dumps_query_or_mapping_backing() {
         fixture(|scoped,pattern,_|{
             let target=ScopedTarget::new(scoped,CounterOperandBinding::new(pattern,4,&MAP).unwrap()).unwrap();
             assert_eq!(format!("{target:?}"),"ScopedTarget { .. }");assert!(format!("{target:#?}").len()<64);

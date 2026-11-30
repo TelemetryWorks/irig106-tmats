@@ -234,3 +234,54 @@ fn completion_witness(
     }
     Ok(true)
 }
+
+#[cfg(test)]
+mod target_tests {
+    use super::*;
+    use crate::presence_target::{LegacyTarget, ScopedTarget};
+    use crate::{AsciiIndexPosition as P, CounterIndexSelection, CounterOperandBinding,
+        CounterPropertySet, Group, ManagedBudget, NamePartPattern, TmatsDocument};
+    // Both targets use the same canonical query; the legacy capture is only an
+    // independent test comparator, never a counter-path allocation in release.
+    fn compare(source:&[u8],parts:&[NamePartPattern<'_>],group:Group,occurrence:bool,key_source:&[u8],mapping:&[(P,usize)],expected:bool){
+        let mut budget=ManagedBudget::new(65536);
+        let document=TmatsDocument::admit_source(source,&mut budget).unwrap();
+        let qdocs=[b"1".as_slice(),b"2",b"3",b"4"].map(|s|TmatsDocument::admit_source(s,&mut budget).unwrap());
+        let tokens=qdocs.each_ref().map(|d|d.index_token(Span::new(0,1,1).unwrap()).unwrap().unwrap());let query=tokens.each_ref();
+        let members=[NamePartPattern::new(b"WP",4).unwrap()];let roles=[P::Occurrence,P::PartIndex{part:0,index:0},P::PartIndex{part:0,index:1},P::PartIndex{part:0,index:2}];
+        let selections=[CounterIndexSelection::new(NamePattern::new(Group::D,true,&members).unwrap(),&roles,P::PartIndex{part:0,index:3}).unwrap()];let set=CounterPropertySet::new(Group::D,4,&selections).unwrap();
+        let scoped=document.admit_scoped_counter_union(set,&query,&mut budget).unwrap();let pattern=NamePattern::new(group,occurrence,parts).unwrap();
+        let binding=CounterOperandBinding::new(pattern,4,mapping).unwrap();let target=ScopedTarget::new(&scoped,binding).unwrap();
+        let key_document=TmatsDocument::copy_source(key_source).unwrap();let key=key_document.raw_items().next().unwrap().match_name(&pattern).unwrap().unwrap();let legacy=LegacyTarget::new(&pattern,&key).unwrap();
+        let item=document.raw_items().next().unwrap();
+        let (name,end)=if let Some(name)=item.diagnostic_code_name_projection().unwrap(){(name,DiagnosticLiteralEnd::Complete)}else{let eof=item.diagnostic_eof_name().unwrap().unwrap();(eof.name(),eof.name_end())};
+        let charge=budget.charged();let inventory=scoped.managed_bytes();
+        assert_eq!(completion_witness(document.source_bytes(),&name,end,&pattern,&legacy).unwrap(),expected,"legacy {source:?}");
+        assert_eq!(completion_witness(document.source_bytes(),&name,end,&pattern,&target).unwrap(),expected,"bound {source:?}");
+        assert_eq!(budget.charged(),charge);assert_eq!(scoped.managed_bytes(),inventory);assert_eq!(document.source_bytes(),source);
+    }
+    #[test]
+    fn shared_completion_witness_preserves_literal_damage_indices_arity_and_eof_for_both_targets(){
+        let parts=[NamePartPattern::new(b"MNF",0).unwrap(),NamePartPattern::new(b"N",3).unwrap()];
+        let mapping=[(P::PartIndex{part:1,index:2},3),(P::Occurrence,0),(P::PartIndex{part:1,index:0},1),(P::PartIndex{part:1,index:1},2)];
+        for (source,expected) in [
+            (b"D-1\\MN\xff\\N-2-3-4:v;".as_slice(),true),
+            (b"D-1\\MN\xff\\N-2-3-5:v;",false),
+            (b"D-2\\MN\xff\\N-2-3-4:v;",false),
+            (b"D-1\\MNF\\N-2-3-4:v",true),
+            (b"D-1\\MN",false),
+            (b"D-1\\MN\xff\\N-2-3-4-5:v;",false),
+            (b"D-1\\MN\xff\\N-2-\xff-4:v;",false),
+            (b"D-1\\\xff\\N-2-3-4:v;",true),
+            (b"D-1\\FN\xffM\\N-2-3-4:v;",false),
+            (b"D-1\\MN\xff\\N-02-3-004:v;",true),
+        ]{compare(source,&parts,Group::D,true,br"D-1\MNF\N-2-3-4:v;",&mapping,expected);}
+    }
+    #[test]
+    fn shared_zero_index_literal_digit_witness_keeps_open_and_complete_name_ends_distinct(){
+        let parts=[NamePartPattern::new(b"106",0).unwrap()];
+        for (source,expected) in [(b"G\\10\xff:v;".as_slice(),true),(b"G\\10:v;",false),(b"G\\10",true),(b"G\\106:v",true)]{
+            compare(source,&parts,Group::G,false,br"G\106:v;",&[],expected);
+        }
+    }
+}

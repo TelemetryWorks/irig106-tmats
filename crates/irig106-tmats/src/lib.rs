@@ -54,6 +54,7 @@ mod owned_setup_fragments;
 mod paired_spans;
 mod positive_index_gaps;
 mod presence_evidence;
+mod presence_target;
 mod projection;
 mod provenanced_setup;
 mod qualified_presence;
