@@ -4460,3 +4460,26 @@ No runtime collection/allocation/managed debit; retained query/report/items/key/
 backing remain host aggregate accounting. Full alternate-split/partial-component
 analysis, registry/discovery/qualification and existing release holds remain
 pending. No L3 marker; coverage stays 26/487 and intensive completion is pending.
+
+### Record-qualified presence composition
+
+`tests/qualified_presence.rs` composes the owner-signed INT-031/034/042/048
+rules, using T-x\ID from 106-24R1 Ch9 Table 9-3 p.9-18 (AN1 condition).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `record_gate_truth_table_applies_before_both_presence_and_absence` | Literal 18-row completeness/ambiguity/cut eligibility table, each strict/labelled against exact/absent/compatible/unfinished source: 144 cases. Qualification precedes even exact presence; bool/negation and every diagnostic status retained |
+| `cut_empty_padding_and_empty_regions_cannot_be_promoted_even_by_opt_in` | Cut other-group EOF suffix gives raw diagnostic Absent but qualified CannotEvaluate; exact plus cut also blocked; empty/padding/terminated empty regions blocked even with supplied Complete or ambiguity opt-in |
+| `opt_in_is_labelled_per_query_and_never_cures_retained_leading_loss` | Nonblank borrowed label, accepted ambiguous query then strict query stays blocked; final semicolon cannot cure retained leading cut; supplied policy/facts retained |
+| `literal_boundary_table_keeps_high_bytes_and_all_actual_layout_bytes_distinct` | Literal 34-byte layout oracle against every byte after a terminated attribute; high bytes never padding. Invalid/unknown/present-empty terminated attributes are not filtered away as no-attributes |
+| `qualified_view_preserves_diagnostics_source_and_budget_with_bounded_debug` | Full diagnostic summary unchanged, no managed debit, key/source pointers and replay stable, exact metadata-only Debug with a large caller label |
+
+The raw summary's bools now have explicit diagnostic-prefixed names. Plain bool
+accessors are on the qualified result and cannot turn any blocked or unfinished
+answer into false (nor invert it into true). Context is explicit caller evidence
+for this document/revision; the adapter is not a full record classifier or source/
+scope/basis authenticator. No registry row activates, no governing adoption or
+scalar/default selection is added, and no L3 marker/intensive completion is
+claimed. Operational errors withhold a report through the existing complete-scan
+error path. Fixed report/context/label/backing retention remains in the host's
+aggregate managed-capacity domain; runtime code allocates and copies nothing.

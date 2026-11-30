@@ -41,6 +41,7 @@ mod paired_spans;
 mod presence_evidence;
 mod projection;
 mod provenanced_setup;
+mod qualified_presence;
 mod raw_decimal;
 mod raw_items;
 mod setup_data;
@@ -111,6 +112,12 @@ pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
 pub use presence_evidence::{DiagnosticPresenceError, DiagnosticPresenceEvidence};
 pub use projection::{ByteProjection, ProjectionError};
 pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
+// Record-gated predicates; raw diagnostic booleans remain explicitly labelled.
+pub use qualified_presence::{
+    AmbiguityAcceptanceLabel, PresenceAccess, PresenceRecordEvidence, PresenceTextBoundary,
+    QualifiedPresence, QualifiedPresenceStatus, RecordAmbiguity, RecordCompleteness,
+};
+
 pub use raw_decimal::{
     DecimalMembershipError, DecimalMembershipVerdict, DecimalNoTokenEvidence, DecimalNoTokenReason,
     DecimalNoTokenReasonKind, DecimalRange, DecimalRangeError, DecimalRangeVerdict,

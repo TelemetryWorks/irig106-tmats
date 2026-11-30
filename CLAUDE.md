@@ -389,7 +389,21 @@ retained control/key/backing still need host accounting. This does not establish
 record completeness, linked-scope availability, registry/default/value state or
 INT-031 authorization. Full alternate-split/partial-component analysis remains
 pending and is observable; #157/human-review/release holds are unchanged.
-Effective-field/record qualification and semantic parsing are not implemented. The
+The composing gate now adds `DiagnosticPresenceQuery::qualified_summary` with
+explicit per-call record completeness/ambiguity/cut facts and Strict or labelled
+INT-031 ambiguity acceptance. Plain known-bool accessors exist only on the
+qualified result: incomplete/unavailable, unaccepted Ambiguous or ANY retained
+cut gives CannotEvaluate, including when diagnostic presence was exact. Complete
+and non-Ambiguous (or explicit labelled ambiguity-only acceptance) are necessary.
+Actual empty/padding/terminated-empty-region text and substantive EOF cuts cannot
+be promoted by supplied Complete evidence; a terminator never proves continuity,
+closure or no leading loss. Qualified results retain diagnostic counts/facts and
+requested policy, with a borrowed label only for admitted ambiguity acceptance.
+Raw summary bools are now named `diagnostic_known_is_specified` and
+`diagnostic_known_is_not_specified`; never treat them as semantic predicates.
+Host document/revision/scope and approved basis binding remain required. No
+record classifier, governing adoption, scalar resolution or defaults are added;
+other semantic parsing and record classification remain unimplemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
 code-name/text-value projections use it before control omission and retain

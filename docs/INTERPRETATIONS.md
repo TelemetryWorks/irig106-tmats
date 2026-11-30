@@ -1862,6 +1862,19 @@ This diagnostic result does not supply record/scope qualification or defaults;
 full alternate-split/partial-component analysis remains pending. See the
 [document reduction record](research/2026-11-30-document-presence-reduction.md).
 
+**Implementation scope (record-gated predicate adapter)**:
+`tests/qualified_presence.rs` now pins the composing INT-031/034/048 gate:
+semantic true/false require supplied Complete and non-Ambiguous facets, except
+explicit labelled per-query ambiguity acceptance; cuts remain blocking. Actual
+empty/padding/terminated-empty regions and visible EOF cuts cannot be promoted
+by supplied Complete facts. Blocked results are CannotEvaluate even after a
+diagnostic exact match. The raw diagnostic summary remains observable with
+explicitly diagnostic-named bool accessors. This does not implement record
+classification, governing takeover, linked scope or registry basis selection.
+See the [gate derivation](research/2026-11-30-qualified-presence.md). Intensive
+coverage and remaining classification/semantic gates are not claimed complete.
+
+
 
 
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-23-condition-scope-draft.md)

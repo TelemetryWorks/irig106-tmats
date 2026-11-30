@@ -59,7 +59,8 @@ impl DiagnosticPresenceSummary {
             Absent
         }
     }
-    pub fn known_is_specified(&self) -> Option<bool> {
+    /// Raw diagnostic bool only; use qualified_summary for semantic predicates.
+    pub fn diagnostic_known_is_specified(&self) -> Option<bool> {
         match self.status() {
             DiagnosticPresenceStatus::Present => Some(true),
             DiagnosticPresenceStatus::Absent => Some(false),
@@ -67,8 +68,8 @@ impl DiagnosticPresenceSummary {
         }
     }
     /// Complement only known truth; never turn either uncertainty into a bool.
-    pub fn known_is_not_specified(&self) -> Option<bool> {
-        self.known_is_specified().map(|b| !b)
+    pub fn diagnostic_known_is_not_specified(&self) -> Option<bool> {
+        self.diagnostic_known_is_specified().map(|b| !b)
     }
     fn record(&mut self, category: Category) -> Result<(), DiagnosticPresenceError> {
         let mut next = *self;
@@ -107,6 +108,23 @@ impl<'d, 'p, 'k> DiagnosticPresenceQuery<'d, 'p, 'k> {
             pattern: self.pattern,
             key: self.key,
         }
+    }
+    /// Compose a complete diagnostic scan with explicit record/revision facts and
+    /// a per-query access policy. Empty/padding/visibly cut text cannot be upgraded
+    /// by supplied Complete evidence. Typed errors withhold the entire result.
+    /// The host still owes correct source/scope/basis binding; no record classifier,
+    /// defaults, value validity, linked-record availability or governance is inferred.
+    pub fn qualified_summary<'a>(
+        &self,
+        record: crate::PresenceRecordEvidence,
+        access: crate::PresenceAccess<'a>,
+    ) -> Result<crate::QualifiedPresence<'a>, DiagnosticPresenceError> {
+        Ok(crate::qualified_presence::qualify(
+            self.summary()?,
+            self.document.source_bytes(),
+            record,
+            access,
+        ))
     }
     /// Scan all items; no early exit even for Exact. Any typed error withholds
     /// the entire report. Allocation-free, no source/key/ledger mutation. Repeated

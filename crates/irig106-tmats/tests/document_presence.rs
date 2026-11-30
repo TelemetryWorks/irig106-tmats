@@ -32,8 +32,8 @@ fn complete_scan_exact_presence_wins_and_every_duplicate_and_diagnostic_survives
     assert_eq!(summary.analysis_required(), 2);
     assert_eq!(summary.excluded_regions(), 1);
     assert_eq!(summary.layout_regions(), 2);
-    assert_eq!(summary.known_is_specified(), Some(true));
-    assert_eq!(summary.known_is_not_specified(), Some(false));
+    assert_eq!(summary.diagnostic_known_is_specified(), Some(true));
+    assert_eq!(summary.diagnostic_known_is_not_specified(), Some(false));
     let expected = [
         V::NoDiagnosticName,
         V::CompatibleNameCompletion,
@@ -98,7 +98,7 @@ fn zero_exact_distinguishes_confirmed_blockers_unfinished_analysis_and_proven_ab
         assert_eq!(summary.compatible_damage(), compatible);
         assert_eq!(summary.analysis_required(), analysis);
         assert_eq!(
-            summary.known_is_specified(),
+            summary.diagnostic_known_is_specified(),
             if status == S::Absent {
                 Some(false)
             } else {
@@ -106,7 +106,7 @@ fn zero_exact_distinguishes_confirmed_blockers_unfinished_analysis_and_proven_ab
             }
         );
         assert_eq!(
-            summary.known_is_not_specified(),
+            summary.diagnostic_known_is_not_specified(),
             if status == S::Absent {
                 Some(true)
             } else {
@@ -244,8 +244,8 @@ fn independent_category_subsets_and_orders_pin_reduction_and_complete_counts() {
             assert_eq!(summary.excluded_regions(), usize::from(mask & 8 != 0));
             assert_eq!(summary.layout_regions(), usize::from(mask & 16 != 0));
             assert_eq!(
-                summary.known_is_not_specified(),
-                summary.known_is_specified().map(|b| !b)
+                summary.diagnostic_known_is_not_specified(),
+                summary.diagnostic_known_is_specified().map(|b| !b)
             );
             assert_eq!(doc.source_bytes(), source);
         }
@@ -359,7 +359,7 @@ fn borrowed_exhaustive_items_are_fused_independent_and_metadata_debug_only() {
     assert_eq!(query.items().count(), 2);
     assert_eq!(budget.charged(), before);
     assert_eq!(
-        query.summary().unwrap().known_is_not_specified(),
+        query.summary().unwrap().diagnostic_known_is_not_specified(),
         Some(false)
     );
 }

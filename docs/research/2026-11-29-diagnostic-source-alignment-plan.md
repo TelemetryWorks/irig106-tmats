@@ -184,3 +184,12 @@ Known-only negation complements Present/Absent and preserves both unknown states
 Operational/count errors withhold complete reports. No allocation or record/
 linked-scope/registry authorization is introduced. Full alternate-split/partial-
 component analysis and the existing activation/release holds remain pending.
+
+The next composing step adds [record-gated predicates](2026-11-30-qualified-presence.md)
+over the diagnostic scan. Completeness, ambiguity and retained-cut facts are
+explicit host input for this record/revision, not classifier output invented by
+the query. All semantic answers are withheld before this gate; cuts, empty and
+padding-only text cannot acquire a semantic false from diagnostic Absent. The
+INT-031 exception is labelled and per query, ambiguity-only and never cut-text
+permission. Raw diagnostic booleans now have diagnostic-prefixed names. Record
+classification, scope/basis binding, registry discovery and other holds remain.
