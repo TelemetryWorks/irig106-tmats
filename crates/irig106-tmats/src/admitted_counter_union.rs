@@ -179,6 +179,23 @@ pub struct AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q> {
     union: AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>,
 }
 impl<'d, 's, 'p, 'm, 'q> AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q> {
+    // Only guard-wiring tests fabricate an impossible marked-document owner.
+    // Absent from release; normal construction always verifies its own source.
+    #[cfg(test)]
+    pub(crate) fn with_test_document<'short>(
+        self,
+        document: &'short TmatsDocument,
+    ) -> AdmittedScopedCounterUnion<'short, 's, 'p, 'm, 'q>
+    where
+        'd: 'short,
+    {
+        AdmittedScopedCounterUnion {
+            document,
+            requested: self.requested,
+            union: self.union,
+        }
+    }
+
     /// Actual receiving object, never content equality or a persistent record ID.
     pub fn document(&self) -> &'d TmatsDocument {
         self.document

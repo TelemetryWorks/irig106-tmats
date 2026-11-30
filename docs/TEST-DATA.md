@@ -5128,3 +5128,19 @@ retained descriptor/control/metadata stays in the aggregate caller domain. Sourc
 marker and actual query-length guards are required in the NEXT source API, even
 empty/no-name. No L3 marker, active row or registry comparison/checkpoint change.
 All remaining INT-031/034/048 and INT-066 A restrictions stand.
+
+### Fresh scoped counter operand candidates (second #210 slice)
+
+Authority and limits: [source-selection note](research/2026-11-30-counter-operand-candidates.md).
+No L3 acceptance, value resolution or usable N is claimed.
+
+| Test | Oracle |
+| --- | --- |
+| `counter_operand_candidates::full_physical_scan_keeps_exact_repeats_values_and_every_distinct_unaligned_result` | All 12 physical regions retain ordinals, source/query/metadata pointers and distinct shapes; adjacent exact repeats, case/zero aliases and opaque values stay separate; replay and ledger unchanged. |
+| `counter_operand_candidates::unreadable_slots_never_shift_and_first_mapping_contradiction_keeps_all_unknowns` | Reordered mappings select the first mapping contradiction, not first source slot; all unknown slots remain counted, empty slots never shift later indices. |
+| `counter_operand_candidates::actual_query_arity_is_guarded_before_empty_layout_or_no_name_success` | Actual retained query length refuses 3/5/MAX logical arities before empty, layout, BROKEN or EOF results, with no charge. |
+| `counter_operand_candidates::zero_slots_and_reused_unused_query_positions_are_explicit_not_counter_roles` | Zero-slot G106 and repeated query-zero R/TK1 API shapes preserve unused logical positions; no semantic counter role inferred. |
+| `counter_operand_candidates::huge_names_opaque_values_and_debug_never_allocate_captures_or_expand_payload` | 10,000-digit index and 1 MiB value keep pointers and managed inventory; exact metadata-only Debug and bounded pretty form, candidate outlives its iterator. |
+| `counter_operand_candidates::defensive_per_item_errors_keep_original_location_and_do_not_stop_later_items` | Private injected first-item projection error remains at original header/span; next exact occurrence still yielded; public fresh replay unchanged. |
+| `counter_operand_candidates::marker_guard_wiring_precedes_query_check_and_empty_iteration` | Only a cfg(test) fabricated marked owner pins marker-before-query/iteration guard wiring; normal public admission cannot construct it. |
+| `counter_operand_candidates::short_extra_unmapped_and_error_slots_never_fabricate_an_exact_name` | Private slot seam refuses short, extra and same-count foreign-position iterators; located projection error preserved, never Exact. |
