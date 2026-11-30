@@ -463,7 +463,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/index_domain_observations.rs`: independent positive-domain relation oracles, raw-bound/index grammar separation, complete witness retention, width/zero/huge boundaries and orthogonal cardinality/gaps.
 - `docs/research/2026-11-30-index-domain-observations.md`: supplied positive-domain mathematical observations versus usable-counter and rule/record/coverage obligations.
 
-- `crates/irig106-tmats/src/index_domain.rs`: borrowed grouped Zero/Within/Above mathematical observations against a raw decimal upper bound, with data-independent typed representation refusal; preserves all witnesses without counter/rule/coverage qualification.
+- `crates/irig106-tmats/src/index_domain.rs`: borrowed grouped Zero/Within/Above mathematical observations against a raw decimal upper bound, with data-independent typed representation refusal; preserves all witnesses without counter/rule/coverage qualification, and independently compares observed distinct cardinality with guarded raw N using fixed-width stack formatting (integer-only native/i686 unit seams).
 
 - `docs/research/2026-11-30-index-domain-upper-refusal.md`: data-independent typed representation refusal for the positive-domain request API; numeric field/kernel semantics remain separate.
 
@@ -471,3 +471,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-positive-domain-gaps.md`: compact mathematical leading/interior/trailing interval derivation and remaining rule-bound semantic/coverage/resource obligations.
 
 - `crates/irig106-tmats/src/positive_index_gaps.rs`: borrowed maximal inclusive 1..N missing-run views with virtual domain boundaries, complete neighboring witness groups, request-guard reuse and no semantic counter verdict.
+
+- `crates/irig106-tmats/tests/index_cardinality_comparison.rs`: independent distinct-count/bound relations, zero/excess retention and domain/gap orthogonality, raw-tag refusal, width/huge identities and owned metadata/source/accounting oracles.
+- `docs/research/2026-11-30-index-cardinality-comparison.md`: source-bounded observed cardinality comparison, fixed-buffer decimal derivation, width seams and remaining rule-bound semantic obligations.

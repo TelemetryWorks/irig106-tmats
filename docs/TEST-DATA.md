@@ -4728,3 +4728,31 @@ reviewed rule/record/parent binding, complete membership and compatible unassign
 or damaged evidence remain mandatory before any validation result. N=0 is a
 mathematical empty domain, never a legal-count/default decision. L3-VAL-001/002/003
 stay unmarked; registry and owner-review artifact/hash gates are unchanged.
+
+### Observed distinct cardinality comparison
+
+`tests/index_cardinality_comparison.rs` follows INT-038 identity, INT-040's
+independent cardinality/domain/gap checks, INT-055 raw count grammar and the
+approved #86 analysis. Indexed-entry context: 106-24R1 Ch9 §9.5.1 a pp.9-5–6.
+The Copy result is scalar observation metadata, not a validation outcome.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_canonical_cardinality_keeps_zero_excess_and_every_witness` | Eight literal spellings in four classes including zero and 2^64; N=3/0004/5 -> Greater/Equal/Less, exact metadata Debug and all original reference pointers retained |
+| `empty_and_zero_only_sets_never_share_the_same_cardinality` | Empty count 0 versus a repeated canonical-zero class count 1, each against 0/01; literal Less/Equal/Greater outcomes, no zero discard |
+| `equal_count_never_substitutes_for_domain_or_missing_interval_checks` | {1,3} and {0,2} both Equal versus N=2 with domain violations/missing intervals still present; {0,1,2} fills 1..2 but cardinality is Greater, preserving zero evidence |
+| `every_bounded_cardinality_and_bound_matches_an_independent_integer_oracle` | All 129 counts 0..128 × 129 raw padded bounds, against independent u32 comparison (16,641 pairs); every identity supplied three times, with leading-zero spellings |
+| `large_identity_magnitude_does_not_change_count_or_narrow_the_bound` | Three classes at 2^64/+1 and 10,000 nines, each repeated, count as 3; N=1/3/2^32/9,999,999,999 exact, borrowed source and bounded Debug |
+| `enum_tagged_count_refuses_before_empty_or_nonempty_result` | Enum-tagged N=0/02 gives exact typed request error for empty/zero-only inventories, never inferred empty success |
+| `result_is_owned_metadata_while_original_sources_notices_and_charge_stay_intact` | R-0 CR LF 1 occurrence span (2,4), repeated pointer, count 1 versus 0001; original source/notices/pointer/ledger retained, result outlives upper and a second result outlives all inputs. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+| `index_domain::cardinality_tests::integer_only_cardinality_digits_match_standard_formatting` | Production fixed-buffer formatter versus independent std formatting over 0..10000 and usize extrema; includes canonical zero and full MAX digits, prints pointer width for existing i686 job |
+| `index_domain::cardinality_tests::integer_only_cardinality_comparison_keeps_full_usize_width` | Inject scalar counts including usize::MAX without allocating a huge array; comparison against raw 0/1/9/10/u32::MAX/2^32/9,999,999,999 checked with independent u128 oracle. Native and existing i686 library tests exercise opposite MAX/bound relations |
+
+The comparison formats only the actual source-bounded usize cardinality, with
+3×pointer-byte stack capacity justified by 256<1000. No INDEX or N is narrowed,
+allocated, expanded, repaired or inferred from the largest observed identity.
+Results/count controls and original witnesses/upper/report basis remain caller
+aggregate retention; no ledger mutation or whole-reader/RSS bound. Equal alone
+never authorizes pass: field/record/rule/scope/applicability and required damaged
+membership/coverage qualification are still absent. L3-VAL-001/002/003 stay
+unmarked; owner-review artifacts/hashes and inactive registry rows stand.
