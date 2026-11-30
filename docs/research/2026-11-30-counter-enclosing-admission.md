@@ -88,3 +88,7 @@ warnings denied. Fmt, diff and trace-freshness checks pass; 294 relative Markdow
 links resolve. Public exports, registry/source/comparison/checkpoint artifacts,
 Cargo files and workflows are unchanged. No interpretation/test marker was added;
 the trace is byte-identical (28/487), rows inactive, scoped public binding next.
+
+Follow-up: the [fresh scoped owner](2026-11-30-scoped-counter-union.md) now uses
+this typed transaction with receiving-document validation and borrowed query
+retention. It remains construction provenance, not a final report or record gate.

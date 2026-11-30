@@ -70,7 +70,8 @@ pub use admitted_ascii_indices::{
     AdmittedAsciiIndices, AsciiIndexAdmission, AsciiIndicesAdmissionError, ParentSelectionError,
 };
 pub use admitted_counter_union::{
-    AdmittedCounterPropertyUnion, CounterUnionGroup, CounterUnionItem, CounterUnionWitness,
+    AdmittedCounterPropertyUnion, AdmittedScopedCounterUnion, CounterUnionGroup, CounterUnionItem,
+    CounterUnionWitness,
 };
 pub use admitted_counters::{AdmittedCounterIndexCandidates, CounterCandidatesAdmissionError};
 pub use admitted_diagnostic_name::{AdmittedDiagnosticName, DiagnosticNameAdmissionError};

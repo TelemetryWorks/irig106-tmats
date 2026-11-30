@@ -113,6 +113,104 @@ impl fmt::Debug for AdmittedCounterPropertyUnion<'_, '_, '_, '_> {
             .finish_non_exhaustive()
     }
 }
+/// Fresh structural union bound to its actual document and ordered query borrows.
+/// Private construction retains even empty/no-positive inputs. This is object
+/// identity for this borrow only, NOT record/revision classification, reviewed
+/// rule/basis authority, usable effective N, coverage or pass. Foreign query
+/// tokens supply identity only; their locations remain query evidence.
+///
+/// ONE reservation charges enclosing inline + all three actual capacities.
+/// The embedded union inventory is a subtotal: release ONLY this owner's full
+/// managed_bytes after actual release, never also its embedded union's subtotal.
+/// Drop does not refund; backing/property/query retention stays in the SAME ledger.
+/// No wrapping/adoption, Default, mutation, extraction or public constructor.
+///
+/// A document cannot be dropped while the scoped owner is still used:
+/// ```compile_fail
+/// # use irig106_tmats::{TmatsDocument, CounterPropertySet, IndexToken, ManagedBudget};
+/// fn cannot_drop_source(document: TmatsDocument, set: CounterPropertySet<'_, '_, '_>, q: &[&IndexToken<'_>]) {
+///     let mut budget = ManagedBudget::new(65536);
+///     let owner = document.admit_scoped_counter_union(set, q, &mut budget).unwrap();
+///     drop(document);
+///     let _ = owner.document();
+/// }
+/// ```
+/// The exact query slice must also remain alive:
+/// ```compile_fail
+/// # use irig106_tmats::{TmatsDocument, CounterPropertySet, IndexToken, ManagedBudget};
+/// fn cannot_drop_query(document: &TmatsDocument, set: CounterPropertySet<'_, '_, '_>, tokens: &[IndexToken<'_>]) {
+///     let requested: Vec<_> = tokens.iter().collect();
+///     let mut budget = ManagedBudget::new(65536);
+///     let owner = document.admit_scoped_counter_union(set, &requested, &mut budget).unwrap();
+///     drop(requested);
+///     let _ = owner.requested_parents();
+/// }
+/// ```
+/// Query backing is retained even when it comes from another document:
+/// ```compile_fail
+/// # use irig106_tmats::{TmatsDocument, CounterPropertySet, Span, ManagedBudget};
+/// fn cannot_drop_query_backing(document: &TmatsDocument, set: CounterPropertySet<'_, '_, '_>) {
+///     let qdoc = TmatsDocument::copy_source(b"1").unwrap();
+///     let token = qdoc.index_token(Span::new(0, 1, 1).unwrap()).unwrap().unwrap();
+///     let requested = [&token];
+///     let mut budget = ManagedBudget::new(65536);
+///     let owner = document.admit_scoped_counter_union(set, &requested, &mut budget).unwrap();
+///     drop(qdoc);
+///     let _ = owner.requested_parents();
+/// }
+/// ```
+/// A positive control: releasing the scoped use first permits releasing inputs.
+/// ```no_run
+/// # use irig106_tmats::{TmatsDocument, CounterPropertySet, IndexToken, ManagedBudget};
+/// fn release_in_order(document: TmatsDocument, set: CounterPropertySet<'_, '_, '_>, tokens: &[IndexToken<'_>]) {
+///     let requested: Vec<_> = tokens.iter().collect();
+///     let mut budget = ManagedBudget::new(65536);
+///     let owner = document.admit_scoped_counter_union(set, &requested, &mut budget).unwrap();
+///     let bytes = owner.managed_bytes().unwrap();
+///     drop(owner);
+///     budget.try_release(bytes).unwrap();
+///     drop(requested);
+///     drop(document);
+/// }
+/// ```
+pub struct AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q> {
+    document: &'d TmatsDocument,
+    requested: &'q [&'q IndexToken<'q>],
+    union: AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>,
+}
+impl<'d, 's, 'p, 'm, 'q> AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q> {
+    /// Actual receiving object, never content equality or a persistent record ID.
+    pub fn document(&self) -> &'d TmatsDocument {
+        self.document
+    }
+    /// Exact original slice/references in caller order, not reconstructed members.
+    pub fn requested_parents(&self) -> &'q [&'q IndexToken<'q>] {
+        self.requested
+    }
+    /// Embedded observation view; its standalone inventory is NOT another refund.
+    pub fn union(&self) -> &AdmittedCounterPropertyUnion<'d, 's, 'p, 'm> {
+        &self.union
+    }
+    /// Complete enclosing charge, with embedded headers counted once.
+    pub fn managed_bytes(&self) -> Option<usize> {
+        charge_for::<Self>(
+            self.union.physical_capacity(),
+            self.union.assessment_capacity(),
+            self.union.index_capacity(),
+        )
+    }
+}
+impl fmt::Debug for AdmittedScopedCounterUnion<'_, '_, '_, '_, '_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AdmittedScopedCounterUnion")
+            .field("source_len", &self.document.source_bytes().len())
+            .field("parent_count", &self.requested.len())
+            .field("physical_count", &self.union.items.len())
+            .field("property_count", &self.union.properties.properties().len())
+            .finish_non_exhaustive()
+    }
+}
+
 pub struct CounterUnionWitness<'i, 'd, 'm> {
     physical: &'i CounterUnionItem<'d>,
     assessment: &'i CounterPropertyAssessment<'d, 'm>,
@@ -242,51 +340,139 @@ impl TmatsDocument {
         requested: &[&IndexToken<'_>],
         budget: &mut ManagedBudget,
     ) -> Result<AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>, Error> {
-        let scan = self
-            .counter_property_items(properties, requested)
-            .map_err(Error::Request)?;
-        let mut c = Counts {
-            items: 0,
-            assessments: 0,
-            positives: 0,
-        };
-        for row in scan {
-            c.items = c.items.checked_add(1).ok_or_else(|| {
-                overflow(
-                    AdmissionPhase::Preflight,
-                    (budget.limit(), budget.charged()),
-                )
-            })?;
-            for a in row.assessments() {
-                c.assessments = c.assessments.checked_add(1).ok_or_else(|| {
-                    overflow(
-                        AdmissionPhase::Preflight,
-                        (budget.limit(), budget.charged()),
-                    )
-                })?;
-                if scoped_token(&a).is_some() {
-                    c.positives = c.positives.checked_add(1).ok_or_else(|| {
-                        overflow(
-                            AdmissionPhase::Preflight,
-                            (budget.limit(), budget.charged()),
-                        )
-                    })?;
-                }
-            }
-        }
+        let c = count_from_document(
+            self,
+            properties,
+            requested,
+            (budget.limit(), budget.charged()),
+        )?;
         admit_with_builder(properties, c, budget, |c| {
-            let items = self
-                .counter_property_items(properties, requested)
-                .map_err(Error::Request)?
-                .map(|row| row.into_source_item());
-            let assessments = self
-                .counter_property_items(properties, requested)
-                .map_err(Error::Request)?
-                .flat_map(|row| row.into_assessments());
-            build_parts(c, items, assessments, c.into())
+            build_from_document(self, properties, requested, c)
+        })
+    }
+    /// Freshly admit a union with the actual document and exact ordered query.
+    /// Marker/query guards precede counting/debit, even for empty/no-name input.
+    /// Validate all built physical items against this source's fresh raw regions:
+    /// full framing syntax/spans AND raw-subslice pointer identity, not bytes alone.
+    /// ONE enclosing-output transaction reserves before allocation and commits
+    /// actual capacities before publishing any header/buffers. Refusal restores
+    /// the exact ledger; retry/release are explicit and Drop never refunds.
+    /// Borrowed property/query/source backing stays separately in the SAME ledger;
+    /// a shared ledger's external lock must cover this entire call.
+    ///
+    /// This fixes only document/query construction origin. It authenticates no
+    /// assembled-record identity, reviewed rule/basis, effective count, coverage
+    /// or pass. Existing mathematical union views remain mathematical. #207;
+    /// INT-038/039/040, 106-24R1 §9.4.2 / §9.5.1 a, Table 9-7 p.9-117 fixtures.
+    pub fn admit_scoped_counter_union<'d, 's, 'p, 'm, 'q>(
+        &'d self,
+        properties: CounterPropertySet<'s, 'p, 'm>,
+        requested: &'q [&'q IndexToken<'q>],
+        budget: &mut ManagedBudget,
+    ) -> Result<AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q>, Error> {
+        let c = count_from_document(
+            self,
+            properties,
+            requested,
+            (budget.limit(), budget.charged()),
+        )?;
+        admit_scoped_with_builder(self, properties, requested, c, budget, |c| {
+            build_from_document(self, properties, requested, c)
         })
     }
 }
+fn count_from_document(
+    document: &TmatsDocument,
+    properties: CounterPropertySet<'_, '_, '_>,
+    requested: &[&IndexToken<'_>],
+    before: (usize, usize),
+) -> Result<Counts, Error> {
+    let scan = document
+        .counter_property_items(properties, requested)
+        .map_err(Error::Request)?;
+    let mut c = Counts {
+        items: 0,
+        assessments: 0,
+        positives: 0,
+    };
+    for row in scan {
+        c.items = c
+            .items
+            .checked_add(1)
+            .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
+        for a in row.assessments() {
+            c.assessments = c
+                .assessments
+                .checked_add(1)
+                .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
+            if scoped_token(&a).is_some() {
+                c.positives = c
+                    .positives
+                    .checked_add(1)
+                    .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
+            }
+        }
+    }
+    Ok(c)
+}
+fn build_from_document<'d, 'm>(
+    document: &'d TmatsDocument,
+    properties: CounterPropertySet<'_, '_, 'm>,
+    requested: &[&IndexToken<'_>],
+    c: Counts,
+) -> Result<Built<'d, 'm>, Error> {
+    let items = document
+        .counter_property_items(properties, requested)
+        .map_err(Error::Request)?
+        .map(|row| row.into_source_item());
+    let assessments = document
+        .counter_property_items(properties, requested)
+        .map_err(Error::Request)?
+        .flat_map(|row| row.into_assessments());
+    build_parts(c, items, assessments, c.into())
+}
+// Receiving-source proof is separate from the old internally consistent union
+// proof. In particular, a coherent identical-bytes FOREIGN build must not pass.
+fn validate_receiving_source(document: &TmatsDocument, built: &Built<'_, '_>) -> Result<(), Error> {
+    let mut expected = document.raw_items();
+    for item in &built.items {
+        let original = expected.next().ok_or(Error::InconsistentBuild)?;
+        if item.item.region() != original.region()
+            || !std::ptr::eq(item.item.raw_bytes(), original.raw_bytes())
+        {
+            return Err(Error::InconsistentBuild);
+        }
+    }
+    if expected.next().is_some() {
+        return Err(Error::InconsistentBuild);
+    }
+    Ok(())
+}
+fn admit_scoped_with_builder<'d, 's, 'p, 'm, 'q>(
+    document: &'d TmatsDocument,
+    properties: CounterPropertySet<'s, 'p, 'm>,
+    requested: &'q [&'q IndexToken<'q>],
+    c: Counts,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
+) -> Result<AdmittedScopedCounterUnion<'d, 's, 'p, 'm, 'q>, Error> {
+    admit_with_builder_into(
+        properties,
+        c,
+        budget,
+        |c| {
+            let built = build(c)?;
+            validate_receiving_source(document, &built)?;
+            Ok(built)
+        },
+        |union| AdmittedScopedCounterUnion {
+            document,
+            requested,
+            union,
+        },
+    )
+}
+
 fn charge(items: usize, assessments: usize, index: usize) -> Option<usize> {
     charge_for::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(items, assessments, index)
 }
@@ -1375,34 +1561,86 @@ mod tests {
                 ));
                 assert_eq!(budget.charged(), 7);
             }
+            // First item is genuinely receiving-source; only the final coherent
+            // item/assessment pair comes from the identical foreign document.
+            let foreign = TmatsDocument::copy_source(doc.source_bytes()).unwrap();
+            let c = counts();
+            let b = build_parts(
+                c,
+                items(doc, set).take(1).chain(items(&foreign, set).skip(1)),
+                assessments(doc, set)
+                    .take(2)
+                    .chain(assessments(&foreign, set).skip(2)),
+                c.into(),
+            )
+            .unwrap();
+            validate(&b, c, set.properties().len()).unwrap();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            assert!(matches!(
+                admit_scoped_with_builder(doc, set, &[], c, &mut budget, |_| Ok(b)),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
         });
     }
     #[test]
     fn scoped_receiving_source_checks_full_framing_not_just_span_and_pointer() {
         with_fixture(|doc, set| {
             let c = counts();
-            let mut b = build(doc, set, c, c.into()).unwrap();
-            let len = b.items[0].item.raw_bytes().len();
-            let mut fake = vec![b'X'; len];
-            fake[1] = b':';
-            fake[len - 1] = b';';
-            let wrong = crate::FramedRegions::new(&fake).next().unwrap();
-            let original = doc.raw_items().next().unwrap();
-            b.items[0].item = doc.raw_items().next().unwrap().with_test_region(wrong);
-            assert_eq!(
-                b.items[0].item.region().raw_span(),
-                original.region().raw_span()
-            );
-            assert!(std::ptr::eq(
-                b.items[0].item.raw_bytes(),
-                original.raw_bytes()
-            ));
-            assert_ne!(b.items[0].item.region(), original.region());
+            for physical in [0, 1] {
+                let mut b = build(doc, set, c, c.into()).unwrap();
+                let original = doc.raw_items().nth(physical).unwrap();
+                let mut fake = doc.source_bytes().to_vec();
+                fake[original.region().colon_span().unwrap().start()] = b'X';
+                fake[original.region().raw_span().start() + 1] = b':';
+                let wrong = crate::FramedRegions::new(&fake).nth(physical).unwrap();
+                b.items[physical].item = doc
+                    .raw_items()
+                    .nth(physical)
+                    .unwrap()
+                    .with_test_region(wrong);
+                assert_eq!(
+                    b.items[physical].item.region().raw_span(),
+                    original.region().raw_span()
+                );
+                assert!(std::ptr::eq(
+                    b.items[physical].item.raw_bytes(),
+                    original.raw_bytes()
+                ));
+                assert_ne!(b.items[physical].item.region(), original.region());
+                validate(&b, c, set.properties().len()).unwrap();
+                let mut budget = ManagedBudget::new(65536);
+                budget.try_add(7).unwrap();
+                assert!(matches!(
+                    admit_scoped_with_builder(doc, set, &[], c, &mut budget, |_| Ok(b)),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+            // Same raw span and absent code name, but terminated-no-colon versus EOF.
+            let receiving = TmatsDocument::copy_source(b"BROKEN;").unwrap();
+            let c = Counts {
+                items: 1,
+                assessments: 2,
+                positives: 0,
+            };
+            let mut b = build(&receiving, set, c, c.into()).unwrap();
+            let wrong = crate::FramedRegions::new(b"BROKENX").next().unwrap();
+            let original = receiving.raw_items().next().unwrap();
+            b.items[0].item = receiving
+                .raw_items()
+                .next()
+                .unwrap()
+                .with_test_region(wrong);
+            assert_eq!(original.region().raw_span(), wrong.raw_span());
+            assert_eq!(original.region().code_name_span(), wrong.code_name_span());
+            assert_ne!(original.region().semicolon_span(), wrong.semicolon_span());
             validate(&b, c, set.properties().len()).unwrap();
             let mut budget = ManagedBudget::new(65536);
             budget.try_add(7).unwrap();
             assert!(matches!(
-                admit_scoped_with_builder(doc, set, &[], c, &mut budget, |_| Ok(b)),
+                admit_scoped_with_builder(&receiving, set, &[], c, &mut budget, |_| Ok(b)),
                 Err(Error::InconsistentBuild)
             ));
             assert_eq!(budget.charged(), 7);

@@ -5067,3 +5067,38 @@ transaction, so standalone charge, public methods and query-lifetime freedom sta
 unchanged. No public caller can choose an inline size or supply a finalizer.
 Existing Cartesian/build/association/index/sort and rollback tests remain required.
 Registry/owner comparison/checkpoint artifacts and all INT-066 A restrictions stand.
+
+
+### Fresh scoped counter union (#207 construction path)
+
+Authority: reviewed #207/#208, signed INT-038/039/040; index context 106-24R1
+§9.4.2 p.9-2, §9.5.1 a pp.9-5–6, WP/WI Table 9-7 p.9-117 (structural oracle,
+not an active/exhaustive MNF member rule). The new owner binds actual document/
+query construction inputs only, not assembled-record/revision identity, reviewed
+rule/basis authority, effective N or semantic coverage/pass.
+
+| Test | Independent oracle |
+| --- | --- |
+| `scoped_counter_union::fresh_scopes_retain_exact_document_query_and_literal_contributors` | Same document, tuples (1,1,1,1) and (1,1,1,2), each with THREE positives so count guards cannot mask wrong-tuple wiring: literal physical/property sets [(1,WP),(3,WI),(4,WP)] versus [(2,WP),(5,WI),(6,WP)]. Exact document/query/token/descriptor pointers, all eight physical/full frames and sixteen relations, independent enclosing inventory, move/drop/full-release behavior |
+| `scoped_counter_union::empty_and_no_positive_unions_preserve_distinct_objects_and_original_tuples` | Distinct empty/equal documents (empty raw buffers share a sentinel) and tuple 1 versus 2 retain exact separate object/slice/token identities despite zero positives. Empty/layout/BROKEN/unrelated named inputs never reconstruct scope from a witness |
+| `scoped_counter_union::foreign_query_spellings_and_repeated_references_remain_identity_inputs_only` | Query 01/1 CR LF 0/00/2 matches explicit parent facts 1/10/0/2 with original pointers/spans/notices; governed 03 remains actual member bytes. Repeated references stay separate in the exact original slice, not deduped |
+| `scoped_counter_union::refusal_preserves_scoped_owner_then_explicit_release_allows_retry` | Aggregate preflight refusal leaves prior document/query and all physical/association pointers/counts/charge unchanged. Drop never refunds; explicit full-owner release permits caller retry and charges the enclosing inventory once |
+| `scoped_counter_union::request_guards_precede_empty_header_admission_and_marker_outranks_bad_query` | Bad arity refuses even empty/BROKEN/layout/EOF, marker errors outrank it, no debit. Actual empty scoped inline minus one refuses at Preflight, no partial owner |
+| `scoped_counter_union::long_tuple_and_token_debug_never_formats_inputs_or_opaque_source` | 512-parent tuple with a 10,000-digit token, 1 MiB FF value: exact count-only normal Debug and bounded pretty form, exact retained slice/source, no ledger change from viewing |
+| `scoped_counter_union::source_and_descriptor_permutations_keep_bindings_and_mathematical_neighbors` | Six source orders × both descriptor orders preserve exact source/query/descriptor references; mathematical [2,2] retains every 1 and 3 contributor with literal remapped physical/property ordinals, no scope/report upgrade |
+| `admitted_counter_union::tests::scoped_receiving_source_refuses_identical_bytes_foreign_builds_including_raw_only` | Coherent foreign build passes all OLD internal validation yet refuses against equal-bytes receiver, restoring 7. Includes all-raw-only BROKEN/empty/EOF and a mixed build whose first item is genuine but final coherent item/assessments are foreign |
+| `admitted_counter_union::tests::scoped_receiving_source_checks_full_framing_not_just_span_and_pointer` | First/last item keep exact raw span/pointer but have different colon syntax; also terminated-no-colon versus EOF have identical raw/name spans but different semicolon state. Old internal validation passes; new source proof refuses with 7 restored. cfg(test)-only copied-region corruption, no release/public forging API |
+| `admitted_counter_union::tests::receiving_source_validation_never_zip_truncates_or_accepts_reordered_items` | Source validator independently refuses missing, extra and reordered items; no old Cartesian guard masks these tests |
+| `admitted_counter_union::tests::actual_scoped_header_reserves_before_builder_and_pins_inline_overflow` | Actual scoped type, standalone-only/one-byte-short inline refuses before panicking builder. Integer-only near-limit index charge fits standalone but overflows scoped inline, typed Preflight, requested None, prior 7; existing native/i686 lib job |
+| `admitted_counter_union::tests::scoped_allocation_and_actual_capacity_refusals_restore_exact_credit_and_prior_binding` | All three CapacityOverflow sites and each/all spare capacities refuse atomically; prior scoped document/query, three buffer pointers and charge remain. Explicit relief commits actual complete scoped charge once, Drop/full release explicit |
+| AdmittedScopedCounterUnion rustdoc lifetime examples | Three compile-fail cases independently produce E0505 for dropping the receiving document, query slice or foreign query backing before scoped use. Matching positive construction/release-order control compiles |
+
+The receiving-source proof runs inside the private reserved builder before the
+shared validation/sort/actual commit and header publication. It compares FULL
+FramedRegion equality and raw-slice pointer/length against every fresh source item;
+content equality is insufficient. Empty identity comes from the actual retained
+object borrow. The old unscoped constructor's query freedom and all mathematical
+views remain unchanged. Release scoped managed_bytes only once, not also the
+embedded union subtotal; source/property/query backing stays separately in the
+SAME ledger. All uncertain relations remain available, no L3 marker/row activation,
+owner comparison/checkpoint hashes and INT-066 A restrictions unchanged.

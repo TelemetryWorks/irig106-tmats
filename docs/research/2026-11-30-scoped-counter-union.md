@@ -69,3 +69,58 @@ or semantic evaluation. Existing mathematical views stay mathematical, including
 when accessed through union(); no semantic false/pass or tuple reconstruction.
 Registry rows remain inactive and owner comparison/checkpoint hashes unchanged.
 Counter rewriting stays outside this work under every signed INT-066 A condition.
+
+
+## Implementation and verification evidence
+
+Both public admissions use the extracted allocation-free count and fresh private
+build functions with the same document/descriptor/query. The old unscoped public
+signature and its post-admission query freedom remain unchanged. The new scoped
+path wraps the builder with validate_receiving_source INSIDE #208's reservation;
+only then do the old internal checks, sort, actual commit and infallible scoped
+header construction run. Full framing equality includes delimiter syntax, and
+std::ptr::eq on raw slices compares pointer and length, not content.
+
+The source tests also mix one genuine receiving item with a later internally
+coherent foreign item/assessments, and independently corrupt first/last colon
+syntax plus terminated-no-colon versus EOF state. Each old internal validation
+passes first, isolating the new source guard. A source-only direct-validator test
+pins complete lengths independently of the old Cartesian guard.
+
+After initial tests, the two literal requested scopes were balanced to THREE
+positives each, so wrong-query wiring is caught by expected contributor ordinals
+rather than hidden by build-count refusal. An additional seventh integration test
+runs six source permutations × both descriptor orders and checks source/query/
+descriptor identity and complete mathematical gap neighbours after remapping.
+
+All 23 compiled Rust 1.85 mutants were killed and restored:
+
+| Scope | Mutations killed |
+| --- | --- |
+| Receiving source (11) | remove guard, remove pointer check, content equality, raw-span-only framing, raw/name-span-only framing, AND instead of OR, first-item-only, skip raw-only, ignore missing tail, ignore excess, move source check after commit |
+| Retained binding/inventory/Debug (6) | empty query header, cloned document header, wrong-tuple build, inner subtotal as owner inventory, full query Debug, raw source Debug |
+| Scoped transaction (6) | standalone preflight, standalone actual inline, commit planned, actual physical/assessment/index lengths instead of capacities |
+
+Mutation runs used --no-fail-fast over lib and new scoped/legacy union/count/domain/
+gap integration suites. The wrong-tuple mutant fails the balanced literal oracle;
+source-after-commit fails exact ledger restoration. No compile failure or survivor
+is counted as a kill. Three rustdoc compile-fail checks independently emit E0505
+for the intended document/query/query-backing moves, and their positive release-
+order control compiles. This is lifetime evidence, not record classification.
+The new five library units run in the existing required i686 job unchanged;
+no local 32-bit run is claimed. Borrowing/source inspection establishes no extra
+payload/index allocation; unchanged accounting is not an allocator/RSS bound.
+
+Injected prebuilt/corrupted foreign buffers are test fixtures used to isolate
+source consistency from the old internal checks; they are not an adoption API
+or an allocation-order proof. Production always builds them freshly inside the
+reserved closure. The separate panicking-builder/header tests pin that ordering.
+
+Final validation: all 563 workspace tests pass on Rust 1.85.0, including
+three compile-fail and one positive-control documentation checks. Clippy (all
+targets/features) and rustdoc (all features, no dependencies) pass with warnings
+denied. Fmt, diff and trace checks pass; 367 relative Markdown links resolve.
+Only interpretation-test references are regenerated; no new L3 marker (28/487).
+Registry/source/comparison/checkpoint artifacts, Cargo files and CI/CodeQL job
+names are unchanged, rows inactive. Remaining report/record/rule/basis/operand
+gates and every INT-066 A rewriting condition stand.

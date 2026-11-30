@@ -54,10 +54,10 @@ fn inventory(o: &AdmittedScopedCounterUnion<'_, '_, '_, '_, '_>) -> usize {
 /// Interpretations: INT-038, INT-039, INT-040
 #[test]
 fn fresh_scopes_retain_exact_document_query_and_literal_contributors() {
-    let raw=b"BROKEN;D-1\\WP-1-1-1-1:bad;D-1\\WP-1-1-2-3:;D-1\\WI-1-1-1-01:\xff;D-1\\WP-1-1-1-2:;D-1\\WI-1-1-2-03:;EOF";
+    let raw=b"BROKEN;D-1\\WP-1-1-1-1:bad;D-1\\WP-1-1-2-3:;D-1\\WI-1-1-1-01:\xff;D-1\\WP-1-1-1-2:;D-1\\WI-1-1-2-03:;D-1\\WP-1-1-2-4:;EOF";
     for (m, expected) in [
         (b"1".as_slice(), vec![(1, 0), (3, 1), (4, 0)]),
-        (b"2", vec![(2, 0), (5, 1)]),
+        (b"2", vec![(2, 0), (5, 1), (6, 0)]),
     ] {
         fixture(raw, [b"1", b"1", b"1", m], |doc, set, q, budget| {
             let before = budget.charged();
@@ -71,8 +71,8 @@ fn fresh_scopes_retain_exact_document_query_and_literal_contributors() {
                 owner.union().property_set().properties(),
                 set.properties()
             ));
-            assert_eq!(owner.union().physical_items().len(), 7);
-            assert_eq!(owner.union().assessments().len(), 14);
+            assert_eq!(owner.union().physical_items().len(), 8);
+            assert_eq!(owner.union().assessments().len(), 16);
             let expected_items = doc.raw_items().collect::<Vec<_>>();
             for (i, item) in owner.union().physical_items().iter().enumerate() {
                 assert_eq!(item.physical_ordinal(), i);
@@ -320,4 +320,82 @@ fn long_tuple_and_token_debug_never_formats_inputs_or_opaque_source() {
     assert_eq!(owner.document().source_bytes(), raw);
     assert_eq!(budget.charged(), charge);
     assert_eq!(owner.union().distinct_count(), 0);
+}
+
+/// Interpretations: INT-038, INT-039, INT-040
+#[test]
+fn source_and_descriptor_permutations_keep_bindings_and_mathematical_neighbors() {
+    let fields: &[&[u8]] = &[
+        b"D-1\\WP-1-1-1-1:;",
+        b"D-1\\WI-1-1-1-01:;",
+        b"D-1\\WP-1-1-1-3:;",
+    ];
+    for permutation in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ] {
+        let source = permutation
+            .iter()
+            .flat_map(|&p| fields[p].iter().copied())
+            .collect::<Vec<_>>();
+        fixture(&source, [b"1"; 4], |doc, set, q, budget| {
+            let swapped = [set.properties()[1], set.properties()[0]];
+            for (reverse, properties) in
+                [set, CounterPropertySet::new(Group::D, 4, &swapped).unwrap()]
+                    .into_iter()
+                    .enumerate()
+            {
+                let owner = doc
+                    .admit_scoped_counter_union(properties, q, budget)
+                    .unwrap();
+                assert!(std::ptr::eq(owner.document(), doc));
+                assert!(std::ptr::eq(owner.requested_parents(), q));
+                assert!(std::ptr::eq(
+                    owner.union().property_set().properties(),
+                    properties.properties()
+                ));
+                let nd = TmatsDocument::copy_source(b"3").unwrap();
+                let n = nd
+                    .raw_decimal_token(
+                        Span::new(0, 1, 1).unwrap(),
+                        irig106_tmats::DecimalRepresentation::DecimalInteger,
+                    )
+                    .unwrap()
+                    .unwrap();
+                let mut gaps = owner.union().positive_domain_gaps(&n).unwrap();
+                let gap = gaps.next().unwrap();
+                assert_eq!(gap.lower_digits().collect::<Vec<_>>(), b"2");
+                assert_eq!(gap.upper_digits().collect::<Vec<_>>(), b"2");
+                for (group, which) in [
+                    (gap.before_group().unwrap(), 1),
+                    (gap.after_group().unwrap(), 3),
+                ] {
+                    let expected = permutation
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, v)| if which == 1 { **v != 2 } else { **v == 2 })
+                        .map(|(physical, &original)| {
+                            let property = usize::from(original == 1) ^ reverse;
+                            (physical, property)
+                        })
+                        .collect::<Vec<_>>();
+                    assert_eq!(
+                        group
+                            .witnesses()
+                            .map(|w| (
+                                w.physical_item().physical_ordinal(),
+                                w.assessment().property_ordinal()
+                            ))
+                            .collect::<Vec<_>>(),
+                        expected
+                    );
+                }
+                assert!(gaps.next().is_none());
+            }
+        });
+    }
 }
