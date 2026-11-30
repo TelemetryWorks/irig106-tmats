@@ -521,3 +521,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/scoped_counter_union.rs`: fresh original-object/query retention, empty/equal-source identities, literal scoped witnesses, lifetime/accounting/refusal/Debug oracles.
 - `docs/research/2026-11-30-scoped-counter-union.md`: #207 scoped construction/source-consistency design, receiving-document pointer/full-framing rejection, budget/lifetime tests and report gates.
+
+- `docs/research/2026-11-30-counter-operand-source-contract.md`: proposed explicit counter-name/query binding, source candidate inventory and managed/local raw reads before effective resolution; metadata support/error order, no-absence/no-usable-N boundaries and independent oracles.

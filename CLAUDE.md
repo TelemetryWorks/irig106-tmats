@@ -300,6 +300,11 @@ identity from a sentinel or positives. Borrowed inputs must remain alive; the
 embedded union inventory is a subtotal, so release only the full scoped owner.
 This is document/query origin only: no assembled-record/revision classification,
 reviewed rule/basis, usable effective operand, coverage or final report follows.
+Next review the [counter operand source contract](docs/research/2026-11-30-counter-operand-source-contract.md)
+before code: explicit complete counter-name slot/query mapping, fresh all-physical
+source candidates from the scoped owner, then managed retention and per-candidate
+raw range reads. NoExact never means Missing/default, and local Accepted never
+becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as
 a usable same-record counter. Mathematical agreement supplies no semantic gate.
