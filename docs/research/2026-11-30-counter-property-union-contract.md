@@ -5,7 +5,8 @@ Status: **request/provenance contract independently APPROVED at #200
 [source-bound plan](2026-11-30-source-bound-counter-plan.md) required this gate
 BEFORE implementation. The support restrictions and costs below remain the
 reviewed contract. [Slice 4a](2026-11-30-counter-property-set.md) implements only
-the borrowed descriptor; source assessments and the retained union remain later.
+the borrowed descriptor; [4b](2026-11-30-counter-property-assessments.md) adds
+source/property assessments. The retained union (4c) remains later.
 API names elsewhere still describe staged responsibilities, not active metadata.
 
 ## Authority and source boundary

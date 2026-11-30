@@ -94,6 +94,30 @@ impl TmatsDocument {
         })
     }
 }
+// Shared #197 gating; selectors/prefix errors stay separate. This adds no
+// alternate source projection or public proof-construction path.
+pub(crate) fn property_prefix_constraint(
+    item: &RawItem<'_>,
+    selection: &CounterIndexSelection<'_, '_>,
+    requested: &[&IndexToken<'_>],
+    read: &Result<CounterIndexRead<'_, '_>, CounterIndexSelectionError>,
+) -> Result<Option<DiagnosticParentPrefixRelation>, DiagnosticParentPrefixError> {
+    match read {
+        Ok(CounterIndexRead::Unaligned(probe))
+            if matches!(
+                probe.shape(),
+                AsciiNameShape::WrongShape | AsciiNameShape::NeedsDamageAnalysis { .. }
+            ) =>
+        {
+            item.diagnostic_parent_prefix(
+                &selection.pattern(),
+                selection.parent_positions(),
+                requested,
+            )
+        }
+        _ => Ok(None),
+    }
+}
 impl<'d, 'p, 'm, 'q> CounterIndexCandidates<'d, 'p, 'm, 'q> {
     // Production uses the fresh selector. Only unit tests substitute a refusal.
     fn next_with<F>(&mut self, read: F) -> Option<CounterIndexCandidate<'d, 'm>>
@@ -102,21 +126,7 @@ impl<'d, 'p, 'm, 'q> CounterIndexCandidates<'d, 'p, 'm, 'q> {
     {
         let (ordinal, item) = self.items.next()?;
         let read = read(&item);
-        let prefix = match &read {
-            Ok(CounterIndexRead::Unaligned(probe))
-                if matches!(
-                    probe.shape(),
-                    AsciiNameShape::WrongShape | AsciiNameShape::NeedsDamageAnalysis { .. }
-                ) =>
-            {
-                item.diagnostic_parent_prefix(
-                    &self.selection.pattern(),
-                    self.selection.parent_positions(),
-                    self.requested,
-                )
-            }
-            _ => Ok(None),
-        };
+        let prefix = property_prefix_constraint(&item, &self.selection, self.requested, &read);
         Some(CounterIndexCandidate {
             ordinal,
             item,

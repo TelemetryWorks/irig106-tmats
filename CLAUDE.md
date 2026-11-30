@@ -257,7 +257,13 @@ and typed unsupported-request refusal for repeated/case-equivalent/overloaded
 families. This is not Invalid TMATS, semantic role agreement or active metadata.
 One physical item must remain distinct from its multiple property assessments;
 an exclusion for one property never erases another's unassigned/unfinished
-result. Source assessments (4b) and the retained union/index (4c) remain next.
+result. `counter_property_items` now supplies 4b: every physical row once,
+with a fresh fused traversal of all property assessments. Marker/query guards
+precede even empty success; per-property source/prefix/errors remain separate,
+with original physical/property ordinals and raw spans. Lazy rows need metadata/
+query backing; produced assessments borrow only source/parent roles. No source
+collection/admission or semantic reducer is added. The retained union/index
+(4c) remains next.
 No source union, active rule, pass or row activation is supplied by this descriptor;
 new semantic choices still go through ADR-0033 and the owner.
 `RawItem::match_name()` matches an entire guarded name against explicit

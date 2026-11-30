@@ -44,7 +44,8 @@ metadata only. Borrowing is not proof of same-record authority or a usable rule.
 
 Tests first: literal #200 seven-item WP/WI oracle with all 14 tagged assessments,
 original source spans/pointers/values, adjacent repeats, zero-prefixed e; unknown
-WP versus unrelated WI, wrong arity and high-byte per-property constraints; all
+WP versus unrelated WI, wrong arity and high-byte per-property constraints (including one proved
+exclusion alongside another unproved mapping in the same row); all
 physical/no-name/EOF regions and fused replay; marker/query refusal before empty
 success; changed per-property role maps and descriptor permutations; assessment
 lifetime independence; 1 MiB payload Debug bounds. Private production reader seam
@@ -54,3 +55,31 @@ still appear. #201 F10 is pinned by [WP,wp,Wp] -> FamilyOverlap(0,1).
 No L3 marker, active row, usable N, property-union membership, counter readiness/
 coverage/pass, new dependency/workflow or owner checkpoint/hash change. Counter
 rewriting remains out of scope under ALL owner-approved INT-066 A conditions.
+
+## Verification
+
+Initial oracles and the requested three-alias fixture were committed before
+implementation. Rust 1.85.0 passes all 513 workspace tests: six new source
+integration tests, one injected-error unit test and the #201 follow-up fixture.
+Clippy/rustdoc with warnings denied, fmt, trace freshness and diff checks pass.
+Coverage stays 28/487, with no new L3 marker. Source property union/admission
+and semantic evaluation remain future work, not acceptance from this scan.
+
+Reproduced the reviewer's #201 F10: reversing the inner pair loop still passes
+the old eight descriptor tests, then is KILLED by [WP,wp,Wp] -> (0,1).
+Seventeen additional compiled local mutations on 1.85.0 are killed: omit
+marker/query guards; shift physical/property ordinal; only first property;
+stop on no-name; use first property's mapping for all reads; use wrong query;
+discard prefix results; use name span instead of raw span; skip physical rows;
+Debug prints raw payload; silently retry an injected selector refusal; reverse
+property order; filter errors; filter non-Aligned results; use first property's
+mapping for every prefix. The last probe needs a damaged-row role oracle where
+one property excludes and the other remains unproved, checked in both orders.
+All probes were restored before final tests. This is local mutation evidence,
+not independent review or an allocator trace. Existing #197 prefix behavior is
+shared unchanged, not reinterpreted. The reader seam is module-private and
+production always uses fresh #196 selection; only unit tests inject a refusal.
+
+All registry rows and owner comparison/checkpoint artifacts/hashes, dependencies,
+required CI/CodeQL job names and existing metadata-validation code are unchanged.
+No new owner interpretation or INT-066 rewrite permission is recorded.
