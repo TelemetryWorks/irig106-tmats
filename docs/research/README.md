@@ -255,3 +255,5 @@ dated record.
 - [Fresh scoped counter operand candidates](2026-11-30-counter-operand-candidates.md): second #210 slice, all physical items and fresh positional canonical name evidence; managed retention, value reads and resolver deferred.
 
 - [Managed counter operand candidates](2026-11-30-admitted-counter-operands.md): #210 stage 3, whole-inventory admission with actual scoped/binding identity, exact rollback and capacity reconciliation; no local values or usable N.
+
+- [Counter operand raw local reads](2026-11-30-counter-operand-local.md): #210 stage 4, each exact original value independently range-checked as DecimalInteger; full other evidence/errors retained, no singular resolver or usable N.

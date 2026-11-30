@@ -5163,3 +5163,21 @@ Name/source evidence only; no usable N, semantic resolution or L3 acceptance.
 | `admitted_counter_operands::equal_bytes_foreign_owner_and_foreign_binding_backing_refuse_before_publication` | Private builder using equal-byte foreign scoped source or distinct equal-pattern backing refuses without publishing or charging residue. |
 | `admitted_counter_operands::defensive_error_entries_remain_located_and_do_not_hide_later_candidates` | Cfg(test) injected first-item refusal stays at its original physical header; later exact entry retained, no filtering. |
 | `admitted_counter_operands::defensive_marked_owner_is_refused_before_arity_and_budget_debit` | Only a cfg(test) impossible marked owner pins marker-before-arity/budget wiring; release admission cannot construct it. |
+
+### Per-candidate counter operand local reads (#210 stage 4)
+
+Authority/limits: [raw local composition](research/2026-11-30-counter-operand-local.md).
+Local data only, never selection, Missing/default, Explicit/usable N or a counter
+pass. No new L3 claim or registry activation.
+
+| Test | Oracle |
+| --- | --- |
+| `counter_operand_local::every_exact_repeat_reads_its_own_raw_value_and_keeps_warnings_and_all_failures` | All 13 original exact occurrences kept, including adjacent 02 copies; independent Accepted, Below/Above with warnings, Empty, LeadingBlank, Control, HighByte, Sign and TooLong at original spans; DecimalInteger tag and pointers, no inventory/ledger change. |
+| `counter_operand_local::nonexact_names_keep_their_entire_name_evidence_without_value_or_absence_results` | Nine raw-only, unresolved/contradictory, wrong-arity, damaged, unrelated and EOF observations return exactly their unchanged name read; no decimal/default/Missing answer. |
+| `counter_operand_local::supplied_range_is_applied_per_counter_pattern_without_default_or_ancestor_suppression` | MNF=9 against 1–8 Above, same candidate against API-only alternate range accepted; MML=0 Below and 9999 accepted under 1–9999, with independent mapping/query evidence. |
+| `counter_operand_local::raw_token_outlives_temporary_candidate_controls_and_uses_receiving_document_not_foreign_copy` | Original 02 token and warning remain after iterator/candidate controls drop; raw pointer belongs to receiving document, not equal-byte foreign copy. |
+| `counter_operand_local::large_opaque_value_has_bounded_local_debug_and_no_extra_inventory_or_source_copy` | 1 MiB FF value yields original HighByte evidence and bounded compact/pretty Debug; source/inventory/charge unchanged. |
+| `counter_operand_local::tests::exact_reader_receives_actual_document_original_value_span_and_caller_range_once` | Private reader seam checks one call with exact document/value span/range and preserves injected checked error; later independent candidate remains readable. |
+| `counter_operand_local::tests::nonexact_and_located_name_error_never_invoke_the_raw_value_reader` | Panic reader never called for raw-only or injected name-error candidates; unchanged non-exact evidence and typed located name error retained. |
+| `admitted_counter_operands::tests::reordered_own_candidates_refuse_even_when_all_other_origins_and_bytes_match` | #213 O10: original same-owner identical entries reordered by private builder refuse; item pointer/order is the only changed origin and exact prior debit restored. |
+| `admitted_counter_operands::tests::equal_content_separately_allocated_nonempty_mapping_slice_refuses` | #213 O12: same owner/pattern/query and five identical bindings from a distinct allocated slice refuse; mapping backing identity alone differs, prior debit restored. |

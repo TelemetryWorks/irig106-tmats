@@ -46,3 +46,30 @@ redundant once physical header identity is established.
 
 Registry/source/comparison/checkpoint hashes stay fixed; rows remain inactive.
 No new dependencies, workflow names, L3 claims or interpretation.
+
+## Validation
+
+MSRV 1.85 full workspace/all-features: 600 passed (97 library units, five new
+integration tests and the existing four lifetime doctests). Clippy all targets/
+features and rustdoc with warnings denied, fmt, trace freshness, relative Markdown
+file targets and diff checks passed. Coverage remains 28/487. Required workflow/
+i686/CodeQL names, dependencies and registry/source/comparison/checkpoint artifacts
+are unchanged. Native results make no local i686 claim; bounded private units
+run under the unchanged required i686 job.
+
+Fourteen compiled mutations were all killed with lib and local/legacy-decimal/
+retention/lazy integration targets, --no-fail-fast and no test-name filter:
+#213 O10 item identity and O12 mapping identity removed separately (each killed
+by its new dedicated fixture); any-aligned/no-name-gate/exact-denied variants;
+name span instead of value span; empty present value treated as missing;
+unrestricted or fixed range instead of caller bounds; numeric-code dispatch;
+name or decimal refusal erased; non-exact aligned evidence flattened to a probe;
+and first value byte skipped. Sources restored. Retention production code is
+unchanged; its delta is only the two private tests. The source candidate changes
+only its rustdoc; release name-scan behavior is unchanged.
+
+The private raw-reader seam pins exact inputs and checked-error propagation;
+existing cfg(test) name-error injection is used without a new constructor. Normal
+private immutable candidates cannot reach the defensive marker or missing-value
+construction failures; no new mutation kill is claimed for those unreachable
+arms. No result array, summary, semantic field or usable-operand proof is built.

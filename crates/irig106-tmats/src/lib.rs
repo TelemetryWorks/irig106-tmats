@@ -25,6 +25,7 @@ mod counter_identity_index;
 mod counter_indices;
 mod counter_operand_binding;
 mod counter_operand_candidates;
+mod counter_operand_local;
 mod counter_property_items;
 mod counter_property_set;
 mod counter_union_gaps;
@@ -210,3 +211,5 @@ pub use counter_operand_candidates::{
 pub use admitted_counter_operands::{
     AdmittedCounterOperandCandidates, CounterOperandAdmissionError,
 };
+
+pub use counter_operand_local::{CounterOperandLocalError, CounterOperandLocalRead};

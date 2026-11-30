@@ -46,7 +46,8 @@ pub enum CounterOperandNameRead {
 }
 /// One original physical occurrence, including duplicates, errors and raw-only
 /// regions. Borrows its scoped owner, source, query and explicit metadata.
-/// Values are not read. Retained controls/backing need aggregate accounting;
+/// The name scan does not read values; read_decimal_local is an explicit
+/// independent local check. Retained controls/backing need aggregate accounting;
 /// collecting this lazy view does not create a budget-admitted inventory.
 pub struct CounterOperandCandidate<'i, 'd, 'p, 'b> {
     document: &'d TmatsDocument,

@@ -318,7 +318,15 @@ retains every original candidate, validates scoped/document/query/descriptor
 identity and reconciles actual capacity. Even empty output borrows the actual
 scoped owner and original binding; per-item errors remain entries. Refusal is
 atomic, Drop does not refund, and release/retry is explicit. No field/default,
-usable N or pass follows. Next add independent per-candidate raw range reads.
+usable N or pass follows. #213 was independently APPROVED at f000120c and
+merged. [Per-candidate raw local reads](docs/research/2026-11-30-counter-operand-local.md)
+complete #210 stage 4: the candidate method accepts only DecimalRange, checks its
+original framed value span in its receiving document for an exact name, and
+returns each independent local Accepted/Unavailable/Invalid with warnings intact.
+Non-exact names keep their unchanged name evidence; operation errors stay typed.
+No allocation, extra retained array, counter selection or usable N follows. The
+next semantic composition needs a separately reviewed concrete resolver, rule/
+range/basis/applicability/default origin and record eligibility construction.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

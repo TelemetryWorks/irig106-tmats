@@ -209,5 +209,8 @@ supplies complete explicit mapping validation. The [second source slice](2026-11
 adds a lazy fresh all-physical scan from the actual scoped owner (#212 APPROVE
 at 571226bf, merged). [Stage 3 managed retention](2026-11-30-admitted-counter-operands.md)
 keeps that complete inventory under one enclosing reservation and actual-capacity
-reconciliation, with input identities retained even when empty. Local
-per-candidate reads remain stage 4; no actual field/resolver or usable N is claimed.
+reconciliation, with input identities retained even when empty (#213 APPROVE
+at f000120c, merged). [Stage 4 local reads](2026-11-30-counter-operand-local.md)
+independently apply raw DecimalInteger/range checks only to exact candidates in
+their actual document/value span. No actual field/resolver or usable N is claimed;
+concrete applicability/default, rule/basis and record binding remain separate.
