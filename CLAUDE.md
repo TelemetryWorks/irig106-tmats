@@ -216,6 +216,14 @@ evaluation. No pass API before usable effective operands, record/rule/scope
 binding and required damage/coverage proofs. Counter exact-family evidence stays
 separate from presence wildcard/EOF compatibility. Registry activation and owner
 comparison gates remain unchanged; the plan supplies no new interpretation.
+Counter slice 1 now supplies CounterIndexSelection and
+`RawItem::select_counter_indices`: metadata position existence, marker/query
+arity guards and a fresh exact ASCII source proof precede selected parent/
+governed evidence. Other shapes stay Unaligned. Parent order, duplicate roles,
+original spans/bytes, unusable slots, first contradiction and ALL unknown-parent
+counts remain explicit. Compatible is not a fully known scope or member; no
+counter/coverage/pass or rewrite result is produced. Borrowed source/role
+metadata and retained control still require aggregate accounting.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
