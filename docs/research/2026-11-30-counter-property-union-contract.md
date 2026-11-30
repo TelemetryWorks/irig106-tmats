@@ -6,7 +6,8 @@ Status: **request/provenance contract independently APPROVED at #200
 BEFORE implementation. The support restrictions and costs below remain the
 reviewed contract. [Slice 4a](2026-11-30-counter-property-set.md) implements only
 the borrowed descriptor; [4b](2026-11-30-counter-property-assessments.md) adds
-source/property assessments. The retained union (4c) remains later.
+source/property assessments. [4c](2026-11-30-admitted-counter-property-union.md)
+adds atomic retained structural union; bound/qualified reports remain later.
 API names elsewhere still describe staged responsibilities, not active metadata.
 
 ## Authority and source boundary

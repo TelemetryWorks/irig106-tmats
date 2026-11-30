@@ -262,9 +262,18 @@ with a fresh fused traversal of all property assessments. Marker/query guards
 precede even empty success; per-property source/prefix/errors remain separate,
 with original physical/property ordinals and raw spans. Lazy rows need metadata/
 query backing; produced assessments borrow only source/parent roles. No source
-collection/admission or semantic reducer is added. The retained union/index
-(4c) remains next.
-No source union, active rule, pass or row activation is supplied by this descriptor;
+collection/admission or semantic reducer is added by that lazy API.
+`admit_counter_property_union` now supplies 4c: one aggregate reservation
+retains each physical header once, every row-major property assessment, and
+the compact cross-property identity index. It borrows the original descriptor
+metadata, releases query controls after admission, validates Cartesian/tag/span/
+source/index consistency and at most one Aligned property per physical item,
+then reconciles all three actual capacities. Refusal publishes nothing and
+preserves prior owners/source/ledger; Drop does not refund, release/retry remain
+explicit. Unknown/error/unassigned relations stay outside positive indexing
+but fully retained. This is structural union only; bound mathematical reports
+and effective operand/rule/record/readiness qualification remain slices 5–6.
+No active member rule, semantic pass or row activation follows from these structural APIs;
 new semantic choices still go through ADR-0033 and the owner.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key

@@ -233,3 +233,5 @@ dated record.
 - [Borrowed counter property-set validation](2026-11-30-counter-property-set.md): slice 4a implements #200's reviewed metadata restrictions, full family comparison, diagnostic precedence, original slice/role borrowing and hostile-metadata oracles without source union.
 
 - [Physical rows with all property assessments](2026-11-30-counter-property-assessments.md): slice 4b source/query guards, one physical item versus multiple property relations, shared #197 prefix gating, lazy replay/lifetimes and deferred managed union.
+
+- [Atomic managed counter property union](2026-11-30-admitted-counter-property-union.md): slice 4c retains each original physical item and all per-property results once, indexes structural governed identities across properties, and jointly admits/reconciles three flat buffers without a semantic counter verdict.

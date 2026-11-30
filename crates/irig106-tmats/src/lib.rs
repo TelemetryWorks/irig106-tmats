@@ -10,6 +10,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
 mod admitted_ascii_indices;
+mod admitted_counter_union;
 mod admitted_counters;
 mod admitted_diagnostic_name;
 mod admitted_literals;
@@ -65,6 +66,9 @@ mod standalone_comments;
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use admitted_ascii_indices::{
     AdmittedAsciiIndices, AsciiIndexAdmission, AsciiIndicesAdmissionError, ParentSelectionError,
+};
+pub use admitted_counter_union::{
+    AdmittedCounterPropertyUnion, CounterUnionGroup, CounterUnionItem, CounterUnionWitness,
 };
 pub use admitted_counters::{AdmittedCounterIndexCandidates, CounterCandidatesAdmissionError};
 pub use admitted_diagnostic_name::{AdmittedDiagnosticName, DiagnosticNameAdmissionError};

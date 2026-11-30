@@ -90,6 +90,14 @@ produced assessment values, while rows require them for lazy replay. Managed
 physical/assessment/index retention and union remain 4c, with no new semantic
 readiness/coverage claim.
 
+[4c](2026-11-30-admitted-counter-property-union.md) retains the complete physical
+inventory, every rectangular property association and canonical governed union
+under one aggregate reservation, preserving original descriptor provenance.
+Structural/source/index guards and actual capacities are reconciled before
+publication. This finishes the planned one-group structural-union mechanism,
+not active rule completeness, effective-counter eligibility, record readiness
+or semantic coverage/pass; those remain the separately gated slices 5–6.
+
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
 alignment proof gaps are raised under ADR-0033 before using them semantically.
