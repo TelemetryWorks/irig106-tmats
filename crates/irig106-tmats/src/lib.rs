@@ -19,6 +19,7 @@ mod character;
 mod decimal_local;
 mod diagnostic_eof;
 mod diagnostic_literal;
+mod diagnostic_occurrence;
 mod diagnostic_parent;
 mod diagnostic_projection;
 mod document;
@@ -67,6 +68,9 @@ pub use diagnostic_eof::DiagnosticEofName;
 pub use diagnostic_literal::{
     DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
     diagnostic_literal_compatibility,
+};
+pub use diagnostic_occurrence::{
+    DiagnosticOccurrenceError, DiagnosticOccurrencePrefix, DiagnosticOccurrenceRelation,
 };
 pub use diagnostic_parent::{
     DiagnosticParentCompatibility, DiagnosticParentError, diagnostic_parent_compatibility,

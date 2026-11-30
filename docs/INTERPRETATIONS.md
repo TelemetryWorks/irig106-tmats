@@ -1633,6 +1633,15 @@ are request errors, never guessed values. No semantic roles or record associatio
 are inferred; wrong-arity/high-byte/EOF names stay unaligned. Source bytes remain
 borrowed, drop does not refund, and retry/release are explicit. See the
 [managed aligned evidence record](research/2026-11-29-admitted-ascii-indices.md).
+`tests/diagnostic_occurrence_prefix.rs` adds only slice-4a's clean closed-header
+proof: a readable occurrence before an actual path separator can exclude a
+contradictory occurrence even when later arity/damage analysis is unresolved.
+A header high byte, wrong header arity or missing separator proves none. This
+borrowed negative constraint is not exact-family relevance; high-byte/EOF evidence
+is never imported as a counter member. NoContradiction is not a final scoped
+cannot-evaluate or compatibility verdict. Per-path parent proofs and managed
+unassigned retention remain pending; see the
+[prefix proof](research/2026-11-29-diagnostic-occurrence-prefix.md).
 `tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
 positions unconstrained and known contradictions decisive. This helper validates
 array shape, not the caller's semantic parent mapping or membership; malformed/wrong-arity

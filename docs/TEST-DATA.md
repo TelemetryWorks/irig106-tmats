@@ -4293,3 +4293,31 @@ positions, not the caller's semantic parent mapping or same-record authorization
 Wrong-arity/high-byte/EOF alignment, readable-prefix exclusions and scoped
 membership/presence remain pending. No L3 marker; coverage remains 26/487 and
 intensive completion is not claimed.
+
+
+### Closed occurrence-prefix constraints (alignment slice 4a only)
+
+`tests/diagnostic_occurrence_prefix.rs` reuses INT-042's T-x\ID presence example
+(106-24R1 Ch9 Table 9-3 p.9-18, T-x\AN1 condition) and D-x\WP-y-n-m-e (Table 9-7
+p.9-117). Header group letters come from Table 9-1 p.9-5; that mapping test uses
+explicitly API-only metadata, not attribute definitions or invented H/V/X grammar.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `clean_header_excludes_other_occurrences_before_any_suffix_analysis` | T-1\I / T-1\ / T-1\ID:a at EOF and high-byte suffixes retain occurrence 1 and exclude 2; D-1\WP wrong index arity cannot erase the closed header; raw EOF gets no fields or literal lookup matches |
+| `high_or_unclosed_header_never_becomes_a_canonical_fact` | T-1 at EOF may extend to T-10; header high bytes/extra hyphens/no delimiter give no position proof, while delimited empty/non-digit/control-only/SP-bearing slots have no canonical fact; values are never searched |
+| `raw_header_coordinates_controls_canonical_identity_and_case_are_preserved` | Literal nonzero raw/name/token spans and pointer, internal CRLF/leading zeros, 0/00 and above-u64 equal/unequal identities, no source/ledger change; temporary pattern/item can drop |
+| `group_contradictions_precede_remaining_unknowns_but_no_name_is_not_absence` | Readable other group excludes despite later unknowns; absent framed/EOF name is None, not absence; all leading markers refuse before None and no-occurrence pattern errors |
+| `every_high_byte_distinguishes_header_uncertainty_from_suffix_damage` | All 128 high bytes in header/leading position forbid a canonical fact, after the closing separator preserve it; semantic high-byte projection still refuses. Independent 33-control table gives exact raw token spans/identity |
+| `independent_single_byte_header_oracle_and_group_literals` | 254 nonframing byte tokens checked against literal digit set and independent raw header boundary rules; all 13 Table 9-1 group letters and lowercase forms |
+| `debug_is_exact_metadata_and_prefix_matching_never_qualifies_a_literal_family` | Exact Debug, and T-1\AN1 versus ID stays LiteralMismatch despite prefix NoContradiction |
+
+This first slice-4 proof allocates nothing. A prefix contradiction excludes a
+scope even if later analysis is unavailable. NoContradiction includes unknown
+and unusable evidence and is NOT family compatibility, coverage, cannot-evaluate,
+absence or presence. No aggregate retained collection is introduced; host-owned
+retained control/backing still need managed accounting. Per-path parent proofs,
+managed unassigned evidence retention and full diagnostic compatibility remain
+slice-4 work, before slice-5 scoped composition. Existing counter exact-family
+gates stay unchanged; no high-byte/EOF member is created. No L3 marker, registry
+activation or intensive completion: coverage remains 26/487.
