@@ -261,3 +261,5 @@ dated record.
 - [Counter operand candidate coverage and resolution gate](2026-11-30-counter-operand-resolution-contract.md): reviewed #215 post-#214 diagnostic target/presence/coverage slices, separating known presence from uniqueness and retaining the real effective rule/basis/record gates; each code slice needs independent review.
 
 - [Private borrowed presence targets](2026-11-30-borrowed-presence-target.md): #215 slice 1, checked scoped query and legacy key adapters, real counter-scan use, shared witness with unchanged public APIs and no new presence answer.
+
+- [Bound counter operand presence items](2026-11-30-counter-operand-presence-items.md): #215 slice 2, every retained candidate and its diagnostic proof/error, reordered positional bindings and shared unaligned tail; no summary, default or usable N.

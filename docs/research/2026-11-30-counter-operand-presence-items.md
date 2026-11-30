@@ -49,3 +49,28 @@ contexts. Private seams preserve injected name/fresh-read errors, reject proof
 mismatches and keep later items visible; no public alternate reader/factory.
 Existing #177–181 and #211–214 suites run unfiltered with new tests/mutants.
 Next slice is the complete diagnostic summary, not effective resolution/usable N.
+
+## Validation
+
+Tests/design committed before production. MSRV 1.85 full workspace/all-features:
+613 passed (105 library units, five new integration tests, existing four lifetime
+doctests). Clippy all targets/features and rustdoc with warnings denied, fmt,
+relative Markdown file links, trace freshness and diff checks passed. Coverage
+stays 28/487; existing INT rows gain tests, no L3 acceptance. Manifests/dependencies,
+required CI/i686/CodeQL names and registry/source/comparison/checkpoint files are
+unchanged. Native results do not claim local i686; the unchanged CI job runs the
+bounded private tests. Existing retention source code changes only its error test;
+read_name becomes crate-private for fresh reuse, not a public alternate reader.
+
+Twenty compiled mutations all killed. Each invocation runs lib plus the new
+counter_operand_presence target, existing #177–181 prefix/admission/family/
+per-item/document/qualified suites, and #211–214 binding/lazy/retention/local
+suites, with --no-fail-fast and no name filter; source restored. Mutations:
+legacy aligned zip reused; unknown/contradictory names promoted to Exact; Exact
+lost; retained error re-read/hidden; fresh error erased; consistency guard lost;
+first skipped/first only; errors/non-exacts filtered; prefix or family proof lost;
+no-name flattened; failed witness falsely excluded; completion promoted to Exact;
+wrong span/ordinal/candidate association; one raw value byte exposed by Debug.
+The private fresh-read seam is test injection only; release always performs the
+actual source read. No new field/record proof factory, value decoder, summary,
+Defaulted/Missing resolver or usable-N authorization is introduced.

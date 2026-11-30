@@ -239,6 +239,8 @@ implementation, and each implementation slice needs its own tests/mutants.
 
 Implementation staging: [slice 1 private target factoring](2026-11-30-borrowed-presence-target.md)
 uses the bound adapter in the existing source scan and factors the legacy
-completion witness without adding a public bound presence answer. Per-item
-bound field-presence exposure and the complete diagnostic summary stay separate
-subsequent slices. No effective operand or record/rule/basis authority follows.
+completion witness without adding a public bound presence answer (#216 APPROVE
+at a384a5f0, merged). [Slice 2 per-item exposure](2026-11-30-counter-operand-presence-items.md)
+uses the position-based aligned read for reordered bindings and the shared
+unaligned tail. The complete diagnostic summary remains slice 3; no effective
+operand or record/rule/basis authority follows.

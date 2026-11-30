@@ -5184,8 +5184,8 @@ pass. No new L3 claim or registry activation.
 
 ### Planned counter operand coverage oracles (post-#214; not executed)
 
-The [proposed coverage contract](research/2026-11-30-counter-operand-resolution-contract.md)
-needs independent review before code. The following are future test oracles,
+The [coverage contract](research/2026-11-30-counter-operand-resolution-contract.md)
+was independently approved as #215. The following remain planned test oracles,
 not test markers, executed evidence or L3 acceptance. Existing #177–181 and
 #211–214 suites must run alongside new target/coverage tests when kernels change.
 
@@ -5219,3 +5219,22 @@ new bound presence API, resolver, usable N, L3 marker or registry activation.
 
 The original #177–181 and #211–214 suites remain regression evidence; new
 private target tests do not claim completed bound presence/field semantics.
+
+### Bound per-item counter field-presence (#215 slice 2)
+
+Authority/limits: [bound presence items](research/2026-11-30-counter-operand-presence-items.md).
+Every occurrence remains inspectable; no document/field state, default, semantic
+false, usable N or member/index change. Legacy zip/order remains separate.
+
+| Test | Oracle |
+| --- | --- |
+| `counter_operand_presence::every_physical_candidate_keeps_its_source_and_independent_presence_proof_in_order` | Thirteen physical entries retain exact candidate/raw pointers/order: adjacent exact repeats, alias with opaque value, index damage, first-mapping exclusion, wrong arity/hidden separator analysis, literal completion, readable-prefix exclusion, foreign family, raw-only and EOF. EOF never Exact or locally readable field. |
+| `counter_operand_presence::all_twenty_four_binding_orders_use_positions_and_first_mapping_contradiction` | Distinct query 1/2/3/4 across all 24 maps: actual exact name stays Exact; two contradictions choose literal first mapping, unknown index stays compatible and closed occurrence excludes before later damage. Header bindings/ordinals preserved; each inventory explicitly released. |
+| `counter_operand_presence::legacy_and_bound_proof_classes_agree_without_changing_their_witness_orders` | Same mixed source under legacy captured comparator and bound target: equal evidence except the intentional two-contradiction first-witness difference (legacy occurrence versus bound m). No capture in the bound production path. |
+| `counter_operand_presence::empty_and_large_value_views_are_fused_replayable_and_bounded_without_extra_inventory` | Empty and 1 MiB opaque input: independent fused cursors, exact metadata-only Debug, no inventory/ledger/source change or value decoding. |
+| `counter_operand_presence::a_second_actual_query_changes_its_own_proofs_without_rebinding_the_first_inventory` | Same document with retained m=4 then actual m=5: each matches its own original field and excludes the other, preserving each requested-slice identity and prior inventory. |
+| `counter_operand_presence::tests::retained_name_refusal_does_not_invoke_the_fresh_reader_or_hide_later_items` | Private injected retained error never re-read; original ordinal/error remains and a later healthy candidate stays Exact. |
+| `counter_operand_presence::tests::fresh_read_errors_and_disagreement_with_retained_proof_are_typed_not_evidence` | Injected fresh source error stays Name; inconsistent fresh proof gives Diagnostic ProofMismatch, no repaired/partial evidence; original proof remains. |
+
+The #213 defensive-error unit additionally exercises the public borrowed view:
+its first located error stays an item and its later Exact is still yielded.

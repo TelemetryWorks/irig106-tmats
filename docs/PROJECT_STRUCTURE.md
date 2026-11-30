@@ -544,3 +544,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/src/presence_target.rs`: crate-private expected-position/IndexToken providers from a checked legacy key or actual scoped counter binding; no public factory.
 - `docs/research/2026-11-30-borrowed-presence-target.md`: #215 slice 1 factoring design, proof regressions and source/query ownership boundaries.
+
+- `crates/irig106-tmats/src/counter_operand_presence.rs`: borrowed per-item diagnostic proofs/errors over the actual admitted operand inventory, with fresh positional matching and private consistency/error seams.
+- `crates/irig106-tmats/tests/counter_operand_presence.rs`: full physical proof inventory, all 24 reordered bindings, legacy witness parity, replay/Debug and distinct actual query tests.
+- `docs/research/2026-11-30-counter-operand-presence-items.md`: #215 slice 2 design/tests and diagnostic-only boundaries.
