@@ -206,6 +206,8 @@ malformed-old-value replacement retains its separately conditioned allowance.
 
 Implementation staging: the [first metadata descriptor slice](2026-11-30-counter-operand-binding.md)
 supplies complete explicit mapping validation. The [second source slice](2026-11-30-counter-operand-candidates.md)
-adds a lazy fresh all-physical scan from the actual scoped owner. Managed
-retention and local per-candidate reads remain separate subsequent code slices;
-no actual field/resolver or usable N is claimed.
+adds a lazy fresh all-physical scan from the actual scoped owner (#212 APPROVE
+at 571226bf, merged). [Stage 3 managed retention](2026-11-30-admitted-counter-operands.md)
+keeps that complete inventory under one enclosing reservation and actual-capacity
+reconciliation, with input identities retained even when empty. Local
+per-candidate reads remain stage 4; no actual field/resolver or usable N is claimed.

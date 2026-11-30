@@ -253,3 +253,5 @@ dated record.
 - [Explicit counter operand binding](2026-11-30-counter-operand-binding.md): first #210 code slice, borrowed complete slot/query metadata and deterministic typed request errors, no source scan/resolver, native/i686 overflow and permutation/Debug oracles.
 
 - [Fresh scoped counter operand candidates](2026-11-30-counter-operand-candidates.md): second #210 slice, all physical items and fresh positional canonical name evidence; managed retention, value reads and resolver deferred.
+
+- [Managed counter operand candidates](2026-11-30-admitted-counter-operands.md): #210 stage 3, whole-inventory admission with actual scoped/binding identity, exact rollback and capacity reconciliation; no local values or usable N.
