@@ -504,3 +504,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/admitted_counter_union.rs`: one-reservation physical/association/index owner, original metadata borrowing, source/tag/uniqueness checks, canonical union views and bounded native/i686 refusal/allocation/capacity/retry seams.
 
 - `docs/research/2026-11-30-counter-observation-report-contract.md`: proposed slice-5 union-math interface and separate bound-report prerequisites; source/scope/operand provenance limits, allocation-free view plan and independent oracles before code.
+
+- `crates/irig106-tmats/tests/counter_union_observations.rs`: source-backed union count/domain, full witness provenance, independent set oracle, width/refusal/lifetime/Debug and untouched uncertainty tests.
+- `docs/research/2026-11-30-counter-union-count-domain.md`: slice-5a count/domain design, shared pure-kernel boundaries, tests-before-code and validation evidence.
