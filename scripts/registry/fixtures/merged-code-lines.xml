@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='utf-8'?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <page number="45">
+    <line xMin="41.400000" yMin="303.014000" xMax="221.540000" yMax="313.814000">
+      <word xMin="41.400000" yMin="303.014000" xMax="98.652000" yMax="313.814000">CHANNEL</word>
+      <word xMin="101.652000" yMin="303.014000" xMax="142.248000" yMax="313.814000">GROUP</word>
+      <word xMin="154.220000" yMin="303.014000" xMax="221.540000" yMax="313.814000">R-x\CGNM-n</word>
+    </line>
+  </page>
+  <page number="45">
+    <line xMin="41.400000" yMin="361.234000" xMax="217.580000" yMax="372.034000">
+      <word xMin="41.400000" yMin="361.234000" xMax="98.652000" yMax="372.034000">CHANNEL</word>
+      <word xMin="101.652000" yMin="361.234000" xMax="142.248000" yMax="372.034000">GROUP</word>
+      <word xMin="154.220000" yMin="361.234000" xMax="217.580000" yMax="372.034000">R-x\CGSN-n</word>
+    </line>
+  </page>
+  <page number="45">
+    <line xMin="41.400000" yMin="463.144000" xMax="232.196000" yMax="473.944000">
+      <word xMin="41.400000" yMin="463.144000" xMax="82.032000" yMax="473.944000">GROUP</word>
+      <word xMin="85.068000" yMin="463.144000" xMax="142.320000" yMax="473.944000">CHANNEL</word>
+      <word xMin="154.220000" yMin="463.144000" xMax="232.196000" yMax="473.944000">R-x\CGCN-n-m</word>
+    </line>
+  </page>
+  <page number="54">
+    <line xMin="41.400000" yMin="228.494000" xMax="207.500000" yMax="239.294000">
+      <word xMin="41.400000" yMin="228.494000" xMax="82.092000" yMax="239.294000">TRACK</word>
+      <word xMin="85.104000" yMin="228.494000" xMax="139.764000" yMax="239.294000">NUMBER/</word>
+      <word xMin="154.220000" yMin="228.494000" xMax="207.500000" yMax="239.294000">R-x\TK1-n</word>
+    </line>
+  </page>
+  <page number="55">
+    <line xMin="41.400000" yMin="289.214000" xMax="207.500000" yMax="300.014000">
+      <word xMin="41.400000" yMin="289.214000" xMax="74.676000" yMax="300.014000">DATA</word>
+      <word xMin="77.640000" yMin="289.214000" xMax="142.296000" yMax="300.014000">DIRECTION</word>
+      <word xMin="154.220000" yMin="289.214000" xMax="207.500000" yMax="300.014000">R-x\TK3-n</word>
+    </line>
+  </page>
+  <page number="75">
+    <line xMin="41.400000" yMin="439.474000" xMax="210.260000" yMax="450.274000">
+      <word xMin="41.400000" yMin="439.474000" xMax="78.612000" yMax="450.274000">VIDEO</word>
+      <word xMin="81.612000" yMin="439.474000" xMax="142.296000" yMax="450.274000">VARIABLE</word>
+      <word xMin="154.220000" yMin="439.474000" xMax="210.260000" yMax="450.274000">R-x\VBR-n</word>
+    </line>
+  </page>
+  <page number="96">
+    <line xMin="41.400000" yMin="319.618000" xMax="417.686000" yMax="332.914000">
+      <word xMin="41.400000" yMin="322.114000" xMax="132.720000" yMax="332.914000">MEASUREMENT</word>
+      <word xMin="146.780000" yMin="322.114000" xMax="208.016000" yMax="332.914000">M-x\SI\MN-</word>
+      <word xMin="223.580000" yMin="322.114000" xMax="264.860000" yMax="332.914000">Allowed</word>
+      <word xMin="267.860000" yMin="322.114000" xMax="297.116000" yMax="332.914000">when:</word>
+      <word xMin="300.170000" yMin="322.114000" xMax="336.266000" yMax="332.914000">M\BB1</word>
+      <word xMin="339.266000" yMin="322.114000" xMax="347.270000" yMax="332.914000">is</word>
+      <word xMin="350.270000" yMin="322.114000" xMax="365.630000" yMax="332.914000">not</word>
+      <word xMin="368.690000" yMin="319.618000" xMax="404.738000" yMax="332.902000">“PCM”</word>
+      <word xMin="407.690000" yMin="322.114000" xMax="417.686000" yMax="332.914000">or</word>
+    </line>
+  </page>
+  <page number="108">
+    <line xMin="41.760000" yMin="213.974000" xMax="218.780000" yMax="224.774000">
+      <word xMin="41.760000" yMin="213.974000" xMax="93.084000" yMax="224.774000">NUMBER</word>
+      <word xMin="96.084000" yMin="213.974000" xMax="111.420000" yMax="224.774000">OF</word>
+      <word xMin="114.348000" yMin="213.974000" xMax="140.340000" yMax="224.774000">BITS</word>
+      <word xMin="154.220000" yMin="213.974000" xMax="218.780000" yMax="224.774000">P-d\MFW2-n</word>
+    </line>
+  </page>
+  <page number="108">
+    <line xMin="41.760000" yMin="429.994000" xMax="207.500000" yMax="440.794000">
+      <word xMin="41.760000" yMin="429.994000" xMax="106.440000" yMax="440.794000">SUBFRAME</word>
+      <word xMin="109.440000" yMin="429.994000" xMax="141.444000" yMax="440.794000">SYNC</word>
+      <word xMin="154.220000" yMin="429.994000" xMax="207.500000" yMax="440.794000">P-d\ISF2-n</word>
+    </line>
+  </page>
+  <page number="109">
+    <line xMin="41.760000" yMin="200.654000" xMax="210.740000" yMax="211.454000">
+      <word xMin="41.760000" yMin="200.654000" xMax="54.420000" yMax="211.454000">ID</word>
+      <word xMin="57.360000" yMin="200.654000" xMax="113.964000" yMax="211.454000">COUNTER</word>
+      <word xMin="116.964000" yMin="200.654000" xMax="142.380000" yMax="211.454000">MSB</word>
+      <word xMin="154.220000" yMin="200.654000" xMax="210.740000" yMax="211.454000">P-d\IDC3-n</word>
+    </line>
+  </page>
+  <page number="123">
+    <line xMin="41.400000" yMin="371.314000" xMax="229.988000" yMax="382.114000">
+      <word xMin="41.400000" yMin="371.314000" xMax="82.692000" yMax="382.114000">FRAME</word>
+      <word xMin="85.692000" yMin="371.314000" xMax="140.268000" yMax="382.114000">POSITION</word>
+      <word xMin="152.060000" yMin="371.314000" xMax="229.988000" yMax="382.114000">D-x\FP-y-n-m-e</word>
+    </line>
+  </page>
+  <page number="143">
+    <line xMin="41.400000" yMin="316.814000" xMax="199.196000" yMax="327.614000">
+      <word xMin="41.400000" yMin="316.814000" xMax="97.428000" yMax="327.614000">MESSAGE</word>
+      <word xMin="100.428000" yMin="316.814000" xMax="133.680000" yMax="327.614000">DATA</word>
+      <word xMin="145.220000" yMin="316.814000" xMax="199.196000" yMax="327.614000">S-d\MDT-i</word>
+    </line>
+  </page>
+  <page number="143">
+    <line xMin="41.400000" yMin="404.194000" xMax="199.196000" yMax="414.994000">
+      <word xMin="41.400000" yMin="404.194000" xMax="97.428000" yMax="414.994000">MESSAGE</word>
+      <word xMin="100.428000" yMin="404.194000" xMax="133.680000" yMax="414.994000">DATA</word>
+      <word xMin="145.220000" yMin="404.194000" xMax="199.196000" yMax="414.994000">S-d\MDL-i</word>
+    </line>
+  </page>
+  <page number="167">
+    <line xMin="42.360000" yMin="190.454000" xMax="212.804000" yMax="201.254000">
+      <word xMin="42.360000" yMin="190.454000" xMax="93.684000" yMax="201.254000">NUMBER</word>
+      <word xMin="96.684000" yMin="190.454000" xMax="112.020000" yMax="201.254000">OF</word>
+      <word xMin="114.948000" yMin="190.454000" xMax="140.940000" yMax="201.254000">BITS</word>
+      <word xMin="152.780000" yMin="190.454000" xMax="212.804000" yMax="201.254000">C-d\BWT\N</word>
+    </line>
+  </page>
+  <page number="172">
+    <line xMin="42.360000" yMin="361.954000" xMax="197.480000" yMax="372.754000">
+      <word xMin="42.360000" yMin="361.954000" xMax="118.920000" yMax="372.754000">COEFFICIENT</word>
+      <word xMin="121.884000" yMin="361.954000" xMax="135.948000" yMax="372.754000">(0)</word>
+      <word xMin="152.780000" yMin="361.954000" xMax="197.480000" yMax="372.754000">C-d\NPC</word>
+    </line>
+  </page>
+  <page number="173">
+    <line xMin="42.360000" yMin="391.114000" xMax="199.460000" yMax="401.914000">
+      <word xMin="42.360000" yMin="391.114000" xMax="118.332000" yMax="401.914000">MEASURAND</word>
+      <word xMin="121.332000" yMin="391.114000" xMax="135.996000" yMax="401.914000">#N</word>
+      <word xMin="152.780000" yMin="391.114000" xMax="199.460000" yMax="401.914000">C-d\DP-n</word>
+    </line>
+  </page>
+  <page number="174">
+    <line xMin="42.360000" yMin="375.034000" xMax="198.848000" yMax="385.834000">
+      <word xMin="42.360000" yMin="375.034000" xMax="67.764000" yMax="385.834000">PCM</word>
+      <word xMin="70.764000" yMin="375.034000" xMax="99.936000" yMax="385.834000">TIME</word>
+      <word xMin="102.936000" yMin="375.034000" xMax="139.548000" yMax="385.834000">WORD</word>
+      <word xMin="152.780000" yMin="375.034000" xMax="198.848000" yMax="385.834000">C-d\PTM</word>
+    </line>
+  </page>
+</html>

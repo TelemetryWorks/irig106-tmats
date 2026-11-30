@@ -341,7 +341,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `registry/comparison/`: owner-approved single-document HTML, generated source rows/manifest/hashes, and offline checkpoint instructions; every row remains inactive until the recorded owner review.
 
-- `registry/comparison/ROW-COUNT-AUDIT.md`: source-hashed per-table 714-row re-count, six broader-prefix starts, full continuation/context ledger, and the limit of the unsaved ~731 estimate; no held document build or row activation.
+- `registry/comparison/ROW-COUNT-AUDIT.md`: corrected source-hashed 731-row word-level inventory, all 17 restored merged-line starts and continuation/context ledger; no row activation.
 - `crates/irig106-tmats/tests/setup_text_ranges.rs`: exhaustive partition/range and byte-address borrowing oracles for raw owned-sequence access; no sink/record authorization.
 - `docs/research/2026-11-29-borrowed-setup-text-ranges.md`: checked borrowed range handoff, accounting scope and remaining integration gates.
 
@@ -433,3 +433,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `docs/adr/0040-preserve-single-owner-comparison-document.md`: owner doc B storage approval for the measured single HTML; human review/activation remains separate.
 - `registry/comparison/VALIDATION.md`: reproducibility/hash and actual-browser checkpoint evidence; explicitly not an owner review or activation.
+
+- `scripts/registry/fixtures/merged-code-lines.xml` and its README: original word-coordinate lines for the 17 independently identified missing row starts, with input source hashes; regression evidence only.

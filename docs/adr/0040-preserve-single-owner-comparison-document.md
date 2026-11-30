@@ -13,3 +13,10 @@ Preserve the reproducible generator, manifest/hashes, autosave and import/export
 checkpoints. Commit the owner's exported review later. All source rows remain
 inactive until that review is recorded; producing the document does not pass the
 human-comparison gate.
+
+Implementation correction (#157 independent review): the complete inventory is
+731 attribute rows plus two H/V/X context cards (733 total), not the former
+714/716 claim. Correcting column-split extraction regenerates the document and
+its hashes; the exact current size is recorded in comparison/VALIDATION.md. The
+owner's quoted 27.6 MB was the earlier storage measurement, not a row-count or
+human-comparison approval. The doc B storage decision and inactive gate stand.

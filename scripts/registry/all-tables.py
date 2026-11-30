@@ -20,14 +20,14 @@ NS = {'x': 'http://www.w3.org/1999/xhtml'}
 TABLES = [
     ('9-2',16,19,[40,150,225,480,752],25),
     ('9-3',22,26,[40,150,230,480,752],34),
-    ('9-4',36,90,[40,150,255,515,752],285),
-    ('9-5',93,97,[40,140,220,462,752],20),
-    ('9-6',101,118,[40,150,250,480,752],87),
-    ('9-7',121,127,[40,145,240,485,752],35),
+    ('9-4',36,90,[40,150,255,515,752],291),
+    ('9-5',93,97,[40,140,220,462,752],21),
+    ('9-6',101,118,[40,150,250,480,752],90),
+    ('9-7',121,127,[40,145,240,485,752],36),
     ('9-8',130,140,[40,140,240,498,752],58),
-    ('9-9',143,148,[40,140,245,485,752],32),
+    ('9-9',143,148,[40,140,245,485,752],34),
     ('9-10',152,160,[40,145,240,485,752],63),
-    ('9-11',164,176,[40,145,230,470,752],75),
+    ('9-11',164,176,[40,145,230,470,752],79),
 ]
 CONTEXT_PAGES = [177,178]
 FIELDS = ['parameter','code_name','usage','definition']
@@ -42,12 +42,72 @@ def lines(page, number):
     return [[number]+[l.get(k) for k in ('xMin','yMin','xMax','yMax')]+[' '.join(w.text or '' for w in l)]
             for l in page.findall('.//x:line',NS)]
 
-def extract(bbox):
-    """Keep EVERY body line, including wraps/cross-cell/context, at its source coordinates.
+START = re.compile(r'^[GTRMPDBSQC](?:\s*-|\\)')
 
-    Anchor regex selects original code-cell starts only. Wrapped code cell lines
-    remain separate; no grammar repair or concatenated executable code is made.
-    Unassigned and cross-cell lines remain explicit page context, never dropped.
+
+def record(element, number):
+    return [number]+[element.get(k) for k in ('xMin','yMin','xMax','yMax')]+[
+        ' '.join(w.text or '' for w in element) if list(element) else element.text or '']
+
+
+def column(item, columns):
+    return next((i for i in range(4) if columns[i]<=float(item[1])<columns[i+1]
+                 and float(item[3])<=columns[i+1]),None)
+
+
+def split_line(line, number, columns):
+    """Partition original words into consecutive cell fragments, never row content.
+
+    Preserve unchanged single-cell line coordinates for batch-1 correspondence.
+    A cross-column word remains context; no invented word splitting or reflow.
+    """
+    original=record(line,number)
+    groups=[]
+    for word in line:
+        item=record(word,number)
+        cell=column(item,columns)
+        if groups and groups[-1][0]==cell:
+            groups[-1][1].append(item)
+        else:
+            groups.append((cell,[item]))
+    if len(groups)==1 and column(original,columns)==groups[0][0]:
+        return [original]
+    fragments=[]
+    for _,items in groups:
+        coords=[min(items,key=lambda r:float(r[1]))[1],min(items,key=lambda r:float(r[2]))[2],
+                max(items,key=lambda r:float(r[3]))[3],max(items,key=lambda r:float(r[4]))[4]]
+        fragments.append([number]+coords+[' '.join(r[-1] for r in items)])
+    return fragments
+
+
+def check_word_anchors(body_lines, number, columns, anchors):
+    """Independent word-level coverage guard: a start cannot disappear as context.
+
+    Counts are not the only completeness guard. Each code-region start WORD must
+    belong to exactly one anchor fragment, even if its parent line starts in the
+    parameter column. Wrapped suffixes contain no start word and stay attached.
+    """
+    starts=[]; used=set()
+    for line in body_lines:
+        for word in line:
+            item=record(word,number)
+            if column(item,columns)!=1 or not START.match(item[-1]):
+                continue
+            owners=[i for i,a in enumerate(anchors) if float(a[1])==float(item[1])
+                    and a[-1].split(' ',1)[0]==item[-1] and float(a[3])>=float(item[3])
+                    and float(a[2])<=float(item[2]) and float(a[4])>=float(item[4])]
+            if len(owners)!=1 or owners[0] in used:
+                raise ValueError(f'unanchored code word: page {number}: {item}')
+            used.add(owners[0])
+            starts.append(item)
+    return starts
+
+
+def extract(bbox):
+    """Split at original WORD/cell boundaries before anchoring or assigning rows.
+
+    Preserve every body fragment plus original merged lines and word coordinates.
+    Wraps are not repaired; unassigned/cross-cell words remain explicit context.
     """
     pages = ET.fromstring(bbox).findall('.//x:page',NS)
     rows, page_data = [], {}
@@ -66,11 +126,21 @@ def extract(bbox):
             if len(headers)!=1:
                 raise ValueError('missing/ambiguous code header')
             top=float(headers[0][4])+1
-            body=[r for r in all_lines if top<=float(r[2])<550]
-            configured_context=[r for r in body if [r[2],r[-1]] in known_context.get(number,[])]
-            body=[r for r in body if r not in configured_context]
-            anchors=sorted([r for r in body if columns[1]<=float(r[1])<columns[2]
-                            and re.match(r'^[GTRMPDBSQC](?:\s*-|\\)',r[-1])],key=lambda r:float(r[2]))
+            body_lines=[l for l in page.findall('.//x:line',NS) if top<=float(l.get('yMin'))<550]
+            body=[]; configured_context=[]; merged=[]
+            for line in body_lines:
+                original=record(line,number)
+                if [original[2],original[-1]] in known_context.get(number,[]):
+                    configured_context.append(original)
+                    continue
+                fragments=split_line(line,number,columns)
+                body.extend(fragments)
+                if fragments!=[original]:
+                    merged.append({'original':original,'fragments':fragments,
+                                   'words':[record(w,number) for w in line]})
+            anchors=sorted([r for r in body if column(r,columns)==1
+                            and START.match(r[-1])],key=lambda r:float(r[2]))
+            code_words=check_word_anchors(body_lines,number,columns,anchors)
             if len({r[2] for r in anchors})!=len(anchors):
                 raise ValueError('ambiguous row boundary')
             specs=[]
@@ -102,7 +172,8 @@ def extract(bbox):
             if len(assigned)+len(context)!=len(body)+len(configured_context):
                 raise ValueError('duplicate/lost body line')
             page_data[str(number)]={'width':float(page.get('width')),'height':float(page.get('height')),
-                                    'context':context, 'table':table}
+                                    'context':context, 'table':table, 'merged_lines':merged,
+                                    'code_word_starts':code_words}
         if count!=expected:
             raise ValueError(f'{table}: row inventory drift: {count} != {expected}')
     for number in CONTEXT_PAGES:

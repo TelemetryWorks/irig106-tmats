@@ -16,16 +16,17 @@ placeholder verdicts are signed, and AI/CI cannot pass this gate.
 3. Use **Table**, **Find**, **Previous/Next** or row buttons. Compare the rendered
    PDF band against all extracted cells, including continuations/full-page context.
    Select **Compared — no discrepancy** or **Needs correction**, adding notes.
-   Review all 716 cards (714 attribute rows plus two H/V/X context cards).
+   Review all 733 cards (731 attribute rows plus two H/V/X context cards).
 
 It is self-contained: no network requests, external fonts, scripts or images. It covers all ten attribute tables
-(9-2 through 9-11), 714 source row starts on 133 pages, plus two complete H/V/X
-context pages (716 review cards / 135 pages). These are source rows, not a count
+(9-2 through 9-11), 731 source row starts on 133 pages, plus two complete H/V/X
+context pages (733 review cards / 135 pages). These are source rows, not a count
 of executable definitions. Wrapped code-cell lines remain wrapped, and context
-is never promoted to private vocabulary. The earlier ~731 count was an estimate.
-See [the row-count audit](ROW-COUNT-AUDIT.md) for per-table counts, all six
-wrapped/spaced/malformed-looking primary starts, all 72 continuation/context
-lines, and why the unsaved ~731 estimate cannot supply a 17-row deletion list.
+is never promoted to private vocabulary. The independent word-level review
+confirmed 731 attribute rows after finding 17 missing merged-line starts.
+See [the corrected row-count audit](ROW-COUNT-AUDIT.md) for per-table counts,
+the 17 restored attributes, word-level coverage and retained continuation/context
+fragments. The old 714-row reconciliation was incorrect.
 
 Use Table/Find and Previous/Next, then compare every rendered row band and its
 continuations with all four extracted cells. Full-page disclosures expose
@@ -56,7 +57,7 @@ saved progress or rely on private/incognito storage without an exported backup.
 
 ## Export the final owner review
 
-When the counter shows **716/716 compared; 0 need correction**, confirm the
+When the counter shows **733/733 compared; 0 need correction**, confirm the
 reviewer/date and export one final checkpoint. If any cells need correction,
 export those findings instead; they must be fixed/re-generated/re-reviewed before
 activation. Do not mark unresolved discrepancies as compared.
@@ -91,7 +92,12 @@ re-runs the pinned extraction/raster tool before this check. The only PNG
 conversion is lossless grayscale where EVERY R=G=B pixel; color pages retain
 original RGB. Original and encoded file hashes stay in the manifest. Generator
 changes require regeneration and new hash bindings; never patch generated rows.
+Old 716-card checkpoints cannot be imported into this corrected 733-card document;
+its changed source-row/manifest/HTML hashes deliberately require a fresh review.
 No LFS, Cargo/Python-library dependency or local PDF-tool install is needed.
+
+Current corrected HTML: **27,744,141 bytes** (27.74 MB); exact hashes are in
+`comparison-hashes.json`.
 
 Owner **doc B** (2026-11-29; [ADR-0040](../../docs/adr/0040-preserve-single-owner-comparison-document.md))
 authorizes the measured 27.6 MB HTML directly in Git, superseding the former
