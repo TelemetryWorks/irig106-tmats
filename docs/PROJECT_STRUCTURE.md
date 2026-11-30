@@ -476,3 +476,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-index-cardinality-comparison.md`: source-bounded observed cardinality comparison, fixed-buffer decimal derivation, width seams and remaining rule-bound semantic obligations.
 
 - `docs/research/2026-11-30-source-bound-counter-plan.md`: staged positional/member-evidence, managed retention, rule/property union, provenance and qualified counter evaluation plan; required oracles are explicitly unimplemented.
+
+- `crates/irig106-tmats/tests/counter_position_selection.rs`: literal signed parent/governed alignment and request-validation, raw shape/marker, canonical/control/width, pointer/lifetime/accounting and bounded metadata oracles.
+- `docs/research/2026-11-30-counter-position-selection.md`: first counter positional selector's syntax/source/semantic/resource limits and explicit INT-066 A rewrite boundary.
