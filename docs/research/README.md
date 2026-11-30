@@ -205,3 +205,5 @@ dated record.
 - [Canonical numeric index comparison](2026-11-30-canonical-index-order.md): allocation-free length/lexical comparison over borrowed canonical digits; no integer-width or represented-value expansion and no counter verdict.
 
 - [Sorted canonical index witness inventory](2026-11-30-sorted-index-witnesses.md): immutable validation/grouping of caller-supplied references retains every witness, with an observed distinct count but no counter membership, domain, gap or pass verdict.
+
+- [Borrowed inclusive-bound digit views](2026-11-30-index-boundary-digits.md): source-sized canonical successor/predecessor output without numeric conversion, source repair or interval/counter verdicts.

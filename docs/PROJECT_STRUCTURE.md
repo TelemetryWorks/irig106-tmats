@@ -453,3 +453,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/sorted_index_witnesses.rs`: validated borrowed numeric-order witness inventory, canonical groups retaining every supplied occurrence, typed first-inversion error and mathematical distinct count; no counter binding or verdict.
 - `crates/irig106-tmats/tests/sorted_index_witnesses.rs`: literal classes/pointers, all six orders, exhaustive bounded order/set oracle, empty/repeated references, huge identities and unchanged backing/notices/accounting.
 - `docs/research/2026-11-30-sorted-index-witnesses.md`: INT-038 derivation, inventory/source/semantic/resource boundaries and remaining counter prerequisites.
+
+- `crates/irig106-tmats/tests/index_boundary_digits.rs`: literal/independent arithmetic endpoint oracles, carry/borrow and width boundaries, large source-sized views and unchanged offsets/notices/accounting.
+- `docs/research/2026-11-30-index-boundary-digits.md`: borrowed canonical successor/predecessor derivation and remaining compact-gap/counter obligations.
