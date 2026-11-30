@@ -5044,3 +5044,26 @@ have no fabricated source spans; None is a mathematical edge, never absence of
 unknown evidence. Views allocate nothing; retained/collected output/control and
 all backing remain in the aggregate domain. No L3 marker/row activation; owner
 comparison/checkpoint hashes and all INT-066 A rewrite restrictions remain.
+
+
+### Private enclosing-output admission (first #207 code slice)
+
+These mechanical memory-A/#207 tests live in admitted_counter_union::tests and
+run in the existing native/i686 library job. The cfg(test)-only Enclosing embeds
+a union plus four usize controls. It implements no scoped public API, actual
+document/query retention or receiving-source validation; that is the next slice.
+No interpretation/L3 marker or semantic gate is added by this refactor.
+
+| Unit test | Independent oracle |
+| --- | --- |
+| `enclosing_control_and_each_buffer_are_required_before_build_or_finish` | Physical/assessment/index/enclosing inline and one-byte short allowances independently refuse at Preflight before a panicking builder; finish remains uncalled and charge exactly 7. Empty header also refuses when only the standalone inline fits |
+| `enclosing_inline_overflow_is_isolated_from_the_standalone_charge` | Integer-only injected counts: standalone charge representable, enclosing inline add overflows; typed Preflight with requested None, before 7, no build. Runs on both pointer widths without huge allocation |
+| `enclosing_allocation_and_consistency_failures_never_reach_finish` | Real CapacityOverflow at all three exact-reserve sites; corrupted physical ordinal, short associations and duplicate index all restore 7 without constructing the enclosing result |
+| `enclosing_actual_capacity_refusal_preserves_prior_owner_then_retries_exactly_once` | Spare each/all capacities refuse at ActualCapacity with the exact enclosing request, original three prior-owner pointers and all witnesses unchanged, and no finish. Relief permits one finish, one exact enclosing charge; Drop retains it, explicit full release restores the prior ledger |
+| `typed_finish_moves_all_buffers_and_control_without_embedded_inline_double_charge` | Empty/nonempty actual capacities plus real enclosing size, computed independently; all three original buffer pointers, descriptor pointer and four controls retained. Charge equals inner inventory minus standalone inline plus enclosing inline, with explicit release only |
+
+The original unscoped path uses its own concrete output type in the same private
+transaction, so standalone charge, public methods and query-lifetime freedom stay
+unchanged. No public caller can choose an inline size or supply a finalizer.
+Existing Cartesian/build/association/index/sort and rollback tests remain required.
+Registry/owner comparison/checkpoint artifacts and all INT-066 A restrictions stand.

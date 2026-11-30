@@ -51,3 +51,40 @@ API, source/record identity, usable effective N or report/coverage/pass result.
 No registry activation, owner comparison/checkpoint change or L3 marker. Budget
 proof remains managed capacities, not allocator/RSS. All INT-066 A rewriting
 conditions and the other #204/#207 provenance/operand/record gates remain.
+
+
+## Implementation and mutation evidence
+
+charge_for<Output> uses the same checked three-buffer expression plus the
+concrete output's inline size. The existing inventory wrapper still chooses
+AdmittedCounterPropertyUnion. The private transaction's preflight and actual
+charge both select Output; the public unscoped caller chooses the identity
+constructor and retains its exact original type/layout. No lib.rs/export change.
+The finish closure has no error return and is private; production currently
+performs only the identity move. It runs after validation/sort and successful
+actual-capacity commit. No public callback or caller-supplied charge is added.
+
+All 18 compiled mutations were killed on Rust 1.85, then restored:
+
+| Scope | Mutations killed |
+| --- | --- |
+| Transaction ordering (2) | builder before full reservation; finish before actual-capacity commit |
+| Enclosing/header charge (5) | standalone preflight, standalone actual, standalone inline in shared helper, double inline, omitted inline |
+| Reconciliation/commit (5) | actual physical/assessment/index len instead of capacity, commit planned, remove commit |
+| Arithmetic/validation (3) | overflow fallback to zero, omit consistency validation, omit Cartesian guard |
+| Buffer components (3) | physical, assessment or index charge omitted |
+
+Runs used --no-fail-fast over lib tests (all old/new transaction tests), public
+union retention and union count/domain/gap integration targets, so an early new
+unit failure did not skip legacy targets. No survivor or compile failure is
+counted as a kill. Native targeted tests print standalone inline 104 and enclosing
+inline 136; the new tests are included automatically by the existing required
+32-bit library job, without changing its name or workflow. No local 32-bit run
+is claimed. Integer-only near-limit counts do not describe a real huge input.
+
+Final validation: all 547 workspace tests pass on Rust 1.85.0. Clippy
+(all targets/features) and rustdoc (all features, no dependencies) pass with
+warnings denied. Fmt, diff and trace-freshness checks pass; 294 relative Markdown
+links resolve. Public exports, registry/source/comparison/checkpoint artifacts,
+Cargo files and workflows are unchanged. No interpretation/test marker was added;
+the trace is byte-identical (28/487), rows inactive, scoped public binding next.

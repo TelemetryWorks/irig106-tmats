@@ -288,11 +288,16 @@ impl TmatsDocument {
     }
 }
 fn charge(items: usize, assessments: usize, index: usize) -> Option<usize> {
+    charge_for::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(items, assessments, index)
+}
+// Private output types contain the union exactly once. Use the complete owner
+// inline in BOTH reservation and reconciliation, never a post-build surcharge.
+fn charge_for<Output>(items: usize, assessments: usize, index: usize) -> Option<usize> {
     items
         .checked_mul(size_of::<CounterUnionItem<'_>>())?
         .checked_add(assessments.checked_mul(size_of::<CounterPropertyAssessment<'_, '_>>())?)?
         .checked_add(index.checked_mul(size_of::<usize>())?)?
-        .checked_add(size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>())
+        .checked_add(size_of::<Output>())
 }
 fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> Error {
     Error::BudgetExhausted {
@@ -392,7 +397,11 @@ fn validate(b: &Built<'_, '_>, c: Counts, properties: usize) -> Result<(), Error
 }
 // Production supplies the actual validated metadata-slice length. Only unit
 // tests inject another scalar to isolate Cartesian overflow without a huge slice.
-fn preflight(c: Counts, property_count: usize, before: (usize, usize)) -> Result<usize, Error> {
+fn preflight<Output>(
+    c: Counts,
+    property_count: usize,
+    before: (usize, usize),
+) -> Result<usize, Error> {
     let expected = c
         .items
         .checked_mul(property_count)
@@ -400,7 +409,7 @@ fn preflight(c: Counts, property_count: usize, before: (usize, usize)) -> Result
     if expected != c.assessments {
         return Err(Error::InconsistentBuild);
     }
-    charge(c.items, c.assessments, c.positives)
+    charge_for::<Output>(c.items, c.assessments, c.positives)
         .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))
 }
 fn admit_with_builder<'d, 's, 'p, 'm>(
@@ -409,8 +418,19 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
     budget: &mut ManagedBudget,
     build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
 ) -> Result<AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>, Error> {
+    admit_with_builder_into(properties, c, budget, build, |union| union)
+}
+// No public caller can supply this factory or select an arbitrary output size.
+// Production finish paths perform infallible control/buffer moves only.
+fn admit_with_builder_into<'d, 's, 'p, 'm, Output>(
+    properties: CounterPropertySet<'s, 'p, 'm>,
+    c: Counts,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce(Counts) -> Result<Built<'d, 'm>, Error>,
+    finish: impl FnOnce(AdmittedCounterPropertyUnion<'d, 's, 'p, 'm>) -> Output,
+) -> Result<Output, Error> {
     let count = properties.properties().len();
-    let planned = preflight(c, count, (budget.limit(), budget.charged()))?;
+    let planned = preflight::<Output>(c, count, (budget.limit(), budget.charged()))?;
     let reservation = budget
         .reserve(planned)
         .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
@@ -423,7 +443,7 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
             .cmp_numeric(right.token)
             .then_with(|| left.physical.ordinal.cmp(&right.physical.ordinal))
     });
-    let actual = charge(
+    let actual = charge_for::<Output>(
         built.items.capacity(),
         built.assessments.capacity(),
         built.positions.capacity(),
@@ -432,12 +452,12 @@ fn admit_with_builder<'d, 's, 'p, 'm>(
     reservation
         .commit(actual)
         .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
-    Ok(AdmittedCounterPropertyUnion {
+    Ok(finish(AdmittedCounterPropertyUnion {
         items: built.items,
         assessments: built.assessments,
         positions: built.positions,
         properties,
-    })
+    }))
 }
 
 #[cfg(test)]
@@ -605,7 +625,11 @@ mod tests {
             };
             assert!(charge(c.items, c.assessments, c.positives).is_some());
             assert!(matches!(
-                preflight(c, usize::MAX / 2 + 1, (usize::MAX, 7)),
+                preflight::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>(
+                    c,
+                    usize::MAX / 2 + 1,
+                    (usize::MAX, 7)
+                ),
                 Err(Error::BudgetExhausted {
                     phase: AdmissionPhase::Preflight,
                     charged: 7,

@@ -109,9 +109,12 @@ mathematical views only; the concrete 5b provenance/operand gate still stands. M
 supplies the missing bindings or a pass. #203 does not retain the requested
 parent tuple, so it cannot reconstruct
 that provenance from positive witnesses, especially on empty input.
-The [proposed fresh scoped-admission contract](2026-11-30-counter-scope-admission-contract.md)
+The [reviewed fresh scoped-admission contract](2026-11-30-counter-scope-admission-contract.md)
 now specifies original document/query borrowing and one enclosing-owner charge
-as a prerequisite, pending independent review before implementation. It supplies
+as a prerequisite, independently APPROVED and merged as #207 at 63d0b101. The
+[first private transaction slice](2026-11-30-counter-enclosing-admission.md)
+prepares enclosing-inline accounting only; fresh scoped public construction,
+receiving-source validation and query/document retention remain next. It supplies
 no effective counter, record qualification, reviewed rule authority or final
 report; those bindings remain required before 5b/6 can be completed.
 
