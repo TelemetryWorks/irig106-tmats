@@ -273,10 +273,13 @@ preserves prior owners/source/ledger; Drop does not refund, release/retry remain
 explicit. Unknown/error/unassigned relations stay outside positive indexing
 but fully retained. This is structural union only; bound mathematical reports
 and effective operand/rule/record/readiness qualification remain slices 5–6.
-Next review the [slice-5 observation/report contract](docs/research/2026-11-30-counter-observation-report-contract.md)
-before implementation: 5a may borrow the retained union for independent count,
-domain and compact-gap observations, while 5b needs a separately reviewed actual
-source/query/rule/basis/effective-operand binding. #203 releases query controls;
+The [slice-5 observation/report contract](docs/research/2026-11-30-counter-observation-report-contract.md)
+was independently APPROVED and merged as #204 at 371640bc. Its first 5a code
+slice adds union distinct_count, compare_distinct_count and positive_domain_groups,
+borrowing the existing union with full source/property groups. Upper-tag refusal
+precedes counting/cursors; shared canonical count/domain math allocates nothing
+and leaves all unindexed uncertainty visible. Compact union gaps remain next;
+5b still needs a separately reviewed actual source/query/rule/basis/effective-operand binding. #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as
 a usable same-record counter. Mathematical agreement supplies no semantic gate.
 No active member rule, semantic pass or row activation follows from these structural APIs;

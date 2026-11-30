@@ -10,7 +10,9 @@ pub enum IndexDomainRequestError {
     RepresentationMismatch { actual: DecimalRepresentation },
 }
 
-fn require_integer_upper(upper: &RawDecimalToken<'_>) -> Result<(), IndexDomainRequestError> {
+pub(crate) fn require_integer_upper(
+    upper: &RawDecimalToken<'_>,
+) -> Result<(), IndexDomainRequestError> {
     if upper.representation() != DecimalRepresentation::DecimalInteger {
         return Err(IndexDomainRequestError::RepresentationMismatch {
             actual: upper.representation(),
@@ -56,7 +58,7 @@ impl IndexCardinalityComparison {
     pub fn ordering(self) -> Ordering {
         self.ordering
     }
-    fn from_count(observed_count: usize, upper: &RawDecimalToken<'_>) -> Self {
+    pub(crate) fn from_count(observed_count: usize, upper: &RawDecimalToken<'_>) -> Self {
         let (buffer, start) = cardinality_digits(observed_count);
         let digits = &buffer[start..];
         let ordering = digits
@@ -80,6 +82,30 @@ pub enum IndexDomainRelation {
     Within,
     /// Positive identity above the supplied numeric upper bound.
     Above,
+}
+
+// Shared pure mathematical classification. Callers guard the upper tag first.
+pub(crate) fn classify_index_domain(
+    index: &IndexToken<'_>,
+    upper: &RawDecimalToken<'_>,
+) -> IndexDomainRelation {
+    if index.canonical_digits().eq(*b"0") {
+        IndexDomainRelation::Zero
+    } else if index
+        .canonical_digits()
+        .count()
+        .cmp(&upper.canonical_digits().len())
+        .then_with(|| {
+            index
+                .canonical_digits()
+                .cmp(upper.canonical_digits().iter().copied())
+        })
+        .is_gt()
+    {
+        IndexDomainRelation::Above
+    } else {
+        IndexDomainRelation::Within
+    }
 }
 
 /// Every supplied occurrence of one identity, with its mathematical relation.
@@ -162,23 +188,7 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
         Ok(self.groups().filter_map(move |witnesses| {
             // The reviewed chunk_by groups are nonempty and canonically equal.
             let index = witnesses.first()?;
-            let relation = if index.canonical_digits().eq(*b"0") {
-                IndexDomainRelation::Zero
-            } else if index
-                .canonical_digits()
-                .count()
-                .cmp(&upper.canonical_digits().len())
-                .then_with(|| {
-                    index
-                        .canonical_digits()
-                        .cmp(upper.canonical_digits().iter().copied())
-                })
-                .is_gt()
-            {
-                IndexDomainRelation::Above
-            } else {
-                IndexDomainRelation::Within
-            };
+            let relation = classify_index_domain(index, upper);
             Some(IndexDomainGroup {
                 witnesses,
                 relation,

@@ -4991,3 +4991,29 @@ in-place under the #199 audited std contract, without a heap tracer. Complete
 unassigned/error evidence remains available for future readiness—empty numeric
 gaps or matching cardinality never authorizes a pass. No L3 marker/row activation;
 owner comparison/checkpoint hashes and all INT-066 A restrictions stand.
+
+
+### Counter union count/domain observations (slice 5a)
+
+Authority: independently reviewed #204 contract, signed INT-038/039/040/055;
+106-24R1 §9.4.2 p.9-2, §9.5.1 a pp.9-5–6, WP/WI Table 9-7 p.9-117.
+These are mathematical views of the admitted structural union, not an active
+MNF rule, usable effective counter, semantic pass or coverage result.
+
+| Test in `tests/counter_union_observations.rs` | Independent oracle |
+| --- | --- |
+| `literal_domains_keep_every_cross_property_witness_and_independent_count` | Five identities 0/1/2/3/2^64+1, explicit physical/property positions, adjacent repeats/aliases, FF/empty/bad values and all source/token pointers retained. N=0002 classifies Zero/Within/Within/Above/Above; counts against 2/5/6 give Greater/Equal/Less, including zero/excess once |
+| `every_small_source_set_and_bound_matches_an_independent_integer_oracle` | All 128 subsets of 0..6 × nine N (1,152 cases); three physical witnesses per identity across WP/WI with adjacent identical WI repeats. Integer count/domain and literal physical/property positions checked, zero/empty included |
+| `full_upper_width_and_arbitrary_length_indices_never_narrow_or_saturate` | Around 2^32, full ten-digit bound, 2^64/2^64+1 and 10,000 nines; literal relation arrays and original reverse-source ordinals pin exact classification without narrowing/saturation |
+| `matching_mathematics_never_erases_unknown_unassigned_or_unfinished_assessments` | Positive {1,2} vs 2 is Equal and Within; unknown m retains separate governed e=2, wrong slots and high-byte evidence stay in all ten original property assessments; no reducer or inferred pass |
+| `enum_refusal_is_data_independent_and_empty_and_zero_are_distinct` | Empty/layout/zero/nonzero inventories × enum N=0/0002/9999999999 refuse both entry points with unchanged tag/raw span/pointer/warning/ledger. Integer zero distinguishes empty count Equal from zero-only count Greater and preserves Zero versus Above |
+| `group_outlives_foreign_upper_while_debug_and_accounting_remain_bounded` | Borrowed group survives foreign upper/source drop, original 01 notice retained; exact metadata Debug over a 1 MiB FF value and bounded pretty form. Copy count survives all sources; capacities/ledger/replay unchanged |
+| `source_and_property_permutations_keep_math_and_original_associations` | Six source orders × both property descriptor orders: mathematical groups 1/2 unchanged, all contributors keep exact physical/property provenance after remapping |
+
+No second reference array, retained index, heap cursor or source copy is created.
+The pure domain helper and full-width cardinality/upper-tag helpers are shared
+with the original SortedIndexWitnesses APIs; old domain/cardinality/positive-gap
+and native/i686 cardinality-unit oracles remain required regression coverage.
+Collected output/control and borrowed source/metadata remain in-domain. No gap,
+record classifier, effective-field resolver, new L3 marker or registry activation;
+owner review document/checkpoint hashes remain unchanged.

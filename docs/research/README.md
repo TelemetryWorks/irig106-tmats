@@ -237,3 +237,5 @@ dated record.
 - [Atomic managed counter property union](2026-11-30-admitted-counter-property-union.md): slice 4c retains each original physical item and all per-property results once, indexes structural governed identities across properties, and jointly admits/reconciles three flat buffers without a semantic counter verdict.
 
 - [Proposed counter observation/report contract](2026-11-30-counter-observation-report-contract.md): slice 5a source-preserving union mathematics, separate 5b source/scope/rule/basis/effective-operand gate, ownership/cost boundaries and independent development oracles before implementation.
+
+- [Union count/domain observations](2026-11-30-counter-union-count-domain.md): first slice-5a views reuse pure canonical math while borrowing complete source/property groups; independent integer/source/lifetime/refusal oracles and deferred compact-gap/bound-report gates.
