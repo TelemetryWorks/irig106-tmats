@@ -137,7 +137,7 @@ fn scan<'i, 'd, 'p: 'i, 'b: 'i>(
         read: read(item.raw_item()),
     })
 }
-fn read_name(
+pub(crate) fn read_name(
     item: &RawItem<'_>,
     target: &ScopedTarget<'_, '_, '_, '_>,
 ) -> Result<CounterOperandNameRead, CounterOperandSourceError> {

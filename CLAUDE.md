@@ -339,9 +339,16 @@ shares actual-position expected-token lookup between a checked legacy key and
 the actual scoped counter binding. #212 now uses its scoped target in release;
 legacy presence keeps marker-before-key validation and syntactic witness order.
 The shared completion witness iterates actual target positions, no captured key
-or token array for counter use. No public exports/signatures or new bound presence
-answer change. Next expose bound per-item evidence, then a complete diagnostic
-coverage/local summary, preserving all #215 semantic and ownership gates.
+or token array for counter use. #216 was independently APPROVED at a384a5f0
+and merged. The [bound per-item view](docs/research/2026-11-30-counter-operand-presence-items.md)
+adds diagnostic_presence_items on the retained inventory. Its aligned path uses
+fresh #212 position-based reads and first-mapping contradictions, explicitly
+avoiding the legacy zip for reordered bindings. A retained name error remains
+located; fresh/read disagreement refuses. Unaligned family/prefix/completion
+proofs share the unchanged legacy tail, preserving each target's witness order.
+Every original candidate remains accessible; no value read, member index,
+document summary, false accessor or usable N follows. Next add the complete
+diagnostic coverage/local summary under all #215 semantic/ownership gates.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

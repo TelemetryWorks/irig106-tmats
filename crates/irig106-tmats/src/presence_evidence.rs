@@ -93,6 +93,19 @@ pub(crate) fn assess(
             Exact
         });
     }
+    assess_unaligned(source, item, pattern, &target, framed)
+}
+// Shared reviewed tail only. Legacy aligned ordering is intentionally separate
+// from the bound counter's position-based read and first-mapping witness.
+pub(crate) fn assess_unaligned(
+    source: &[u8],
+    item: &RawItem<'_>,
+    pattern: &NamePattern<'_>,
+    target: &impl ExpectedTarget,
+    framed: Option<DiagnosticNameProjection<'_>>,
+) -> Result<DiagnosticPresenceEvidence, DiagnosticPresenceError> {
+    use DiagnosticPresenceError as E;
+    use DiagnosticPresenceEvidence::*;
     match item
         .diagnostic_family_constraint(pattern)
         .map_err(E::Projection)?
@@ -102,10 +115,10 @@ pub(crate) fn assess(
         None => return Ok(NoDiagnosticName),
     }
     // Check every independently proved position before unfinished/witness status.
-    for requested in requested {
-        let (position, target) = requested?;
+    for position in target.positions() {
+        let expected = target.expected(position)?;
         match item
-            .diagnostic_parent_prefix(pattern, &[position], &[target])
+            .diagnostic_parent_prefix(pattern, &[position], &[expected])
             .map_err(E::Prefix)?
         {
             Some(DiagnosticParentPrefixRelation::ExcludedGroup) => {
@@ -131,7 +144,7 @@ pub(crate) fn assess(
     } else {
         return Ok(NoDiagnosticName);
     };
-    if completion_witness(source, &name, end, pattern, &target)? {
+    if completion_witness(source, &name, end, pattern, target)? {
         Ok(CompatibleNameCompletion)
     } else {
         Ok(AnalysisRequired)

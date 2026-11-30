@@ -1731,5 +1731,13 @@ The [private borrowed target slice](research/2026-11-30-borrowed-presence-target
 implements #215 step 1: complete binding/query lookup keyed by actual positions,
 used in the existing counter-name scan, plus legacy-key adaptation of the existing
 presence proofs. Legacy ordering/refusals and all public signatures stay fixed;
-no bound field-presence API yet. Continue with per-item exposure before the
+at that slice no bound field-presence API was added. Continue with per-item exposure before the
 complete diagnostic reduction. No registry activation or semantic N follows.
+
+The [bound per-item counter field-presence view](research/2026-11-30-counter-operand-presence-items.md)
+implements #215 step 2 after #216 APPROVE at a384a5f0 (merged): every original
+candidate with a diagnostic proof or located error, fresh position-based aligned
+matching for arbitrary binding order, and shared unaligned exclusions/witnesses.
+The legacy syntactic zip/order stays unchanged. Inspection is borrowed/fused,
+no value read or inventory allocation. Next is the complete diagnostic summary;
+presence still does not prove uniqueness, actual field resolution or usable N.
