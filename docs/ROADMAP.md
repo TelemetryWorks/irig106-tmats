@@ -1678,7 +1678,8 @@ distinct from TMATS Invalid, and retain one physical item with
 all per-property evidence. The descriptor alone must never supply a source union,
 active member rule, coverage or semantic pass.
 Follow the [reviewed scoped-admission construction](research/2026-11-30-counter-scope-admission-contract.md)
-(#207) when exposing the fresh scoped owner: preserve the original document object and ordered
-query even with no positives, jointly admitting the enclosing control and all
-union capacities. Keep semantic record identity, effective operand and rule/basis
-binding as separate later prerequisites; no retrospective relabelling of a union.
+(#207) when composing reports from the fresh scoped owner: preserve the original
+document and ordered query bindings, complete physical/property evidence and
+whole-owner accounting. Build real semantic record association, effective operand
+and reviewed rule/basis construction paths next; do not replace them with labels,
+caller booleans or retrospective relabelling of a union.

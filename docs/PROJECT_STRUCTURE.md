@@ -501,7 +501,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/counter_property_items.rs`: lazy all-physical rows with all ordered property/source read and prefix results, guarded construction, replay/lifetime separation, error-retention seam and metadata-only Debug.
 - `crates/irig106-tmats/tests/admitted_counter_property_union.rs`: 4c literal physical/association/union oracles, property and source permutations, arbitrary-length identities, guarded/semicolon admission, prior-state release/retry and bounded Debug views.
 - `docs/research/2026-11-30-admitted-counter-property-union.md`: 4c flat-buffer accounting, original metadata borrowing, structural source/association validation, atomicity and future eligibility boundaries.
-- `crates/irig106-tmats/src/admitted_counter_union.rs`: one-reservation physical/association/index owner, original metadata borrowing, source/tag/uniqueness checks, canonical union views and bounded native/i686 refusal/allocation/capacity/retry seams.
+- `crates/irig106-tmats/src/admitted_counter_union.rs`: unscoped/scoped one-reservation physical/association/index owners, original document/query/metadata borrowing, receiving-source full-framing/pointer and internal tag/uniqueness checks, canonical views, lifetime and native/i686 refusal/allocation/capacity/retry seams.
 
 - `docs/research/2026-11-30-counter-observation-report-contract.md`: proposed slice-5 union-math interface and separate bound-report prerequisites; source/scope/operand provenance limits, allocation-free view plan and independent oracles before code.
 
@@ -518,3 +518,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-scope-admission-contract.md`: proposed fresh document/query-bound union admission, borrowed lifetime/identity limits, single enclosing-owner charge, source checks and independent development oracles before code.
 
 - `docs/research/2026-11-30-counter-enclosing-admission.md`: first #207 code slice, private typed-output inline accounting, post-commit construction and native/i686 larger-layout/failure/retry tests; scoped public binding remains next.
+
+- `crates/irig106-tmats/tests/scoped_counter_union.rs`: fresh original-object/query retention, empty/equal-source identities, literal scoped witnesses, lifetime/accounting/refusal/Debug oracles.
+- `docs/research/2026-11-30-scoped-counter-union.md`: #207 scoped construction/source-consistency design, receiving-document pointer/full-framing rejection, budget/lifetime tests and report gates.

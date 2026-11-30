@@ -113,10 +113,11 @@ The [reviewed fresh scoped-admission contract](2026-11-30-counter-scope-admissio
 now specifies original document/query borrowing and one enclosing-owner charge
 as a prerequisite, independently APPROVED and merged as #207 at 63d0b101. The
 [first private transaction slice](2026-11-30-counter-enclosing-admission.md)
-prepares enclosing-inline accounting only; fresh scoped public construction,
-receiving-source validation and query/document retention remain next. It supplies
-no effective counter, record qualification, reviewed rule authority or final
-report; those bindings remain required before 5b/6 can be completed.
+prepares enclosing-inline accounting. The [fresh scoped owner](2026-11-30-scoped-counter-union.md)
+now retains original document/query inputs and validates all receiving regions by
+full framing and raw pointer before commit. This establishes construction origin,
+not an effective counter, record qualification, reviewed rule authority or final
+report; the remaining bindings are still required before 5b/6 can be completed.
 
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-

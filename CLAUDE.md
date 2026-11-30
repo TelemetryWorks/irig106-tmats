@@ -290,9 +290,16 @@ was independently APPROVED and merged as #207 at 63d0b101. Its first code slice
 prepares private typed-output transaction plumbing: reserve/reconcile the actual
 enclosing inline once and run the private infallible constructor only after
 commit. The public unscoped API and charges stay unchanged; larger-layout tests
-are cfg(test) only. Next add the fresh scoped owner, actual document/query borrows
-and receiving-source consistency checks. Those are not yet implemented, and no
-record identity, reviewed rule/basis, effective operand or final report follows.
+are cfg(test) only. `admit_scoped_counter_union` now freshly retains the actual
+receiving document object, exact ordered parent-query reference slice and original
+union/descriptor under that enclosing transaction. Before commit, every built
+item is compared to the receiving raw-item sequence by full framing/span and
+raw-subslice pointer/length identity; equal-bytes foreign builds refuse, including
+raw-only regions. Empty inputs retain the document/query directly, never infer
+identity from a sentinel or positives. Borrowed inputs must remain alive; the
+embedded union inventory is a subtotal, so release only the full scoped owner.
+This is document/query origin only: no assembled-record/revision classification,
+reviewed rule/basis, usable effective operand, coverage or final report follows.
 #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as
 a usable same-record counter. Mathematical agreement supplies no semantic gate.

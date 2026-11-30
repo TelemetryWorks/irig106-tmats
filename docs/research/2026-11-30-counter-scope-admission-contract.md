@@ -34,7 +34,7 @@ The new constructor must retain them from its actual inputs before that loss.
 ## Proposed construction and observable API
 
 Add a separate `TmatsDocument::admit_scoped_counter_union` entry point returning
-an `AdmittedScopedCounterUnion`. Names describe the planned scoped API; none exists yet.
+an `AdmittedScopedCounterUnion`. The [scoped implementation](2026-11-30-scoped-counter-union.md) supplies this API.
 Keep the existing `admit_counter_property_union` API and query-lifetime freedom
 unchanged. The new owner has private fields and only the fresh document method
 can construct it. No public constructor/Default, from_parts, wrapping/adoption
@@ -183,6 +183,8 @@ stay fixed. No interpretation, dependency, L3 marker, CI/CodeQL rename, core
 adapter, publishing or merge is part of this proposal.
 
 Implementation staging: the [private enclosing-output transaction](2026-11-30-counter-enclosing-admission.md)
-now prepares the shared charge/commit path only. The fresh scoped public owner,
-receiving-source validation and borrowed document/query retention remain the next
-separately reviewed code slice. No binding or final report is claimed yet.
+prepares the shared charge/commit path. The [fresh scoped owner](2026-11-30-scoped-counter-union.md)
+now retains the actual document/query inputs and checks every physical region's
+complete framing and raw pointer against the receiver before commit. This binds
+construction origin only; record/rule/basis/effective-operand authority and a final
+bound report remain separate prerequisites.

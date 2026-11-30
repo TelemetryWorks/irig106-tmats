@@ -44,6 +44,13 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    // Malformed framing injection only for source-consistency unit tests.
+    #[cfg(test)]
+    pub(crate) fn with_test_region(mut self, region: FramedRegion) -> Self {
+        self.region = region;
+        self
+    }
+
     /// Fresh exact ASCII source selection for explicit parent/governed positions.
     /// Marker and parent-query arity guard precede every no-name/data outcome.
     /// Wrong shape/damage/EOF stays Unaligned, never guessed into source slots.
