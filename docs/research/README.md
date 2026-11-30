@@ -221,3 +221,5 @@ dated record.
 - [Source-bound counter evidence plan](2026-11-30-source-bound-counter-plan.md): source/role/rule/record association and unassigned-evidence gates after the independent math primitives; first implementation restricted to one-pattern positional selection.
 
 - [Counter positional source selection](2026-11-30-counter-position-selection.md): first source-bound counter slice, explicit validated syntax roles, fresh exact ASCII evidence, every unknown parent retained and a separate INT-066 A rewrite boundary.
+
+- [Complete physical counter evidence scan](2026-11-30-counter-index-candidates.md): document-associated original items/ordinals with selector errors/unaligned probes preserved, negative prefix constraints and later managed/semantic boundaries.

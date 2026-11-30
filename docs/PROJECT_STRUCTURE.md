@@ -484,3 +484,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/counter_index_candidates.rs`: full physical scan and source ordinals, duplicate/no-name/value retention, guarded empty requests, separate negative-prefix proofs, borrowing/fused/Debug and unchanged accounting oracles.
 - `docs/research/2026-11-30-counter-index-candidates.md`: document-associated counter evidence scan, exact versus negative-prefix/readiness boundaries and deferred managed/semantic obligations.
+
+- `crates/irig106-tmats/src/counter_candidates.rs`: lazy all-region counter source evidence with original items/ordinals, separate negative-prefix results, guarded empty queries and private error-retention seam; no membership/coverage report.

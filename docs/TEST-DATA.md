@@ -4796,3 +4796,29 @@ No pass, key repair, counter operand/record/rule coverage or membership assertio
 is produced. Counter rewriting is out of scope; future recompute follows the full
 owner-approved INT-066 A conditions, preserving originals on refusal. L3 markers
 and registry activation remain unchanged; owner review artifacts/hashes stand.
+
+### Counter slice 2: complete physical evidence access
+
+`tests/counter_index_candidates.rs` follows the #194 plan, #196 selector,
+INT-035–040 and #177's reviewed negative-prefix proofs. WP syntax/signed tuple:
+106-24R1 Table 9-7 p.9-117; general context §9.4.2 p.9-2 / §9.5.1 a pp.9-5–6.
+This scan exposes observations, not a whole-rule membership/readiness result.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `every_physical_region_and_duplicate_keeps_its_literal_ordinal_span_and_value` | Eight literal physical spans (0,1)/(1,7)/(8,17)/(25,16)/(41,7)/(48,17)/(65,17)/(82,14); real aligned entries 2/3/5/6 with a/empty/FF/a values, all source pointers and equal/nonadjacent copies retained; unrelated and no-name results remain in entries |
+| `proved_prefix_exclusions_survive_wrong_arity_and_damage_without_aligning_slots` | Wrong-arity and damaged D-2 names retain occurrence contradictions at source 2/17, damaged T prefix excludes Group D, damaged D-1 keeps NoContradiction, aligned tuple remains separate; no unaligned name gains slots |
+| `no_name_and_unrelated_paths_never_import_eof_prefix_or_presence_wildcards` | EOF and missing-colon D-2 look-alikes retain no-name probes and prefix None, unrelated ID/value look-alikes stay unaligned; no counter member/blocker from raw suffixes |
+| `query_arity_and_markers_refuse_before_even_an_empty_scan` | Too-few/too-many requests refuse on empty, empty-region, malformed, layout and unrelated text; every recognized marker form precedes arity errors; valid empty query is fused |
+| `signed_unknown_parent_and_original_source_facts_remain_associated_without_query_retention` | Empty region then D-1\WP-1-1-x-2; original ordinal 1, unknown parent retained, governed span (14,1) source pointer, source/replay/ledger unchanged; candidate outlives temporary pattern/query/query-source buffer |
+| `independent_scans_are_fused_and_large_payload_never_expands_debug` | Two independent scans over 1 MiB FF and empty values keep ordinals 0/1 and exact source; actual large-payload entry's normal/pretty Debug remain bounded, later entries and repeated exhaustion preserved |
+| `counter_candidates::tests::injected_selector_error_keeps_original_item_and_continues` | Private production reader seam injects a typed OutOfBounds refusal for ordinal 0; same original semicolon item/span/pointer and error stay visible, later ordinal 1 is still Aligned and scan remains fused |
+
+No payload copy/coalescing, allocation, source sort or ledger mutation. Candidate
+collections/query/metadata/backing still need aggregate memory-A admission later.
+Ordinal/source borrowing is document-local, not record/revision identity proof.
+Prefix None never masks a selector error, NoContradiction never means compatible
+membership or coverage, and error/exhaustion never implies pass or semantic
+absence. No source/warning/default/field qualification is upgraded. Counter
+rewriting remains outside this work under the full owner-approved INT-066 A
+conditions. L3 markers, inactive registry rows and owner-review hashes stand.

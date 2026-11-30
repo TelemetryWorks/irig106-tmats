@@ -61,3 +61,21 @@ preserved as unfinished, no-name/EOF never gaining prefixes/members, marker and
 arity refusals on empty/layout/unrelated data, canonical/unknown source parents,
 private injected read refusal retained with later entries, independent fused
 scans, candidate lifetime/source/ledger/notice retention and metadata-only Debug.
+
+## Verification
+
+The workspace suite passes: 476 tests, including six new integration tests and
+one private error-retention test. Rust 1.85.0 also passes all 56 library tests
+and the six focused integration tests; local mutations used stable 1.100.1. Clippy and rustdoc pass with warnings denied;
+format, trace freshness and diff checks pass. No L3 acceptance marker is added
+(28/487), and the owner comparison files and hashes are unchanged.
+
+Ten compiled mutations are killed: remove pre-construction query validation;
+shift physical ordinals; stop on a selector error; stop on a no-name region;
+drop damaged-name prefix assessments; drop wrong-arity prefix assessments;
+apply counter prefixes to all unaligned outcomes including EOF; discard prefix
+results; print original payload in Debug; and remove the document marker gate.
+The no-name mutation first used a nonexistent accessor and did not compile; the
+corrected region accessor compiled and was killed (not counted as two mutations).
+Mutations were restored before the workspace/check runs. These are local probes,
+not an independent review, allocator proof or future readiness proof.
