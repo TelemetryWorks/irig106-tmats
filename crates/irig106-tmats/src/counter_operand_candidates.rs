@@ -1,4 +1,5 @@
 //! Fresh, source-only counter operand name observations.
+use crate::presence_target::{ExpectedTarget, ScopedTarget};
 use crate::{
     AdmittedScopedCounterUnion, AsciiIndexPosition, AsciiIndexRead, AsciiIndexSlot,
     AsciiNameShapeProbe, CounterOperandBinding, CounterUnionItem, IndexToken, ProjectionError,
@@ -110,24 +111,14 @@ impl<'d, 's, 'mp, 'm, 'q> AdmittedScopedCounterUnion<'d, 's, 'mp, 'm, 'q> {
         impl FusedIterator<Item = CounterOperandCandidate<'i, 'd, 'p, 'b>> + 'i,
         CounterOperandSourceError,
     > {
-        self.document()
-            .check_leading_encoding_marker()
-            .map_err(|m| {
-                CounterOperandSourceError::Projection(ProjectionError::UnsupportedLeadingMarker(m))
-            })?;
-        let requested = self.requested_parents();
-        if binding.logical_parent_arity() != requested.len() {
-            return Err(CounterOperandSourceError::ParentArityMismatch {
-                expected: binding.logical_parent_arity(),
-                supplied: requested.len(),
-            });
-        }
+        let target = ScopedTarget::new(self, binding)?;
+        let scoped = target.scoped_owner();
         Ok(scan(
-            self.document(),
-            self.union().physical_items(),
-            requested,
-            binding,
-            move |item| read_name(item, binding, requested),
+            scoped.document(),
+            scoped.union().physical_items(),
+            scoped.requested_parents(),
+            target.binding(),
+            move |item| read_name(item, &target),
         ))
     }
 }
@@ -148,22 +139,20 @@ fn scan<'i, 'd, 'p: 'i, 'b: 'i>(
 }
 fn read_name(
     item: &RawItem<'_>,
-    binding: CounterOperandBinding<'_, '_>,
-    requested: &[&IndexToken<'_>],
+    target: &ScopedTarget<'_, '_, '_, '_>,
 ) -> Result<CounterOperandNameRead, CounterOperandSourceError> {
     match item
-        .aligned_ascii_indices(&binding.pattern())
+        .aligned_ascii_indices(&target.binding().pattern())
         .map_err(CounterOperandSourceError::Projection)?
     {
         AsciiIndexRead::Unaligned(probe) => Ok(CounterOperandNameRead::Unaligned(probe)),
         AsciiIndexRead::Aligned(slots) => {
-            read_slots(binding, requested, slots).map(CounterOperandNameRead::Aligned)
+            read_slots(target, slots).map(CounterOperandNameRead::Aligned)
         }
     }
 }
 fn read_slots<'d>(
-    binding: CounterOperandBinding<'_, '_>,
-    requested: &[&IndexToken<'_>],
+    target: &impl ExpectedTarget,
     slots: impl Iterator<Item = Result<AsciiIndexSlot<'d>, ProjectionError>>,
 ) -> Result<CounterOperandNameEvidence, CounterOperandSourceError> {
     use CounterOperandSourceError as E;
@@ -172,23 +161,23 @@ fn read_slots<'d>(
     let mut contradiction: Option<(usize, AsciiIndexPosition, Span)> = None;
     for slot in slots {
         let slot = slot.map_err(E::Projection)?;
-        let (mapping, &(_, query_index)) = binding
-            .mappings()
-            .iter()
-            .enumerate()
-            .find(|(_, (position, _))| *position == slot.position())
+        let mapping = target
+            .positions()
+            .position(|position| position == slot.position())
             .ok_or(E::InconsistentSlots)?;
-        let query = requested.get(query_index).ok_or(E::InconsistentSlots)?;
+        let query = target
+            .expected(slot.position())
+            .map_err(|_| E::InconsistentSlots)?;
         seen = seen.checked_add(1).ok_or(E::InconsistentSlots)?;
         if let Some(token) = slot.token() {
-            if token != *query && contradiction.is_none_or(|(prior, _, _)| mapping < prior) {
+            if token != query && contradiction.is_none_or(|(prior, _, _)| mapping < prior) {
                 contradiction = Some((mapping, slot.position(), slot.raw_span()));
             }
         } else {
             unreadable = unreadable.checked_add(1).ok_or(E::InconsistentSlots)?;
         }
     }
-    if seen != binding.mappings().len() {
+    if seen != target.positions().count() {
         return Err(E::InconsistentSlots);
     }
     let relation = if let Some((mapping, position, span)) = contradiction {
@@ -258,7 +247,7 @@ mod tests {
                             ProjectionError::OutOfBounds,
                         ))
                     } else {
-                        read_name(item, binding, owner.requested_parents())
+                        read_name(item, &ScopedTarget::new(&owner, binding).unwrap())
                     }
                 },
             );
@@ -343,6 +332,25 @@ mod tests {
             .unwrap()
             .unwrap();
         let requested = [&q; 4];
+        let members = [NamePartPattern::new(b"WP", 4).unwrap()];
+        let parents = [
+            P::Occurrence,
+            P::PartIndex { part: 0, index: 0 },
+            P::PartIndex { part: 0, index: 1 },
+            P::PartIndex { part: 0, index: 2 },
+        ];
+        let selections = [CounterIndexSelection::new(
+            NamePattern::new(Group::D, true, &members).unwrap(),
+            &parents,
+            P::PartIndex { part: 0, index: 3 },
+        )
+        .unwrap()];
+        let set = CounterPropertySet::new(Group::D, 4, &selections).unwrap();
+        let mut budget = ManagedBudget::new(65536);
+        let scoped = doc
+            .admit_scoped_counter_union(set, &requested, &mut budget)
+            .unwrap();
+        let target = ScopedTarget::new(&scoped, binding).unwrap();
         let slots = || {
             let AsciiIndexRead::Aligned(s) = item.aligned_ascii_indices(&pattern).unwrap() else {
                 panic!()
@@ -350,11 +358,11 @@ mod tests {
             s
         };
         assert!(matches!(
-            read_slots(binding, &requested, slots().take(3)),
+            read_slots(&target, slots().take(3)),
             Err(CounterOperandSourceError::InconsistentSlots)
         ));
         assert!(matches!(
-            read_slots(binding, &requested, slots().chain(slots().take(1))),
+            read_slots(&target, slots().chain(slots().take(1))),
             Err(CounterOperandSourceError::InconsistentSlots)
         ));
         let other = TmatsDocument::copy_source(b"R-1\\TK1-1-1-1:v;").unwrap();
@@ -370,13 +378,13 @@ mod tests {
             panic!()
         };
         assert!(matches!(
-            read_slots(binding, &requested, unmapped),
+            read_slots(&target, unmapped),
             Err(CounterOperandSourceError::InconsistentSlots)
         ));
         let error =
             ProjectionError::NonAsciiByte(Span::new(5, 1, doc.source_bytes().len()).unwrap());
         assert_eq!(
-            read_slots(binding, &requested, std::iter::once(Err(error))).unwrap_err(),
+            read_slots(&target, std::iter::once(Err(error))).unwrap_err(),
             CounterOperandSourceError::Projection(error)
         );
     }

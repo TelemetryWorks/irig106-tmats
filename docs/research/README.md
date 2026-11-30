@@ -258,4 +258,6 @@ dated record.
 
 - [Counter operand raw local reads](2026-11-30-counter-operand-local.md): #210 stage 4, each exact original value independently range-checked as DecimalInteger; full other evidence/errors retained, no singular resolver or usable N.
 
-- [Counter operand candidate coverage and resolution gate](2026-11-30-counter-operand-resolution-contract.md): proposed post-#214 diagnostic target/presence/coverage slices, separating known presence from uniqueness and retaining the real effective rule/basis/record gates; independent review before code.
+- [Counter operand candidate coverage and resolution gate](2026-11-30-counter-operand-resolution-contract.md): reviewed #215 post-#214 diagnostic target/presence/coverage slices, separating known presence from uniqueness and retaining the real effective rule/basis/record gates; each code slice needs independent review.
+
+- [Private borrowed presence targets](2026-11-30-borrowed-presence-target.md): #215 slice 1, checked scoped query and legacy key adapters, real counter-scan use, shared witness with unchanged public APIs and no new presence answer.

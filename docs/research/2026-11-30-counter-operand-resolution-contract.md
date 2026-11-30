@@ -1,6 +1,6 @@
 # Counter operand candidate coverage and the effective-resolution gate
 
-Status: **proposed; independent review required before implementation**.
+Status: **independently APPROVED as #215 at 2fdec3b3, merged**.
 This follows [#210's source contract](2026-11-30-counter-operand-source-contract.md),
 whose four stages are merged: #211 binding, #212 fresh scan, #213 managed
 retention and #214 independent raw local reads. #214 was APPROVED at 6a271e69.
@@ -236,3 +236,9 @@ workspace/all-features baseline: 600 passed, including four lifetime doctests.
 That validates the unchanged baseline only; the table above is future work,
 not executed evidence for this proposed contract. Independent review precedes
 implementation, and each implementation slice needs its own tests/mutants.
+
+Implementation staging: [slice 1 private target factoring](2026-11-30-borrowed-presence-target.md)
+uses the bound adapter in the existing source scan and factors the legacy
+completion witness without adding a public bound presence answer. Per-item
+bound field-presence exposure and the complete diagnostic summary stay separate
+subsequent slices. No effective operand or record/rule/basis authority follows.

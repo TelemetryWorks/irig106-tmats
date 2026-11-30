@@ -541,3 +541,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-operand-local.md`: #210 stage 4 design/tests and semantic boundaries.
 
 - `docs/research/2026-11-30-counter-operand-resolution-contract.md`: proposed post-#214 bound-target presence/coverage diagnostics and the concrete gate before effective operand resolution.
+
+- `crates/irig106-tmats/src/presence_target.rs`: crate-private expected-position/IndexToken providers from a checked legacy key or actual scoped counter binding; no public factory.
+- `docs/research/2026-11-30-borrowed-presence-target.md`: #215 slice 1 factoring design, proof regressions and source/query ownership boundaries.
