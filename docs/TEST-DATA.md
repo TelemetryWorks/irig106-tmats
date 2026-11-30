@@ -5181,3 +5181,23 @@ pass. No new L3 claim or registry activation.
 | `counter_operand_local::tests::nonexact_and_located_name_error_never_invoke_the_raw_value_reader` | Panic reader never called for raw-only or injected name-error candidates; unchanged non-exact evidence and typed located name error retained. |
 | `admitted_counter_operands::tests::reordered_own_candidates_refuse_even_when_all_other_origins_and_bytes_match` | #213 O10: original same-owner identical entries reordered by private builder refuse; item pointer/order is the only changed origin and exact prior debit restored. |
 | `admitted_counter_operands::tests::equal_content_separately_allocated_nonempty_mapping_slice_refuses` | #213 O12: same owner/pattern/query and five identical bindings from a distinct allocated slice refuse; mapping backing identity alone differs, prior debit restored. |
+
+### Planned counter operand coverage oracles (post-#214; not executed)
+
+The [proposed coverage contract](research/2026-11-30-counter-operand-resolution-contract.md)
+needs independent review before code. The following are future test oracles,
+not test markers, executed evidence or L3 acceptance. Existing #177–181 and
+#211–214 suites must run alongside new target/coverage tests when kernels change.
+
+| Planned test | Independent expectation |
+| --- | --- |
+| `bound_counter_target_declared_query_index` | Non-identity/reused/unused query mapping uses exact positions and declared query_index, including canonical zero/>u64 facts; no member-role inference. |
+| `bound_counter_presence_keeps_legacy_proofs` | Legacy NameMatch and bound target have the same proof classes; preserve legacy witness/request order, new documented mapping witness order, no capture allocation. |
+| `counter_present_is_not_unique_with_damage` | One exact accepted 02 plus compatible malformed/damaged name: Present, exact count one and warning kept, residual candidate uncertainty still blocks a uniqueness conclusion. |
+| `counter_coverage_keeps_all_repeats_and_local_failures` | Two physical exacts, including adjacent identical 02 or empty/invalid/opaque values: count both and retain independent reads, no winner/filter/default. |
+| `counter_prefix_exclusion_precedes_tail_analysis` | Completed occurrence 2 contradicts query x=1 despite later damage; compatible query x=2 keeps unfinished analysis instead of guessing a split. |
+| `counter_field_eof_is_not_member_or_missing` | Unterminated counter-looking name/value remains raw-only presence evidence, never Exact, member, Missing/default or usable N. |
+| `counter_coverage_no_name_layout_and_high_bytes` | BROKEN/substantive no-name stays AnalysisRequired; exactly INT-035 layout is ignorable, high bytes never layout; empty diagnostic Absent has no semantic authorization. |
+| `counter_coverage_late_error_withholds_summary` | Typed late name/local error or checked overflow withholds the whole aggregate despite earlier Exact; item evidence kept, updates atomic. |
+| `counter_coverage_identity_empty_and_replay` | Summary borrows actual inventory/scope/query/binding/range even empty; foreign equal bytes/keys do not grant provenance, no sentinel identity. |
+| `counter_coverage_cannot_upgrade_record_or_rules` | No new field/false/usable-N accessor from diagnostic counts; cut/empty/padding, unavailable basis/scope and record ambiguity gates remain, no duplicate selection under opt-in. |

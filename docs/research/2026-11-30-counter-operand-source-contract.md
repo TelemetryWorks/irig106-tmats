@@ -214,3 +214,10 @@ at f000120c, merged). [Stage 4 local reads](2026-11-30-counter-operand-local.md)
 independently apply raw DecimalInteger/range checks only to exact candidates in
 their actual document/value span. No actual field/resolver or usable N is claimed;
 concrete applicability/default, rule/basis and record binding remain separate.
+
+#214 stage 4 was independently APPROVED at 6a271e69 and merged. The proposed
+[next coverage contract](2026-11-30-counter-operand-resolution-contract.md) extends
+the existing diagnostic presence proofs to the bound counter target without
+allocating a captured key, then keeps full candidate uncertainty alongside
+presence/local counts. It requires independent review before code and adds no
+effective-field, default, usable-N or record/rule/basis authority.

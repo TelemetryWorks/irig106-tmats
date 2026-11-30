@@ -325,8 +325,15 @@ original framed value span in its receiving document for an exact name, and
 returns each independent local Accepted/Unavailable/Invalid with warnings intact.
 Non-exact names keep their unchanged name evidence; operation errors stay typed.
 No allocation, extra retained array, counter selection or usable N follows. The
-next semantic composition needs a separately reviewed concrete resolver, rule/
-range/basis/applicability/default origin and record eligibility construction.
+next work follows the proposed [candidate-coverage contract](docs/research/2026-11-30-counter-operand-resolution-contract.md)
+(independent review required before code): private zero-copy target adaptation,
+bound per-item presence evidence, then a complete diagnostic coverage/local
+summary. #214 was independently APPROVED at 6a271e69 and merged. Presence Present
+never proves a unique candidate while compatible/unfinished evidence remains.
+Keep summary source/query/binding/range origin even when empty; errors withhold
+successful aggregates, and no summary is an effective resolver or usable N.
+Real rule/basis/applicability/default and assembled-record construction remain
+separate gates; do not bridge them with labels, booleans or a foreign raw token.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
