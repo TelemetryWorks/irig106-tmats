@@ -62,3 +62,106 @@ fn all_six_orders_are_validated_against_literal_numeric_expectations() {
         }
     }
 }
+
+/// Interpretations: INT-038
+#[test]
+fn empty_singleton_and_repeated_references_have_fresh_fused_groups() {
+    let empty = [];
+    let view = SortedIndexWitnesses::new(&empty).unwrap();
+    assert_eq!(view.distinct_count(), 0);
+    let mut groups = view.groups();
+    assert!(groups.next().is_none());
+    assert!(groups.next().is_none());
+    let doc = TmatsDocument::copy_source(b"001").unwrap();
+    let t = token(&doc);
+    let refs = [&t, &t, &t];
+    let singleton = [&t];
+    assert_eq!(SortedIndexWitnesses::new(&singleton).unwrap().distinct_count(), 1);
+    // The cursor borrows the reference slice, rather than the temporary view.
+    let mut cursor = SortedIndexWitnesses::new(&refs).unwrap().groups();
+    let group = cursor.next().unwrap();
+    assert_eq!(group.len(), 3);
+    assert_eq!(group.as_ptr(), refs.as_ptr());
+    assert!(group.iter().all(|r| std::ptr::eq(*r, &t)));
+    assert!(cursor.next().is_none());
+    assert!(cursor.next().is_none());
+    assert_eq!(SortedIndexWitnesses::new(&refs).unwrap().groups().count(), 1);
+}
+
+/// Interpretations: INT-038
+#[test]
+fn bounded_integer_oracle_checks_every_order_and_distinct_count() {
+    use std::collections::BTreeSet;
+    let numbers = [0_u16, 1, 2, 10];
+    let docs = [b"000".as_slice(), b"01", b"2", b"010"].map(|r| TmatsDocument::copy_source(r).unwrap());
+    let ts = docs.iter().map(token).collect::<Vec<_>>();
+    for len in 0..=4 {
+        for mut code in 0..4_usize.pow(len) {
+            let indices = (0..len).map(|_| { let i = code % 4; code /= 4; i }).collect::<Vec<_>>();
+            let values = indices.iter().map(|&i| numbers[i]).collect::<Vec<_>>();
+            let refs = indices.iter().map(|&i| &ts[i]).collect::<Vec<_>>();
+            let first_bad = values.windows(2).position(|w| w[0] > w[1]).map(|i| i + 1);
+            match (SortedIndexWitnesses::new(&refs), first_bad) {
+                (Err(e), Some(position)) => assert_eq!(e.position(), position),
+                (Ok(view), None) => {
+                    let expected = values.iter().copied().collect::<BTreeSet<_>>();
+                    assert_eq!(view.distinct_count(), expected.len());
+                    let mut offset = 0;
+                    for (g, n) in view.groups().zip(expected) {
+                        let count = values.iter().filter(|&&v| v == n).count();
+                        assert_eq!(g.len(), count);
+                        assert_eq!(g.as_ptr(), refs[offset..].as_ptr());
+                        offset += count;
+                    }
+                    assert_eq!(offset, refs.len());
+                }
+                other => panic!("unexpected result {other:?} for {values:?}"),
+            }
+        }
+    }
+}
+
+/// Interpretations: INT-038
+#[test]
+fn zero_missing_values_and_unbounded_identities_are_observations_not_a_pass() {
+    let huge = vec![b'9'; 10_000];
+    let docs = [b"0".as_slice(), b"1", b"3", b"18446744073709551616", b"18446744073709551617", huge.as_slice()]
+        .map(|r| TmatsDocument::copy_source(r).unwrap());
+    let ts = docs.iter().map(token).collect::<Vec<_>>();
+    let refs = ts.iter().collect::<Vec<_>>();
+    let v = SortedIndexWitnesses::new(&refs).unwrap();
+    assert_eq!(v.distinct_count(), 6);
+    assert_eq!(v.groups().map(|g| g.len()).collect::<Vec<_>>(), [1; 6]);
+    assert_eq!(v.witnesses()[0].raw_bytes(), b"0");
+    assert!(v.witnesses()[3].checked_u64().is_none());
+    assert!(v.witnesses()[4].checked_u64().is_none());
+    assert_eq!(v.witnesses()[5].raw_bytes().as_ptr(), docs[5].source_bytes().as_ptr());
+    assert_eq!(format!("{v:?}"), "SortedIndexWitnesses { witness_count: 6, .. }");
+    // A mathematical count of two never fills the absent 2 or proves a legal domain.
+    let hole = [&ts[1], &ts[2]];
+    assert_eq!(SortedIndexWitnesses::new(&hole).unwrap().distinct_count(), 2);
+}
+
+/// Interpretations: INT-038
+#[test]
+fn source_spans_notices_and_aggregate_charge_are_unchanged() {
+    let mut budget = ManagedBudget::new(4096);
+    let doc = TmatsDocument::admit_source(b"R-0\r\n1\\TK1-3:v;", &mut budget).unwrap();
+    let span = Span::new(2, 4, doc.source_bytes().len()).unwrap();
+    let t = doc.index_token(span).unwrap().unwrap();
+    let alias_doc = TmatsDocument::admit_source(b"1", &mut budget).unwrap();
+    let alias = token(&alias_doc);
+    let charge = budget.charged();
+    let finding = t.noncanonical_finding().unwrap();
+    let refs = [&t, &alias, &t];
+    let v = SortedIndexWitnesses::new(&refs).unwrap();
+    assert_eq!(v.distinct_count(), 1);
+    assert_eq!(v.groups().next().unwrap().len(), 3);
+    assert_eq!(budget.charged(), charge);
+    assert_eq!(t.raw_span(), span);
+    assert_eq!(t.raw_bytes(), b"0\r\n1");
+    assert_eq!(t.raw_bytes().as_ptr(), doc.source_bytes()[2..].as_ptr());
+    assert_eq!(t.noncanonical_finding(), Some(finding));
+    assert_eq!(doc.source_bytes(), b"R-0\r\n1\\TK1-3:v;");
+    assert_eq!(alias_doc.source_bytes(), b"1");
+}
