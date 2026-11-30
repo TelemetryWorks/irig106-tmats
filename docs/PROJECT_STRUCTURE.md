@@ -509,3 +509,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-union-count-domain.md`: slice-5a count/domain design, shared pure-kernel boundaries, tests-before-code and validation evidence.
 
 - `crates/irig106-tmats/src/counter_union_observations.rs`: borrowed structural-union count/domain views, shared guarded canonical math, complete physical/property groups and bounded Debug; no gaps, effective operand, bound report or semantic gate.
+
+- `crates/irig106-tmats/tests/counter_union_gaps.rs`: source-backed inclusive union-gap bounds, complete neighbour provenance, independent small-set oracle, edge/alias/width/refusal and unchanged uncertainty/accounting tests.
+- `docs/research/2026-11-30-counter-union-gaps.md`: second 5a mathematical interval design, shared endpoint helper boundaries and before-code test/mutation evidence.
