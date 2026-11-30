@@ -1,10 +1,11 @@
 # Counter slice 5: observation views and the bound-report gate
 
-Status: **proposed implementation contract for independent review before code**.
+Status: **independently APPROVED as #204 at 371640bc, merged**.
 This refines slice 5 of the [source-bound counter plan](2026-11-30-source-bound-counter-plan.md)
 after #203's retained property union. It selects API responsibilities and limits,
 not a new interpretation, effective-field implementation or registry activation.
-Names below describe proposed responsibilities, not available public APIs.
+Names below describe responsibilities. The [first 5a code slice](2026-11-30-counter-union-count-domain.md)
+implements count/domain views only; compact union gaps and bound reports remain later.
 
 ## Authority and the missing bindings
 

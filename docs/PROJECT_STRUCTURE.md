@@ -507,3 +507,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/counter_union_observations.rs`: source-backed union count/domain, full witness provenance, independent set oracle, width/refusal/lifetime/Debug and untouched uncertainty tests.
 - `docs/research/2026-11-30-counter-union-count-domain.md`: slice-5a count/domain design, shared pure-kernel boundaries, tests-before-code and validation evidence.
+
+- `crates/irig106-tmats/src/counter_union_observations.rs`: borrowed structural-union count/domain views, shared guarded canonical math, complete physical/property groups and bounded Debug; no gaps, effective operand, bound report or semantic gate.

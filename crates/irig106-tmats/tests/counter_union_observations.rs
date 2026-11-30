@@ -452,7 +452,7 @@ fn source_and_property_permutations_keep_math_and_original_associations() {
                     Ordering::Equal
                 );
                 let mut cursor = u.positive_domain_groups(&n).unwrap();
-                for digit in [b'1', b'2'] {
+                for digit in *b"12" {
                     let g = cursor.next().unwrap();
                     assert_eq!(g.relation(), Relation::Within);
                     assert_eq!(

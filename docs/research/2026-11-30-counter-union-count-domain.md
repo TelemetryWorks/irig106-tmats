@@ -64,3 +64,47 @@ the three new accessors do not exist. No implementation-derived expectations:
 
 No L3 marker, record qualification, effective-field state or gap implementation
 is claimed by these tests. Validation/mutation results are recorded after code.
+
+
+## Implementation and mutation evidence
+
+`counter_union_observations.rs` exposes the three methods and the privately
+constructed CounterUnionDomainGroup. Its group() accessor borrows the complete
+original CounterUnionGroup; no witness or slot is rebuilt. Count/domain views
+walk the existing canonical chunks with no added buffer. The upper and owner
+borrow lifetimes are separate: the cursor needs both, while yielded groups
+borrow only the owner and may outlive the upper document. The pre-existing
+IndexCardinalityComparison remains Copy metadata, not a provenance report.
+
+The shared change is limited to moving the existing classification expression
+unchanged into classify_index_domain and making that helper, the existing upper
+guard and existing from_count constructor crate-private. No public token/group
+constructor, new proof path, altered legacy iterator or mathematical rule.
+The existing two cardinality-unit tests still pin full usize formatting and
+comparison on native and in the required i686 job. No new CI job/toolchain.
+
+All 24 compiled mutations were killed on Rust 1.85 (restored afterwards):
+
+| Scope | Mutations killed |
+| --- | --- |
+| Union count/guard (4) | occurrence count, zero excluded from count, count minus one, count guard removed |
+| Union domain/provenance (6) | domain guard removed, first group skipped, first group only, all Within, first identity used for all groups, zero group dropped |
+| Union Debug/result (2) | raw payload leaked through group Debug; Above reported Within |
+| Shared domain/guard (8) | zero Within, exclusive upper, lexical-only compare, length-only compare, raw upper spelling, wrapping u32, wrapping u64, zero enum allowed |
+| Shared cardinality (3) | usize narrowed to u32, undersized stack digits, raw upper spelling |
+| Shared canonical zero (1) | raw zero test instead of canonical zero |
+
+The mutation runs covered the new source-backed tests and the original domain,
+cardinality and positive-domain-gap suites plus lib tests; the final two domain
+mutations ran the new and legacy domain targets. They exercise both view
+families after the shared-kernel extraction, rather than relying on byte equality
+of code alone. No survivors or compile failures are counted as kills.
+Allocation freedom follows the inspected borrowing/iterator/stack-only paths;
+ledger/capacity checks are regression evidence, not an allocator or RSS proof.
+
+Final validation: all 534 workspace tests pass on Rust 1.85.0. Clippy
+(all targets/features) and rustdoc (all features, no dependencies) pass with
+warnings denied; fmt, trace freshness and diff checks pass. Relative Markdown
+links resolve. Trace adds interpretation-test references only; L3 acceptance
+remains 28/487. Registry/source, the owner review HTML/checkpoints, Cargo files
+and CI/CodeQL job names are unchanged.

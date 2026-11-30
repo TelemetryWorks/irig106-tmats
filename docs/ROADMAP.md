@@ -1669,8 +1669,8 @@ registry rows before the owner's recorded review and the other existing gates.
 Follow the independently reviewed [property-union metadata and provenance contract](research/2026-11-30-counter-property-union-contract.md)
 (#200): after the 4a descriptor, 4b source/property assessments and 4c atomic
 retained structural union, proceed to provenance-bound mathematical reports
-under the [proposed slice-5 contract](research/2026-11-30-counter-observation-report-contract.md):
-review source-preserving mathematical views first, then require concrete
+under the [reviewed slice-5 contract](research/2026-11-30-counter-observation-report-contract.md):
+follow count/domain observations with source-preserving compact union gaps, then require concrete
 source/query/rule/basis/effective-operand bindings before a bound report,
 and only then qualified evaluation, once their prerequisites are concrete. Keep unsupported metadata refusals
 distinct from TMATS Invalid, and retain one physical item with
