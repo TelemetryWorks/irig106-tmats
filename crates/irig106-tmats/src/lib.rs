@@ -22,6 +22,7 @@ mod character;
 mod counter_candidates;
 mod counter_identity_index;
 mod counter_indices;
+mod counter_operand_binding;
 mod counter_property_items;
 mod counter_property_set;
 mod counter_union_gaps;
@@ -94,6 +95,7 @@ pub use counter_identity_index::{
 pub use counter_indices::{
     CounterIndexEvidence, CounterIndexRead, CounterIndexSelection, CounterIndexSelectionError,
 };
+pub use counter_operand_binding::{CounterOperandBinding, CounterOperandBindingError};
 pub use counter_property_items::{
     CounterPropertyAssessment, CounterPropertyItem, CounterPropertyItems,
 };
