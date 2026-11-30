@@ -192,6 +192,15 @@ This does not establish usable counter metadata/operands, range/applicability,
 record/parent binding or coverage and produces no pass or field finding. N=0
 means an empty positive mathematical domain, never permission for a zero count.
 Fresh fused traversal allocates nothing; retained collections need accounting.
+`SortedIndexWitnesses::positive_domain_gaps` composes those Within groups into
+compact inclusive mathematical missing runs throughout 1..N, including domain
+edges, with complete neighboring witness groups or explicit None at each edge.
+It reuses the upper-tag refusal; N=0 yields no intervals and no Within identities
+yield [1,N] when N>0. Zero/excess groups remain separately observable. No gap
+output is a pass or semantic absence: valid/usable count, record/rule/parent
+binding, cardinality/domain and compatible damaged-membership evidence still
+need independent qualification. Views allocate nothing; retained output/backing
+needs aggregate accounting. Rule-bound counter validation remains pending.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

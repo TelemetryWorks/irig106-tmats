@@ -586,12 +586,15 @@ conversion or source reordering. Lazy successor/predecessor digit views also
 supply mathematical inclusive-bound endpoints only (zero has no predecessor),
 without allocating a new numeric identity. SortedIndexWitnesses::interior_gaps
 also reports compact mathematical holes between supplied observations, retaining
-both boundary witness groups. Rule-bound leading/trailing interval output,
-governed-member set binding and coverage evaluation remain unimplemented;
-L3-VAL-003 stays unmarked.
+both boundary witness groups. positive_domain_gaps additionally supplies compact
+mathematical leading/interior/trailing missing intervals relative to a supplied
+raw DecimalInteger upper bound, with explicit virtual domain edges. Governed-
+member set binding, usable counter/record/rule eligibility and semantic coverage
+evaluation remain unimplemented; L3-VAL-003 stays unmarked.
 See [the comparison derivation](research/2026-11-30-canonical-index-order.md)
 and [endpoint derivation](research/2026-11-30-index-boundary-digits.md), plus
-[interior interval scope](research/2026-11-30-observed-index-gaps.md).
+[interior interval scope](research/2026-11-30-observed-index-gaps.md) and
+[positive-domain interval scope](research/2026-11-30-positive-domain-gaps.md).
 
 **L3-VAL-004** · Parent: L2-VAL-002 · Verification: T
 *Missing, Invalid or Ambiguous counter operands, unresolved applicability, unreviewed membership rules or required members whose governed identity/scope cannot be established SHALL produce cannot-evaluate with the blocking basis, never a guessed N, fabricated empty member set or positive result from partial evidence; every scope compatible with unassigned evidence SHALL report partial/cannot-evaluate, NEVER pass.*

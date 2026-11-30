@@ -213,3 +213,5 @@ dated record.
 - [Positive-domain index observations](2026-11-30-index-domain-observations.md): canonical index/raw-bound digit comparison with all witnesses retained, distinct from usable counters, domain findings, coverage or pass.
 
 - [Typed positive-domain upper refusal](2026-11-30-index-domain-upper-refusal.md): enum-tag request errors independent of inventory contents, with raw token/kernel/field semantics unchanged.
+
+- [Compact positive-domain missing runs](2026-11-30-positive-domain-gaps.md): mathematical leading/interior/trailing intervals with explicit domain edges, guarded raw upper bounds, complete neighboring witness groups and separate semantic counter/coverage obligations.

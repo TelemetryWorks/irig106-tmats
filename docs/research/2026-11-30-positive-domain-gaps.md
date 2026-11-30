@@ -25,7 +25,10 @@ present, and virtual endpoint descriptions. Missing neighbor groups are explicit
 None at domain edges; zero/excess witnesses are not fabricated into neighbors.
 Endpoint digits borrow fixed bytes or reviewed #188 successor/predecessor views.
 The cursor and returned intervals borrow the upper's digits; the host must retain
-its original count token/warnings/basis separately for a qualified report. No
+its original count token/warnings/basis separately for a qualified report. The
+existing domain-group cursor's self borrow is relaxed to its stored slice lifetime
+(with the upper borrow unchanged), allowing composition and returned views to
+outlive a temporary inventory wrapper; no classification/guard logic changes. No
 repaired key, observed member or allocated numeric string is created.
 
 This completes only mathematical leading/interior/trailing coverage relative to
@@ -51,3 +54,20 @@ bounded inventory subset and N against independent integer set difference/run
 compression; huge excess indices clipped to N without wrap; maximum ten-digit
 raw N as one interval; wrong-tag refusal independent of data/N; fused independent
 traversals, interval lifetime, source offsets/notices/ledger and bounded Debug.
+
+## Local verification
+
+Eight focused fixtures pass, including all 5,120 bounded inventory/domain cases
+against an independent integer missing-run oracle. All 452 workspace tests pass;
+formatting, Clippy/rustdoc with warnings denied, trace drift and diff checks pass.
+Coverage remains 28/487 with no new L3 acceptance. Owner comparison artifacts/
+hashes, dependencies and required CI job names are unchanged.
+
+Sixteen compiled mutations are killed: omit either virtual domain boundary,
+allow Zero/Above to fill positive positions, make either endpoint exclusive,
+start at zero, use raw upper spelling, reject singleton intervals, compare empty
+intervals lexically or by length alone, use the wrong trailing upper, swap the
+preceding witness group, truncate the following group, print payload in Debug,
+or stop after the first gap. Source restored afterward. This is mathematical
+mechanism evidence, not qualified counter/whole-reader intensive completion or
+an allocator/RSS bound.

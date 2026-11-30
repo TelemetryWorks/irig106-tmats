@@ -469,3 +469,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/positive_domain_gaps.rs`: independent full-domain missing-run oracles, domain edges, clipped excess/zero evidence, complete neighboring witness groups, raw-upper refusal and source/accounting retention.
 - `docs/research/2026-11-30-positive-domain-gaps.md`: compact mathematical leading/interior/trailing interval derivation and remaining rule-bound semantic/coverage/resource obligations.
+
+- `crates/irig106-tmats/src/positive_index_gaps.rs`: borrowed maximal inclusive 1..N missing-run views with virtual domain boundaries, complete neighboring witness groups, request-guard reuse and no semantic counter verdict.
