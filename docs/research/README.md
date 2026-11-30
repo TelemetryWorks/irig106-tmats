@@ -223,3 +223,5 @@ dated record.
 - [Counter positional source selection](2026-11-30-counter-position-selection.md): first source-bound counter slice, explicit validated syntax roles, fresh exact ASCII evidence, every unknown parent retained and a separate INT-066 A rewrite boundary.
 
 - [Complete physical counter evidence scan](2026-11-30-counter-index-candidates.md): document-associated original items/ordinals with selector errors/unaligned probes preserved, negative prefix constraints and later managed/semantic boundaries.
+
+- [Atomic counter physical-evidence retention](2026-11-30-admitted-counter-candidates.md): slice 3a of the reviewed source-bound plan; complete entry retention, managed-capacity admission, refusal/retry oracles and deferred identity index.

@@ -486,5 +486,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-index-candidates.md`: document-associated counter evidence scan, exact versus negative-prefix/readiness boundaries and deferred managed/semantic obligations.
 
 - `crates/irig106-tmats/src/counter_candidates.rs`: lazy all-region counter source evidence with original items/ordinals, separate negative-prefix results, guarded empty queries and private error-retention seam; no membership/coverage report.
-- `crates/irig106-tmats/tests/admitted_counter_candidates.rs`: planned slice-3a all-region/source/prefix retention, aggregate refusal/release/retry, query lifetime, guarded empty admission and bounded Debug oracles.
+- `crates/irig106-tmats/tests/admitted_counter_candidates.rs`: slice-3a all-region/source/prefix retention, aggregate refusal/release/retry, query lifetime, guarded empty admission and bounded Debug oracles.
 - `docs/research/2026-11-30-admitted-counter-candidates.md`: slice-3a managed-entry design, accounting/lifetime boundaries, slice-3b identity-index deferral and atomicity proof plan.
+- `crates/irig106-tmats/src/admitted_counters.rs`: atomic all-region counter evidence owner; one inline/slot-capacity reservation, guarded private build, rollback/error retention and explicit release/retry. Identity-index work stays slice 3b.

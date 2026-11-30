@@ -20,6 +20,12 @@ pub struct CounterIndexCandidate<'d, 'm> {
     prefix: Result<Option<DiagnosticParentPrefixRelation>, DiagnosticParentPrefixError>,
 }
 impl<'d, 'm> CounterIndexCandidate<'d, 'm> {
+    // Synthetic defensive refusal only; production always retains the fresh read.
+    #[cfg(test)]
+    pub(crate) fn with_test_read_error(mut self, error: CounterIndexSelectionError) -> Self {
+        self.read = Err(error);
+        self
+    }
     /// Document-local physical ordinal including empty/layout/raw-only regions.
     /// Not a global item, revision or same-record identity proof.
     pub fn physical_ordinal(&self) -> usize {

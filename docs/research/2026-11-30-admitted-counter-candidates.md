@@ -56,3 +56,24 @@ marker/query errors before debit; bounded exact Debug. Private seams will pin
 inline/slot preflight separately with panicking builders, integer-only overflow
 on native/i686, real fallible reserve failure, retained per-item selector errors,
 excess tripwire/short build, and actual spare-capacity reconciliation.
+
+## Verification
+
+Tests were committed before implementation. Rust 1.85.0 passes the complete
+workspace suite: 485 tests (four new integration and four new private unit tests).
+Native layout reports pointer_bits=64, entry_bytes=360; the integer seams also
+run in the existing required i686 library job, with no workflow/job-name change.
+The additive-overflow layout is explicitly synthetic, since the actual entry
+stride may leave more than inline bytes below usize::MAX. No large allocation
+is needed to exercise arithmetic or CapacityOverflow.
+
+Fifteen compiled local mutations on 1.85.0 are killed: build before reserve;
+commit planned instead of actual; omit inline; omit slots; omit per-push guard;
+omit final count; inventory from len; actual from len; reserve zero; overflow
+as zero; drop selector-error entries; Debug expands entries; ignore the reserve
+request seam; wrapping multiply; wrapping add. These are local probes, not an
+independent review or allocator/RSS proof. Mutations were restored before the
+full workspace and final checks. Clippy/rustdoc pass with warnings denied; fmt,
+trace freshness and diff checks pass. Requirement coverage stays 28/487.
+Owner comparison files/hashes, runtime registry activation, Cargo dependencies
+and required CI/CodeQL job names are unchanged.

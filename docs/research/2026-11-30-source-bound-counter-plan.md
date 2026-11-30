@@ -51,6 +51,13 @@ supplied reviewed metadata remains distinct from active registry discovery.
 | 5. Bound mathematical report | Attach same-record rule/citation, fixed parent tuple and source/counter provenance to the independent #190/#192/#193 observations. Preserve available original witnesses and expose compact missing bounds without inventing source spans for synthetic endpoints. | A raw DecimalInteger token or local Accepted result is not a usable effective counter. This report alone emits no pass or semantic absence and never upgrades rule/record/coverage readiness. |
 | 6. Qualified counter evaluation | Compose only after active reviewed applicability/rules, same-record/revision binding, usable effective operand and record-use eligibility exist. Apply retained compatible unassigned evidence to each evaluated scope, and keep proved findings separate from the evaluation/readiness status. | No pass from partial membership, unavailable analysis, cut text, invalid N or raw digit syntax. No whole-reader completion until registry-driven discovery and all report obligations exist. |
 
+Implementation sequencing for slice 3: [3a](2026-11-30-admitted-counter-candidates.md)
+adds the atomic all-physical-entry owner first, without an identity index or sort
+storage. A separate 3b must reserve/reconcile any identity-index, nested or
+scratch/overlap capacities and preserve every original witness before slice 3's
+full grouped-index deliverable can be claimed. This split changes no relevance,
+readiness or semantic gate.
+
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
 alignment proof gaps are raised under ADR-0033 before using them semantically.
