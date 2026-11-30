@@ -407,3 +407,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/diagnostic_parent_prefix.rs`: literal prefix/arity/EOF cases, independent known/unknown scope matrix, canonical identities and high-byte/control sweeps.
 - `crates/irig106-tmats/tests/admitted_diagnostic_name.rs`: original identity/borrow, exact inline budget, unchanged refusal/overflow and explicit release/retry.
 - `docs/research/2026-11-30-diagnostic-parent-prefix.md`: slice-4b component proof, managed raw retention and remaining family/partial-component work.
+
+- `crates/irig106-tmats/src/diagnostic_family.rs`: necessary negative group/path/literal constraints with high-byte alignment barriers; no positive family/scoped verdict.
+- `crates/irig106-tmats/tests/diagnostic_family_constraints.rs`: literal/boundary spans, path-count bounds, high/control sweeps, independent EOF/Complete prefix oracle and unchanged retained ownership.
+- `docs/research/2026-11-30-diagnostic-family-constraints.md`: slice-4c proof limits and source-independent request-validation contract.

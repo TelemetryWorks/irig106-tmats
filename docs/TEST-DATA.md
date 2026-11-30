@@ -4355,3 +4355,35 @@ framed exact-literal gate, while EOF/high-byte presence compatibility is separat
 Full damaged-family compatibility, partial-component/separator-hiding proofs and
 aggregate rule discovery remain pending. No L3 marker or registry activation;
 requirement coverage stays 26/487, intensive completion is not claimed.
+
+
+### Necessary literal-family constraints and no-name request validation (4c)
+
+`tests/diagnostic_parent_prefix.rs::no_name_never_hides_invalid_parent_requests`
+checks both arity directions and an undeclared position on BROKEN;, empty/layout
+terminated regions and silent EOF padding. Each yields the same typed request
+failure as a real name; a valid empty request still gets None. The encoding guard
+keeps its existing first refusal. This kills #177 reviewer P16 without a
+production behavior change; the request-only test carries no INT/L3 marker.
+
+`tests/diagnostic_family_constraints.rs` uses T-x\ID (106-24R1 Ch9 Table 9-3
+p.9-18, AN1 condition), nested D-x\MNF\N-y-n-m (Table 9-7 p.9-117), and
+G\106 (Table 9-2 p.9-10). A/B metadata is explicitly API-only, not new codes.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `readable_literals_and_closed_short_boundaries_exclude_without_prefix_matching` | Literal readable-byte or empty closing-boundary spans, actual EOF versus colon-closed name, no prefix/space repair, nonzero offsets/controls/case; wrong index arity does not itself exclude the literal family |
+| `high_bytes_stop_alignment_but_do_not_erase_earlier_contradictions` | All 128 high bytes: I<high>D/I<high>2 remain unfinished, D<high>I contradicts beforehand; uncertain header/index forbids later alignment; readable group contradiction still excludes, high first byte does not |
+| `path_count_is_a_readable_lower_bound_and_values_never_supply_name_paths` | Actual separators cannot be erased; high bytes/open EOF can supply missing paths, Complete ASCII cannot. Index arity/key/counter gates unchanged, raw EOF stays NoFramedName; nested literals/numeric literal G\106; value paths ignored; all marker refusals |
+| `independent_project_then_prefix_oracle_for_complete_and_eof_names` | 4,681 words of length 0..4 over I/i/D/d/X/FF/CR/SP × two end modes = 9,362 cases. Independent literal projection/case map and whole-name trim; literal ID starts-with prefix before first FF, closed full equality only without damage |
+| `managed_owner_queries_are_fresh_without_charge_or_semantic_upgrade` | Different fresh metadata on one retained owner, unchanged ledger/raw/replay, semantic high-byte refusal, no usable literal lookup/key; proven parent contradiction remains decisive despite unfinished family analysis; hostile arity does not drive work |
+| `all_omitted_controls_keep_literal_byte_locations_and_case_on_both_sides` | Independent 33-control table, lowercase pattern/group with uppercase source literal, exact contradiction coordinate after omission |
+
+These are NEGATIVE necessary constraints only. NoContradiction is NOT full family
+relevance, compatible, cannot-evaluate, coverage or presence/absence. No guessed
+component wildcard/split, key/member, pattern storage, allocation or managed debit
+is added. Parent exclusions still precede later readiness. Counter eligibility
+stays with its separate exact framed-literal gate; EOF/high-byte presence evidence
+is not membership. Full separator-hiding/partial-component analysis and aggregate
+rule discovery remain pending. No L3 marker: coverage stays 26/487, intensive
+completion and registry activation are not claimed.

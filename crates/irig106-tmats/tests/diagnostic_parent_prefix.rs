@@ -578,3 +578,46 @@ fn high_byte_and_control_tables_pin_component_boundaries_without_suffix_recovery
         );
     }
 }
+
+#[test]
+fn no_name_never_hides_invalid_parent_requests() {
+    let parts = wp();
+    let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+    let query = TmatsDocument::copy_source(b"D-1\\WP-1-1-1-1:v;").unwrap();
+    let key = query
+        .raw_items()
+        .next()
+        .unwrap()
+        .match_name(&pattern)
+        .unwrap()
+        .unwrap();
+    let one = key.occurrence().unwrap();
+    let missing = P::PartIndex { part: 9, index: 0 };
+    for source in [b"BROKEN;".as_slice(), b";", b" \r\n;", b" \r\n\x00\x1a"] {
+        let doc = TmatsDocument::copy_source(source).unwrap();
+        let item = doc.raw_items().next().unwrap();
+        assert_eq!(
+            item.diagnostic_parent_prefix(&pattern, &[P::Occurrence], &[]),
+            Err(E::ArityMismatch {
+                expected: 1,
+                supplied: 0
+            })
+        );
+        assert_eq!(
+            item.diagnostic_parent_prefix(&pattern, &[], &[one]),
+            Err(E::ArityMismatch {
+                expected: 0,
+                supplied: 1
+            })
+        );
+        assert_eq!(
+            item.diagnostic_parent_prefix(&pattern, &[missing], &[one]),
+            Err(E::UndeclaredPosition {
+                parent: 0,
+                position: missing
+            })
+        );
+        assert_eq!(item.diagnostic_parent_prefix(&pattern, &[], &[]), Ok(None));
+        assert_eq!(doc.source_bytes(), source);
+    }
+}

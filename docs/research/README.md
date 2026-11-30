@@ -187,3 +187,5 @@ dated record.
 - [Diagnostic occurrence-prefix proof](2026-11-29-diagnostic-occurrence-prefix.md): first part of slice 4; known prefix exclusions precede unresolved suffix analysis, without a scoped verdict.
 
 - [Completed parent prefixes and managed raw evidence](2026-11-30-diagnostic-parent-prefix.md): slice 4b, exact closed component proofs plus separately admitted original item/ordinal; no family/coverage verdict.
+
+- [Necessary literal-family constraints](2026-11-30-diagnostic-family-constraints.md): slice 4c, readable exclusions and path-count bounds before unknown separators; includes no-name request validation.

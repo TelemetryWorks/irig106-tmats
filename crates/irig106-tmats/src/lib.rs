@@ -19,6 +19,7 @@ mod budget;
 mod character;
 mod decimal_local;
 mod diagnostic_eof;
+mod diagnostic_family;
 mod diagnostic_literal;
 mod diagnostic_occurrence;
 mod diagnostic_parent;
@@ -68,6 +69,7 @@ pub use decimal_local::{
     DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
 };
 pub use diagnostic_eof::DiagnosticEofName;
+pub use diagnostic_family::DiagnosticFamilyConstraint;
 pub use diagnostic_literal::{
     DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
     diagnostic_literal_compatibility,

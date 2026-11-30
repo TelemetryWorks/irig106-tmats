@@ -348,6 +348,18 @@ Retaining raw evidence never establishes rule relevance: use fresh counter shape
 or presence diagnostics separately. Full damaged-literal family compatibility,
 partial-component/separator-hiding proofs and aggregate rule discovery remain
 slice-4 work before scoped presence. #157/registry gates remain held.
+Alignment slice 4c adds `diagnostic_family_constraint`, a further NEGATIVE
+constraint only: readable group/literal contradictions and impossible actual
+path counts exclude. Literal alignment stops at the first high byte, even in an
+index/header; do not feed guessed component splits to the wildcard kernel. Actual
+separators cannot be erased; too few paths exclude only for Complete ASCII names,
+not open EOF or names with hidden paths. Open EOF may lack a literal remainder.
+NoContradiction is NOT full family compatibility/cannot-evaluate/coverage/presence.
+Known parent exclusions still decide before unfinished analysis. Queries allocate
+nothing, store no pattern and do not change managed owner/source charges. Full
+separator-hiding/partial-component analysis and aggregate rule discovery remain
+pending before scoped presence. Parent request validation (after the encoding
+guard) precedes all data/no-name results, pinned for BROKEN;/empty/layout/padding.
 Effective-field/record qualification and semantic parsing are not implemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
