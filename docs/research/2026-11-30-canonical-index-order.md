@@ -35,3 +35,15 @@ Tests specified before code: independent literal rank classes including zero,
 controls/nonzero offsets, raw pointers and spelling notices; large supplied
 10,000-digit token comparison under an admitted ledger without magnitude-sized
 work/storage. No new standard vocabulary or owner interpretation is introduced.
+
+Four executable tests provide 576 literal rank comparisons and 65,536 bounded
+integer-oracle pairs, plus source-position/retention and large-magnitude cases.
+Ten meaningful compiled mutants are killed: lexical-only, length-only, reversed
+order/lexical tie-break, raw spelling/length use, optional/saturated/zero-fallback
+u64 conversion and first-digit-only comparison. The production method and all
+mutated alternatives compile; no failure is an allocator or undefined-width probe.
+
+Final local checks: all 417 workspace tests pass; formatting, Clippy/rustdoc
+with warnings denied, trace and diff checks pass. L3 marker coverage remains
+28/487; no comparison-only result claims L3-VAL-003 completion. Dependency
+manifests, required CI/CodeQL job names and owner-review artifacts are unchanged.

@@ -153,6 +153,15 @@ guards, without validating a full name or choosing private H/V/X grammar.
 `index_token(span)` borrows a caller-selected projected decimal token for
 canonical-string identity/hash; it does not find pattern positions, parse
 numeric field values, collect normalization findings or construct a usable key.
+`IndexToken::cmp_numeric` explicitly compares one canonical decimal identity
+by digit count then lexical digits, with no integer conversion/allocation or
+work sized by the represented value. Equal agrees with Eq/Hash, leading-zero/
+control spellings retain their raw bytes/notices, and zero/huge identities remain
+observed evidence rather than range approval. No Ord/PartialOrd trait, source/
+full-key sorting, compact gaps or counter verdict is introduced. Never route
+INT-055 field values through this projected index kernel. Caller-retained
+sorted indexes/backing still need aggregate accounting; L3-VAL-003 stays
+unmarked until its full compact-gap contract is implemented.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
