@@ -106,3 +106,33 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
         }))
     }
 }
+
+#[cfg(test)]
+mod cardinality_tests {
+    use super::*;
+    use crate::{Span, TmatsDocument};
+
+    #[test]
+    fn integer_only_cardinality_digits_match_standard_formatting() {
+        for count in (0..=10_000_usize).chain([usize::MAX / 10, usize::MAX / 10 + 1, usize::MAX]) {
+            let (buffer, start) = cardinality_digits(count);
+            assert_eq!(&buffer[start..], count.to_string().as_bytes());
+        }
+        let (buffer, start) = cardinality_digits(usize::MAX);
+        println!("cardinality pointer_bits={} usize_max_digits={}", usize::BITS, buffer.len() - start);
+    }
+
+    #[test]
+    fn integer_only_cardinality_comparison_keeps_full_usize_width() {
+        for n in [0_u64, 1, 9, 10, 4_294_967_295, 4_294_967_296, 9_999_999_999] {
+            let bytes = n.to_string();
+            let doc = TmatsDocument::copy_source(bytes.as_bytes()).unwrap();
+            let token = doc.raw_decimal_token(Span::new(0, bytes.len(), bytes.len()).unwrap(), DecimalRepresentation::DecimalInteger).unwrap().unwrap();
+            for count in [0_usize, 1, 9, 10, usize::MAX / 10, usize::MAX] {
+                let result = IndexCardinalityComparison::from_count(count, &token);
+                assert_eq!(result.observed_count(), count);
+                assert_eq!(result.ordering(), (count as u128).cmp(&u128::from(n)));
+            }
+        }
+    }
+}
