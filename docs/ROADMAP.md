@@ -1655,3 +1655,14 @@ unassigned-damage/prefix proofs, and scoped physical-presence composition. Keep
 counter exact-family evidence separate from presence's high-byte/EOF guard.
 Do not infer a parent from a governed index or discard unreadable alignment as
 unrelated/absent. This plan activates no registry rows or semantic behavior.
+
+### Source-bound counter evidence
+
+Continue family 4 through the [source-bound counter plan](research/2026-11-30-source-bound-counter-plan.md):
+first validate explicit syntactic parent/governed selection against one reviewed
+pattern and fresh actual-source alignment, then add document-associated managed
+evidence, declared property unions and provenance-bearing reports. Keep usable
+effective counters, rule/record/parent binding, compatible unassigned evidence
+and coverage as independent prerequisites before semantic evaluation. Do not
+import presence's wildcard/EOF evidence into counter membership or activate
+registry rows before the owner's recorded review and the other existing gates.

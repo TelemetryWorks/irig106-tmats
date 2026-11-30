@@ -209,6 +209,13 @@ is formatted into a fixed stack buffer; no index/upper integer conversion,
 allocation or ledger mutation occurs. Equal still requires separate domain/gaps
 and full usable-counter/rule/record/parent/damage qualification. Retained report
 basis/results/backing still need aggregate accounting.
+Next counter work follows the [source-bound counter plan](docs/research/2026-11-30-source-bound-counter-plan.md):
+reviewed positional selection first, then document-associated/managed evidence,
+explicit property-rule unions, provenance-bearing math and only later qualified
+evaluation. No pass API before usable effective operands, record/rule/scope
+binding and required damage/coverage proofs. Counter exact-family evidence stays
+separate from presence wildcard/EOF compatibility. Registry activation and owner
+comparison gates remain unchanged; the plan supplies no new interpretation.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.
