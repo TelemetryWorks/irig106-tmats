@@ -88,9 +88,12 @@ refusal does not terminate/taint a run. Complete per-fragment source history,
 core PacketInfo, range maps, EOF/phase finalization and actual reader proof
 remain separate. Charge inline stream state once, including the embedded
 collection header; external event/history/error retention is also in-domain.
-Coordinator hold after #151 (2026-11-29): unknown-channel continuity/recovery
-is PENDING OWNER. Do not add undecidable-stream handling or recovery until the
-answer is relayed. Independent source-geometry work does not clear this hold.
+Owner damaged A (2026-11-29) supersedes #151's lasting-uncertainty hold:
+exact available sequence +1 from the last admitted fragment proves continuity
+despite an unknown-channel observation. Keep that observation as finding evidence;
+known stops/gaps still stop and other current unknowns retain #150 precedence.
+The owner-signed INT-011 clarification independently CONCURS at #156
+0ad21bb; the test-only delta APPROVE at #156 c4f55fec is now merged.
 `SetupProvenance` separately admits ordered fragment/block source descriptors,
 including middle/empty/duplicate metadata, and maps raw ranges without payload
 copies or stream decisions. Source spans are caller-supplied/validated geometry,
@@ -108,6 +111,9 @@ old/new slot peak before retiring standalone/old-slot control charges, reported
 in a receipt; source stays Some on refusal and becomes None only on success.
 Do not refund adopted payload/map charges. Raw text/maps remain separate;
 framing/semantic use still needs assembled-text scope and qualification.
+`text_range` borrows checked sequence-relative raw ranges as nonempty original
+fragment subslices without allocation/coalescing or another body copy. It is
+raw coordinate access, not framing, joined-record proof or sink output policy.
 `OwnedSetupSequence::map_range` borrows original packet-piece locations in
 sequence-wide text coordinates, keeping empty-pair ordinals and unknown source
 qualifiers without allocation. Geometry is not proof of a joined/usable record;
@@ -159,6 +165,12 @@ against the shared ledger. Refusal rolls back and retry/release remain explicit.
 errors under a single atomic reservation. Candidate capacity contains embedded
 capture headers; only nested capture heaps are added. Actual capacities are
 reconciled before return; release/retry are explicit. Source backing is separate.
+`admit_literal_name_candidates` separately retains the existing Q5 raw-name
+matches/errors under one atomic inline/slot reservation with actual-capacity
+reconciliation, no nested capture/text/query allocation, and explicit release.
+It borrows document backing; query lifetime ends at the call. It selects no
+registry/wildcard or scalar/record use. Scanner handoff over setup fragments
+still requires completeness under L3-CH10-012, not mere ownership grouping.
 Legacy streaming lookup/match paths remain unbudgeted; collision-group findings,
 qualified access and aggregate owner/assembler integration remain separate.
 A private growth-request seam keeps production try_reserve(1) behavior while
@@ -206,7 +218,193 @@ information notices with every exact source run. The SP-as-printable reading
 has coordinator acceptance (2026-11-28; not an owner sign-off), recorded in
 `docs/research/2026-11-28-printable-space-acceptance.md`. `non_ascii_findings()`
 locates raw high-byte runs outside a recognized leading-marker prefix.
-Effective-field/record qualification and semantic parsing are not implemented. The
+Raw document/item/projection and scanner/finding Debug implementations now
+show fixed scalar/count/span metadata, not source bytes or region/pending arrays.
+This is Rust diagnostic formatting, not a schema, labelled raw display request
+or CLI truncation rule; raw access/replay and explicit decoding remain unchanged.
+`raw_decimal_token` supplies only INT-055's explicitly selected raw 1–10-digit
+lexical kernel, canonical borrowed suffix, u64 conversion and warning span.
+It does not dispatch registry representations or decide field states: None is
+not Missing/Invalid/unavailable, and accepted syntax is not field validity.
+`inspect_raw_decimal` adds typed no-token evidence: all present category flags,
+first representative/prefix spans and raw ASCII digit count. It scans the full
+selected span without allocating; legacy long-span rejection stays fast.
+Leading SP never hides other defects; reasons remain facts, not field states.
+`RawDecimalRead::classify_syntax` moves existing evidence into local syntax
+Digits/Unavailable/Invalid outcomes: only a leading-SP-only defect is unavailable;
+any independently proved failure is Invalid, retaining every category. No
+rescan/allocation/ledger mutation occurs. This is not effective-field five-state
+resolution; dispatch/enum/default/condition/record composition stays separate.
+`DecimalRange` checks caller-bound order; `RawDecimalToken::check_range` borrows
+an accepted token and compares canonical u64 against inclusive bounds, retaining
+raw/warning access on failure. Within is not Explicit or numeric enum membership;
+correct reviewed field bounds/basis are still the caller's responsibility.
+`RawDecimalToken::check_membership` borrows an explicit nonempty u64 code set,
+requiring NumericEnumerationCode and comparing canonical values exactly. Sparse
+holes stay NotMember; order/repetition do not select meanings. Raw/warnings stay
+available. Correct reviewed set/basis, field resolution and report output remain
+separate; empty sets/non-enum tags are typed request errors, not data findings.
+`read_decimal_local` now composes raw inspection, syntax precedence and exactly
+one caller-selected range/code constraint. It retains tokens/warnings on range
+or membership Invalid, and reason evidence on syntax Invalid/unavailable.
+`DecimalLocalRule` validates code-set nonemptiness and selects representation
+from explicit metadata, never value bytes. Accepted is a local check, not
+Explicit; reviewed basis/dispatch, scalar cardinality, defaults/conditions and
+record authorization remain separate. No code-set reference escapes in results.
+No built-in source row activates; non-decimal/unknown metadata must not enter
+this path. INT-055 intensive coverage and field/record qualification remain pending.
+`diagnostic_literal_compatibility` supplies INT-042's allocation-free one-component
+kernel over already projected diagnostic bytes: whole literal, readable order,
+ASCII case folding, high-byte runs as zero-or-more unknown bytes, explicit EOF
+remainder. It refuses controls/invalid targets and returns relevance only, never
+presence or a key. Whole-document marker/projection, related-family discovery,
+readable-parent guards and unknown separator alignment stay with the future
+scoped caller; do not infer them from this result. No L3 marker is claimed.
+`RawItem::diagnostic_code_name_projection` now borrows actual framed name bytes
+through a distinct DiagnosticNameProjection, after the whole-document marker
+guard (including raw-only regions). Controls are omitted and whole-name edge SP
+trimmed, with high bytes and absolute offsets retained for diagnostics. It never
+fabricates an EOF/missing-colon name or creates a semantic projection/key; the
+existing high-byte refusal remains. `component_literal_compatibility` now selects
+a checked raw range inside that name and feeds a borrowed control-filtered iterator to the shared literal kernel,
+without re-trimming component SP or collecting projected bytes. End mode and
+component selection are caller-established; related-family/scope and unknown
+separator alignment remain separate. Outside-name requests are typed errors.
+`RawItem::diagnostic_eof_name` now exposes substantive actual raw EOF suffixes
+separately from framed fields: full raw span/bytes, located diagnostic name prefix,
+first actual colon (if any), and Complete-name versus EofSuffix-name mode. Colon
+closes only the diagnostic name, never the raw item or record. Layout-only tails
+stay silent; marker guard runs before None cases. No field/value/key or presence
+is fabricated. EOF views can pass their actual name-end mode to the same
+component matcher;
+related-family/parent alignment, scoped presence and assembly/record authority
+stay separate. Supplied text EOF is not session finality.
+`diagnostic_parent_compatibility` compares caller-aligned optional readable
+IndexToken parent facts with one requested tuple. Unknown positions constrain
+nothing; any readable canonical contradiction excludes the scope, with the first
+position retained. Array arity mismatch is a typed request error, not a guessed
+alignment. Compatible is not bound/complete/pass, including all-unknown facts.
+Literal-family checks, same-record evidence, wrong-arity source mapping and scoped
+presence/counters remain separate. Counter families still need exact literals;
+INT-042's damaged-literal matching does not create counter membership.
+The diagnostic source-alignment sequence is recorded in
+`docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: exact ASCII shape
+probe, aligned source slots, budgeted retention/parent guard, unassigned damage
+proofs, then scoped presence. A bad parent never shifts a later governed index
+into its slot. The plan adds no owner choice or activation gate.
+Source-alignment slice 1 now supplies `RawItem::probe_ascii_name_shape` over
+actual framed names and explicit reviewed NamePattern metadata. It reports
+raw/name spans plus NoFramedName, interim NeedsDamageAnalysis, LiteralMismatch,
+WrongShape or ExactShape. LiteralMismatch includes unequal complete ASCII path
+lengths; WrongShape is only bad occurrence/index-slot arity in the exact literal
+family. ASCII slot content is not validated: bad/empty slots
+can have exact delimiter arity without a key. High-byte analysis precedes any
+literal/group exclusion, with no scoped verdict; later proved prefix exclusions
+must still apply. EOF evidence stays separate. Parents, membership
+and presence remain unassigned. The probe allocates nothing and never loops or
+allocates up to a declared arity/index value; no registry row activates.
+Source-alignment slice 2 adds `RawItem::aligned_ascii_indices`: a fresh exact
+ASCII shape proof exposes a borrowed iterator of occurrence/path index slots.
+Empty/bad slots remain explicit Unusable positions, never removed or shifted;
+readable slots use INT-038 canonical tokens without range approval. Wrong shape,
+high-byte damage and raw-only EOF stay Unaligned with the probe evidence.
+Raw token spans keep controls inside the whole-name window, and whole-name edge
+layout stays in the original raw name. Position labels do not assign parent roles.
+No allocation, managed collection, usable full key or scoped verdict is added;
+retention, prefix proofs and presence/counters remain later slices.
+Source-alignment slice 3 adds `TmatsDocument::admit_ascii_indices` for ONE
+explicit physical ordinal: count actual slots, reserve inline/slot capacity,
+privately build with no excess-count growth, and reconcile actual capacity.
+Retained evidence borrows the document (not the pattern), preserves RawItem and
+ordinal, and keeps unusable positions. There is no nested token heap/source copy.
+The parent guard takes caller-reviewed syntactic positions and query identities;
+all selected positions must exist before comparing canonical facts. Unknown
+values impose no restriction, missing positions are request errors, and no roles
+or record association are inferred. Drop does not refund; explicit relief/retry
+and one shared ledger remain required. Whole-reader collection, wrong-arity
+prefix proofs and scoped membership/presence remain separate.
+Alignment slice 4a adds only a borrowed occurrence-prefix proof, not the full
+unassigned-evidence layer. `diagnostic_occurrence_prefix` uses a framed name or
+actual raw-only EOF diagnostic name. A matching ASCII group, one '-', and a clean
+INT-038 token closed by an actual '\' BEFORE header damage proves that occurrence;
+later suffix damage/wrong arity cannot erase it. Readable group/occurrence
+contradictions exclude those scopes before later analysis. Missing delimiter,
+header high bytes or wrong header arity prove no canonical occurrence. Returned
+NoContradiction is NOT final compatible/cannot-evaluate/absence/presence or exact
+family relevance. EOF remains raw-only; INT-040 counter relevance still requires
+its separate exact-literal gate. No allocation/new owned retention is added;
+per-path proofs and managed unassigned rule-level retention remain slice-4 work.
+Alignment slice 4b adds `diagnostic_parent_prefix`: only exact completed header/
+path components in an uninterrupted proven prefix supply canonical facts. Stop
+at a wrong literal/arity, high byte or unclosed component; never resynchronise a
+later suffix. Actual '\' closes a component; Complete diagnostic name end can
+close only the declared final part, while EOF without a colon cannot. Earlier
+facts still exclude contradictory parent scopes first. All parent selections
+must be declared by caller-reviewed metadata; valid but unproved source slots
+are unknown. NoContradiction remains NOT a scoped/family/coverage verdict.
+`admit_diagnostic_name` separately retains one RawItem/physical ordinal under an
+exact fixed-inline charge, with no pattern/heap/source copy. Drop does not refund,
+release/retry are explicit and backing is separately charged to the same ledger.
+Retaining raw evidence never establishes rule relevance: use fresh counter shape
+or presence diagnostics separately. Full damaged-literal family compatibility,
+partial-component/separator-hiding proofs and aggregate rule discovery remain
+slice-4 work before scoped presence. #157/registry gates remain held.
+Alignment slice 4c adds `diagnostic_family_constraint`, a further NEGATIVE
+constraint only: readable group/literal contradictions and impossible actual
+path counts exclude. Literal alignment stops at the first high byte, even in an
+index/header; do not feed guessed component splits to the wildcard kernel. Actual
+separators cannot be erased; too few paths exclude only for Complete ASCII names,
+not open EOF or names with hidden paths. Open EOF may lack a literal remainder.
+NoContradiction is NOT full family compatibility/cannot-evaluate/coverage/presence.
+Known parent exclusions still decide before unfinished analysis. Queries allocate
+nothing, store no pattern and do not change managed owner/source charges. Full
+separator-hiding/partial-component analysis and aggregate rule discovery remain
+pending before scoped presence. Parent request validation (after the encoding
+guard) precedes all data/no-name results, pinned for BROKEN;/empty/layout/padding.
+Slice 5a adds `RawItem::diagnostic_presence_evidence` for ONE item and a fully
+bound reviewed pattern/key. A framed exact canonical identity is Exact regardless
+of values/duplicates; aligned ASCII unusable slots without readable contradiction
+are CompatibleIndexDamage. Otherwise proven family/prefix exclusions decide
+before readiness. A restricted completion witness matches literals with only
+alphanumeric expansion and all readable indices equal to the query, confirming
+compatible damage without inventing a unique split or key. Failed witnesses stay
+AnalysisRequired, never absence/incompatibility/automatic cannot-evaluate. EOF
+stays raw-only; NoDiagnosticName is not coverage. No allocation/ledger mutation
+or pattern/capture copy; existing query/source/control need aggregate accounting.
+The slice-5b document reducer below preserves exact presence over extra damage,
+while zero matches require sufficient coverage/analysis. No per-item result alone proves absence,
+chooses a scalar/default or authorizes governing/record use. Full alternate-split
+and partial-component analysis, registry/qualification and #157 gates stay held.
+Slice 5b adds `TmatsDocument::diagnostic_presence`, a borrowed full-key query with
+fresh exhaustive items() and complete summary() scans. Marker/request checks
+precede even empty results. Every original ordinal/raw item/evidence/error remains
+available; duplicates/values/findings are not filtered. Status precedence is any
+Exact -> Present; else confirmed compatible damage -> CannotEvaluate; else
+unfinished/unframed substantive data -> AnalysisRequired; otherwise Absent for
+this supplied available text/key scope. Only proved SP/00-1F/7F layout bodies
+(actual semicolon removed) are harmless no-name regions; arbitrary missing-colon
+data stays unfinished. Known bool/negation accessors never coerce either unknown
+state. Counts are checked, errors withhold partial reports, no public default
+summary exists. Query/traversal/reduction allocate nothing or mutate the ledger;
+retained control/key/backing still need host accounting. This does not establish
+record completeness, linked-scope availability, registry/default/value state or
+INT-031 authorization. Full alternate-split/partial-component analysis remains
+pending and is observable; #157/human-review/release holds are unchanged.
+The composing gate now adds `DiagnosticPresenceQuery::qualified_summary` with
+explicit per-call record completeness/ambiguity/cut facts and Strict or labelled
+INT-031 ambiguity acceptance. Plain known-bool accessors exist only on the
+qualified result: incomplete/unavailable, unaccepted Ambiguous or ANY retained
+cut gives CannotEvaluate, including when diagnostic presence was exact. Complete
+and non-Ambiguous (or explicit labelled ambiguity-only acceptance) are necessary.
+Actual empty/padding/terminated-empty-region text and substantive EOF cuts cannot
+be promoted by supplied Complete evidence; a terminator never proves continuity,
+closure or no leading loss. Qualified results retain diagnostic counts/facts and
+requested policy, with a borrowed label only for admitted ambiguity acceptance.
+Raw summary bools are now named `diagnostic_known_is_specified` and
+`diagnostic_known_is_not_specified`; never treat them as semantic predicates.
+Host document/revision/scope and approved basis binding remain required. No
+record classifier, governing adoption, scalar resolution or defaults are added;
+other semantic parsing and record classification remain unimplemented. The
 `check_leading_encoding_marker()` guard returns a located unsupported-prefix
 result only, with no decoding or positive semantic qualification. Raw-backed
 code-name/text-value projections use it before control omission and retain

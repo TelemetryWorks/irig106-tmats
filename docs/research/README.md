@@ -14,6 +14,13 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
+
+| [2026-11-29-decimal-nonmatch-reasons.md](2026-11-29-decimal-nonmatch-reasons.md) | Typed simultaneous decimal nonmatch facts with first locations and digit counts; no field-state or registry decision |
+| [2026-11-29-raw-decimal-token-grammar.md](2026-11-29-raw-decimal-token-grammar.md) | Selected INT-055 raw lexical kernel, independent byte/value/warning oracles; field-state/dispatch/range gates remain |
+| [2026-11-29-bounded-raw-debug.md](2026-11-29-bounded-raw-debug.md) | Nine raw/scanner Debug payload-leak fixes, exact/capped-sink oracles and local mutation evidence; no wire-format change |
+| [2026-11-29-admitted-literal-candidates.md](2026-11-29-admitted-literal-candidates.md) | Atomic Q5 raw-name collection retention with actual slot capacity, preserved errors and query-lifetime independence |
+| [2026-11-29-borrowed-setup-text-ranges.md](2026-11-29-borrowed-setup-text-ranges.md) | Raw borrowed text-range access across owned buffers, exhaustive partition/address oracles; no coalescing or qualification |
 | [2026-11-29-sequence-source-ranges.md](2026-11-29-sequence-source-ranges.md) | Borrowed sequence-wide packet-piece intersections with independent per-byte oracles; no join/qualification change |
 | [2026-11-29-explicit-setup-pair-adoption.md](2026-11-29-explicit-setup-pair-adoption.md) | Explicit zero-copy ownership grouping with peak/replacement accounting, preserved source on refusal and receipt; no parsing/join/recovery decision |
 | [2026-11-29-atomic-setup-fragment-provenance-pair.md](2026-11-29-atomic-setup-fragment-provenance-pair.md) | One aggregate transaction for current-packet setup text and geometry, actual capacity/rollback/retry, with stream/types/document holds unchanged |
@@ -150,3 +157,41 @@ dated record.
 | [2026-09-26-team-design-review.md](2026-09-26-team-design-review.md) | The team's design review of the architecture, ADRs, and L1, verbatim (items appended as they arrive) |
 | [2026-09-26-consumer-survey.md](2026-09-26-consumer-survey.md) | What the other `irig106-*` repositories expect from TMATS today, problems in their current use, and the needs none states yet (input to follow-up F4) |
 | [2026-09-26-irig106-rust/](2026-09-26-irig106-rust/README.md) | What the `irig106-rust` repository held of note before its removal — an ecosystem requirements draft and a security and supply-chain practice set — copied verbatim, with a review |
+
+- [Decimal local syntax composition](2026-11-29-decimal-syntax-composition.md): existing raw evidence to leading-blank unavailable versus proved Invalid, without field-state/default/record claims.
+
+- [Decimal range checks](2026-11-29-decimal-range-checks.md): inclusive caller bounds on accepted tokens with raw/warnings retained; no field definition activation.
+
+- [Decimal numeric membership](2026-11-29-decimal-membership.md): explicit numeric code sets on accepted enum tokens, preserving warnings without field-definition activation.
+
+- [Decimal local reads](2026-11-29-decimal-local-read.md): raw syntax and caller constraints composed with unchanged evidence, without five-state field resolution.
+
+- [Diagnostic literal kernel](2026-11-29-diagnostic-literal-kernel.md): INT-042 ordered readable characters, high-run unknowns and EOF prefixes, without scoped presence/key construction.
+
+- [Located diagnostic name projection](2026-11-29-diagnostic-name-projection.md): framed name borrowing with high bytes/source offsets retained, separate from semantic projection and scoped presence.
+
+- [Diagnostic EOF name evidence](2026-11-29-diagnostic-eof-name.md): raw suffix and located diagnostic name prefix with first-colon/end-mode facts, without fields or presence.
+
+- [Located diagnostic matching](2026-11-29-located-diagnostic-matching.md): borrowed checked components matched without a projected buffer or additional component trimming.
+
+- [Diagnostic parent compatibility](2026-11-29-diagnostic-parent-compatibility.md): canonical readable contradictions versus unknown positions, without source alignment or scope enumeration.
+
+- [Diagnostic source-alignment plan](2026-11-29-diagnostic-source-alignment-plan.md): complete ASCII probe through scoped presence, preserving unassigned evidence and the parent/governed-index boundary.
+
+- [Complete ASCII name shape probe](2026-11-29-ascii-name-shape-probe.md): source-driven literal/delimiter classification independent of index validity or parent assignment.
+
+- [Aligned ASCII index slots](2026-11-29-aligned-ascii-index-slots.md): source-alignment slice 2, raw positioned usable/unusable slots after a fresh exact shape proof; no parent roles or collection.
+
+- [Managed aligned ASCII evidence](2026-11-29-admitted-ascii-indices.md): slice 3, one physical item's admitted slots and explicit caller-selected parent guard; no scoped membership/presence.
+
+- [Diagnostic occurrence-prefix proof](2026-11-29-diagnostic-occurrence-prefix.md): first part of slice 4; known prefix exclusions precede unresolved suffix analysis, without a scoped verdict.
+
+- [Completed parent prefixes and managed raw evidence](2026-11-30-diagnostic-parent-prefix.md): slice 4b, exact closed component proofs plus separately admitted original item/ordinal; no family/coverage verdict.
+
+- [Necessary literal-family constraints](2026-11-30-diagnostic-family-constraints.md): slice 4c, readable exclusions and path-count bounds before unknown separators; includes no-name request validation.
+
+- [Per-item presence evidence and completion witnesses](2026-11-30-diagnostic-presence-evidence.md): first slice-5 proof step; exact names, confirmed damage and unfinished alternate splits remain distinct before document reduction.
+
+- [Document presence reduction](2026-11-30-document-presence-reduction.md): slice 5b, exhaustive item/error access, complete checked summaries and distinct known blockers versus unfinished analysis.
+
+- [Record-gated presence](2026-11-30-qualified-presence.md): composing adapter blocks semantic booleans before complete/non-Ambiguous record qualification or explicit labelled ambiguity acceptance; cuts always block.

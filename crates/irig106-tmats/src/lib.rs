@@ -9,10 +9,24 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
+mod admitted_ascii_indices;
+mod admitted_diagnostic_name;
+mod admitted_literals;
 mod admitted_names;
+mod ascii_indices;
+mod ascii_shape;
 mod budget;
 mod character;
+mod decimal_local;
+mod diagnostic_eof;
+mod diagnostic_family;
+mod diagnostic_literal;
+mod diagnostic_occurrence;
+mod diagnostic_parent;
+mod diagnostic_parent_prefix;
+mod diagnostic_projection;
 mod document;
+mod document_presence;
 mod encoding;
 mod findings;
 mod framing;
@@ -24,8 +38,11 @@ mod name_pattern;
 mod owned_setup;
 mod owned_setup_fragments;
 mod paired_spans;
+mod presence_evidence;
 mod projection;
 mod provenanced_setup;
+mod qualified_presence;
+mod raw_decimal;
 mod raw_items;
 mod setup_data;
 mod setup_join;
@@ -35,14 +52,44 @@ mod setup_stream;
 mod span;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
+pub use admitted_ascii_indices::{
+    AdmittedAsciiIndices, AsciiIndexAdmission, AsciiIndicesAdmissionError, ParentSelectionError,
+};
+pub use admitted_diagnostic_name::{AdmittedDiagnosticName, DiagnosticNameAdmissionError};
+pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
 };
+pub use ascii_indices::{
+    AsciiIndexPosition, AsciiIndexRead, AsciiIndexSlot, AsciiIndexSlots, AsciiIndexValue,
+};
+pub use ascii_shape::{AsciiNameShape, AsciiNameShapeProbe};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
+pub use decimal_local::{
+    DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
+};
+pub use diagnostic_eof::DiagnosticEofName;
+pub use diagnostic_family::DiagnosticFamilyConstraint;
+pub use diagnostic_literal::{
+    DiagnosticLiteralCompatibility, DiagnosticLiteralEnd, DiagnosticLiteralError,
+    diagnostic_literal_compatibility,
+};
+pub use diagnostic_occurrence::{
+    DiagnosticOccurrenceError, DiagnosticOccurrencePrefix, DiagnosticOccurrenceRelation,
+};
+pub use diagnostic_parent::{
+    DiagnosticParentCompatibility, DiagnosticParentError, diagnostic_parent_compatibility,
+};
+pub use diagnostic_parent_prefix::{DiagnosticParentPrefixError, DiagnosticParentPrefixRelation};
+pub use diagnostic_projection::{DiagnosticNameMatchError, DiagnosticNameProjection};
 pub use document::{DocumentStorage, TmatsDocument};
+pub use document_presence::{
+    DiagnosticPresenceItem, DiagnosticPresenceItems, DiagnosticPresenceQuery,
+    DiagnosticPresenceStatus, DiagnosticPresenceSummary,
+};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
@@ -62,8 +109,21 @@ pub use name_pattern::{
 pub use owned_setup::{OwnedSetupFragment, SetupFragmentAdmissionError, SetupFragmentStorage};
 pub use owned_setup_fragments::{OwnedSetupFragments, SetupFragmentsAdmissionError};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
+pub use presence_evidence::{DiagnosticPresenceError, DiagnosticPresenceEvidence};
 pub use projection::{ByteProjection, ProjectionError};
 pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
+// Record-gated predicates; raw diagnostic booleans remain explicitly labelled.
+pub use qualified_presence::{
+    AmbiguityAcceptanceLabel, PresenceAccess, PresenceRecordEvidence, PresenceTextBoundary,
+    QualifiedPresence, QualifiedPresenceStatus, RecordAmbiguity, RecordCompleteness,
+};
+
+pub use raw_decimal::{
+    DecimalMembershipError, DecimalMembershipVerdict, DecimalNoTokenEvidence, DecimalNoTokenReason,
+    DecimalNoTokenReasonKind, DecimalRange, DecimalRangeError, DecimalRangeVerdict,
+    DecimalRepresentation, DecimalSyntax, DecimalTokenError, NoncanonicalDecimalWarning,
+    RawDecimalRead, RawDecimalToken,
+};
 pub use raw_items::{Group, RawItem, RawItems};
 pub use setup_data::{Format1Data, Format1DataError};
 pub use setup_join::{
@@ -77,7 +137,7 @@ pub use setup_provenance::{
 };
 pub use setup_sequence::{
     OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError,
-    SetupSequenceMappedRanges,
+    SetupSequenceMappedRanges, SetupTextRangeError, SetupTextRanges,
 };
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,

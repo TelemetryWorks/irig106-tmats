@@ -34,7 +34,7 @@ pub enum Group {
 /// it never changes source or cures marker/high-byte/record qualification.
 /// Requested decoders use standard-library allocation behaviour; no parser
 /// memory-budget or allocation-free decoded-string guarantee is implied.
-#[derive(Debug)]
+/// Debug prints source spans only; explicit raw/display requests keep their bytes.
 pub struct RawItem<'a> {
     source: &'a [u8],
     region: FramedRegion,
@@ -44,6 +44,183 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    /// Slice-1 diagnostic ASCII delimiter/literal shape, not an index/key read.
+    /// Explicit NamePattern metadata must be reviewed by the caller. No parent,
+    /// membership, presence or field/record state is assigned. Raw-only EOF uses
+    /// the separate diagnostic_eof_name path; this never fabricates a field.
+    pub fn probe_ascii_name_shape(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<crate::AsciiNameShapeProbe, ProjectionError> {
+        crate::ascii_shape::probe(self, pattern)
+    }
+
+    /// INT-040 diagnostic slots after freshly proving exact ASCII literal path
+    /// and slot arity against caller-reviewed metadata. Empty/bad slots stay in
+    /// position; no parent role, key, presence or field state is assigned.
+    /// Wrong shape/damage/raw-only EOF stays explicitly Unaligned. The borrowed
+    /// iterator allocates nothing and does not borrow the pattern or this view.
+    pub fn aligned_ascii_indices(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<crate::AsciiIndexRead<'a>, ProjectionError> {
+        let probe = self.probe_ascii_name_shape(pattern)?;
+        if probe.shape() != crate::AsciiNameShape::ExactShape {
+            return Ok(crate::AsciiIndexRead::Unaligned(probe));
+        }
+        let span = probe.name_span().ok_or(ProjectionError::OutOfBounds)?;
+        crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
+    }
+
+    /// Scoped per-item presence evidence against a fully bound reviewed key.
+    /// Marker then key/pattern validation precede every no-name/data result.
+    /// Exact means an actual terminated canonical name, irrespective of values;
+    /// compatible damage is a blocker only when a complete document query has
+    /// zero exact items. Unfinished separator/index/arity analysis stays distinct.
+    /// Proven family/index exclusions decide first. A failed separator-free
+    /// completion witness never excludes alternate unknown splits. No absence,
+    /// key repair, value/default selection or INT-031 record authority is implied.
+    /// EOF remains raw-only. Query key supplies identity, not imported evidence.
+    /// Allocation-free; retain original item/ordinal/findings and charge retained
+    /// controls/backing/query storage to the same aggregate owner. Document-wide
+    /// reduction, coverage and alternate-split analysis are not supplied here.
+    pub fn diagnostic_presence_evidence(
+        &self,
+        pattern: &NamePattern<'_>,
+        key: &NameMatch<'_>,
+    ) -> Result<crate::DiagnosticPresenceEvidence, crate::DiagnosticPresenceError> {
+        crate::presence_evidence::assess(self.source, self, pattern, key)
+    }
+
+    /// Necessary literal-family exclusions from the actual diagnostic name only.
+    /// First readable group/literal contradictions and impossible path counts
+    /// decide; literal alignment stops at ANY high byte, including in an index.
+    /// Never run the wildcard kernel over an assumed split. Open EOF can lack
+    /// its unread remainder; a Complete name cannot. NoContradiction is NOT
+    /// compatibility/cannot-evaluate/coverage or presence. Apply separate proven
+    /// parent exclusions before final scoped readiness. No index/parent binding,
+    /// key or counter member is created; EOF remains raw-only and counter exact
+    /// family eligibility stays a separate fresh gate. No-name None is not absence.
+    /// Marker guard precedes None. Allocation-free, source-driven; no declared
+    /// arity/index-value loops, stored pattern or mutation of retained evidence.
+    pub fn diagnostic_family_constraint(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<crate::DiagnosticFamilyConstraint>, ProjectionError> {
+        let (span, end) = if let Some(name) = self.diagnostic_code_name_projection()? {
+            (name.raw_span(), crate::DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name()? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        crate::diagnostic_family::check(self.source, span, end, pattern).map(Some)
+    }
+
+    /// Necessary parent-prefix constraints from completed exact components only.
+    /// All preceding components must have proven literal/arity/end; never resume
+    /// after a damaged, wrong-arity or incomplete component. Earlier facts can
+    /// exclude a scope before later analysis. NoContradiction is NOT final scope
+    /// compatibility/cannot-evaluate/coverage. No rule relevance/member or usable
+    /// key follows. EOF remains raw-only; exact-family counter gate is separate.
+    /// Caller-reviewed positions must be declared by the pattern; missing source
+    /// proof is unknown, while an undeclared position is a request error. Query
+    /// tokens supply identity only, not evidence/authority from another record.
+    /// After the encoding guard, request validation precedes ALL no-name/data
+    /// outcomes; an invalid request is never silently accepted as no evidence.
+    /// No allocation or ledger change; O(parent count × source length), not
+    /// numeric values/metadata arity. Retained control/backing need accounting.
+    pub fn diagnostic_parent_prefix(
+        &self,
+        pattern: &NamePattern<'_>,
+        parents: &[crate::AsciiIndexPosition],
+        requested: &[&crate::IndexToken<'_>],
+    ) -> Result<Option<crate::DiagnosticParentPrefixRelation>, crate::DiagnosticParentPrefixError>
+    {
+        use crate::{DiagnosticLiteralEnd, DiagnosticParentPrefixError as Error};
+        let framed = self
+            .diagnostic_code_name_projection()
+            .map_err(Error::Projection)?;
+        crate::diagnostic_parent_prefix::validate(pattern, parents, requested.len())?;
+        let (span, end) = if let Some(name) = framed {
+            (name.raw_span(), DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name().map_err(Error::Projection)? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        crate::diagnostic_parent_prefix::check(self.source, span, end, pattern, parents, requested)
+            .map(Some)
+            .map_err(Error::Projection)
+    }
+
+    /// Necessary occurrence-prefix constraint, not full name/family relevance.
+    /// INT-040/042: a clean group/index header ending at an actual path separator
+    /// can exclude another occurrence despite later damage/wrong arity/EOF.
+    /// NoContradiction is NOT a final scoped unknown/compatible/presence verdict.
+    /// Only framed names or actual substantive EOF diagnostic names are used;
+    /// EOF stays raw-only. No name yields None, never inferred absence. Caller
+    /// metadata must declare an occurrence. Marker guard precedes None/errors.
+    /// Borrows source only, allocating nothing; retained control/backing still
+    /// need owner accounting. Per-path parent proofs/retention remain separate.
+    pub fn diagnostic_occurrence_prefix(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<crate::DiagnosticOccurrencePrefix<'a>>, crate::DiagnosticOccurrenceError>
+    {
+        use crate::{
+            DiagnosticLiteralEnd, DiagnosticOccurrenceError as Error, DiagnosticOccurrencePrefix,
+        };
+        let framed = self
+            .diagnostic_code_name_projection()
+            .map_err(Error::Projection)?;
+        if !pattern.has_occurrence() {
+            return Err(Error::PatternWithoutOccurrence);
+        }
+        let (name_span, end) = if let Some(name) = framed {
+            (name.raw_span(), DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name().map_err(Error::Projection)? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        DiagnosticOccurrencePrefix::new(
+            self.source,
+            self.region.raw_span(),
+            name_span,
+            end,
+            pattern,
+        )
+        .map(Some)
+    }
+
+    /// INT-042 diagnostic evidence from an actual substantive unterminated EOF
+    /// suffix only. This never alters the raw-only region or fabricates fields.
+    /// Whole-document marker guard precedes terminated/padding-only None results.
+    /// No presence/absence, key, parent alignment or record closure is established.
+    pub fn diagnostic_eof_name(
+        &self,
+    ) -> Result<Option<crate::DiagnosticEofName<'a>>, ProjectionError> {
+        crate::DiagnosticEofName::new(self.source, self.region)
+    }
+
+    /// INT-036/037/042 diagnostic name bytes from the actual framed name only.
+    /// Whole-document marker guard runs even for raw-only regions. No framed
+    /// name gives None, never a fabricated EOF/malformed field or absence proof.
+    /// High bytes remain damaged evidence, not a usable semantic projection.
+    /// This does not split components, align parents, repair keys or test presence.
+    pub fn diagnostic_code_name_projection(
+        &self,
+    ) -> Result<Option<crate::DiagnosticNameProjection<'a>>, ProjectionError> {
+        if let Some(marker) = crate::encoding::leading_marker(self.source) {
+            return Err(ProjectionError::UnsupportedLeadingMarker(marker));
+        }
+        let Some(span) = self.region.code_name_span() else {
+            return Ok(None);
+        };
+        crate::DiagnosticNameProjection::new(self.source, span).map(Some)
+    }
+
     /// Original component/delimiter spans, including raw-only malformed suffixes.
     pub fn region(&self) -> FramedRegion {
         self.region
@@ -231,7 +408,6 @@ fn latin1(bytes: &[u8]) -> String {
 /// Borrows the document's stored INT-035 physical frame spans. No candidate
 /// is removed for being unknown, malformed, equal to another candidate or a
 /// raw-only EOF suffix. This is not a derived-key index or semantic lookup.
-#[derive(Debug)]
 pub struct RawItems<'a> {
     source: &'a [u8],
     regions: std::slice::Iter<'a, FramedRegion>,
@@ -270,3 +446,22 @@ impl<'a> Iterator for RawItems<'a> {
 }
 
 impl std::iter::FusedIterator for RawItems<'_> {}
+
+impl std::fmt::Debug for RawItem<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RawItem")
+            .field("raw_span", &self.region.raw_span())
+            .field("code_name_span", &self.region.code_name_span())
+            .field("value_span", &self.region.value_span())
+            .finish_non_exhaustive()
+    }
+}
+
+impl std::fmt::Debug for RawItems<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RawItems")
+            .field("source_len", &self.source.len())
+            .field("remaining_regions", &self.regions.len())
+            .finish_non_exhaustive()
+    }
+}

@@ -343,6 +343,14 @@ says reserved 0x0000 "as of 106-13"; 106-24R1 §11.2.1.1 b, p. 11-5, says
 including older single-multiplexer qualifications. This source-review item
 changes no joining predicate, approved status or historical threshold policy.
 
+**Owner clarification — damaged A (Joey, 2026-11-29; independent check CONCUR at #156 `0ad21bbcef99168edc8d41555e0502ea486172d3`)**:
+an unknown-channel observation does not permanently block joining. An exact
+available sequence +1 modulo 256 from the last admitted fragment proves the
+no-intervener condition; retain the unknown packet as finding evidence. A gap
+still stops; known stops cannot be erased; other unknown guards retain #150's
+known-false / unknown / true precedence. [Verbatim relay and test scope](research/2026-11-29-int011-damaged-a.md).
+
+
 ### INT-012
 
 **Title**: RCCVER codes are read as their table states; later editions' reuse is a note
@@ -1599,6 +1607,70 @@ counters or missing entries are repaired.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
+**Implementation scope (ASCII shape, source slots and aligned parent guard only)**:
+`tests/ascii_name_shape.rs` now pins an allocation-free complete-ASCII shape
+probe over actual framed names, explicit literal/arity metadata and raw spans.
+Bad/empty index slots are not removed, but no index/parent/key is constructed.
+Different complete ASCII path lengths are literal-family mismatches, not
+unassigned wrong-arity evidence. WrongShape requires the exact literal group/path.
+High bytes produce interim needs-analysis metadata, never scoped absence or a
+final cannot-evaluate decision for provably excluded scopes. See the
+[shape probe record](research/2026-11-29-ascii-name-shape-probe.md).
+`tests/aligned_ascii_indices.rs` now pins fresh exact-shape-gated borrowed slots,
+with raw spans and readable canonical tokens or explicit unusable positions.
+Empty/bad slots never compact the tuple; the signed bad m example keeps governed
+e separate. These syntactic positions do not assign parent/governed roles;
+wrong-arity/high-byte/EOF material remains unaligned. Whole-name edge layout
+stays raw, internal controls stay in token spans, and internal SP is not trimmed.
+No managed retention, full key, membership or scoped verdict is added. See the
+[aligned slot record](research/2026-11-29-aligned-ascii-index-slots.md).
+`tests/admitted_ascii_indices.rs` retains one freshly proved item's slots under
+an atomic managed reservation, with original RawItem/physical ordinal and no
+compaction. Explicit caller-reviewed parent-position selection connects these
+source facts to the guard: validate arity/all positions first, preserve unusable
+slots as unknown, compare canonical identities only. Missing selected positions
+are request errors, never guessed values. No semantic roles or record association
+are inferred; wrong-arity/high-byte/EOF names stay unaligned. Source bytes remain
+borrowed, drop does not refund, and retry/release are explicit. See the
+[managed aligned evidence record](research/2026-11-29-admitted-ascii-indices.md).
+`tests/diagnostic_occurrence_prefix.rs` adds only slice-4a's clean closed-header
+proof: a readable occurrence before an actual path separator can exclude a
+contradictory occurrence even when later arity/damage analysis is unresolved.
+A header high byte, wrong header arity or missing separator proves none. This
+borrowed negative constraint is not exact-family relevance; high-byte/EOF evidence
+is never imported as a counter member. NoContradiction is not a final scoped
+cannot-evaluate or compatibility verdict. Per-path parent proofs and managed
+unassigned retention remain pending; see the
+[prefix proof](research/2026-11-29-diagnostic-occurrence-prefix.md).
+`tests/diagnostic_parent_prefix.rs` adds slice-4b's exact completed-component
+prefix proof. Query positions are declared/validated first; only an uninterrupted
+exact literal/arity/end prefix supplies canonical facts. Wrong arity/high bytes/
+unclosed components stop later alignment, while earlier contradictions still
+exclude the scope. NoContradiction is not final compatibility/cannot-evaluate.
+`tests/admitted_diagnostic_name.rs` separately retains original raw evidence and
+physical ordinal with a fixed inline managed charge (no nested heap or pattern).
+Retention is not rule relevance or membership; fresh exact-family counter gates
+still apply, with high-byte/EOF presence evidence kept separate. Full diagnostic
+family compatibility, partial-component proofs and rule discovery remain pending;
+see [the proof/accounting record](research/2026-11-30-diagnostic-parent-prefix.md).
+`tests/diagnostic_family_constraints.rs` supplies slice-4c's necessary family
+exclusions: readable literal contradictions before first damage, actual path-count
+lower bounds, and complete-ASCII short-path exclusion. High bytes in a header,
+literal or index stop later alignment; no guessed split is handed to the wildcard
+kernel. NoContradiction is not full compatibility/cannot-evaluate/coverage. Earlier
+parent exclusions remain decisive. EOF/value framing and exact counter gates are
+unchanged; this creates no member or presence. The no-name request-validation
+fixture pins typed errors before None (after the encoding guard), without changing
+production precedence. See the
+[family constraint record](research/2026-11-30-diagnostic-family-constraints.md).
+`tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
+positions unconstrained and known contradictions decisive. This helper validates
+array shape, not the caller's semantic parent mapping or membership; malformed/wrong-arity
+source remains unassigned and is not repaired by this helper. Counter family,
+member discovery, distinct counts/domain coverage and counter usability are not
+implemented. No L3 acceptance; intensive tests remain pending. See the
+[parent guard record](research/2026-11-29-diagnostic-parent-compatibility.md).
+
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-22-counter-membership-draft.md)
 
 
@@ -1748,6 +1820,62 @@ Boolean semantics or new default is selected by this interpretation.
 **Test**: `specified_absent_is_false`, `specified_invalid_and_duplicate_stays_true`, `presence_scope_unknown_is_not_absence`, `missing_value_does_not_make_inequality_true`, `default_does_not_make_item_specified`, `unterminated_text_is_not_specified`, `damaged_name_blocks_false_presence`, `presence_uses_canonical_name_identity`, `damaged_child_parent_blocks_compatible_scopes`, `not_specified_preserves_unknown`, `other_document_does_not_supply_presence`, `unterminated_literal_prefix_blocks_compatible_presence`, `high_byte_inside_literal_blocks_false_presence`, `projected_controls_preserve_exact_presence`, `high_byte_run_covers_missing_literal_tail`, `damaged_literal_readable_order_is_required`, `high_byte_run_can_match_empty`, `terminated_literal_has_no_implicit_gap`, `high_byte_run_hiding_separator_is_unassigned` (planned, not yet written)
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-effective-presence-basis-development-analysis.md) (independent analysis APPROVE: [#90 at `bb9ba76`](https://github.com/TelemetryWorks/irig106-tmats/pull/90/commits/bb9ba7612773c5c90d7f9d9d6b9823ad09829a85); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
+
+**Implementation scope (diagnostic primitives and per-item evidence only)**: `tests/diagnostic_literals.rs`
+pins one already projected component against an explicit literal, allowing
+zero-or-more unknown bytes per high-byte run and unread EOF remainder, with
+readable order retained. This does not implement presence, family discovery,
+parent/split alignment. `tests/diagnostic_name_projection.rs` separately pins a
+located diagnostic view over actual framed names: whole-document marker guard,
+INT-036 omission/edge trimming and retained high bytes. The semantic projection
+still refuses damage. `tests/diagnostic_eof_name.rs` now pins a separate raw-only
+EOF evidence path: suffix span, diagnostic name prefix before its first colon,
+and Complete/EofSuffix name mode without creating any actual field or key.
+Layout-only EOF material stays silent. `tests/located_diagnostic_matching.rs`
+now pins checked raw component ranges matched through a borrowed iterator without
+collecting bytes or re-trimming internal component spaces. Source end mode and
+component selection remain caller-established; family/parent alignment and
+scoped presence remain separate. `tests/diagnostic_parent_compatibility.rs`
+separately pins the no-contradictory-readable-parent primitive over caller-aligned
+facts; it does not discover or align those facts from a damaged name. See the
+[located matching record](research/2026-11-29-located-diagnostic-matching.md). See the
+[EOF evidence record](research/2026-11-29-diagnostic-eof-name.md). No L3 acceptance;
+intensive tests remain pending. See the
+[kernel record](research/2026-11-29-diagnostic-literal-kernel.md).
+`tests/diagnostic_presence_evidence.rs` now pins slice-5a's per-item evidence:
+actual framed canonical identities are Exact irrespective of values/duplicates;
+complete ASCII unusable positions use the aligned compatible-scope guard. Known
+family/index contradictions decide before uncertainty. A separator-free completion
+witness confirms some high-byte/EOF damage against a fully bound key; failure
+leaves AnalysisRequired, never excludes another hidden split. This does not
+materialise a key, promote EOF to presence or implement document-wide reduction/
+absence/coverage. Retain source/ordinal and all independent findings. See the
+[per-item proof record](research/2026-11-30-diagnostic-presence-evidence.md).
+`tests/document_presence.rs` adds slice-5b's complete supplied-document reduction:
+any exact match proves Present despite compatible/unfinished evidence, otherwise
+known compatible damage gives CannotEvaluate, otherwise unfinished analysis stays
+a distinct AnalysisRequired. Absent requires every scanned region excluded or
+proved layout-only. Substantive unframed no-name data is not silently ignored.
+All originals/ordinals/errors remain accessible, duplicates/values stay independent,
+known negation preserves uncertainty and typed errors withhold partial reports.
+This diagnostic result does not supply record/scope qualification or defaults;
+full alternate-split/partial-component analysis remains pending. See the
+[document reduction record](research/2026-11-30-document-presence-reduction.md).
+
+**Implementation scope (record-gated predicate adapter)**:
+`tests/qualified_presence.rs` now pins the composing INT-031/034/048 gate:
+semantic true/false require supplied Complete and non-Ambiguous facets, except
+explicit labelled per-query ambiguity acceptance; cuts remain blocking. Actual
+empty/padding/terminated-empty regions and visible EOF cuts cannot be promoted
+by supplied Complete facts. Blocked results are CannotEvaluate even after a
+diagnostic exact match. The raw diagnostic summary remains observable with
+explicitly diagnostic-named bool accessors. This does not implement record
+classification, governing takeover, linked scope or registry basis selection.
+See the [gate derivation](research/2026-11-30-qualified-presence.md). Intensive
+coverage and remaining classification/semantic gates are not claimed complete.
+
+
+
 
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-23-condition-scope-draft.md)
 
@@ -2322,6 +2450,33 @@ not a source edit.
 **Test**: `numeric_ascii_syntax_and_digit_limit`, `numeric_zero_padding_keeps_warning_and_raw`, `numeric_ranges_follow_canonicalisation`, `numeric_codes_accept_02_without_changing_letters`, `numeric_leading_blank_keeps_int041_exception`, `numeric_rn_condition_never_guesses`, `numeric_projection_keeps_character_findings`, `numeric_exclusions_dispatch_by_definition` (planned, not implemented or executed)
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-time-choice-development-analysis.md) (independent analysis APPROVE: [#96 at `6e98255`](https://github.com/TelemetryWorks/irig106-tmats/pull/96/commits/6e98255d046f5279fa7ba0c46f41fa8ded6f52d6); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
+
+**Implementation scope (raw kernel and caller-supplied local checks only)**: `tests/raw_decimal_tokens.rs`
+pins the selected raw grammar, canonical borrowing, checked u64 and warning
+span. `tests/decimal_nonmatch_reasons.rs` adds opt-in typed categories with
+simultaneous defect evidence and original locations. Neither NoToken nor the
+legacy Ok(None) is a field state; dispatch/exclusions,
+effective-field/condition handling remains unimplemented.
+`TmatsDocument::read_decimal_local` now composes the syntax and exactly one
+caller-selected range/code-set rule into local Accepted/Unavailable/Invalid,
+retaining original token/warnings or reason evidence. Accepted is not Explicit,
+and this is not scalar five-state resolution; see the
+[local read composition](research/2026-11-29-decimal-local-read.md).
+`RawDecimalToken::check_membership` now tests a tagged numeric-enumeration token
+against an explicit nonempty caller code set, preserving raw bytes/warnings on
+Member/NotMember. Empty sets and non-enum tags are typed request refusals; no
+reviewed table/basis is inferred. See [membership primitive](research/2026-11-29-decimal-membership.md).
+`RawDecimalToken::check_range` now compares a borrowed accepted token against
+caller-supplied validated inclusive u64 bounds, preserving raw bytes/warnings
+on Below/Within/Above. It does not select a field definition, verify its bounds
+or yield Explicit; see [range primitive](research/2026-11-29-decimal-range-checks.md).
+`RawDecimalRead::classify_syntax` now composes local INT-041/055 syntax: a
+leading-SP-only defect is unavailable; any independent defect is Invalid;
+digits remain an unqualified token. It preserves the original evidence/token
+without rescanning. This is not effective-field five-state resolution; see
+[local syntax composition](research/2026-11-29-decimal-syntax-composition.md). Intensive tests stay pending; see the
+[raw-kernel record](research/2026-11-29-raw-decimal-token-grammar.md) and
+[typed nonmatch follow-up](research/2026-11-29-decimal-nonmatch-reasons.md).
 
 **Review history**: The [earlier concerns](research/2026-11-25-che-numeric-independent-review.md) are retained as history; the [owner answers](research/2026-11-25-int055-owner-answers.md) settle the three choices. Final AI concurrence at #51 ebd5c98 is recorded in the [final review record](research/2026-11-26-int054-int055-final-concurrence.md). The eight-mask inventory correction does not change the concurred decimal-only behaviour. Source freshness, development analysis and executable tests remain required.
 

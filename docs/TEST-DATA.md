@@ -3952,6 +3952,18 @@ ledger replacement tests cover peak-before-retirement, over-retirement, exact
 rollback and overflow on native/i686. No stream/undecidable handling, parser,
 source eligibility or type/publication change; no L3 marker, trace 26/487.
 
+### Owner damaged A sequence recovery
+
+`tests/setup_stream.rs` pins all 256 literal sequence successors after an
+unknown-channel observation, including rollover, with the unknown event retained
+as finding evidence. Missing old/new sequence, phase, binding, FRMT or RCCVER
+stays unavailable; a known gap or sticky interruption still stops. The budget
+refusal/retry case retains tail, unknown witness, source pointer and charge.
+INT-011 clarification is owner-signed (2026-11-29), independent CONCUR at #156
+0ad21bb; test-only delta APPROVE at c4f55fec is merged. The delta pins last-admitted (10, 11, unknown,
+12) recovery and no_same_channel_intervener=None for a +2 gap/missing sequence.
+No report wire/severity or whole assembler acceptance is claimed; no L3 marker.
+
 ### Sequence-wide raw source range intersections
 
 `tests/setup_sequence_ranges.rs` pins every half-open range of an independent
@@ -3965,3 +3977,509 @@ and usize::MAX descriptors; iteration is fused and Debug exact/bounded.
 Traversal leaves owners and ledger unchanged. This is allocation-free geometry
 on caller-ordered owners only, not proof of joining, qualification or complete
 reader-wide provenance. No L3 marker; trace remains 26/487 and owner holds stand.
+
+### Borrowed raw setup-text ranges
+
+`tests/setup_text_ranges.rs` checks all 512 internal partitions and all 66
+half-open ranges of a literal ten-byte body. Empty owners are inserted at each
+seam. Literal input slices and an independent pre-call byte-address table pin
+exact bytes and original borrowing; each nonempty chunk stays inside one owner.
+BOM/NUL/high bytes, delimiters and an EOF-looking suffix are not interpreted.
+The tests pin bounds refusal (including usize::MAX), end-empty/empty sequence,
+fused exhaustion, exact bounded Debug and unchanged charge/inventory. No new
+L3 marker, sink/output policy, semantic qualification or full assembler claim.
+
+### Managed retention of Q5 literal diagnostic candidates
+
+`tests/admitted_literal_candidates.rs` pins matches/foreign-name errors against
+literal physical ordinals, raw spans and values (including empty/high-byte and
+exact-repeat values), with original source borrowing. The query may be mutated/
+dropped after admission. Independent inline + slot capacity sums, aggregate
+refusal with a live prior collection, explicit release/retry, empty/error-only
+collections and encoding/query refusals at a full limit pin retention accounting.
+Private native/i686 tests require both plan components before a panic builder,
+checked overflow, real fallible reserve failure, first-excess tripwire/no growth,
+missing-count rollback and excess actual capacity reconciliation. This reuses
+existing Q5 matching; no registry readiness, scalar/record qualification or
+positive-absence claim, no L3 marker. #157 stays held; no setup scanner handoff.
+
+### Bounded Debug metadata for raw document and scanner wrappers
+
+`tests/bounded_raw_debug.rs` reproduces the former derived-Debug payload/region
+list dumps, then pins nine fixed-metadata implementations with exact strings.
+The 11-byte oracle includes raw-only material, edge-omitted name coordinates,
+scanner cursor preservation and pending per-field NUL notices. A 1 MiB raw
+value plus 4,096 empty regions passes both normal/alternate Debug through a
+512-byte capped test sink for every changed type, including a finding borrowing
+the large field. Raw pointers/bytes, projections, locations and replay stay
+unchanged. The sink size is a test oracle, not a product truncation policy.
+Nine local compiled payload-leak mutations were killed; no independent-review
+claim, new L3 marker, report/escaping decision or #157 build/activation change.
+
+### INT-055 selected raw decimal-token kernel
+
+`tests/raw_decimal_tokens.rs` implements only the selected raw lexical
+prerequisite: 1–10 ASCII digits before zero stripping, canonical borrowed
+suffix/one-zero form, checked u64, explicit representation tag and complete-span
+noncanonical warning evidence. Literal boundary/value oracles include eleven
+zeros and values above u32::MAX; a literal whitelist checks every byte at each
+of three positions. Raw CR/LF does not become a number through the unchanged
+general text projection. Leading SP plus NUL/high-byte damage retains all raw
+locations. Actual bounds/markers and exact Debug are pinned. The NSB test uses
+106-24R1 Table 9-4 NUMBER OF SOURCE BITS R-x\NSB, p. 9-33 (0–13) as independent
+range context, not a new library range implementation. Eleven local compiled
+mutants were killed. No L3 marker: field states, dispatch/exclusions, blanks,
+ranges/enums, warning reporting, multiplicity/defaults/conditions remain planned.
+INT-055's intensive gate stays pending; no registry activation or #157 build.
+
+### Typed decimal nonmatch evidence for later field composition
+
+`tests/decimal_nonmatch_reasons.rs` pins all present raw reason categories,
+original first-representative/prefix/whole/empty spans and ASCII digit counts.
+Leading blank never erases a later control/sign/high-byte/nondigit or eleven-
+digit fact. Ten digits plus a blank/control is not falsely eleven digits;
+controls are not omitted to discover a prefix. A literal 256-entry ASCII class
+table pins every byte reason, with successful token/guard/borrowing/warning
+regressions retained. NoToken is a lexical summary, not a field state; first
+representatives are not all error locations/report findings. Ten compiled local
+mutants were killed; #161's five tests still pass. Legacy long-span rejection
+stays fast; opt-in detailed inspection scans the full raw span without allocation.
+No L3 marker, INT-041 field-state implementation, registry activation or #157 build.
+
+### Decimal local syntax composition (INT-041/055)
+
+`tests/decimal_syntax.rs` pins `RawDecimalRead::classify_syntax` using literal
+leading-SP-only and independently Invalid cases for both explicit representation
+tags. All 33 raw controls and 128 high bytes, plus signs/nondigits, are placed at
+three positions after a leading SP; Invalid wins with both exact source locations
+retained. All-SP remains unavailable, empty stays Invalid, and trailing/embedded
+SP never trims into a number. Evidence is identical before/after; accepted token
+raw/canonical pointers and spelling warnings survive. Marker/bounds errors still
+refuse before classification.
+
+This covers local syntax only, not unsupported-definition dispatch, scalar
+cardinality, effective five-state fields, range/enum/default/conditions or
+record-use authorization. No L3 acceptance marker; INT-041 gains focused tests
+without claiming intensive completion. Retained results need owner accounting.
+
+### Decimal inclusive-range mechanism (INT-055)
+
+`tests/decimal_ranges.rs` uses literal bounds/oracles from 106-24R1 Chapter 9
+Table 9-4 NSB p.9-33 (0–13), TK1 p.9-48 (1–65535), R\N p.9-32 (1–65536).
+It tests exact endpoints and out-of-range neighbours, canonical zero padding
+(`00`, `014`) with the original warning retained, raw pointers and repeated checks.
+Integer-only API oracles separately test singleton ranges, u64::MAX bounds,
+4,294,967,296 and 9,999,999,999 without inventing additional field definitions.
+Reversed bounds give a typed request error, not a data finding.
+
+No L3 marker: this is caller-supplied bounds only, not definition dispatch, enum
+membership or effective-field resolution. Source/basis/record qualification,
+conditions, Missing/Ambiguous/default handling and intensive tests stay pending.
+
+### Numeric enumeration membership mechanism (INT-055)
+
+`tests/decimal_membership.rs` uses the numeric SHTF 0/1/2 enumeration from
+106-24R1 Chapter 9 Table 9-4 p.9-51 as a source-fixed fixture, not activated
+metadata. `00`, `01`, `02` retain warnings while matching canonical codes;
+`03` stays NotMember with its warning. All six set permutations give the same
+verdict. Separate integer-only API cases cover sparse holes, singleton/repeated
+codes, values above u32 and u64::MAX metadata without inventing field definitions.
+Raw/canonical pointers and warning locations stay unchanged. Empty code sets
+and DecimalInteger tags refuse as request errors, with the token still readable.
+
+No L3 marker: no reviewed definition dispatch, source/basis verification, code
+meaning resolution, field Explicit/default/conditions, scalar cardinality or
+record-use authorization is implemented here. Intensive tests remain pending.
+
+### Composed local decimal reads (INT-041/055)
+
+`tests/decimal_local_read.rs` pins literal original spans for NSB `014` above
+0–13, NSB `00` accepted locally, leading-SP-only unavailability, SP+TAB Invalid,
+and TK1 `00` below 1–65535. Numeric SHTF `02` is locally accepted and `03`
+NotMember; a separate sparse-set API fixture rejects `01` from {0,2}. The
+constraint failures retain original raw/canonical tokens and spelling warnings.
+Sources: 106-24R1 Chapter 9 Table 9-4 NSB p.9-33, TK1 p.9-48, SHTF p.9-51.
+
+Both rule branches preserve empty/control/sign/high-byte/eleven-digit Invalid,
+leading-SP-only unavailable and intentional blanks without repair/default.
+Typed request/marker/bounds errors stay separate; code-set Debug is exact and
+bounded, and a result survives dropping the caller's set. No L3 acceptance
+marker: supplied metadata is not reviewed dispatch/basis, scalar multiplicity,
+Missing/default/condition handling or record authorization. Intensive tests stay
+pending; no registry row activates.
+
+### Diagnostic literal compatibility kernel (INT-042)
+
+`tests/diagnostic_literals.rs` pins the owner-approved `I<FF>`, `I<FF>D`,
+`ID<FF>`, reversed `D<FF>I`, terminated whole-literal negatives and EOF-prefix
+cases from INT-042/#90. The independent reachability-grid oracle checks 24,880
+small projected input/target/end combinations. All 128 high bytes, long repeated
+readable stretches and runs, all 33 raw control refusals, invalid targets and
+input preservation are tested. `tests/decimal_local_read.rs` also now pins the
+exact range-rule Debug string, killing #166 X7.
+
+The kernel takes already projected component bytes and relative request errors;
+it does not process a full document, apply the leading-marker guard, select a
+related family, align parents/separators, manufacture exact keys or decide
+presence/absence. In particular, a run that might hide a separator still requires
+INT-040 unassigned handling by the future scoped layer. No L3-VAL-012 marker: its
+readable-parent and whole-source evidence requirements remain pending. INT-042
+now has focused kernel tests, not intensive completion. Registry rows stay inactive.
+
+### Located diagnostic name projection (INT-036/037/042)
+
+`tests/diagnostic_name_projection.rs` pins original raw spans/pointers and
+absolute projected offsets, including later-name positions [12,13,15] in
+`COMMENT:x; <TAB>I<FF><CR>D :v;`. High-byte runs remain raw evidence, and the
+semantic name projection remains refused at the original offset. All 254
+field-safe byte values are checked against an independent literal control set;
+`:` and `;` remain framing syntax, not field payload in that fixture. Name-edge
+SP alone is trimmed; internal SP and high bytes survive.
+
+All recognized leading markers, including marker-only raw regions and later
+ASCII names, refuse before field selection; markers after SP stay diagnostic
+high bytes. Raw-only/missing-colon regions have no fabricated name, while present
+empty/layout names stay present. Exact Debug output is metadata-only. A private
+constructor test rechecks actual bounds and empty-at-end. Views borrow source
+without allocation, source changes or semantic upgrade.
+
+No new L3 marker: matching these located bytes, EOF damaged-suffix projection,
+family discovery, parent/split alignment and scoped presence remain pending.
+Character/high-byte findings remain independent; intensive tests are not complete.
+
+### Raw EOF suffix name evidence (INT-035/036/037/042)
+
+`tests/diagnostic_eof_name.rs` pins INT-042's `COMMENT:x;T-1\I`, `T-1\`
+and `T-1\ID:a` witnesses with explicit suffix/name/colon spans at nonzero
+offsets. No colon permits an unread name remainder; an actual first colon
+closes only that diagnostic name, even with multiple colons later. `T-1\I:a`
+therefore has Complete name I, not a fabricated missing D. Whole suffix bytes,
+raw pointers, padding, MissingTerminator finding and replay stay unchanged;
+FramedRegion still supplies no name/value/semicolon and literal lookup finds
+no actual item from the suffix.
+
+The located high/control case pins absolute bytes at 6..13 and raw name [4,15).
+All 34 approved layout-only bytes produce no suffix evidence, while all 128 high
+bytes remain diagnostic material. Present ':' can delimit an empty diagnostic
+name without creating a field. All markers refuse before None cases; marker
+bytes after layout/earlier items remain high-byte evidence. Exact Debug is
+metadata-only and a private unit test verifies actual bounds/source end.
+
+No L3 acceptance marker: literal matching over these views, related-family and
+readable-parent compatibility, separator ambiguity and scoped presence remain
+pending. EOF means the supplied document text end, not session closure, packet
+finality or governing/record completeness. Intensive tests remain pending.
+
+### Diagnostic matching over located raw component ranges (INT-036/042)
+
+`tests/located_diagnostic_matching.rs` pins explicit source component ranges on
+framed and EOF diagnostic names. Controls disappear only through INT-036; high
+bytes remain zero-or-more unknowns. Leading/trailing internal component SP cannot
+be trimmed again; legitimate whole-name edge trimming remains. Actual EOF view
+end modes distinguish `T-1\I` from `T-1\I:a`, without creating an exact item.
+Outside-name requests, colon/value ranges, before/after-name empty requests and
+usize::MAX descriptors refuse rather than clamp. Valid empty ranges and target
+refusals are covered in both end modes.
+
+16,806 generated comparisons use independent build/trim/select projection and
+reachability-grid oracles; #167's unchanged 24,880-case kernel oracle also passes
+after refactoring to shared shallow-cloned borrowed iterator cursors. Raw bytes,
+raw pointers and located projections stay unchanged. The caller still supplies
+a justified component range/end mode; the API does not infer family, parent
+alignment, separator splits, scoped presence or usable keys. No L3 marker or
+registry activation; intensive tests remain pending.
+
+### Aligned diagnostic parent compatibility (INT-038/040/042)
+
+`tests/diagnostic_parent_compatibility.rs` supplies the signed #86 mapping for
+`D-1\WP-1-1-x-2`: readable parents (1,1,1,unknown), with no substitution of
+the final governed 2 for the unknown parent. Scopes (1,1,1,1)/(1,1,1,2) stay
+compatible; a readable contrary first parent excludes its scope. The test supplies
+alignment rather than claiming a damaged-name parser.
+
+1,296 abstract fact/query combinations pin each known/unknown position and the
+first contradiction. Zero/00, redundant-zero/control spellings, distinct values
+above u64 and token-position boundaries use existing canonical IndexToken identity.
+Raw pointers/spelling findings remain unchanged. Both arity mismatch directions
+refuse as request errors rather than zip-truncating or guessing alignment.
+
+No L3 marker: correct literal family, same-record source association, unambiguous
+position mapping, unknown separator/wrong-arity handling, presence/counter
+resolution and intensive coverage remain separate. Compatible does not bind a
+scope or authorize success with unassigned evidence. INT-040 still requires its
+exact literal family; INT-042's damaged-literal wildcard creates no counter member.
+
+### Complete ASCII diagnostic shape probe (source-alignment slice 1)
+
+`tests/ascii_name_shape.rs` pins reviewed R-x\TK1-n (106-24R1 Table 9-4 p.9-48),
+D-x\WP-y-n-m-e / D-x\MNF\N-y-n-m (Table 9-7 p.9-117) and literal G\106
+(Table 9-2 p.9-10). Bad/empty ASCII index content preserves slot shape without
+creating a structural key; occurrence/path slot-count and whole-literal mismatch
+remain distinct. Literal digits are never zero-stripped into another literal.
+Both source and metadata case handling, internal SP and control omission are pinned.
+
+1,260 generated cases use an independent literal-control-table projection and
+standard-library partition oracle. All 128 high bytes at nine name positions
+(1,152 cases), foreign-group/nonzero-offset/multiple-high witnesses, value-only
+high bytes, marker/no-field cases, raw/name spans and exact Debug are tested.
+A usize::MAX arity and a long caller literal exercise source-driven mismatch;
+large index values do not drive allocation or machine-word conversion.
+
+NeedsDamageAnalysis is the INTERIM slice-1 observation, not a scoped cannot-evaluate
+for every scope; later proved readable-prefix contradictions must still exclude
+their scope. No parent, member, presence, usable key or record state is returned.
+EOF suffixes stay raw-only with their separate evidence path. No L3 marker or
+registry activation; source alignment and intensive completion remain pending.
+
+Slice-1 review correction: `ascii_name_shape.rs` now treats a different complete
+ASCII literal-path length as LiteralMismatch, including D/ID and D/WP versus
+MNF/N and R/EV/E versus TK1. The partition oracle uses the same family definition
+independently. WrongShape remains exact literal group/path with bad occurrence
+or index-slot arity; unrelated paths never become unassigned counter evidence.
+
+
+### Aligned ASCII diagnostic index slots (source-alignment slice 2)
+
+`tests/aligned_ascii_indices.rs` uses caller-reviewed R-x\TK1-n (106-24R1
+Table 9-4 p.9-48), D-x\WP-y-n-m-e / D-x\MNF\N-y-n-m (Table 9-7 p.9-117)
+and G\106 (Table 9-2 p.9-10), plus labelled API-only structural metadata.
+A fresh ExactShape proof gates a borrowed iterator; every other probe result is
+explicitly Unaligned. No transferred probe can authorize positions.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `signed_bad_parent_keeps_every_slot_and_never_shifts_the_governed_index` | Literal positions/spans for D-1\WP-1-1-x-2, unknown m kept separate from e=2; caller-selected parent guard stays compatible for both supplied m scopes |
+| `empty_controls_and_name_edge_layout_have_literal_source_spans` | Literal raw spans, empty slots, control-bearing canonical digits and internal SP refusal; whole-name edge layout stays in raw name |
+| `nested_parts_literal_digits_large_values_and_duplicates_are_preserved` | Nested part labels, G\106 digits not indices, >u64 canonical identity and independent duplicate absolute offsets |
+| `only_fresh_exact_shape_exposes_an_iterator` | Wrong arity/family, high-byte damage and EOF remain unaligned; document marker refuses |
+| `independent_raw_slot_and_canonical_oracle_with_edge_layout` | 100 token pairs, independent literal control set and raw boundary/canonical construction; source-pointer identity |
+| `control_only_slots_stay_in_place_and_each_part_restarts_its_index_position` | Literal empty-projection/control-only and sign slots retained, zero readable, each path part's index numbering restarts |
+| `iterator_and_slot_debug_are_metadata_only_and_exhaustion_is_fused` | Exact Debug strings and fused exhaustion; no payload formatting |
+
+No allocation or ledger mutation is introduced. Test Vecs are caller-owned
+collections, not budget-admitted evidence. Readable is syntax only, never a
+legal-domain/parent/field judgment. Unusable means an existing slot, not a missing
+position. Parent-role selection, managed evidence retention, wrong-arity/prefix
+proofs, scoped membership/presence and intensive coverage remain pending. No L3
+acceptance marker or registry row activation; coverage stays 26/487.
+
+
+### Managed aligned ASCII evidence and parent guard (alignment slice 3)
+
+`tests/admitted_ascii_indices.rs` reuses signed D-x\WP-y-n-m-e (106-24R1 Ch9
+Table 9-7 p.9-117) and reviewed R-x\TK1-n (Table 9-4 p.9-48); no registry
+activation or automatic parent-role definition is introduced.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `retains_physical_identity_raw_positions_and_unknown_parent_without_shifting` | Literal ordinal 2 after empty/malformed regions, five exact raw spans/pointers, duplicate at ordinal 3, signed (1,1,1,unknown) parents distinct from governed 2, explicit inline/slot formula and exact bounded Debug |
+| `parent_selection_validates_every_position_and_compares_canonical_identity` | Caller-selected/reordered positions, zero/00, omitted CRLF, >u64 identities, first contradictory parent-list index, both arity directions, missing later position refuses despite earlier contradiction; another document supplies query identity only |
+| `refusal_keeps_prior_evidence_and_explicit_release_enables_retry` | Exact-fit admission, aggregate refusal with prior slots/pointer/ledger/source unchanged, drop retains charge, release then explicit retry |
+| `unaligned_and_missing_items_never_charge_and_zero_slots_still_charge_inline` | Wrong arity/family/high-byte/raw-only EOF stay explicit Unaligned, nonexistent ordinal typed, hostile arity bounded by source, leading marker refuses, G\106 has zero slots but charges owner inline |
+
+Private unit seams count actual production slots but inject synthetic counts or
+fallible-reserve requests only in tests. Separate inline-only/slot-only allowances
+use panicking builders, proving each charge precedes allocation. Multiply/inline
+overflow uses integer counts on tiny source. Real CapacityOverflow, first-excess
+tripwire, short count and projection-error paths restore 7 exactly. Spare slot
+capacity refuses at ActualCapacity, then explicit retry reconciles actual capacity
+without double charge; the inventory reports capacity and drop does not refund.
+The existing i686 job runs these unit cases without changing its required name.
+
+This owner has no nested heap: IndexToken/ByteProjection borrow the separately
+charged immutable source. Parent selection/comparison allocates nothing. Retention
+is per physical item, not whole-reader family discovery. The API validates source
+positions, not the caller's semantic parent mapping or same-record authorization.
+Wrong-arity/high-byte/EOF alignment, readable-prefix exclusions and scoped
+membership/presence remain pending. No L3 marker; coverage remains 26/487 and
+intensive completion is not claimed.
+
+
+### Closed occurrence-prefix constraints (alignment slice 4a only)
+
+`tests/diagnostic_occurrence_prefix.rs` reuses INT-042's T-x\ID presence example
+(106-24R1 Ch9 Table 9-3 p.9-18, T-x\AN1 condition) and D-x\WP-y-n-m-e (Table 9-7
+p.9-117). Header group letters come from Table 9-1 p.9-5; that mapping test uses
+explicitly API-only metadata, not attribute definitions or invented H/V/X grammar.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `clean_header_excludes_other_occurrences_before_any_suffix_analysis` | T-1\I / T-1\ / T-1\ID:a at EOF and high-byte suffixes retain occurrence 1 and exclude 2; D-1\WP wrong index arity cannot erase the closed header; raw EOF gets no fields or literal lookup matches |
+| `high_or_unclosed_header_never_becomes_a_canonical_fact` | T-1 at EOF may extend to T-10; header high bytes/extra hyphens/no delimiter give no position proof, while delimited empty/non-digit/control-only/SP-bearing slots have no canonical fact; values are never searched |
+| `raw_header_coordinates_controls_canonical_identity_and_case_are_preserved` | Literal nonzero raw/name/token spans and pointer, internal CRLF/leading zeros, 0/00 and above-u64 equal/unequal identities, no source/ledger change; temporary pattern/item can drop |
+| `group_contradictions_precede_remaining_unknowns_but_no_name_is_not_absence` | Readable other group excludes despite later unknowns; absent framed/EOF name is None, not absence; all leading markers refuse before None and no-occurrence pattern errors |
+| `every_high_byte_distinguishes_header_uncertainty_from_suffix_damage` | All 128 high bytes in header/leading position forbid a canonical fact, after the closing separator preserve it; semantic high-byte projection still refuses. Independent 33-control table gives exact raw token spans/identity |
+| `independent_single_byte_header_oracle_and_group_literals` | 254 nonframing byte tokens checked against literal digit set and independent raw header boundary rules; all 13 Table 9-1 group letters and lowercase forms |
+| `debug_is_exact_metadata_and_prefix_matching_never_qualifies_a_literal_family` | Exact Debug, and T-1\AN1 versus ID stays LiteralMismatch despite prefix NoContradiction |
+
+This first slice-4 proof allocates nothing. A prefix contradiction excludes a
+scope even if later analysis is unavailable. NoContradiction includes unknown
+and unusable evidence and is NOT family compatibility, coverage, cannot-evaluate,
+absence or presence. No aggregate retained collection is introduced; host-owned
+retained control/backing still need managed accounting. Per-path parent proofs,
+managed unassigned evidence retention and full diagnostic compatibility remain
+slice-4 work, before slice-5 scoped composition. Existing counter exact-family
+gates stay unchanged; no high-byte/EOF member is created. No L3 marker, registry
+activation or intensive completion: coverage remains 26/487.
+
+
+### Completed parent prefixes and managed raw evidence (alignment slice 4b)
+
+`tests/diagnostic_parent_prefix.rs` reuses 106-24R1 Ch9 Table 9-7 p.9-117
+D-x\WP-y-n-m-e and D-x\MNF\N-y-n-m. A/B/C part fixtures are labelled API-only
+metadata, not new attribute rules. Query TK1 identities cite Table 9-4 p.9-48.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `complete_name_keeps_bad_parent_in_position_and_never_borrows_governed_suffix` | Signed WP (1,1,1,unknown) with e=2, framed and colon-closed raw EOF names; caller-order contradiction with original span |
+| `earlier_completed_components_exclude_before_later_unknowns_without_resynchronising` | Earlier A fact survives bad B arity/literal/high byte/cut; later C never resynchronised; header arity failure prevents path proof |
+| `exact_prior_arity_is_required_even_when_extra_token_looks_like_the_parent` | Missing/extra/open/high-byte WP component proves no WP token, but occurrence still excludes |
+| `all_request_positions_are_validated_before_any_exclusion_and_unproved_is_not_undeclared` | Both arity directions, undeclared part/index/occurrence, valid hostile usize::MAX metadata bounded by source, no-name None, readable group contradiction, first high byte unknown, marker-before-request errors |
+| `independent_known_unknown_scope_matrix_keeps_completed_components_only` | Ten literal fixture/class/proof-cutoff tables × two parent orders × 32 scopes = 640 cases, independent first contradiction and exact original token spellings; zero/control/>u64 equality and distinctness |
+| `nested_standard_parts_keep_zero_index_literal_parts_and_exact_raw_coordinates` | MNF with no indices, N with three, lowercase/control literal, nonzero offsets, redundant zeros and whole-name trailing layout; Complete end does not close a nonfinal part/header; invalid selection beats group exclusion |
+| `high_byte_and_control_tables_pin_component_boundaries_without_suffix_recovery` | All 128 high bytes in index/literal/first name position, independent 33-control table with exact token spans, actual path separator and internal-SP/empty-literal boundaries |
+
+`tests/admitted_diagnostic_name.rs` retains one physical item at a time, with the
+original RawItem and ordinal (including earlier empty/malformed regions). Literal
+source ranges/pointers pin a borrow and raw-only EOF preservation. The independent
+charge is size_of the standalone owner, with no heap/nested/source allocation.
+Exact-fit success, aggregate refusal with prior pointer/source/ledger intact,
+checked overflow, no-name/marker-before-charge, drop without refund and explicit
+release/retry are tested. Debug is an exact metadata string and Send+Sync is pinned.
+
+NoContradiction is a necessary prefix constraint only, not final compatible,
+cannot-evaluate, coverage or presence/absence. Proof stops at an unproved component;
+earlier contradictions decide before remaining analysis. Retained raw evidence is
+not rule relevance: INT-040 counter membership still requires the separate fresh
+framed exact-literal gate, while EOF/high-byte presence compatibility is separate.
+Full damaged-family compatibility, partial-component/separator-hiding proofs and
+aggregate rule discovery remain pending. No L3 marker or registry activation;
+requirement coverage stays 26/487, intensive completion is not claimed.
+
+
+### Necessary literal-family constraints and no-name request validation (4c)
+
+`tests/diagnostic_parent_prefix.rs::no_name_never_hides_invalid_parent_requests`
+checks both arity directions and an undeclared position on BROKEN;, empty/layout
+terminated regions and silent EOF padding. Each yields the same typed request
+failure as a real name; a valid empty request still gets None. The encoding guard
+keeps its existing first refusal. This kills #177 reviewer P16 without a
+production behavior change; the request-only test carries no INT/L3 marker.
+
+`tests/diagnostic_family_constraints.rs` uses T-x\ID (106-24R1 Ch9 Table 9-3
+p.9-18, AN1 condition), nested D-x\MNF\N-y-n-m (Table 9-7 p.9-117), and
+G\106 (Table 9-2 p.9-10). A/B metadata is explicitly API-only, not new codes.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `readable_literals_and_closed_short_boundaries_exclude_without_prefix_matching` | Literal readable-byte or empty closing-boundary spans, actual EOF versus colon-closed name, no prefix/space repair, nonzero offsets/controls/case; wrong index arity does not itself exclude the literal family |
+| `high_bytes_stop_alignment_but_do_not_erase_earlier_contradictions` | All 128 high bytes: I<high>D/I<high>2 remain unfinished, D<high>I contradicts beforehand; uncertain header/index forbids later alignment; readable group contradiction still excludes, high first byte does not |
+| `path_count_is_a_readable_lower_bound_and_values_never_supply_name_paths` | Actual separators cannot be erased; high bytes/open EOF can supply missing paths, Complete ASCII cannot. Index arity/key/counter gates unchanged, raw EOF stays NoFramedName; nested literals/numeric literal G\106; value paths ignored; all marker refusals |
+| `independent_project_then_prefix_oracle_for_complete_and_eof_names` | 4,681 words of length 0..4 over I/i/D/d/X/FF/CR/SP × two end modes = 9,362 cases. Independent literal projection/case map and whole-name trim; literal ID starts-with prefix before first FF, closed full equality only without damage |
+| `managed_owner_queries_are_fresh_without_charge_or_semantic_upgrade` | Different fresh metadata on one retained owner, unchanged ledger/raw/replay, semantic high-byte refusal, no usable literal lookup/key; proven parent contradiction remains decisive despite unfinished family analysis; hostile arity does not drive work |
+| `all_omitted_controls_keep_literal_byte_locations_and_case_on_both_sides` | Independent 33-control table, lowercase pattern/group with uppercase source literal, exact contradiction coordinate after omission |
+
+These are NEGATIVE necessary constraints only. NoContradiction is NOT full family
+relevance, compatible, cannot-evaluate, coverage or presence/absence. No guessed
+component wildcard/split, key/member, pattern storage, allocation or managed debit
+is added. Parent exclusions still precede later readiness. Counter eligibility
+stays with its separate exact framed-literal gate; EOF/high-byte presence evidence
+is not membership. Full separator-hiding/partial-component analysis and aggregate
+rule discovery remain pending. No L3 marker: coverage stays 26/487, intensive
+completion and registry activation are not claimed.
+
+
+### Scoped per-item presence evidence (slice 5a, not the document reducer)
+
+`tests/diagnostic_presence_evidence.rs` uses T-x\ID (106-24R1 Ch9 Table 9-3
+p.9-18, AN1 condition), D-x\WP-y-n-m-e / MNF/N (Table 9-7 p.9-117),
+R-x\TK1-n (Table 9-4 p.9-48) and G\106 (Table 9-2 p.9-10).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `exact_presence_ignores_values_and_keeps_all_canonical_duplicates` | Literal per-region result list for empty/FF/bad/equal values and canonical spelling/control/case repeats; another query document supplies identity only; raw replay unchanged |
+| `aligned_bad_parent_never_shifts_governed_index_and_known_mismatch_wins` | Signed WP (1,1,1,unknown,e=2) compatible for both m=1/2; readable e=2 excludes e=3 despite earlier unknown m. Wrong arity stays unfinished, occurrence still excludes |
+| `separator_free_witnesses_confirm_blockers_without_creating_fields_or_keys` | Literal/EOF owner oracles produce compatible completion only; clean occurrence contradiction excludes first; hidden header separator/I<FF>2 stays AnalysisRequired, D<FF>I excludes before damage |
+| `request_errors_precede_no_name_and_markers_still_refuse_first` | Key/pattern mismatch before every data/no-name result, after all leading-marker guards |
+| `nested_completion_is_an_existential_witness_not_a_unique_split` | MNF/N literal-only damage with exact readable canonical indices has one completion; wrong header/component arity, bad/high index or mismatching query beyond damage leaves unfinished analysis; open index 4 is not excluded for query 45 |
+| `independent_all_slot_damage_and_scope_matrix_keeps_positions_and_canonical_identity` | 32 unknown-position sets × 32 scope variants = 1,024 cases. Independent literal index classes/spans including zero, CRLF and >u64 identity; first known contradiction wins regardless of unknowns |
+| `all_high_bytes_and_eof_mode_preserve_only_safe_literal_completion_witnesses` | All 128 high bytes in literal variants, damaged header unresolved, Complete I before colon cannot acquire D; actual '-' and nonfinal '\' close a high-byte literal even at overall EOF; all 256 value bytes never select presence |
+| `existing_managed_owner_and_query_storage_do_not_change_during_assessment` | Source and query/key retention charged before assessment, owner pointer/ledger/source unchanged over repeats; metadata-only Debug and unindexed G without defaulted occurrence |
+
+An aligned ASCII unusable position is unknown, never silently compacted. A
+separator-free completion witness proves existence only: no guessed split is
+used to exclude another completion. Literal replacements use target alphanumeric
+bytes; index bytes must already be readable and canonically match the query.
+Existing #167/#170 kernels supply the literal proof with correct per-component
+Complete/EOF ends. Failed witnesses stay AnalysisRequired. All known exclusions
+precede unfinished analysis. Counter gates, raw EOF, semantic high-byte refusal,
+source/finding retention and scope/record authorization stay separate.
+
+No allocation/managed debit or new captured key is introduced; retained controls,
+query/key/backing and source stay the host's same-ledger responsibility. Per-item
+Exact is a presence witness only. Compatible damage blocks a FALSE answer only
+in a later complete document query with zero exact matches. NoDiagnosticName does
+not prove absence, including unresolved raw regions. Document-wide reduction,
+coverage, complement/default selection and full alternate-split/partial-component
+analysis remain pending. No L3 marker; coverage remains 26/487, intensive completion
+and registry activation are not claimed.
+
+
+### Complete supplied-document presence reduction (slice 5b)
+
+`tests/document_presence.rs` reuses T-x\ID (106-24R1 Ch9 Table 9-3 p.9-18,
+AN1 condition) and D-x\WP-y-n-m-e (Table 9-7 p.9-117). Metadata/full key are
+explicit caller-reviewed scope; no registry activation or record binding occurs.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `complete_scan_exact_presence_wins_and_every_duplicate_and_diagnostic_survives` | Literal nine-region source with three equal-canonical exacts, compatible damage, unfinished header, unframed data, exclusions and layout. Exact wins; all counts/ordinals/raw pointers/replay and findings survive |
+| `zero_exact_distinguishes_confirmed_blockers_unfinished_analysis_and_proven_absence` | Literal status/count table: known blocker beats extra unfinished evidence, compatible EOF versus excluded other scope/family, unknown hidden separator not CE, missing-colon raw data not ignored, empty text scoped absence; known-only negation |
+| `no_name_is_harmless_only_for_the_independent_layout_set` | Literal 34-byte SP/00-1F/7F set over all 254 nonframing byte bodies, actual semicolon removed exactly once, maximal layout runs/EOF padding harmless, arbitrary substantive raw bytes unfinished |
+| `factory_validates_empty_and_no_name_requests_and_markers_first` | Empty/no-name/actual data cannot hide key-pattern mismatch; every leading signature refuses before validation or empty query success |
+| `independent_category_subsets_and_orders_pin_reduction_and_complete_counts` | 32 fixture subsets × three source orders = 96 live documents. Independent presence/blocker/analysis truth table plus all five category counts and complete scan count; late exact wins |
+| `canonical_full_keys_wrong_arity_and_other_documents_never_invent_presence` | Signed bad-m/e scopes, padded identities, readable contradictions allow absence despite damage, wrong arity remains unfinished, another document's key supplies no candidates/default |
+| `borrowed_exhaustive_items_are_fused_independent_and_metadata_debug_only` | Item iteration outlives temporary query, exact Debug for query/iterator/item, summary does not consume another cursor, every physical region retained, raw pointer and ledger unchanged with admitted source/query/key |
+
+Private tests independently exercise all 243 category-count combinations (0..2
+per five categories), checked total/per-category overflow without large inputs,
+and operational failure AFTER an Exact with a tripwire. No partial report is
+published; private counters stay unchanged on failure and item errors retain the
+original raw view. The existing required i686 library job runs these unit seams
+without a job rename. No public constructor/Default can forge an empty summary.
+
+This is raw-text diagnostic reduction conditional on the caller's supplied
+available document/full-key scope. It does not prove record completeness, linked
+scope availability, source trust, field validity or INT-031 governing eligibility.
+Exact presence ignores values/duplicates, never chooses a scalar winner. Known
+negation complements only Present/Absent. Confirmed compatible damage is not the
+same as unfinished analysis. NoDiagnosticName is harmless only for proved layout;
+substantive unframed data stays AnalysisRequired as an implementation limitation,
+not a new permanent rule blocking every scope. Source/findings remain intact.
+No runtime collection/allocation/managed debit; retained query/report/items/key/
+backing remain host aggregate accounting. Full alternate-split/partial-component
+analysis, registry/discovery/qualification and existing release holds remain
+pending. No L3 marker; coverage stays 26/487 and intensive completion is pending.
+
+### Record-qualified presence composition
+
+`tests/qualified_presence.rs` composes the owner-signed INT-031/034/042/048
+rules, using T-x\ID from 106-24R1 Ch9 Table 9-3 p.9-18 (AN1 condition).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `record_gate_truth_table_applies_before_both_presence_and_absence` | Literal 18-row completeness/ambiguity/cut eligibility table, each strict/labelled against exact/absent/compatible/unfinished source: 144 cases. Qualification precedes even exact presence; bool/negation and every diagnostic status retained |
+| `cut_empty_padding_and_empty_regions_cannot_be_promoted_even_by_opt_in` | Cut other-group EOF suffix gives raw diagnostic Absent but qualified CannotEvaluate; exact plus cut also blocked; empty/padding/terminated empty regions blocked even with supplied Complete or ambiguity opt-in |
+| `opt_in_is_labelled_per_query_and_never_cures_retained_leading_loss` | Nonblank borrowed label, accepted ambiguous query then strict query stays blocked; final semicolon cannot cure retained leading cut; supplied policy/facts retained |
+| `literal_boundary_table_keeps_high_bytes_and_all_actual_layout_bytes_distinct` | Literal 34-byte layout oracle against every byte after a terminated attribute; high bytes never padding. Invalid/unknown/present-empty terminated attributes are not filtered away as no-attributes |
+| `qualified_view_preserves_diagnostics_source_and_budget_with_bounded_debug` | Full diagnostic summary unchanged, no managed debit, key/source pointers and replay stable, exact metadata-only Debug with a large caller label |
+
+The raw summary's bools now have explicit diagnostic-prefixed names. Plain bool
+accessors are on the qualified result and cannot turn any blocked or unfinished
+answer into false (nor invert it into true). Context is explicit caller evidence
+for this document/revision; the adapter is not a full record classifier or source/
+scope/basis authenticator. No registry row activates, no governing adoption or
+scalar/default selection is added, and no L3 marker/intensive completion is
+claimed. Operational errors withhold a report through the existing complete-scan
+error path. Fixed report/context/label/backing retention remains in the host's
+aggregate managed-capacity domain; runtime code allocates and copies nothing.

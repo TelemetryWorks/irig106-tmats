@@ -330,6 +330,8 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/setup_sequence.rs`: independent pointer/order/inventory, peak-refusal and explicit adoption/release oracles.
 - `docs/research/2026-11-29-explicit-setup-pair-adoption.md`: ownership and control-charge replacement contract plus held integration boundaries.
 
+- `docs/research/2026-11-29-int011-damaged-a.md`: verbatim owner INT-011 clarification, pending independent check, sequence proof and retained finding evidence.
+
 - `crates/irig106-tmats/tests/setup_sequence_ranges.rs`: literal per-byte global-to-packet source geometry oracles across every range, including empty/duplicate entries and block seams.
 - `docs/research/2026-11-29-sequence-source-ranges.md`: allocation-free sequence range mapping and unchanged qualification/owner holds.
 
@@ -340,3 +342,91 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `registry/comparison/`: owner-approved single-document HTML, generated source rows/manifest/hashes, and offline checkpoint instructions; every row remains inactive until the recorded owner review.
 
 - `registry/comparison/ROW-COUNT-AUDIT.md`: source-hashed per-table 714-row re-count, six broader-prefix starts, full continuation/context ledger, and the limit of the unsaved ~731 estimate; no held document build or row activation.
+- `crates/irig106-tmats/tests/setup_text_ranges.rs`: exhaustive partition/range and byte-address borrowing oracles for raw owned-sequence access; no sink/record authorization.
+- `docs/research/2026-11-29-borrowed-setup-text-ranges.md`: checked borrowed range handoff, accounting scope and remaining integration gates.
+
+- `crates/irig106-tmats/src/admitted_literals.rs`: atomic managed retention of Q5 raw-name scan entries; capacity/inline accounting, no nested capture heap or qualification.
+- `crates/irig106-tmats/tests/admitted_literal_candidates.rs`: literal source/error/order, query lifetime, refusal/release/retry and capacity inventory oracles.
+- `docs/research/2026-11-29-admitted-literal-candidates.md`: guarded literal-scan retention, source/backing boundary and held scanner/registry integration.
+
+- `crates/irig106-tmats/tests/bounded_raw_debug.rs`: exact Debug metadata and capped-sink payload/region-list regression oracles, preserving source/projection/scanner behavior.
+- `docs/research/2026-11-29-bounded-raw-debug.md`: reproduced Debug amplification, nine bounded formatters and verification scope; no report-format policy.
+
+- `crates/irig106-tmats/src/raw_decimal.rs`: caller-selected INT-055 raw decimal lexical tokens, canonical borrowing and warning evidence; no registry dispatch or field-state resolution.
+- `crates/irig106-tmats/tests/raw_decimal_tokens.rs`: independent raw-byte/ten-digit/u64/warning/bounds/marker and retained-damage oracles for the kernel only.
+- `docs/research/2026-11-29-raw-decimal-token-grammar.md`: approved source/policy basis, lexical-versus-field-state boundary and remaining INT-055 gates.
+
+- `crates/irig106-tmats/tests/decimal_nonmatch_reasons.rs`: typed simultaneous raw reason/span/digit-count tables, independent ASCII class oracle and unchanged token/guard behavior.
+- `docs/research/2026-11-29-decimal-nonmatch-reasons.md`: bounded lexical evidence for later INT-041 composition, with legacy/API and finding-scope limits.
+
+- `crates/irig106-tmats/tests/decimal_syntax.rs`: local leading-blank/independent-failure precedence, retained evidence/token ownership and encoding/bounds guards.
+- `docs/research/2026-11-29-decimal-syntax-composition.md`: INT-041/055 local syntax boundary and verification; effective-field/registry readiness remains separate.
+
+- `crates/irig106-tmats/tests/decimal_ranges.rs`: cited NSB/TK1/R\N bounds, raw/warning retention, full-width integer and invalid-request oracles.
+- `docs/research/2026-11-29-decimal-range-checks.md`: inclusive caller-bounds mechanism and the remaining effective-field/registry gates.
+
+- `crates/irig106-tmats/tests/decimal_membership.rs`: cited SHTF numeric code-set fixtures, sparse/full-width sets, request refusals and raw/warning retention.
+- `docs/research/2026-11-29-decimal-membership.md`: caller-supplied numeric membership mechanism and field/registry boundaries.
+
+- `crates/irig106-tmats/src/decimal_local.rs`: explicit local rule and raw syntax/constraint composition; no registry/basis/cardinality/default/record resolution.
+- `crates/irig106-tmats/tests/decimal_local_read.rs`: literal local range/code-set reads, retained raw/warnings/evidence, rule lifetimes and guard/request oracles.
+- `docs/research/2026-11-29-decimal-local-read.md`: composed local decimal contract, verification and remaining effective-field gates.
+
+- `crates/irig106-tmats/src/diagnostic_literal.rs`: bounded INT-042 component compatibility kernel; no source projection, parent alignment, key repair or presence evaluation.
+- `crates/irig106-tmats/tests/diagnostic_literals.rs`: owner literal cases, independent reachability-grid oracle, long high-run cases and request validation.
+- `docs/research/2026-11-29-diagnostic-literal-kernel.md`: approved basis, algorithm bounds and scoped evidence still required.
+
+- `crates/irig106-tmats/src/diagnostic_projection.rs`: distinct borrowed diagnostic name view, source marker/bounds checks and metadata-only Debug.
+- `crates/irig106-tmats/tests/diagnostic_name_projection.rs`: literal absolute offsets/high bytes, all field-safe byte classes, marker guards, raw-only/empty field distinction and immutable borrowing.
+- `docs/research/2026-11-29-diagnostic-name-projection.md`: projection/source contract, shared helpers and remaining matcher/scope integration.
+
+- `crates/irig106-tmats/src/diagnostic_eof.rs`: borrowed raw EOF suffix/name/colon evidence and name-end mode, without actual fields or scoped presence.
+- `crates/irig106-tmats/tests/diagnostic_eof_name.rs`: owner EOF witnesses, literal nonzero spans, first-colon boundaries, preserved lookup/framing/replay, padding/high-byte/marker and Debug oracles.
+- `docs/research/2026-11-29-diagnostic-eof-name.md`: approved EOF diagnostic basis, bounded-name versus raw-only region distinction and remaining scope gates.
+
+- `crates/irig106-tmats/tests/located_diagnostic_matching.rs`: checked component ranges, internal-SP handling, actual EOF modes, independent raw projection/DP oracles and request refusals.
+- `docs/research/2026-11-29-located-diagnostic-matching.md`: shared borrowed-cursor matcher, source-range contract and remaining family/parent/presence gates.
+
+- `crates/irig106-tmats/src/diagnostic_parent.rs`: allocation-free canonical parent compatibility over caller-aligned facts, with typed arity refusal.
+- `crates/irig106-tmats/tests/diagnostic_parent_compatibility.rs`: signed supplied-position example, independent known/unknown tuple matrix, canonical/large identities and arity refusal oracles.
+- `docs/research/2026-11-29-diagnostic-parent-compatibility.md`: aligned fact contract, unassigned evidence and remaining scope/counter gates.
+
+- `docs/research/2026-11-29-diagnostic-source-alignment-plan.md`: five reviewed source-evidence slices, explicit alignment/provenance/budget boundaries and independent oracle requirements.
+
+- `crates/irig106-tmats/src/ascii_shape.rs`: allocation-free complete-ASCII diagnostic name shape probe, without index/parent assignment or semantic keys.
+- `crates/irig106-tmats/tests/ascii_name_shape.rs`: literal family/arity cases, independent projection/partition oracle, high-byte position sweep and hostile metadata fixtures.
+- `docs/research/2026-11-29-ascii-name-shape-probe.md`: slice-1 authority, classification order, bounded work and interim-damage versus scoped-verdict boundary.
+
+- `crates/irig106-tmats/src/ascii_indices.rs`: fresh-exact-shape-gated borrowed ASCII index slots, retaining empty/unusable positions and raw spans without parent roles or managed collection.
+- `crates/irig106-tmats/tests/aligned_ascii_indices.rs`: signed bad-parent, raw span/canonical oracle, source borrowing, explicit unaligned evidence and bounded Debug fixtures.
+- `docs/research/2026-11-29-aligned-ascii-index-slots.md`: slice-2 boundaries and verification; no membership/presence or registry activation.
+
+- `crates/irig106-tmats/src/admitted_ascii_indices.rs`: per-item managed aligned evidence with original physical identity, checked capacity admission and caller-selected parent guard; no whole-reader coverage.
+- `crates/irig106-tmats/tests/admitted_ascii_indices.rs`: raw ordinals/spans/borrows, signed bad-parent mapping, canonical query identities, request errors and explicit release/retry oracles.
+- `docs/research/2026-11-29-admitted-ascii-indices.md`: alignment slice-3 accounting, source association, parent selection and remaining boundaries.
+
+- `crates/irig106-tmats/src/diagnostic_occurrence.rs`: slice-4a closed occurrence-prefix constraint before unresolved suffix analysis; no full family relevance or scoped verdict.
+- `crates/irig106-tmats/tests/diagnostic_occurrence_prefix.rs`: clean/damaged/unclosed headers, independent byte/group tables, EOF/raw integrity, canonical identity and bounded Debug.
+- `docs/research/2026-11-29-diagnostic-occurrence-prefix.md`: closed-header alignment proof, narrow exclusion semantics and remaining slice-4 work.
+
+- `crates/irig106-tmats/src/diagnostic_parent_prefix.rs`: completed exact-component prefix constraints with declared request validation and no suffix resynchronisation/scoped verdict.
+- `crates/irig106-tmats/src/admitted_diagnostic_name.rs`: fixed-inline managed retention of one original diagnostic RawItem/ordinal, without pattern, heap or source copy.
+- `crates/irig106-tmats/tests/diagnostic_parent_prefix.rs`: literal prefix/arity/EOF cases, independent known/unknown scope matrix, canonical identities and high-byte/control sweeps.
+- `crates/irig106-tmats/tests/admitted_diagnostic_name.rs`: original identity/borrow, exact inline budget, unchanged refusal/overflow and explicit release/retry.
+- `docs/research/2026-11-30-diagnostic-parent-prefix.md`: slice-4b component proof, managed raw retention and remaining family/partial-component work.
+
+- `crates/irig106-tmats/src/diagnostic_family.rs`: necessary negative group/path/literal constraints with high-byte alignment barriers; no positive family/scoped verdict.
+- `crates/irig106-tmats/tests/diagnostic_family_constraints.rs`: literal/boundary spans, path-count bounds, high/control sweeps, independent EOF/Complete prefix oracle and unchanged retained ownership.
+- `docs/research/2026-11-30-diagnostic-family-constraints.md`: slice-4c proof limits and source-independent request-validation contract.
+
+- `crates/irig106-tmats/src/presence_evidence.rs`: scoped per-item exact/excluded/compatible/unfinished evidence with existential literal completion witnesses; no document reducer or absence verdict.
+- `crates/irig106-tmats/tests/diagnostic_presence_evidence.rs`: full-key scope matrix, actual values/duplicates, safe high-byte/EOF witnesses, failed-split uncertainty, request precedence and owner/source preservation.
+- `docs/research/2026-11-30-diagnostic-presence-evidence.md`: slice-5a proof/accounting limits and required next document reduction.
+
+- `crates/irig106-tmats/src/document_presence.rs`: exhaustive borrowed document/full-key query, original item/error views, checked complete reduction and known-only negation; no record authorization.
+- `crates/irig106-tmats/tests/document_presence.rs`: status/count precedence, source-order/coverage, layout versus unframed analysis, request/marker validation, canonical scopes and unchanged retention.
+- `docs/research/2026-11-30-document-presence-reduction.md`: slice-5b conditional text-scope semantics, proof/error/resource boundaries and remaining analysis.
+
+- `crates/irig106-tmats/src/qualified_presence.rs`: fixed-size record-gated presence report, explicit per-query ambiguity label and negative actual-text boundary safeguard; no record classifier or governing selection.
+- `crates/irig106-tmats/tests/qualified_presence.rs`: record-facet/policy truth table, cut/empty/padding safeguards, per-query opt-in, boundary-byte oracle, unchanged backing/accounting and bounded Debug.
+- `docs/research/2026-11-30-qualified-presence.md`: existing INT-031/034/042/048 derivation, API boundary and validation for the qualified predicate adapter.
