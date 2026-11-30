@@ -232,6 +232,13 @@ parent-prefix constraints; proved exclusions survive, NoContradiction remains
 unfinished and no slots are fabricated. No EOF prefix is imported for counters.
 No scan exhaustion proves membership/coverage or pass; retained candidate/source/
 query/metadata storage still needs aggregate accounting before collection.
+Counter slice 3a adds `AdmittedCounterIndexCandidates` through
+`admit_counter_index_candidates`: one atomic inline/entry-capacity reservation
+retains the entire physical scan, including errors/unaligned/adjacent repeats,
+with actual-capacity reconciliation and explicit release/retry. Source and
+parent-role metadata remain borrowed and separately charged to the same ledger;
+query/pattern need not outlive admission. No identity index or sort buffer is
+allocated yet (slice 3b); no membership/readiness/counter verdict is produced.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

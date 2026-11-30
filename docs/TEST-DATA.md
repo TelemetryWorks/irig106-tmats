@@ -4822,3 +4822,29 @@ membership or coverage, and error/exhaustion never implies pass or semantic
 absence. No source/warning/default/field qualification is upgraded. Counter
 rewriting remains outside this work under the full owner-approved INT-066 A
 conditions. L3 markers, inactive registry rows and owner-review hashes stand.
+
+### Counter slice 3a: atomic managed physical-evidence retention
+
+`tests/admitted_counter_candidates.rs` follows #194/#196/#197, INT-035–040 and
+#86. Existing WP syntax/signed tuple: 106-24R1 Table 9-7 p.9-117; general index
+context §9.4.2 p.9-2 / §9.5.1 a pp.9-5–6. No active registry metadata is added.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `retained_all_regions_keep_adjacent_copies_and_source_facts_without_query_retention` | Ten literal spans (0,1)/(1,17)/(18,17)/(35,16)/(51,15)/(66,17)/(83,7)/(90,7)/(97,17)/(114,4); adjacent and nonadjacent equal copies retain distinct pointers/ordinals; unknown m cannot borrow e, wrong-arity occurrence contradiction and damaged NoContradiction remain separate; foreign query/pattern lifetime ends; actual capacity/inline inventory and source replay pinned |
+| `aggregate_refusal_preserves_prior_owner_then_explicit_release_allows_retry` | Prior collection/slot/text pointers, capacity, len, source and ledger preserved on aggregate Preflight refusal; Drop does not refund; explicit release then retry restores the prior total without buffering or silent replay |
+| `empty_and_unaligned_owners_charge_control_and_slots_but_request_errors_never_debit` | Empty charges inline with capacity zero; raw-only/damaged entries all retained and charged; too-few/too-many queries and every encoding marker refuse before debit even with zero remaining capacity and no names |
+| `large_opaque_value_never_expands_owner_debug_or_copies_payload` | 1 MiB FF value remains the original source slice, exact owner Debug only reports one entry, pretty formatting bounded, source unchanged |
+| `admitted_counters::tests::preflight_requires_both_components_before_build_and_overflow_never_builds` | Slot-only/inline-only allowances independently refuse at Preflight with a panicking builder and exact prior 7; actual-sized multiply overflow refuses before build. Synthetic integer layout exercises multiply/add overflow and exact boundary without large input on native/i686; it does not claim the additive overflow is reachable for every actual layout |
+| `admitted_counters::tests::reserve_failure_short_excess_and_request_failure_roll_back_without_growth` | Real try_reserve_exact(MAX) CapacityOverflow, first-excess tripwires for planned counts 0/1/2, short final count and injected post-reservation Request refusal all restore 7; no growing temporary collection |
+| `admitted_counters::tests::per_item_refusal_is_retained_and_later_entries_are_published` | Test-only cfg helper replaces one candidate's selector result with OutOfBounds. Original ordinal/pointer/error remain; later aligned entry survives; the whole original three-slot inventory is charged. Production always uses fresh #197 results |
+| `admitted_counters::tests::spare_capacity_refuses_at_actual_then_retry_reconciles_without_double_charge` | Three entries in eight slots refuse at ActualCapacity under a three-slot limit, restore 7, then charge all eight slots after explicit relief; inventory uses capacity, and Drop/release stay explicit |
+
+One owner header plus entry capacity is complete owned storage here: embedded
+source/slot/token/prefix results own no nested heap. Source/backing/parent-role
+metadata and caller query retention stay separately in the SAME aggregate
+managed budget. No identity index/sort scratch is built in 3a; 3b must account
+those allocations before construction. Errors, unassigned evidence and unfinished
+prefix results are not upgraded into membership, coverage or pass. Counter
+rewriting remains out of scope under all owner-approved INT-066 A conditions.
+No L3 marker or owner comparison/checkpoint hash changes; rows remain inactive.
