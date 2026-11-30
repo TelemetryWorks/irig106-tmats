@@ -464,4 +464,72 @@ mod tests {
             assert_eq!(budget.charged(), 7);
         });
     }
+
+    #[test]
+    fn reordered_own_candidates_refuse_even_when_all_other_origins_and_bytes_match() {
+        fixture(|scoped, binding| {
+            let mut budget = ledger(65536);
+            assert!(matches!(
+                admit_with_builder(&scoped, binding, 2, &mut budget, |n| {
+                    let mut entries =
+                        build_entries(n, scoped.counter_operand_candidates(binding).unwrap(), n)?;
+                    entries.swap(0, 1);
+                    Ok(entries)
+                }),
+                Err(CounterOperandAdmissionError::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn equal_content_separately_allocated_nonempty_mapping_slice_refuses() {
+        fixture(|original, _| {
+            let parts = [NamePartPattern::new(b"WP", 4).unwrap()];
+            let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+            let parents = [P::Occurrence];
+            let selections =
+                [
+                    CounterIndexSelection::new(
+                        pattern,
+                        &parents,
+                        P::PartIndex { part: 0, index: 3 },
+                    )
+                    .unwrap(),
+                ];
+            let set = CounterPropertySet::new(Group::D, 1, &selections).unwrap();
+            let query_document = TmatsDocument::copy_source(b"1").unwrap();
+            let query = query_document
+                .index_token(crate::Span::new(0, 1, 1).unwrap())
+                .unwrap()
+                .unwrap();
+            let requested = [&query];
+            let mut scope_budget = ManagedBudget::new(65536);
+            let scoped = original
+                .document()
+                .admit_scoped_counter_union(set, &requested, &mut scope_budget)
+                .unwrap();
+            let mappings = [
+                (P::Occurrence, 0),
+                (P::PartIndex { part: 0, index: 0 }, 0),
+                (P::PartIndex { part: 0, index: 1 }, 0),
+                (P::PartIndex { part: 0, index: 2 }, 0),
+                (P::PartIndex { part: 0, index: 3 }, 0),
+            ];
+            let copied = mappings.to_vec();
+            assert_eq!(copied.as_slice(), mappings);
+            assert_ne!(copied.as_ptr(), mappings.as_ptr());
+            let binding = CounterOperandBinding::new(pattern, 1, &mappings).unwrap();
+            let substituted = CounterOperandBinding::new(pattern, 1, &copied).unwrap();
+            let mut budget = ledger(65536);
+            assert!(matches!(
+                admit_with_builder(&scoped, binding, 2, &mut budget, |n| build_entries(
+                    n,
+                    scoped.counter_operand_candidates(substituted).unwrap(),
+                    n
+                )),
+                Err(CounterOperandAdmissionError::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
 }
