@@ -47,3 +47,20 @@ upper leading zeros, u32 and u64/index-width boundaries, 10,000-digit index,
 right/left raw controls, raw-field nonrepair, original pointers/group sizes,
 source-relative offsets/notices/ledger, fused fresh cursors and result lifetime
 independent of temporary upper storage. No new rule or owner interpretation.
+
+## Local verification
+
+Seven focused fixtures pass, including 5,265 independent bounded index/bound
+relations, exact witness retention, zero/equal/above/u32/u64/large-source cases,
+raw grammar/tag separation and lifetime/notice/accounting checks. All 443
+workspace tests pass; formatting, Clippy/rustdoc with warnings denied, trace
+drift and diff checks pass. Coverage remains 28/487 with no new L3 acceptance.
+
+Fourteen compiled mutation probes are killed: classify zero as Within, recognize
+zero only by raw spelling, make the upper bound exclusive, compare only lexical
+digits or only lengths, use raw upper/index spellings, truncate witnesses, drop
+Zero/Above groups, stop after one group, wrap indices through u64, narrow both
+operands to u32, or print payload in Debug. The source was restored after the
+probes. This is mechanism evidence, not whole-reader intensive completion,
+qualified counter validation or a memory/RSS bound. No dependency/CI-job or
+owner comparison artifact/hash changes occur.

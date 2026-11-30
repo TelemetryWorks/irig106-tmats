@@ -563,6 +563,13 @@ stay located evidence. If a reviewed rule permits N=0, only the empty set
 satisfies that rule's 1-to-N domain; this does not invent a zero default or
 make zero legal for counters whose cited range excludes it.
 
+Implementation scope note: SortedIndexWitnesses::positive_domain_groups now
+classifies supplied canonical groups as Zero/Within/Above against a raw decimal
+mathematical upper bound, preserving all witnesses. It does not establish a
+usable counter, rule/record/parent binding or coverage and does not compose the
+independent cardinality/domain/gap checks into validation. L3-VAL-002 stays
+unmarked. See [the observation scope](research/2026-11-30-index-domain-observations.md).
+
 **L3-VAL-003** · Parent: L2-VAL-001 · Verification: T
 *Counter/index comparison and gap reporting SHALL operate on retained canonical identities without wrapping, truncating or allocating/enumerating up to a supplied index value; missing intervals SHALL be represented compactly with explicit inclusive index bounds rather than expanded into an unbounded item list.*
 
