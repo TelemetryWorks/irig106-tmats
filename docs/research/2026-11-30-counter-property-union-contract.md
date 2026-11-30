@@ -1,10 +1,12 @@
 # Counter slice 4: proposed property-union request and provenance contract
 
-Status: **proposed for independent review, not implemented or owner-signed as a
-new interpretation**. The reviewed [source-bound plan](2026-11-30-source-bound-counter-plan.md)
-requires a concrete reviewed overlap/provenance contract BEFORE implementation.
-This document supplies that gate; it neither activates metadata nor settles a
-new standard recovery rule. All API names describe proposed responsibilities.
+Status: **request/provenance contract independently APPROVED at #200
+944ade94, merged; not a new owner-signed interpretation**. The reviewed
+[source-bound plan](2026-11-30-source-bound-counter-plan.md) required this gate
+BEFORE implementation. The support restrictions and costs below remain the
+reviewed contract. [Slice 4a](2026-11-30-counter-property-set.md) implements only
+the borrowed descriptor; source assessments and the retained union remain later.
+API names elsewhere still describe staged responsibilities, not active metadata.
 
 ## Authority and source boundary
 

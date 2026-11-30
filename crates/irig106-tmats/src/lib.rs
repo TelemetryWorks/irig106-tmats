@@ -21,6 +21,7 @@ mod character;
 mod counter_candidates;
 mod counter_identity_index;
 mod counter_indices;
+mod counter_property_set;
 mod decimal_local;
 mod diagnostic_eof;
 mod diagnostic_family;
@@ -85,6 +86,7 @@ pub use counter_identity_index::{
 pub use counter_indices::{
     CounterIndexEvidence, CounterIndexRead, CounterIndexSelection, CounterIndexSelectionError,
 };
+pub use counter_property_set::{CounterPropertySet, CounterPropertySetError};
 pub use decimal_local::{
     DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,
 };

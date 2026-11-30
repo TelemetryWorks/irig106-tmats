@@ -46,3 +46,25 @@ separate buffers; differing occurrence/arity/roles; literal digits/prefixes/
 part boundaries; independent family class matrix; last-pair detection;
 large borrowed literal and bounded Debug. Counter rewriting remains outside
 this work under every owner-approved INT-066 A condition. No L3 marker claimed.
+
+## Verification
+
+Initial fixtures were committed before implementation. All 505 workspace tests
+pass on Rust 1.85.0, including eight new descriptor tests. The independent
+family-class matrix has 64 cases, and the explicit-group product has 169 cases.
+Clippy/rustdoc with warnings denied, fmt, trace freshness and diff checks pass.
+No requirement acceptance marker is added; coverage remains 28/487.
+
+Twenty-two compiled local mutations on 1.85.0 are killed: accept empty; skip
+group/arity; check only first property/first pair or skip the last pair;
+case-sensitive, prefix, first-part-only, ignored-first-part or missing path-length
+comparison; let occurrence/slot arity/governed role distinguish families; swap
+pair fields/shift property ordinal; reverse pair precedence; take arity from the
+first property; drop first accessor entry; Debug lists properties; overlap before
+basic checks; flatten part boundaries. Probes were restored before final checks.
+These are local test probes, not independent review or an allocator trace.
+
+No existing source-selection/admission behavior changes. Owner comparison/
+checkpoint files and hashes, registry activation, dependencies and required
+workflow/CodeQL names are unchanged. The #200 contract review is recorded as
+APPROVED, not retroactively attributed as a new owner interpretation.

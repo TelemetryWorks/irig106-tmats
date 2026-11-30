@@ -68,12 +68,19 @@ structural indexing only, not reviewed property-rule union or semantic coverage.
 
 Slice 4's required overlap/provenance gate is now made concrete in the
 [proposed property-union contract](2026-11-30-counter-property-union-contract.md).
-Review that contract BEFORE implementation. It proposes a deliberately limited
-metadata request domain, typed family-overlap refusal independent of input, and
+That contract was independently APPROVED and merged as #200 at 944ade94.
+It declares a deliberately limited metadata request domain, typed family-overlap
+refusal independent of input, and
 one physical inventory with multiple explicit property-assessment associations.
 Its planned WP/WI union preserves all actual occurrences and unknown evidence;
 it does not activate a rule or change INT-040. The proposed support restrictions
 are API costs, not standard validity rules or owner-signed new interpretations.
+
+[Slice 4a](2026-11-30-counter-property-set.md) supplies the allocation-free
+borrowed descriptor and family-disjointness proof only. It preserves every
+original selection/role, validates basic metadata before overlap, and exposes
+no source/property assessments or rule union. Those are 4b/4c; no semantic
+readiness, coverage or pass follows from descriptor construction.
 
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-

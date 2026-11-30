@@ -4897,3 +4897,29 @@ trace markers or acceptance evidence. Existing #196–199 one-pattern tests do
 not prove a property union. Require independent contract review before code,
 then tests before each implementation slice. All owner review/activation and
 INT-066 recompute gates remain; owner comparison/checkpoint hashes are unchanged.
+
+### Counter slice 4a: borrowed property descriptor and disjoint-family proof
+
+`tests/counter_property_set.rs` follows independently approved #200, reusing
+#196's valid syntactic selections. Request restrictions are not TMATS validity
+or new standard recovery. WP/WI/MNF: 106-24R1 Table 9-7 p.9-117; TK1: Table 9-4
+p.9-48; legitimate CO/CO-n overloading: Table 9-11 p.9-166. Additional literal
+vectors are explicitly API-only equality/boundary probes, never new active rows.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `explicit_wp_wi_metadata_borrows_the_original_slice_and_every_role` | Explicit D/arity 4, original property/parent slice pointers, all declared roles and source order unchanged; borrowed Copy control and exact metadata-only Debug; no ledger debit |
+| `empty_and_explicit_parent_arity_are_request_errors_without_source_or_credit` | Empty rejects even arity MAX; supplied 0/1/2 versus requested 0/1/2/MAX yields exact typed expected/supplied counts. A marker/no-name source and zero-credit ledger remain untouched; constructors have no source/marker/query behavior |
+| `explicit_group_is_checked_for_every_group_and_every_property` | All 13×13 Group pairs; only explicit matches accepted, exact error fields otherwise. Later wrong-group property at ordinal 2 is not hidden by earlier valid descriptors. Enum mechanics do not declare vocabularies outside their actual groups |
+| `all_basic_checks_precede_overlap_and_follow_per_property_group_then_arity_order` | A later bad group/arity beats an earlier overlap; earlier property arity error beats a later property's group error; group beats arity within the same property |
+| `separate_buffers_case_arity_occurrence_and_role_changes_never_distinguish_families` | Independent WP/wp buffers, different occurrence/slot shapes and parent/governed roles all remain overlap; exact duplicate metadata rejects too. Real CO and CO-n illustrate the supported-API cost, not invalid source attributes |
+| `independent_family_classes_pin_whole_ordered_parts_and_pair_error_ordinals` | Eight API path vectors with independent classes [0,0,1,2,2,3,4,5] give 64 pair outcomes. Path length/order/boundaries and second-part differences stay significant; overlap pairs (0,3) versus (1,2) pin lexicographic order, last-only pair (2,3) stays checked |
+| `literal_digits_and_prefixes_are_not_indices_or_partial_matches` | TK1 versus API-only TK01/TK10 stays distinct in both argument orders; tK1/TK1 overlap. No numeric canonicalisation of literal digits, prefix match or one-sided case rule |
+| `hostile_numeric_arities_large_literals_and_original_role_slices_stay_borrowed` | Two 1 MiB caller literal buffers differ only at the last byte; declared slot arity MAX never sizes a loop/buffer. Duplicate parent positions and original pointers remain intact, different governed positions do not split an identical family, normal/pretty Debug bounded |
+
+No source/property union, physical member, active reviewed rule, query guard,
+readiness/coverage/counter verdict or retained-collection admission is supplied.
+Allocation-free refers to fixed borrowed control and iteration over actual
+metadata, not an allocator trace; caller-retained metadata/control still needs
+aggregate accounting later. Existing semantic/INT-066 A and registry-owner
+review gates stand. No L3 marker; owner comparison/checkpoint hashes unchanged.

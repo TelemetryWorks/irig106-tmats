@@ -229,3 +229,5 @@ dated record.
 - [Atomic scoped counter identity index](2026-11-30-counter-identity-index.md): slice 3b admits complete entries and a compact canonical governed-identity index together, preserving source witnesses and all unindexed evidence without a semantic counter verdict.
 
 - [Proposed counter property-union contract](2026-11-30-counter-property-union-contract.md): slice-4 pre-implementation review gate, deliberately limited metadata requests, physical-versus-assessment provenance, independent WP/WI union oracles and atomic budget plan.
+
+- [Borrowed counter property-set validation](2026-11-30-counter-property-set.md): slice 4a implements #200's reviewed metadata restrictions, full family comparison, diagnostic precedence, original slice/role borrowing and hostile-metadata oracles without source union.
