@@ -84,6 +84,75 @@ fn every_physical_region_and_duplicate_keeps_its_literal_ordinal_span_and_value(
     );
 }
 
+// INT-039 identical repeats remain separate; WP syntax: 106-24R1 Table 9-7 p.9-117.
+#[test]
+fn adjacent_identical_items_keep_both_aligned_and_wrong_shape_occurrences() {
+    let parts = wp();
+    let pattern = NamePattern::new(Group::D, true, &parts).unwrap();
+    let parents = [P::Occurrence];
+    let selection = Selection::new(pattern, &parents, part(3)).unwrap();
+    let query_source = TmatsDocument::copy_source(b"1").unwrap();
+    let query = idx(&query_source);
+    let requested = [&query];
+    for (raw, spans, aligned) in [
+        (
+            b";D-1\\WP-1-1-1-2:a;D-1\\WP-1-1-1-2:a;".as_slice(),
+            [(1, 17), (18, 17)],
+            true,
+        ),
+        (
+            b";D-2\\WP-1-1-1:v;D-2\\WP-1-1-1:v;".as_slice(),
+            [(1, 15), (16, 15)],
+            false,
+        ),
+    ] {
+        let doc = TmatsDocument::copy_source(raw).unwrap();
+        let entries = doc
+            .counter_index_candidates(selection, &requested)
+            .unwrap()
+            .collect::<Vec<_>>();
+        assert_eq!(entries.len(), 3);
+        assert_eq!(entries[0].physical_ordinal(), 0);
+        assert_eq!(entries[0].raw_item().raw_bytes(), b";");
+        assert_eq!(
+            entries[1].raw_item().raw_bytes(),
+            entries[2].raw_item().raw_bytes()
+        );
+        assert_ne!(
+            entries[1].raw_item().raw_bytes().as_ptr(),
+            entries[2].raw_item().raw_bytes().as_ptr()
+        );
+        for (i, (start, len)) in spans.into_iter().enumerate() {
+            let entry = &entries[i + 1];
+            assert_eq!(entry.physical_ordinal(), i + 1);
+            assert_eq!(
+                entry.raw_item().region().raw_span(),
+                Span::new(start, len, raw.len()).unwrap()
+            );
+            assert_eq!(
+                entry.raw_item().raw_bytes().as_ptr(),
+                doc.source_bytes()[start..].as_ptr()
+            );
+            if aligned {
+                assert!(matches!(entry.read(), Ok(R::Aligned(_))));
+                assert_eq!(entry.prefix_constraint().unwrap(), None);
+            } else {
+                assert!(
+                    matches!(entry.read(), Ok(R::Unaligned(probe)) if probe.shape() == S::WrongShape)
+                );
+                assert_eq!(
+                    entry.prefix_constraint().unwrap(),
+                    Some(Prefix::ExcludedParent {
+                        parent: 0,
+                        source_span: Span::new(start + 2, 1, raw.len()).unwrap(),
+                    })
+                );
+            }
+        }
+        assert_eq!(doc.source_bytes(), raw);
+    }
+}
+
 /// Interpretations: INT-038, INT-040
 #[test]
 fn proved_prefix_exclusions_survive_wrong_arity_and_damage_without_aligning_slots() {
