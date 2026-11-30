@@ -1343,4 +1343,247 @@ mod tests {
             }
         });
     }
+
+    #[test]
+    fn scoped_receiving_source_refuses_identical_bytes_foreign_builds_including_raw_only() {
+        with_fixture(|doc, set| {
+            for source in [doc.source_bytes(), b"BROKEN;;D-1\\WP".as_slice()] {
+                let receiving = TmatsDocument::copy_source(source).unwrap();
+                let foreign = TmatsDocument::copy_source(source).unwrap();
+                assert_eq!(receiving.source_bytes(), foreign.source_bytes());
+                assert!(!std::ptr::eq(
+                    receiving.source_bytes(),
+                    foreign.source_bytes()
+                ));
+                let c = if source == doc.source_bytes() {
+                    counts()
+                } else {
+                    Counts {
+                        items: 3,
+                        assessments: 6,
+                        positives: 0,
+                    }
+                };
+                let mut budget = ManagedBudget::new(65536);
+                budget.try_add(7).unwrap();
+                let b = build(&foreign, set, c, c.into()).unwrap();
+                // Every old internal relation is valid: only receiving-source identity differs.
+                validate(&b, c, set.properties().len()).unwrap();
+                assert!(matches!(
+                    admit_scoped_with_builder(&receiving, set, &[], c, &mut budget, |_| Ok(b)),
+                    Err(Error::InconsistentBuild)
+                ));
+                assert_eq!(budget.charged(), 7);
+            }
+        });
+    }
+    #[test]
+    fn scoped_receiving_source_checks_full_framing_not_just_span_and_pointer() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut b = build(doc, set, c, c.into()).unwrap();
+            let len = b.items[0].item.raw_bytes().len();
+            let mut fake = vec![b'X'; len];
+            fake[1] = b':';
+            fake[len - 1] = b';';
+            let wrong = crate::FramedRegions::new(&fake).next().unwrap();
+            let original = doc.raw_items().next().unwrap();
+            b.items[0].item = doc.raw_items().next().unwrap().with_test_region(wrong);
+            assert_eq!(
+                b.items[0].item.region().raw_span(),
+                original.region().raw_span()
+            );
+            assert!(std::ptr::eq(
+                b.items[0].item.raw_bytes(),
+                original.raw_bytes()
+            ));
+            assert_ne!(b.items[0].item.region(), original.region());
+            validate(&b, c, set.properties().len()).unwrap();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            assert!(matches!(
+                admit_scoped_with_builder(doc, set, &[], c, &mut budget, |_| Ok(b)),
+                Err(Error::InconsistentBuild)
+            ));
+            assert_eq!(budget.charged(), 7);
+        });
+    }
+    #[test]
+    fn receiving_source_validation_never_zip_truncates_or_accepts_reordered_items() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            for broken in 0..3 {
+                let mut b = build(doc, set, c, c.into()).unwrap();
+                match broken {
+                    0 => {
+                        b.items.pop();
+                    }
+                    1 => b.items.push(CounterUnionItem {
+                        ordinal: 2,
+                        item: doc.raw_items().next().unwrap(),
+                    }),
+                    _ => b.items.swap(0, 1),
+                }
+                assert!(matches!(
+                    validate_receiving_source(doc, &b),
+                    Err(Error::InconsistentBuild)
+                ));
+            }
+            let b = build(doc, set, c, c.into()).unwrap();
+            validate_receiving_source(doc, &b).unwrap();
+        });
+    }
+    #[test]
+    fn actual_scoped_header_reserves_before_builder_and_pins_inline_overflow() {
+        with_fixture(|_, set| {
+            let doc = TmatsDocument::copy_source(b"").unwrap();
+            let c = Counts {
+                items: 0,
+                assessments: 0,
+                positives: 0,
+            };
+            let old = size_of::<AdmittedCounterPropertyUnion<'_, '_, '_, '_>>();
+            let inline = size_of::<AdmittedScopedCounterUnion<'_, '_, '_, '_, '_>>();
+            assert!(inline > old);
+            for allowance in [old, inline - 1] {
+                let mut budget = ManagedBudget::new(7 + allowance);
+                budget.try_add(7).unwrap();
+                assert!(
+                    matches!(admit_scoped_with_builder(&doc,set,&[],c,&mut budget, |_|panic!("scoped header not reserved")),Err(Error::BudgetExhausted{phase:AdmissionPhase::Preflight,charged:7,requested:Some(n),..}) if n==inline)
+                );
+                assert_eq!(budget.charged(), 7);
+            }
+            let index = (usize::MAX - old) / size_of::<usize>();
+            assert!(charge(0, 0, index).is_some());
+            assert!(
+                charge_for::<AdmittedScopedCounterUnion<'_, '_, '_, '_, '_>>(0, 0, index).is_none()
+            );
+            let c = Counts {
+                positives: index,
+                ..c
+            };
+            let mut budget = ManagedBudget::new(usize::MAX);
+            budget.try_add(7).unwrap();
+            assert!(matches!(
+                admit_scoped_with_builder(&doc, set, &[], c, &mut budget, |_| panic!(
+                    "scoped header overflow reached build"
+                )),
+                Err(Error::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    charged: 7,
+                    requested: None,
+                    overflowed: true,
+                    ..
+                })
+            ));
+            assert_eq!(budget.charged(), 7);
+            println!(
+                "scoped union pointer_bits={} inline={}",
+                usize::BITS,
+                inline
+            );
+        });
+    }
+    #[test]
+    fn scoped_allocation_and_actual_capacity_refusals_restore_exact_credit_and_prior_binding() {
+        with_fixture(|doc, set| {
+            let c = counts();
+            let mut budget = ManagedBudget::new(65536);
+            budget.try_add(7).unwrap();
+            let prior = doc
+                .admit_scoped_counter_union(set, &[], &mut budget)
+                .unwrap();
+            let before = budget.charged();
+            let pointers = (
+                prior.union.items.as_ptr(),
+                prior.union.assessments.as_ptr(),
+                prior.union.positions.as_ptr(),
+            );
+            for r in [
+                Reserves {
+                    items: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: usize::MAX,
+                    ..c.into()
+                },
+                Reserves {
+                    index: usize::MAX,
+                    ..c.into()
+                },
+            ] {
+                assert!(matches!(
+                    admit_scoped_with_builder(doc, set, &[], c, &mut budget, |c| build(
+                        doc, set, c, r
+                    )),
+                    Err(Error::Allocation(_))
+                ));
+                assert_eq!(budget.charged(), before);
+            }
+            for r in [
+                Reserves {
+                    items: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    assessments: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    index: 8,
+                    ..c.into()
+                },
+                Reserves {
+                    items: 8,
+                    assessments: 8,
+                    index: 8,
+                },
+            ] {
+                let planned = charge_for::<AdmittedScopedCounterUnion<'_, '_, '_, '_, '_>>(
+                    c.items,
+                    c.assessments,
+                    c.positives,
+                )
+                .unwrap();
+                let actual = charge_for::<AdmittedScopedCounterUnion<'_, '_, '_, '_, '_>>(
+                    r.items,
+                    r.assessments,
+                    r.index,
+                )
+                .unwrap();
+                budget.try_set_limit(before + planned).unwrap();
+                assert!(
+                    matches!(admit_scoped_with_builder(doc,set,&[],c,&mut budget,|c|build(doc,set,c,r)),Err(Error::BudgetExhausted{phase:AdmissionPhase::ActualCapacity,charged,requested:Some(n),..}) if charged==before && n==actual)
+                );
+                assert_eq!(budget.charged(), before);
+                assert!(std::ptr::eq(prior.document(), doc));
+                assert!(prior.requested_parents().is_empty());
+                assert_eq!(
+                    (
+                        prior.union.items.as_ptr(),
+                        prior.union.assessments.as_ptr(),
+                        prior.union.positions.as_ptr()
+                    ),
+                    pointers
+                );
+                budget.try_set_limit(before + actual).unwrap();
+                let owner = admit_scoped_with_builder(doc, set, &[], c, &mut budget, |c| {
+                    build(doc, set, c, r)
+                })
+                .unwrap();
+                assert!(std::ptr::eq(owner.document(), doc));
+                assert_eq!(owner.managed_bytes(), Some(actual));
+                assert_eq!(budget.charged(), before + actual);
+                drop(owner);
+                assert_eq!(budget.charged(), before + actual);
+                budget.try_release(actual).unwrap();
+                assert_eq!(budget.charged(), before);
+            }
+            let bytes = prior.managed_bytes().unwrap();
+            drop(prior);
+            budget.try_release(bytes).unwrap();
+            assert_eq!(budget.charged(), 7);
+        });
+    }
 }

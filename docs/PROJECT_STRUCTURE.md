@@ -518,3 +518,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-scope-admission-contract.md`: proposed fresh document/query-bound union admission, borrowed lifetime/identity limits, single enclosing-owner charge, source checks and independent development oracles before code.
 
 - `docs/research/2026-11-30-counter-enclosing-admission.md`: first #207 code slice, private typed-output inline accounting, post-commit construction and native/i686 larger-layout/failure/retry tests; scoped public binding remains next.
+
+- `crates/irig106-tmats/tests/scoped_counter_union.rs`: fresh original-object/query retention, empty/equal-source identities, literal scoped witnesses, lifetime/accounting/refusal/Debug oracles.
+- `docs/research/2026-11-30-scoped-counter-union.md`: #207 scoped construction/source-consistency design, receiving-document pointer/full-framing rejection, budget/lifetime tests and report gates.
