@@ -311,8 +311,15 @@ marker then actual query-arity guards, every physical item in source order,
 fresh alignment and canonical comparisons through explicit positions. All
 unaligned shapes, errors, repeats and unknown slots remain inspectable; readable
 contradictions win without discarding unknown evidence. No values are read and
-no allocation or ledger change occurs. Next add managed retention, then
-per-candidate raw range reads. NoExact never means Missing/default; local Accepted never
+no allocation or ledger change occurs. #212 was independently APPROVED at
+571226bf and merged. The [managed retention slice](docs/research/2026-11-30-admitted-counter-operands.md)
+adds one aggregate enclosing-header/slot reservation before a private exact build,
+retains every original candidate, validates scoped/document/query/descriptor
+identity and reconciles actual capacity. Even empty output borrows the actual
+scoped owner and original binding; per-item errors remain entries. Refusal is
+atomic, Drop does not refund, and release/retry is explicit. No field/default,
+usable N or pass follows. Next add independent per-candidate raw range reads.
+NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
 never reconstruct its fixed tuple from positives or certify a foreign raw N as

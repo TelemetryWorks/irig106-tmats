@@ -56,6 +56,12 @@ pub struct CounterOperandCandidate<'i, 'd, 'p, 'b> {
     read: Result<CounterOperandNameRead, CounterOperandSourceError>,
 }
 impl<'i, 'd, 'p, 'b> CounterOperandCandidate<'i, 'd, 'p, 'b> {
+    // Defensive retained-entry error seam only; not a release construction path.
+    #[cfg(test)]
+    pub(crate) fn with_test_read_error(mut self, error: CounterOperandSourceError) -> Self {
+        self.read = Err(error);
+        self
+    }
     pub fn physical_ordinal(&self) -> usize {
         self.item.physical_ordinal()
     }

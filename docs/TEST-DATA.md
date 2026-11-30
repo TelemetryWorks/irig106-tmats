@@ -5144,3 +5144,22 @@ No L3 acceptance, value resolution or usable N is claimed.
 | `counter_operand_candidates::defensive_per_item_errors_keep_original_location_and_do_not_stop_later_items` | Private injected first-item projection error remains at original header/span; next exact occurrence still yielded; public fresh replay unchanged. |
 | `counter_operand_candidates::marker_guard_wiring_precedes_query_check_and_empty_iteration` | Only a cfg(test) fabricated marked owner pins marker-before-query/iteration guard wiring; normal public admission cannot construct it. |
 | `counter_operand_candidates::short_extra_unmapped_and_error_slots_never_fabricate_an_exact_name` | Private slot seam refuses short, extra and same-count foreign-position iterators; located projection error preserved, never Exact. |
+
+### Managed counter operand retention (#210 stage 3)
+
+Authority/limits: [managed source inventory](research/2026-11-30-admitted-counter-operands.md).
+Name/source evidence only; no usable N, semantic resolution or L3 acceptance.
+
+| Test | Oracle |
+| --- | --- |
+| `admitted_counter_operands::all_physical_candidates_retain_duplicates_original_scope_binding_and_raw_evidence` | Eleven physical rows retain exact pointers/spans/order, adjacent identical repeats, aliases and opaque values; independent Exact/unknown/contradiction/unaligned expectations under reordered query mappings. Header plus candidate capacity matches the ledger once. |
+| `admitted_counter_operands::empty_retention_keeps_actual_owner_binding_and_charges_its_inline_header` | Zero entries/capacity still retain the actual scoped object and binding and debit the complete enclosing inline. |
+| `admitted_counter_operands::query_request_errors_precede_even_empty_or_no_name_credit_checks` | Logical-arity refusal precedes an exhausted budget on empty, layout, BROKEN and EOF input. |
+| `admitted_counter_operands::refusal_preserves_prior_inventory_then_explicit_release_allows_retry_and_drop_does_not_refund` | Second admission refuses with prior pointer/inventory/charge intact; Drop does not refund; explicit release then retry succeeds. |
+| `admitted_counter_operands::retained_debug_is_exact_and_bounded_over_a_large_opaque_value` | Exact metadata-only Debug and bounded pretty form over 1 MiB opaque value, with no inspection charge. |
+| `admitted_counter_operands::preflight_requires_each_component_and_checked_layout_before_building` | Independent header-only and slot-only allowances refuse before a panicking builder; multiplication/addition overflow and exact MAX arithmetic use integer-only native/i686 fixtures. |
+| `admitted_counter_operands::private_allocation_short_excess_short_capacity_and_request_errors_roll_back` | Real CapacityOverflow, short inventory, first-excess tripwire with/without spare capacity, undersized reservation and request failure all restore exactly seven synthetic prior bytes. |
+| `admitted_counter_operands::spare_slot_capacity_refuses_then_retry_reconciles_and_release_is_explicit` | Nine actual slots versus two planned refuse at ActualCapacity; relief/retry commits exactly actual inventory, not length or plan; release is explicit. |
+| `admitted_counter_operands::equal_bytes_foreign_owner_and_foreign_binding_backing_refuse_before_publication` | Private builder using equal-byte foreign scoped source or distinct equal-pattern backing refuses without publishing or charging residue. |
+| `admitted_counter_operands::defensive_error_entries_remain_located_and_do_not_hide_later_candidates` | Cfg(test) injected first-item refusal stays at its original physical header; later exact entry retained, no filtering. |
+| `admitted_counter_operands::defensive_marked_owner_is_refused_before_arity_and_budget_debit` | Only a cfg(test) impossible marked owner pins marker-before-arity/budget wiring; release admission cannot construct it. |

@@ -10,6 +10,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
 mod admitted_ascii_indices;
+mod admitted_counter_operands;
 mod admitted_counter_union;
 mod admitted_counters;
 mod admitted_diagnostic_name;
@@ -204,4 +205,8 @@ pub fn eq_ascii_case_insensitive(left: &[u8], right: &[u8]) -> bool {
 pub use counter_operand_candidates::{
     CounterOperandCandidate, CounterOperandNameEvidence, CounterOperandNameRead,
     CounterOperandNameRelation, CounterOperandSourceError,
+};
+
+pub use admitted_counter_operands::{
+    AdmittedCounterOperandCandidates, CounterOperandAdmissionError,
 };

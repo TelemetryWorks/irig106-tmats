@@ -49,3 +49,26 @@ separate. Registry rows stay inactive; comparison/checkpoint hashes fixed.
 No dependencies, workflow/job rename, interpretation or new L3 claim.
 Next stage: independent raw decimal local read for each exact candidate, keeping
 all errors/warnings; no singular resolver or assumed cardinality.
+
+## Validation
+
+MSRV 1.85 full workspace/all-features: 591 passed (93 library units, including
+six new private seams, five new retention integration tests, and the existing
+four lifetime doctests). Stable Clippy all targets/features and rustdoc with
+warnings denied, fmt, trace freshness, relative Markdown file targets and diff
+checks passed. Coverage stays 28/487. No Cargo dependency, CI/CodeQL name or
+registry/source/comparison/checkpoint artifact changed. The unchanged required
+i686 job runs the integer/build unit seams; native results claim no local i686 run.
+
+Eighteen compiled mutations were all killed, using lib plus retention, lazy
+operand and scoped-union integration targets with --no-fail-fast and no test-name
+filter: build before reserve; omitted inline/slot charge; wrapping multiply/add;
+planned commit; actual/inventory length instead of capacity; missing first-excess,
+short-capacity or final-count guard; reserve zero; exact allocation omitted;
+origin validation omitted; pattern-backing identity omitted; error entries
+filtered; exact-only counting; Debug dumps entries. Sources restored. The marker
+wiring test uses only the existing cfg(test) impossible marked owner, and the
+per-item error test uses a new cfg(test) crate-private setter; neither adds a
+release constructor, mutable source proof or alternate public reader. Private
+layout tests isolate seven synthetic prior bytes; public integration fixtures
+charge source, query, scoped storage and retained candidates to the same ledger.

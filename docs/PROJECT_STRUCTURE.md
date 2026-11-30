@@ -531,3 +531,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/counter_operand_candidates.rs`: fresh all-physical exact-name/unaligned/contradiction source results, canonical mappings/offsets, query guards, replay and bounded Debug oracles.
 - `crates/irig106-tmats/src/counter_operand_candidates.rs`: scoped-owner lazy counter-name source observations, complete slot comparisons, original provenance and private defensive error/guard seams; no field/value resolution.
 - `docs/research/2026-11-30-counter-operand-candidates.md`: second #210 source-selection design, interpretation/status limits, before-code tests and validation/mutation evidence.
+
+- `crates/irig106-tmats/src/admitted_counter_operands.rs`: atomic whole-inventory retention of scoped operand-name observations, with borrowed original scope/binding.
+- `crates/irig106-tmats/tests/admitted_counter_operands.rs`: mixed physical/duplicate evidence, empty-header provenance, aggregate refusal/release/retry and bounded Debug.
+- `docs/research/2026-11-30-admitted-counter-operands.md`: reviewed-contract design and tests for #210 stage 3; local values and resolver remain separate.

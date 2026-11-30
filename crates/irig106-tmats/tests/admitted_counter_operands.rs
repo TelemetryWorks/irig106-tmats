@@ -4,8 +4,8 @@ use irig106_tmats::{
     AsciiIndexPosition as P, AsciiNameShape as Shape, CounterIndexSelection,
     CounterOperandAdmissionError as E, CounterOperandBinding as Binding, CounterOperandCandidate,
     CounterOperandNameRead as Read, CounterOperandNameRelation as Relation,
-    CounterOperandSourceError, CounterPropertySet, Group, IndexToken, ManagedBudget,
-    NamePartPattern, NamePattern, Span, TmatsDocument,
+    CounterOperandSourceError, CounterPropertySet, Group, ManagedBudget, NamePartPattern,
+    NamePattern, Span, TmatsDocument,
 };
 use std::mem::size_of;
 const MAP: [(P, usize); 4] = [

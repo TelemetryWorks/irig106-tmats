@@ -1695,3 +1695,10 @@ implements source-selection stage 2: every physical item, fresh exact-position
 mapping and distinct unaligned/error evidence, with marker/actual-arity guards.
 Next is managed retained inventory (stage 3), followed by independent local raw
 reads per exact name (stage 4). No resolver, usable N or row activation follows.
+
+The [managed operand inventory](research/2026-11-30-admitted-counter-operands.md)
+implements #210 stage 3 after #212's approved fresh source scan: one enclosing
+reservation, exact private construction of every physical result, input-origin
+validation and actual-capacity reconciliation. Scope/binding references survive
+even empty scans. Stage 4 is independent raw decimal local reading per exact
+candidate; resolution, applicability/default/basis and record gates stay separate.
