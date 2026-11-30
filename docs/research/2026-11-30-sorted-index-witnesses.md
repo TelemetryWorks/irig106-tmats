@@ -42,3 +42,19 @@ pointer identity; equal aliases and all six orders; first inversion positions;
 empty/singleton/error input immutability; 0/zero aliases and above-u64/large
 identities; fused independent groups outliving a temporary view; raw source/
 notices/retention unchanged; independent bounded-set cardinality oracle.
+
+## Local verification
+
+Seven focused fixtures pass, including the independent 341-sequence bounded
+integer oracle. All 424 workspace tests pass; formatting, Clippy and rustdoc
+with warnings denied, trace drift and diff checks pass. Coverage remains 28/487;
+no L3 acceptance is claimed for this prerequisite. No owner comparison file or
+hash changed.
+
+Eleven compiled mutation probes are killed by the focused tests: omit ordering,
+use raw lexical order, reject equal identities, check only the first pair,
+misreport the inversion position, group by raw spelling, merge all identities,
+split equal identities, count occurrences rather than groups, omit the first
+witness from the accessor, and print the witness array in Debug. The source was
+restored after every probe; these are focused mechanism tests, not whole-reader
+or allocator/RSS evidence.

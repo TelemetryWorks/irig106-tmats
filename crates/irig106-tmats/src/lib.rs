@@ -50,6 +50,7 @@ mod setup_join;
 mod setup_provenance;
 mod setup_sequence;
 mod setup_stream;
+mod sorted_index_witnesses;
 mod span;
 mod standalone_comments;
 
@@ -148,6 +149,7 @@ pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
+pub use sorted_index_witnesses::{IndexWitnessOrderError, SortedIndexWitnesses};
 pub use span::Span;
 pub use standalone_comments::{StandaloneCommentEntry, StandaloneComments};
 

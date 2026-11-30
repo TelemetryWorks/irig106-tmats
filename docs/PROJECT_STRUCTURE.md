@@ -449,3 +449,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/index_order.rs`: independent literal ranks, bounded all-pairs integer oracles, canonical aliases/machine-width boundaries, nonzero source positions and source-sized huge identity comparison.
 - `docs/research/2026-11-30-canonical-index-order.md`: explicit numeric-token comparison choice, INT-038/source derivation, resource/ordering limits and remaining compact-gap/counter prerequisites.
+
+- `crates/irig106-tmats/src/sorted_index_witnesses.rs`: validated borrowed numeric-order witness inventory, canonical groups retaining every supplied occurrence, typed first-inversion error and mathematical distinct count; no counter binding or verdict.
+- `crates/irig106-tmats/tests/sorted_index_witnesses.rs`: literal classes/pointers, all six orders, exhaustive bounded order/set oracle, empty/repeated references, huge identities and unchanged backing/notices/accounting.
+- `docs/research/2026-11-30-sorted-index-witnesses.md`: INT-038 derivation, inventory/source/semantic/resource boundaries and remaining counter prerequisites.

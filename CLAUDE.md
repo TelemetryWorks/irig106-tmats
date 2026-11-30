@@ -162,6 +162,13 @@ full-key sorting, compact gaps or counter verdict is introduced. Never route
 INT-055 field values through this projected index kernel. Caller-retained
 sorted indexes/backing still need aggregate accounting; L3-VAL-003 stays
 unmarked until its full compact-gap contract is implemented.
+`SortedIndexWitnesses` borrows a caller-ordered array of index-token references,
+refusing the first numeric inversion before exposing any groups. It preserves
+all supplied occurrences/pointers in canonical-equal groups and reports their
+observed distinct count without allocation or sorting. It authenticates no
+record/definition/parent binding or source-order relationship and supplies no
+counter range/gap/coverage/pass verdict. Caller-owned array/token/backing
+retention remains in-domain; L3-VAL-001/003 stay unmarked for this prerequisite.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

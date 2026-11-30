@@ -203,3 +203,5 @@ dated record.
 - [Standalone COMMENT ordered raw view](2026-11-30-standalone-comment-view.md): fixed literal lookup retains repeats/values and located errors without inventing scalar keys, semantic absence or record authority.
 
 - [Canonical numeric index comparison](2026-11-30-canonical-index-order.md): allocation-free length/lexical comparison over borrowed canonical digits; no integer-width or represented-value expansion and no counter verdict.
+
+- [Sorted canonical index witness inventory](2026-11-30-sorted-index-witnesses.md): immutable validation/grouping of caller-supplied references retains every witness, with an observed distinct count but no counter membership, domain, gap or pass verdict.

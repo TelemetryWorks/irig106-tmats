@@ -4587,3 +4587,29 @@ member binding/domain/gap evaluation, counter usability and coverage guards are
 separate obligations. INT-055 numeric FIELD VALUES still use their raw-byte
 kernel. No registry or owner review-document hash changes are made, and no
 whole-reader memory/RSS or intensive completion is claimed.
+
+### Sorted index witness inventory prerequisite
+
+`tests/sorted_index_witnesses.rs` follows INT-038 canonical identity and the
+reviewed numeric comparator; indexed-entry context is 106-24R1 §9.5.1 a
+pp.9-5–6. This is a mathematical view of caller-supplied witnesses, not a
+rule-bound member set or validation verdict.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `canonical_groups_retain_all_supplied_witnesses_and_the_original_reference_slice` | Eleven literal spellings in five independently assigned classes (0/1/9/10/2^64); exact group ranges and original slice/token pointers, all aliases retained, fresh fused cursors and exact metadata Debug |
+| `first_numeric_inversion_is_a_request_error_not_a_sorted_or_partial_view` | Four literal first-inversion positions including after equal repeats; array pointer order unchanged; 9 then 10 accepted despite reverse lexical order |
+| `all_six_orders_are_validated_against_literal_numeric_expectations` | Every permutation of 1/2/10; only increasing order accepted, first inversion explicitly assigned for each other permutation |
+| `empty_singleton_and_repeated_references_have_fresh_fused_groups` | Empty/singleton accepted, identical supplied pointer repeated three times retained as three witnesses in one group; cursor can outlive temporary view without consuming another cursor |
+| `bounded_integer_oracle_checks_every_order_and_distinct_count` | All 341 sequences of length 0..4 over independent u16 values 0/1/2/10; first inversion against integer windows, distinct count against standard BTreeSet, original group slices retained |
+| `zero_missing_values_and_unbounded_identities_are_observations_not_a_pass` | Zero, 1/3 hole, 2^64 and 2^64+1, 10,000-digit value stay separate; huge source bytes borrowed and bounded Debug. A count of two does not fill missing 2 or approve a domain |
+| `source_spans_notices_and_aggregate_charge_are_unchanged` | R-0 CR LF 1 occurrence (2,4), equal to 1, original token pointer and spelling notice unchanged; admitted source ledger not mutated. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+
+No allocation, source mutation or reference sorting occurs. Reference order is
+caller-supplied, not authenticated physical source order. Repeated references
+do not certify independent source items; the caller must bind a record,
+reviewed definition, parent/governed slots and complete damage/coverage evidence
+before using observations for a counter. Caller-retained reference/token/source
+storage still needs aggregate accounting. L3-VAL-001/003 remain unmarked; no
+whole-parser bound, intensive completion or registry activation is claimed.
+Owner comparison artifacts/hashes are unchanged.
