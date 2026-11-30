@@ -202,7 +202,8 @@ def build(evidence, output, check=False):
     ui=(ROOT/'all-tables-ui.html').read_text()
     if ui.count('/*PAYLOAD*/')!=1: raise ValueError('payload marker mismatch')
     document=ui.replace('/*PAYLOAD*/',data).encode()
-    if len(document)>=25_000_000: raise ValueError(f'STOP: HTML {len(document)} bytes exceeds 25 MB owner threshold; ask before commit')
+    # Owner doc B (2026-11-29), ADR-0040: preserve the measured 27.6 MB in Git.
+    # The former 25 MB stop is superseded for this single comparison document.
     outputs={'comparison.html':document,'comparison-manifest.json':manifest_bytes,'comparison.rows.jsonl':row_bytes,
              'comparison-hashes.json':canonical({'html_sha256':sha(document),'manifest_sha256':sha(manifest_bytes),'rows_sha256':sha(row_bytes)})}
     output.mkdir(parents=True,exist_ok=True)

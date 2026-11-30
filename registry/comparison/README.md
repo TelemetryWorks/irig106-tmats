@@ -5,8 +5,20 @@ is an aid, not a vocabulary activation or semantic interpretation. The owner's
 exported review will be committed later with its file hash and bindings. No
 placeholder verdicts are signed, and AI/CI cannot pass this gate.
 
-Open `comparison.html` in a current browser. It is self-contained: no network
-requests, external fonts, scripts or images. It covers all ten attribute tables
+## Owner: open and review
+
+1. Clone/pull this repository, then open [comparison.html](comparison.html) from
+   your local `registry/comparison/` folder in a current browser (double-click,
+   or browser **File → Open**). GitHub's source view is not the running sheet.
+2. Enter **Reviewer** and **Date**. Under **Bind this HTML file**, select that
+   same `comparison.html` once each sitting. It hashes the actual local file;
+   the expected hash is in [comparison-hashes.json](comparison-hashes.json).
+3. Use **Table**, **Find**, **Previous/Next** or row buttons. Compare the rendered
+   PDF band against all extracted cells, including continuations/full-page context.
+   Select **Compared — no discrepancy** or **Needs correction**, adding notes.
+   Review all 716 cards (714 attribute rows plus two H/V/X context cards).
+
+It is self-contained: no network requests, external fonts, scripts or images. It covers all ten attribute tables
 (9-2 through 9-11), 714 source row starts on 133 pages, plus two complete H/V/X
 context pages (716 review cards / 135 pages). These are source rows, not a count
 of executable definitions. Wrapped code-cell lines remain wrapped, and context
@@ -21,7 +33,10 @@ borders, notes and unassigned/cross-cell context. Usage/definition placement
 retains original line coordinates; flattened lines are not parsed enumerations.
 Unknown, malformed-looking or repeated source spellings are never repaired.
 
-Progress autosaves under the exact PDF/rows/manifest identity in this browser.
+## Save progress across sittings
+
+Progress autosaves immediately on verdicts, notes, reviewer/date and navigation,
+under the exact PDF/rows/manifest identity in this browser.
 Keep exported checkpoints as backups: file:// browser storage policies vary,
 and another browser/computer will need an import. Enter reviewer/date and bind
 this exact HTML file with the file picker before exporting/importing; this lets
@@ -30,6 +45,32 @@ self-hash. Import validates the ENTIRE row-ID/hash inventory, source/manifest/
 HTML identity and verdicts before applying anything. A mismatch refuses without
 replacing current progress. Notes are text, never HTML. Checkpoints retain the
 pending-owner-record gate; UI marks cannot activate sources.
+
+Use **Export checkpoint** at the end of every sitting. Save the downloaded
+`tmats-all-tables-review.json` somewhere safe, with dated backup copies. Reopen the
+same HTML in the same browser/profile to resume automatically. To move browsers,
+computers or restore a backup: bind the exact HTML first, then choose the JSON
+under **Import checkpoint**. This restores the current row, all verdicts/notes,
+reviewer/date. A rejected import leaves current progress unchanged. Do not clear
+saved progress or rely on private/incognito storage without an exported backup.
+
+## Export the final owner review
+
+When the counter shows **716/716 compared; 0 need correction**, confirm the
+reviewer/date and export one final checkpoint. If any cells need correction,
+export those findings instead; they must be fixed/re-generated/re-reviewed before
+activation. Do not mark unresolved discrepancies as compared.
+
+Send the actual exported JSON to the coordinator. It will be committed as
+`registry/comparison/owner-review.json`, with its SHA-256 recorded in
+`registry/comparison/owner-review.sha256` and its PDF/rows/manifest/HTML bindings
+checked against the files here. These two owner files do not exist until the
+owner supplies his review; no AI-generated placeholder or signed verdict is
+included. The export deliberately says `pending_owner_record`: browser marks
+and a successful export do not activate any registry rows. The owner review must
+be recorded, and interpretation/freshness/other activation gates still apply.
+
+## Reproducibility and provenance
 
 `comparison-manifest.json` records PDF/raw/bbox/row, tool/environment, producer/UI
 and original/compressed image hashes, plus every row ID/hash and batch-1 source
@@ -52,7 +93,11 @@ original RGB. Original and encoded file hashes stay in the manifest. Generator
 changes require regeneration and new hash bindings; never patch generated rows.
 No LFS, Cargo/Python-library dependency or local PDF-tool install is needed.
 
-The producer refuses HTML at or above 25,000,000 bytes before writing. This is
-the owner's preservation threshold, not a runtime TMATS input limit. The fixed
-CI artifact link and exact file size are recorded in the PR after reproduction.
+Owner **doc B** (2026-11-29; [ADR-0040](../../docs/adr/0040-preserve-single-owner-comparison-document.md))
+authorizes the measured 27.6 MB HTML directly in Git, superseding the former
+25 MB storage stop; no further compression is required. This is not a runtime
+TMATS input limit. The PR records the exact size/hash and fixed CI artifact link.
 Artifacts alone expire; checked-in HTML/manifest/rows/hashes preserve this aid.
+
+Producer/UI checks are recorded in [VALIDATION.md](VALIDATION.md); they do not
+replace the owner's cell comparison.

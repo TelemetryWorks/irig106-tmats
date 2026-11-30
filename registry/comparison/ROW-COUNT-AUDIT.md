@@ -1,8 +1,10 @@
 # All-table row-count reconciliation (comparison aid, not vocabulary approval)
 
-Scope: #157, owner storage answer **PENDING**. This is a source-text inventory
+Scope: #157, owner storage answer **doc B APPROVED** (2026-11-29). This is a source-text inventory
 check only: no HTML render/compression/build or source activation is performed.
-The 27.6 MB result and the 25 MB stop condition are unchanged.
+The measured 27.6 MB HTML is approved for direct Git preservation (ADR-0040);
+the former 25 MB storage stop is superseded. This inventory does not pass the
+human comparison gate.
 
 ## What the earlier ~731 means
 

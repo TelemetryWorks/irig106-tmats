@@ -215,11 +215,17 @@ Relayed owner direction, verbatim:
 The generator uses source Code Name anchors and preserves every wrapped line
 and cross-cell/context line; it never repairs a printed name into executable
 vocabulary. Lossless grayscale is used only where every original R=G=B;
-colored pages remain RGB. The actual size is checked against 25,000,000 bytes
-before writing/committing the HTML. No LFS or dependency is added. Autosave is
+colored pages remain RGB. The former 25,000,000-byte storage stop is superseded
+by owner doc B below; preserve the measured 27.6 MB HTML in Git. No LFS or dependency is added. Autosave is
 bound to source/row/manifest hashes; exported checkpoints include row IDs and
 hashes plus the exact HTML and manifest hashes. The owner's review is committed
 later, never fabricated by the generator or auto-promoted to activation.
+
+**Storage APPROVED — doc B (owner, 2026-11-29).**
+[ADR-0040](../adr/0040-preserve-single-owner-comparison-document.md) records the
+changed storage decision. Relayed owner direction, verbatim:
+
+> OWNER 2026-11-29: 'doc B'. Commit the single comparison document at 27.6 MB to the repo now (no further compression needed). Finish #157: the generator, manifest/hashes, the HTML committed, autosave plus import/export checkpoints, and a clear README section for the owner: how to open it, how progress is saved, how to export the final review file and where it goes. Mark #157 ready (not draft) and report the head. Rows stay inactive until his exported review is recorded. Don't merge.
 
 The standing requirements that remain current are:
 

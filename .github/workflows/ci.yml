@@ -197,12 +197,12 @@ jobs:
             ${{ runner.temp }}/registry-pdf/All-*.png
             ${{ runner.temp }}/registry-pdf/raster-tool-binary.txt
           if-no-files-found: error
-      - name: Build single all-table owner comparison document
-        run: python3 scripts/registry/all-tables.py --evidence "$RUNNER_TEMP/registry-pdf" --output "$RUNNER_TEMP/registry-all-tables"
+      - name: Check single all-table owner comparison document
+        run: python3 scripts/registry/all-tables.py --evidence "$RUNNER_TEMP/registry-pdf" --output registry/comparison --check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: registry-all-tables-comparison
-          path: ${{ runner.temp }}/registry-all-tables
+          path: registry/comparison
           if-no-files-found: error
       - name: Re-extract and compare checked-in source rows
         run: python3 scripts/registry/extract-source.py --check --output registry/source

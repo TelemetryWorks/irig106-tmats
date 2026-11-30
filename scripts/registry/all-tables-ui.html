@@ -28,7 +28,7 @@ function validate(value,requireSheet){
  if(requireSheet&&(!sheetHash||value.html_sha256!==sheetHash))throw Error('Bind this HTML first; checkpoint HTML hash must match.');
  if(!Array.isArray(value.rows)||value.rows.length!==states.size)throw Error('Incomplete checkpoint row inventory.');
  const seen=new Set(); const expected=new Map(DATA.manifest.rows.map(r=>[r.id,r.row_sha256]));
- for(const r of value.rows){if(seen.has(r.id)||expected.get(r.id)!==r.row_sha256||!allowed.has(r.comparison)||typeof r.notes!=='string')throw Error('Invalid/duplicate row, verdict or hash. Nothing imported.');seen.add(r.id);}
+ for(const r of value.rows){if(!expected.has(r.id)||seen.has(r.id)||expected.get(r.id)!==r.row_sha256||!allowed.has(r.comparison)||typeof r.notes!=='string')throw Error('Invalid/duplicate row, verdict or hash. Nothing imported.');seen.add(r.id);}
  if(typeof value.reviewer!=='string'||typeof value.date!=='string'||!states.has(value.current_row))throw Error('Invalid checkpoint fields.');
  return value;
 }

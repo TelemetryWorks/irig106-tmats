@@ -55,5 +55,7 @@ status line points to the later record.
 
 | [0039](0039-text-json-reports-and-exit-classes.md) | Text by default, JSON on request, versioned report evidence and five exit classes | accepted (owner Q26 A, 2026-11-28) |
 
+| [0040](0040-preserve-single-owner-comparison-document.md) | Owner doc B: preserve the measured 27.6 MB single comparison HTML in Git; review gate unchanged | accepted (owner, 2026-11-29) |
+
 New records take the next number and use the same front matter
 (`status`, `date`, `decision-makers`).

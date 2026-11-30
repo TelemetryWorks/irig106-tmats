@@ -430,3 +430,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/qualified_presence.rs`: fixed-size record-gated presence report, explicit per-query ambiguity label and negative actual-text boundary safeguard; no record classifier or governing selection.
 - `crates/irig106-tmats/tests/qualified_presence.rs`: record-facet/policy truth table, cut/empty/padding safeguards, per-query opt-in, boundary-byte oracle, unchanged backing/accounting and bounded Debug.
 - `docs/research/2026-11-30-qualified-presence.md`: existing INT-031/034/042/048 derivation, API boundary and validation for the qualified predicate adapter.
+
+- `docs/adr/0040-preserve-single-owner-comparison-document.md`: owner doc B storage approval for the measured single HTML; human review/activation remains separate.
+- `registry/comparison/VALIDATION.md`: reproducibility/hash and actual-browser checkpoint evidence; explicitly not an owner review or activation.
