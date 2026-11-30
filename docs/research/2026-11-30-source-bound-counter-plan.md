@@ -25,6 +25,8 @@ concrete types, source analysis, tests and budget accounting before activation.
   literal wildcard and raw-only EOF evidence do not create counter membership.
 - INT-031/034/048: record-use qualification, retained-cut blocking and explicit
   labelled ambiguity access do not resolve an Ambiguous counter field.
+- INT-066 owner-signed A: explicit counter recomputation is a separate operation,
+  never authorized by observing distinct cardinality, a maximum index or gaps.
 - L3-VAL-001–005 supply set/independent-check/compact-bound/uncertainty/provenance
   contracts. 106-24R1 Ch9 §9.4.2 p.9-2 and §9.5.1 a pp.9-5–6 provide context;
   Table 9-7 p.9-117 supplies the existing nested-counter fixtures. The recovery
@@ -132,6 +134,17 @@ rule/citation and basis, ordered fixed parent tuple, actual counter/default
 provenance and every available source witness. Defaults need real reviewed
 citations, not fabricated spans. Keep disjoint locations disjoint; do not clear
 entry-value, duplicate, presence, link or assembly findings from a correct count.
+
+Counter rewriting or recomputation is out of scope here. Any future recompute
+follows [INT-066 owner-signed A](../INTERPRETATIONS.md#int-066) only: an existing,
+uniquely identified, well-framed reviewed counter with established applicability,
+parent scope and complete member evidence; contiguous distinct 1..k with no
+compatible unassigned evidence; and canonical decimal k accepted by that
+counter's own cited range. Never write distinct cardinality despite gaps or the
+highest index, renumber children, insert counters/members or guess opaque/private
+counts; refusal preserves the original. INT-066's explicit allowance to replace
+a malformed old counter VALUE under those independent target/evidence conditions
+is separate from successful validation of the old counter in this plan.
 
 ## Required independent oracles (planned, not executable evidence)
 
