@@ -47,3 +47,16 @@ presence AND absence in the same record, cut/incomplete/unknown still blocking;
 multiple findings/errors retained, idempotence, source/replay and ledger untouched.
 Citations: 106-24R1 Table 9-2 PROGRAM NAME p.9-10, COMMENTS p.9-13; Ch9 §9.4.2
 p.9-2; Ch6 §6.2.3.11 f and INT-021/048 for duplicate SHA's independent safety rule.
+
+Five executable fixtures cover the 18-state truth table, four no-finding source
+shapes × 18 prior states, strict/labelled actual presence and absence, equal and
+different opaque SHA duplicates (no verification claim), and independent errors/
+group traversals/source accounting. Twelve meaningful compiled mutants are killed:
+missing/conditional ambiguity, lost cut/promoted completeness, helper bypass,
+no-finding inferred classifications, cardinality bypass, requiring another group,
+SHA-only handling and equal-value rescue. Full matrix acceptance is not claimed.
+
+Final local checks: all 405 workspace tests pass; formatting, Clippy and rustdoc
+with warnings denied, trace and diff checks pass. L3 marker coverage stays
+27/487; no whole-matrix or reader-wide completion is claimed. No owner comparison
+artifacts, dependencies or workflow/job names changed.
