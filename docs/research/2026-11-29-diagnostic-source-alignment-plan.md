@@ -149,3 +149,13 @@ Retention is NOT family relevance, and NoContradiction is NOT a scoped verdict.
 Remaining slice-4 work is full diagnostic literal-family compatibility,
 partial-component/separator-hiding proofs and rule-engine aggregate discovery.
 Counter and presence relevance stay separate; #157/activation holds are unchanged.
+
+Slice 4c supplies [necessary literal-family constraints](2026-11-30-diagnostic-family-constraints.md),
+not full compatibility. Readable contradictions and impossible actual path counts
+exclude; high bytes stop later literal alignment, including when inside indices.
+Complete ASCII versus open EOF/hidden-path bounds stay distinct. NoContradiction
+remains unfinished analysis, never a final scoped cannot-evaluate/compatibility
+verdict. Combine earlier proven parent exclusions before readiness decisions.
+The #177 no-name request fixture now pins data-independent validation after the
+encoding guard. Full separator-hiding/partial-component analysis and aggregate
+rule discovery remain pending before slice-5 presence; all activation holds stand.

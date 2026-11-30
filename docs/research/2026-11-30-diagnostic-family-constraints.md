@@ -69,9 +69,27 @@ NoContradiction into final cannot-evaluate for scopes already excluded by a
 readable family/parent contradiction. #157 and human-review gates stay held.
 No L3 acceptance or intensive-completion claim.
 
-Verification planned: source-independent no-name request failures; literal and
+Verification: source-independent no-name request failures; literal and
 path-count contradictions with high-byte/EOF exceptions; first-colon/value
 isolation; missing-literal boundary spans and nonzero offsets; wrong index arity
 remaining unassigned; all high bytes before/inside/after known literal prefixes;
 independent generated EOF/Complete prefix oracle; marker-before-None, unchanged
 raw/semantic refusal, and unchanged source/owner ledger across fresh patterns.
+
+
+The independent prefix oracle has 4,681 literal words (length 0..4 over eight
+bytes) and two end modes, 9,362 cases. It uses its own CR omission/case map,
+whole-name edge trim, literal starts-with comparison before FF and complete
+ASCII equality. Independent 33-control and all-128-high-byte tables supplement
+literal nonzero-coordinate and actual boundary-span fixtures. Index arity does
+not become family identity, and numeric G\106 remains a literal, not an index.
+
+Local verification: six family tests plus the no-name request fixture pass;
+all 370 workspace tests, fmt, Clippy/rustdoc with warnings denied, trace and
+diff checks pass. Seventeen compiled mutants are killed: reviewer P16's precise
+no-name-before-validation move, and sixteen family variants covering lost group/
+path exclusions, invalid short-path assumptions for EOF/high bytes, crossed
+header/literal/index damage barriers, case/prefix/closed-short/EOF mistakes,
+relative/wrong-size/wrong-part spans, internal-SP stripping and group case.
+Requirement coverage stays 26/487. Native checks do not substitute for MSRV/
+cross-platform CI or independent proof review; intensive completion stays pending.

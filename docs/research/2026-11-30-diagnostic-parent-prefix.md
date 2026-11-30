@@ -9,8 +9,9 @@ synthetic fixtures are explicitly API-only metadata, not new attribute rules.
 
 Use an actual framed diagnostic name or #169's diagnostic name of a substantive
 raw-only EOF suffix, with INT-036 projection and marker-before-None. A readable
-first-byte group contradiction excludes immediately, as in #176. All query
-positions/arity must be valid for the caller-reviewed metadata before comparing.
+first-byte group contradiction excludes immediately, as in #176. After the leading-marker guard, all query positions/arity must be valid for
+the caller-reviewed metadata before ANY data/no-name outcome, including None.
+The slice-4c no-name fixture pins this data-independent request contract.
 
 To prove a selected path index, start at the actual name beginning. The header
 must have its exact group literal and declared occurrence arity, closed by an

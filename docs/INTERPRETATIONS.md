@@ -1653,6 +1653,16 @@ Retention is not rule relevance or membership; fresh exact-family counter gates
 still apply, with high-byte/EOF presence evidence kept separate. Full diagnostic
 family compatibility, partial-component proofs and rule discovery remain pending;
 see [the proof/accounting record](research/2026-11-30-diagnostic-parent-prefix.md).
+`tests/diagnostic_family_constraints.rs` supplies slice-4c's necessary family
+exclusions: readable literal contradictions before first damage, actual path-count
+lower bounds, and complete-ASCII short-path exclusion. High bytes in a header,
+literal or index stop later alignment; no guessed split is handed to the wildcard
+kernel. NoContradiction is not full compatibility/cannot-evaluate/coverage. Earlier
+parent exclusions remain decisive. EOF/value framing and exact counter gates are
+unchanged; this creates no member or presence. The no-name request-validation
+fixture pins typed errors before None (after the encoding guard), without changing
+production precedence. See the
+[family constraint record](research/2026-11-30-diagnostic-family-constraints.md).
 `tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
 positions unconstrained and known contradictions decisive. This helper validates
 array shape, not the caller's semantic parent mapping or membership; malformed/wrong-arity

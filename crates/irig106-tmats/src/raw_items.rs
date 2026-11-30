@@ -72,6 +72,31 @@ impl<'a> RawItem<'a> {
         crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
     }
 
+    /// Necessary literal-family exclusions from the actual diagnostic name only.
+    /// First readable group/literal contradictions and impossible path counts
+    /// decide; literal alignment stops at ANY high byte, including in an index.
+    /// Never run the wildcard kernel over an assumed split. Open EOF can lack
+    /// its unread remainder; a Complete name cannot. NoContradiction is NOT
+    /// compatibility/cannot-evaluate/coverage or presence. Apply separate proven
+    /// parent exclusions before final scoped readiness. No index/parent binding,
+    /// key or counter member is created; EOF remains raw-only and counter exact
+    /// family eligibility stays a separate fresh gate. No-name None is not absence.
+    /// Marker guard precedes None. Allocation-free, source-driven; no declared
+    /// arity/index-value loops, stored pattern or mutation of retained evidence.
+    pub fn diagnostic_family_constraint(
+        &self,
+        pattern: &NamePattern<'_>,
+    ) -> Result<Option<crate::DiagnosticFamilyConstraint>, ProjectionError> {
+        let (span, end) = if let Some(name) = self.diagnostic_code_name_projection()? {
+            (name.raw_span(), crate::DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name()? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        crate::diagnostic_family::check(self.source, span, end, pattern).map(Some)
+    }
+
     /// Necessary parent-prefix constraints from completed exact components only.
     /// All preceding components must have proven literal/arity/end; never resume
     /// after a damaged, wrong-arity or incomplete component. Earlier facts can
@@ -81,6 +106,8 @@ impl<'a> RawItem<'a> {
     /// Caller-reviewed positions must be declared by the pattern; missing source
     /// proof is unknown, while an undeclared position is a request error. Query
     /// tokens supply identity only, not evidence/authority from another record.
+    /// After the encoding guard, request validation precedes ALL no-name/data
+    /// outcomes; an invalid request is never silently accepted as no evidence.
     /// No allocation or ledger change; O(parent count × source length), not
     /// numeric values/metadata arity. Retained control/backing need accounting.
     pub fn diagnostic_parent_prefix(
