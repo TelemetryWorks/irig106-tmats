@@ -141,9 +141,10 @@ uniquely identified, well-framed reviewed counter with established applicability
 parent scope and complete member evidence; contiguous distinct 1..k with no
 compatible unassigned evidence; and canonical decimal k accepted by that
 counter's own cited range. Never write distinct cardinality despite gaps or the
-highest index, renumber children, insert counters/members or guess opaque/private
-counts; refusal preserves the original. INT-066's explicit allowance to replace
-a malformed old counter VALUE under those independent target/evidence conditions
+highest index, renumber children, insert counters/members or guess opaque X/private
+counts. Unknown evidence, a duplicate target, gaps or an out-of-range result
+refuse the rewrite and preserve the original. INT-066's explicit allowance to
+replace a malformed old counter VALUE under those independent target/evidence conditions
 is separate from successful validation of the old counter in this plan.
 
 ## Required independent oracles (planned, not executable evidence)
