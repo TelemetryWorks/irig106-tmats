@@ -58,6 +58,14 @@ scratch/overlap capacities and preserve every original witness before slice 3's
 full grouped-index deliverable can be claimed. This split changes no relevance,
 readiness or semantic gate.
 
+[3b](2026-11-30-counter-identity-index.md) now supplies a combined admission
+from the document: full physical entries plus a compact position index under
+ONE reservation, with no self-references or payload copy. Only fresh readable
+governed positions with known matching selected parents are indexed; every other
+result remains in the complete entries. Canonical groups keep all source-order
+witnesses via a total numeric/physical-position comparator. This is one-pattern
+structural indexing only, not reviewed property-rule union or semantic coverage.
+
 Each slice is a separate independently reviewed PR. The first implementation is
 slice 1 only; it does not introduce the later evaluation/report APIs. Source-
 alignment proof gaps are raised under ADR-0033 before using them semantically.

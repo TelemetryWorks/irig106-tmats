@@ -237,8 +237,18 @@ Counter slice 3a adds `AdmittedCounterIndexCandidates` through
 retains the entire physical scan, including errors/unaligned/adjacent repeats,
 with actual-capacity reconciliation and explicit release/retry. Source and
 parent-role metadata remain borrowed and separately charged to the same ledger;
-query/pattern need not outlive admission. No identity index or sort buffer is
-allocated yet (slice 3b); no membership/readiness/counter verdict is produced.
+query/pattern need not outlive admission. That 3a API allocates no identity index or sort buffer; the combined 3b API
+below adds it. No membership/readiness/counter verdict is produced.
+Counter slice 3b adds `admit_counter_identity_index`: one aggregate reservation
+admits the full physical entries and a compact source-position index together.
+Only exact-shape/readable governed tokens with known matching selected parents
+are indexed as structural witnesses; all unknown/contradictory/error/unassigned
+entries stay inspectable. In-place unstable numeric sort uses physical position
+as a total tie-break; canonical groups retain every alias/repeat in source order.
+Both actual capacities and enclosing control are charged, with atomic rollback
+and explicit release/retry. No sort heap scratch or self-references are created.
+This does not establish reviewed rule membership, usable N, readiness, coverage,
+record qualification or pass; property-rule union and bound reports remain next.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

@@ -19,6 +19,7 @@ mod ascii_shape;
 mod budget;
 mod character;
 mod counter_candidates;
+mod counter_identity_index;
 mod counter_indices;
 mod decimal_local;
 mod diagnostic_eof;
@@ -78,6 +79,9 @@ pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
 pub use counter_candidates::{CounterIndexCandidate, CounterIndexCandidates};
+pub use counter_identity_index::{
+    AdmittedCounterIdentityIndex, CounterIdentityGroup, CounterIdentityWitness,
+};
 pub use counter_indices::{
     CounterIndexEvidence, CounterIndexRead, CounterIndexSelection, CounterIndexSelectionError,
 };

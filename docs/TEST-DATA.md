@@ -4848,3 +4848,40 @@ those allocations before construction. Errors, unassigned evidence and unfinishe
 prefix results are not upgraded into membership, coverage or pass. Counter
 rewriting remains out of scope under all owner-approved INT-066 A conditions.
 No L3 marker or owner comparison/checkpoint hash changes; rows remain inactive.
+
+### Counter slice 3b: combined source evidence and governed-identity index
+
+`tests/counter_identity_index.rs` follows #194/#196–198, INT-035–040 and #86.
+WP syntax/signed tuple: 106-24R1 Table 9-7 p.9-117; context §9.4.2 p.9-2 /
+§9.5.1 a pp.9-5–6. This remains structural observation, never a counter pass.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `complete_entries_and_canonical_groups_keep_every_source_witness_and_unknown` | 18 literal source pieces/ordinals/pointers; indexed physical order [5,2,3,4,15,1,16,13,14], groups 0:[5], 2:[2,3,4,15], 10:[1,16], 2^64+1:[13,14]. Adjacent/nonadjacent repeats, zero/opaque and empty values, control/zero aliases retain every original entry/token pointer and notice. Unknown/contradictory parents, unusable governed, wrong shape, damage, unrelated, missing-colon and EOF entries remain outside the positive index; owner move and borrowing leave source/charge unchanged |
+| `explicit_nonfinal_governed_role_and_all_permutations_preserve_source_ties` | API-only explicit occurrence-governed descriptor, parents WP0/WP3, unknown unselected slots; six physical permutations retain canonical group 2's complete source order and numeric 2 before 10, with fused exhaustion |
+| `arbitrary_length_identities_never_use_fixed_width_or_raw_spelling_order` | Independent physical order [4,3,7,6,2,1,5,0] for 0/0001/2/10/2^64/2^64+1/10,000 nines/1+10,000 zeros. No fixed-width saturation, truncation, lexical-only or value-sized allocation |
+| `refused_combined_admission_preserves_prior_owner_and_explicit_release_allows_retry` | Prior entry/text pointers, both capacities, witnesses and ledger unchanged on aggregate Preflight refusal; Drop retains charge; explicit release then retry succeeds without buffering/replay |
+| `empty_unindexed_and_bad_requests_remain_distinct_and_debug_is_bounded` | Empty charges enclosing inline; unindexable complete entries still charged, index capacity zero. Marker/arity guards precede debit on empty/no-name text. 1 MiB opaque value retains metadata-only exact owner/group/witness Debug and fused iteration |
+| `large_interleaving_preserves_every_equal_identity_in_physical_order` | 96 independently constructed physical identities in five interleaved groups with three zero-prefix spellings; expected per-group original ordinals computed from the literal numeric fixture schedule. Pins source tie order under an unstable sort and every contributing occurrence |
+| `counter_identity_index::tests::each_charge_component_and_each_arithmetic_stage_refuse_before_build` | Independently omit entry slots, index slots or inline from available credit: Preflight + panicking builder, exact prior 7. Four synthetic count cases overflow entry multiply, index multiply, subtotal add or inline add on native/i686, with no large input/build. Synthetic counts are not claimed constructible source histories |
+| `counter_identity_index::tests::either_allocation_failure_drops_both_private_buffers_and_restores_charge` | Real CapacityOverflow from entry reserve or second/index reserve; private entry owner drops, ledger returns exactly to 7; no actual OOM |
+| `counter_identity_index::tests::inconsistent_private_entries_and_positions_never_sort_or_publish` | Short/excess entries/index, index first-excess tripwires, duplicate/out-of-bounds/unindexable/reordered private positions and post-entry-build request error all refuse before sorting/publication, restoring 7. Index-sequence proof is independent of a count-only check |
+| `counter_identity_index::tests::original_selector_error_remains_an_entry_and_never_becomes_a_witness` | Existing cfg(test) defensive error seam: ordinal 1/error/source pointer retained, later ordinal 2 is indexed, all three physical entries charged |
+| `counter_identity_index::tests::actual_capacity_of_either_buffer_refuses_then_retry_charges_both_once` | Planned capacities 3/2 versus actual 8/2, 3/8 or 8/8; ActualCapacity refusal and exact rollback, relief/retry charges both capacities once, then explicit Drop/release semantics |
+
+Only a compact position Vec is sorted; source and complete physical entries stay
+in original order. Eligibility never upgrades unknown parents or governed damage
+into positive membership, and unindexed entries remain evidence for later scoped
+readiness. Canonical-equal groups retain all aliases/repeats, with source position
+as a total tie-break. No nested heap or sort heap scratch; in-place non-allocation
+is audited against Rust 1.85's standard-library contract, not asserted via an
+allocator tracer. Source/backing/roles remain separately in the SAME managed
+ledger; no automatic ledger/binding/RSS proof, full-key repair or semantic pass.
+INT-066 A recompute remains separate, and all owner comparison/activation gates
+and hashes remain unchanged. No new L3 marker or dependency/workflow change.
+
+`zero_and_above_u64_matching_parents_remain_known_canonical_facts` separately
+pins scope queries 0 and 2^64, their zero-prefixed original parent aliases, and
+a contradictory 1 / 2^64+1 parent. Only physical ordinals [1,0] enter numerical
+governed order; all three entries stay present. These structural facts never
+certify a legal parent domain or allow an unusable ancestor to hide a child.
