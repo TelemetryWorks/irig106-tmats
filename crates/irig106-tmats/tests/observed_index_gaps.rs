@@ -134,6 +134,9 @@ fn carry_borrow_and_above_u64_intervals_remain_exact() {
             b"18446744073709551617",
         ),
         (b"0", b"18446744073709551616", b"1", b"18446744073709551615"),
+        // These gaps vanish under an incorrect modulo-2^64 adjacency test.
+        (b"0", b"18446744073709551617", b"1", b"18446744073709551616"),
+        (b"1", b"18446744073709551618", b"2", b"18446744073709551617"),
         (b"0\r9\n9", b"1\r0\n1", b"100", b"100"),
     ];
     for &(left, right, lo, hi) in cases {
@@ -213,22 +216,32 @@ fn original_spans_spelling_notices_and_ledger_survive_gap_traversal() {
 /// Interpretations: INT-038
 #[test]
 fn canonical_aliases_and_adjacent_above_u64_values_never_create_a_gap() {
-    let raw: &[&[u8]] = &[
-        b"018446744073709551616",
-        b"18446744073709551616",
-        b"18446744073709551617",
-        b"018446744073709551617",
+    let cases: &[&[&[u8]]] = &[
+        &[b"2", b"03"],
+        &[b"2", b"0\r\n3", b"3"],
+        &[
+            b"018446744073709551616",
+            b"18446744073709551616",
+            b"18446744073709551617",
+            b"018446744073709551617",
+        ],
     ];
-    let docs = raw
-        .iter()
-        .map(|r| TmatsDocument::copy_source(r).unwrap())
-        .collect::<Vec<_>>();
-    let ts = docs.iter().map(token).collect::<Vec<_>>();
-    let refs = ts.iter().collect::<Vec<_>>();
-    let view = SortedIndexWitnesses::new(&refs).unwrap();
-    assert_eq!(view.distinct_count(), 2);
-    let mut gaps = view.interior_gaps();
-    assert!(gaps.next().is_none());
-    assert!(gaps.next().is_none());
-    assert_eq!(view.witnesses().len(), 4);
+    for &raw in cases {
+        let docs = raw
+            .iter()
+            .map(|r| TmatsDocument::copy_source(r).unwrap())
+            .collect::<Vec<_>>();
+        let ts = docs.iter().map(token).collect::<Vec<_>>();
+        let refs = ts.iter().collect::<Vec<_>>();
+        let view = SortedIndexWitnesses::new(&refs).unwrap();
+        assert_eq!(view.distinct_count(), 2);
+        let mut gaps = view.interior_gaps();
+        assert!(gaps.next().is_none(), "raw witnesses {raw:?}");
+        assert!(gaps.next().is_none());
+        assert_eq!(view.witnesses().len(), raw.len());
+        for ((retained, original), bytes) in view.witnesses().iter().zip(&ts).zip(raw) {
+            assert!(std::ptr::eq(*retained, original));
+            assert_eq!(retained.raw_bytes(), *bytes);
+        }
+    }
 }
