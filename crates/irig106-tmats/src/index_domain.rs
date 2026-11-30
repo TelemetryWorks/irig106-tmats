@@ -68,9 +68,11 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
     /// sorting. Work follows supplied witness/token bytes, never numeric
     /// magnitude. Collected results/backing require aggregate host accounting.
     pub fn positive_domain_groups<'q>(
-        &'q self,
+        &self,
         upper: &'q RawDecimalToken<'_>,
     ) -> Result<impl FusedIterator<Item = IndexDomainGroup<'a, 't, 's>> + 'q, IndexDomainRequestError>
+    where
+        'a: 'q,
     {
         if upper.representation() != DecimalRepresentation::DecimalInteger {
             return Err(IndexDomainRequestError::RepresentationMismatch {

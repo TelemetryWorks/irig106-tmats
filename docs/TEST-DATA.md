@@ -4702,3 +4702,29 @@ source span/warning/tag/replay, original witness slice and ledger. The enum's
 independent membership/range access still works, and the same source with a
 DecimalInteger tag succeeds with zero/above evidence retained. This introduces
 no field verdict, usable-counter assertion, default, pass or L3 marker.
+
+### Mathematical positive-domain missing intervals
+
+`tests/positive_domain_gaps.rs` composes #187–191 under approved INT-038/040/055
+and L3-VAL-003's compact-bound intent. Indexed-entry context: 106-24R1 Ch9 §9.5.1 a
+pp.9-5–6. Results cover a supplied mathematical domain, never qualified record
+absence, semantic membership, a counter pass or field Invalid findings.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_leading_interior_and_trailing_gaps_keep_complete_neighbor_groups` | 0/00,02/2,control-spelled 5/05,9,11,2^64 against 0010 -> [1,1],[3,4],[6,8],[10,10]; exact original neighbor slice ranges/pointers with every alias; None at explicit domain edges |
+| `empty_zero_and_excess_inventories_obey_only_the_supplied_mathematical_domain` | Empty/zero-only/excess-only/mixed inventories at N=0,01,10; no intervals at zero, one whole-domain interval otherwise, no fabricated neighbor witnesses; original zero/excess inventory kept |
+| `all_bounded_subsets_and_bounds_match_independent_integer_missing_runs` | Every 512 subset of 0..8 with two spellings per identity × ten bounds 0..9; independent integer set difference and run compression, exact inclusive bounds, complete neighboring groups/pointers and domain-edge None |
+| `no_missing_interval_does_not_clear_domain_or_coverage_obligations` | 0,01/1,02/2,03/3,4 at N=3 has no missing positive position while Zero/Above evidence and five distinct identities remain independently observable; not a pass |
+| `huge_excess_and_maximum_raw_upper_never_expand_or_wrap` | 10,000-digit, 2^64+1 and 10-billion observations above N=9,999,999,999 do not fill any required position: one [1,N] view, source pointer/Debug bound intact; member N−1 leaves singleton trailing [N,N] |
+| `enum_upper_refuses_even_for_zero_or_empty_inventory` | N=0/02 tagged enum refuses with the exact typed request error before an empty/zero-only result, never an empty success |
+| `retained_intervals_borrow_original_sources_without_changing_notices_or_charge` | R-0 CR LF 2 occurrence span (2,4), duplicate witness pointer, raw bound 0004 -> [1,1],[3,4]; interval survives temporary inventory, original pointers/spelling warnings/replay/ledger kept, fresh fused endpoint iterators. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+| `adjacent_digit_length_transitions_never_emit_inverted_intervals` | 9/010 and 099/100, plus projected controls, at either neighbor's N; only [1,8] or [1,98], no inverted 10..9 or 100..99 interval, no trailing range after exact N |
+
+The cursor/result views allocate nothing, expand no N/run magnitude, convert no
+index/upper to an integer and mutate no ledger. Collected views/digits and input
+retention still need aggregate accounting. Count usability, applicability,
+reviewed rule/record/parent binding, complete membership and compatible unassigned
+or damaged evidence remain mandatory before any validation result. N=0 is a
+mathematical empty domain, never a legal-count/default decision. L3-VAL-001/002/003
+stay unmarked; registry and owner-review artifact/hash gates are unchanged.
