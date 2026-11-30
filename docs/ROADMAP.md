@@ -1702,3 +1702,13 @@ reservation, exact private construction of every physical result, input-origin
 validation and actual-capacity reconciliation. Scope/binding references survive
 even empty scans. Stage 4 is independent raw decimal local reading per exact
 candidate; resolution, applicability/default/basis and record gates stay separate.
+
+[Counter operand local reads](research/2026-11-30-counter-operand-local.md)
+complete #210 stage 4 after #213: fresh raw range checks per exact original
+candidate, full non-exact/name-error evidence and local warnings/failures kept,
+with no selection or new allocation. #213's O10/O12 retention fixtures now pin
+own-item reordering and separately allocated equal mappings independently.
+Further semantic operand resolution needs its own reviewed concrete contract:
+all candidate/absence evidence, applicability/default origin, actual reviewed
+range/rule/freshness/applied basis and assembled-record INT-031/034/048 gates.
+Do not promote Accepted to Explicit/usable N or choose a duplicate/uncertain N.
