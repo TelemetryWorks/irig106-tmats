@@ -199,3 +199,5 @@ dated record.
 - [Located scalar duplicate groups](2026-11-30-scalar-duplicate-groups.md): explicit reviewed-cardinality gate, every original occurrence/location and no value winner; no registry or effective-field resolution.
 
 - [Duplicate findings into record ambiguity](2026-11-30-duplicate-record-ambiguity.md): explicit positive-proof accumulation preserves completeness/cut and does not infer a clear record from absent findings.
+
+- [Standalone COMMENT ordered raw view](2026-11-30-standalone-comment-view.md): fixed literal lookup retains repeats/values and located errors without inventing scalar keys, semantic absence or record authority.

@@ -69,3 +69,8 @@ now permits explicit host accumulation from these proofs: known duplicates force
 Ambiguous, never clear cut or promote completeness. No-finding scans preserve
 prior facts. Full record/matrix classification and actual record-ID/scope binding
 remain separate; no registry/review artifact or checksum gate is waived.
+
+The separate [standalone COMMENT view](2026-11-30-standalone-comment-view.md)
+now supplies the raw ordered collection branch without constructing a scalar key
+or proof. Group COM and explicit unreviewed-cardinality refusals remain separate;
+registry discovery and effective singular field resolution stay pending.

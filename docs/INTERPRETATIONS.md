@@ -1559,6 +1559,18 @@ pattern mechanism, not whole-reader completion. See the
 [finding derivation](research/2026-11-30-scalar-duplicate-groups.md); intensive
 coverage and all other field/record/release gates remain pending.
 
+**Implementation scope (standalone ordered raw view)**:
+`tests/standalone_comments.rs` now pins a borrowed document-backed COMMENT
+collection using the existing fixed literal query, preserving every original
+match/value/ordinal and located name errors in physical order. Equal, empty and
+opaque values are not merged or discarded. Unknown-cardinality refusals preserve
+raw multiplicity; group COM remains separately scalar. The view creates no
+NameMatch/scalar proof, semantic absence, record eligibility or ambiguity update.
+Source/character findings and review hashes stay unchanged. L3-READ-032 markers
+cover this mechanism, not registry discovery or full field/record classification.
+See the [ordered-view derivation](research/2026-11-30-standalone-comment-view.md);
+intensive and other acceptance gates remain pending.
+
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-22-scalar-duplicates-draft.md)
 
 

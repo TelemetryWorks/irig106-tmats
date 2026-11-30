@@ -460,6 +460,14 @@ lookup still returns every line. This also does not exempt G\PN.
 No cardinality is inferred solely from absent indices or unfamiliar private
 H/V/X names. This does not suppress INT-038's applicable collision findings.
 
+Implementation scope note: L3-READ-032 markers cover the document-backed
+standalone COMMENT ordered raw view and explicit unreviewed-cardinality refusal
+with raw multiplicity retained. Located projection errors stay scan diagnostics,
+not guessed COMMENT members. No registry-driven scalar discovery, effective
+field/default resolution or record classification is implied; L2-READ-013 stays
+partial while L3-READ-030/033's other obligations remain unimplemented.
+
+
 **L3-VIEW-001** · Parent: L2-VIEW-001 · Verification: T
 *An exact lookup using a complete interpreted key SHALL return all matching items in input order with original item IDs, name/value spans and byte access; an index or typed cache SHALL NOT replace this result with a deduplicated or last/first-wins map.*
 

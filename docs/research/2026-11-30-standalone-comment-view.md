@@ -43,3 +43,14 @@ six orders of equal/empty repeats; COM versus COMMENT and unknown cardinality;
 whole-name false matches/EOF, marker refusal before empty success; located
 foreign-name errors in order with continuation; projected controls preserve
 findings; bounded Debug, replay and unchanged admitted ledger/backing.
+
+Eight executable tests now pin all specified literal/permutation/guard/error/
+resource boundaries. Ten meaningful compiled mutation probes are killed: wrong
+query/cardinality, recognition error loss, ordinal corruption, skipped members,
+forced refusal, payload Debug, filtered/stopping errors and marker-preflight loss.
+These are mechanism regression tests, not an intensive-coverage completion claim.
+
+Final local checks: 413 workspace tests pass; formatting, Clippy/rustdoc with
+warnings denied, trace and diff checks pass. Marker coverage is 28/487;
+L2-READ-013 remains partial. The original literal scanner, all comparison files/
+hashes, dependency manifests and required workflow/job names are unchanged.

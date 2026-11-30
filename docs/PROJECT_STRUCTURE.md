@@ -442,3 +442,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/duplicate_record_ambiguity.rs`: real scalar-proof to record-facet truth table, strict/labelled semantic presence and absence, cut retention, empty/unknown metadata and unchanged finding/source/accounting oracles.
 - `docs/research/2026-11-30-duplicate-record-ambiguity.md`: INT-039/048 positive-evidence accumulation into host-bound record facets and the limits of this adapter before full assembly/matrix classification.
+
+- `crates/irig106-tmats/src/standalone_comments.rs`: borrowed INT-039 ordered COMMENT view over the existing literal scanner, retaining raw matches and located scan errors without scalar keys or record qualification.
+- `crates/irig106-tmats/tests/standalone_comments.rs`: literal order/span/value and six-permutation oracles, COM/cardinality distinction, located failures, marker/EOF guards, unchanged findings/accounting and bounded Debug.
+- `docs/research/2026-11-30-standalone-comment-view.md`: approved ordered-comment policy, explicit raw/error/record boundaries and verification of the document-local view.

@@ -51,6 +51,7 @@ mod setup_provenance;
 mod setup_sequence;
 mod setup_stream;
 mod span;
+mod standalone_comments;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use admitted_ascii_indices::{
@@ -148,6 +149,7 @@ pub use setup_stream::{
     SetupStreamAdmissionError, SetupStreamEvent, SetupStreamEventKind,
 };
 pub use span::Span;
+pub use standalone_comments::{StandaloneCommentEntry, StandaloneComments};
 
 /// Compare byte sequences by ASCII letter case only (L3-READ-008).
 ///
