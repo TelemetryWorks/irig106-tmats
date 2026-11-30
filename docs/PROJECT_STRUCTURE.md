@@ -496,3 +496,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/counter_property_set.rs`: 4a borrowed-descriptor, complete group/arity/error-order checks, literal-family class matrix, overload refusal, source-independent/hostile metadata and bounded Debug oracles.
 - `docs/research/2026-11-30-counter-property-set.md`: reviewed-contract 4a implementation boundary, borrowed-control accounting, family proof and tests-before-code record.
 - `crates/irig106-tmats/src/counter_property_set.rs`: allocation-free explicit-group/arity property descriptor, whole-family disjointness proof, deterministic typed request diagnostics and bounded Debug; no source scan/union or metadata activation.
+- `crates/irig106-tmats/tests/counter_property_items.rs`: planned 4b all-physical/all-property source, query/prefix/error boundaries, role/permutation/lifetime, replay and Debug oracles.
+- `docs/research/2026-11-30-counter-property-assessments.md`: 4b source-versus-property identity, lazy query lifetimes, shared prefix gating, deferred managed union and before-code tests.

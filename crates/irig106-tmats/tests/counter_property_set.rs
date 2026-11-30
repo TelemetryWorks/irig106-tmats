@@ -436,3 +436,13 @@ fn hostile_numeric_arities_large_literals_and_original_role_slices_stay_borrowed
     literal_a.clear(); // descriptor's last use ended; no hidden retention remains.
     assert!(literal_a.is_empty());
 }
+
+#[test]
+fn three_same_family_properties_report_the_earliest_second_ordinal() {
+    // #201 F10: reverse inner pair order must not change (0,1) to (0,2).
+    let a=[NamePartPattern::new(b"WP",4).unwrap()];
+    let b=[NamePartPattern::new(b"wp",4).unwrap()];
+    let c=[NamePartPattern::new(b"Wp",4).unwrap()];
+    let properties=[selection(Group::D,&a,&[]),selection(Group::D,&b,&[]),selection(Group::D,&c,&[])];
+    assert_eq!(CounterPropertySet::new(Group::D,0,&properties).err(),Some(E::FamilyOverlap {first:0,second:1}));
+}
