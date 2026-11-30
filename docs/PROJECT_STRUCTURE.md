@@ -335,6 +335,13 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/setup_sequence_ranges.rs`: literal per-byte global-to-packet source geometry oracles across every range, including empty/duplicate entries and block seams.
 - `docs/research/2026-11-29-sequence-source-ranges.md`: allocation-free sequence range mapping and unchanged qualification/owner holds.
 
+- `scripts/registry/all-tables.py`: source-coordinate all-table comparison producer and lossless PNG compression; no vocabulary activation.
+- `scripts/registry/all-tables-ui.html`: offline single-document review UI, hash-bound autosave and checkpoint import/export.
+- `scripts/registry/test_all_tables.py`: independent PNG filter/color and source-coordinate retention/refusal oracles.
+
+- `registry/comparison/`: owner-approved single-document HTML, generated source rows/manifest/hashes, and offline checkpoint instructions; every row remains inactive until the recorded owner review.
+
+- `registry/comparison/ROW-COUNT-AUDIT.md`: corrected source-hashed 731-row word-level inventory, all 17 restored merged-line starts and continuation/context ledger; no row activation.
 - `crates/irig106-tmats/tests/setup_text_ranges.rs`: exhaustive partition/range and byte-address borrowing oracles for raw owned-sequence access; no sink/record authorization.
 - `docs/research/2026-11-29-borrowed-setup-text-ranges.md`: checked borrowed range handoff, accounting scope and remaining integration gates.
 
@@ -423,3 +430,8 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/qualified_presence.rs`: fixed-size record-gated presence report, explicit per-query ambiguity label and negative actual-text boundary safeguard; no record classifier or governing selection.
 - `crates/irig106-tmats/tests/qualified_presence.rs`: record-facet/policy truth table, cut/empty/padding safeguards, per-query opt-in, boundary-byte oracle, unchanged backing/accounting and bounded Debug.
 - `docs/research/2026-11-30-qualified-presence.md`: existing INT-031/034/042/048 derivation, API boundary and validation for the qualified predicate adapter.
+
+- `docs/adr/0040-preserve-single-owner-comparison-document.md`: owner doc B storage approval for the measured single HTML; human review/activation remains separate.
+- `registry/comparison/VALIDATION.md`: reproducibility/hash and actual-browser checkpoint evidence; explicitly not an owner review or activation.
+
+- `scripts/registry/fixtures/merged-code-lines.xml` and its README: original word-coordinate lines for the 17 independently identified missing row starts, with input source hashes; regression evidence only.

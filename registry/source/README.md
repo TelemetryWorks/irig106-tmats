@@ -155,9 +155,9 @@ of this pending source comparison and does not activate the catalogue.
 
 
 The later owner direction (2026-11-29) **SUPERSEDES per-batch/per-table sheets**
-with ONE all-tables comparison document. Its implementation/storage plan is
-PENDING: assess all-table row coverage and embedded HTML size, propose before
-building, and preserve progress across sittings plus a committed exported owner
+with ONE all-tables comparison document. The owner approved building it
+(2026-11-29), with HTML committed only below 25 MB (otherwise stop and ask).
+Preserve progress across sittings plus a committed exported owner
 review with hashes. This existing 40-row sheet remains an aid, not the all-table
 document. Initial rows stay inactive and may be reviewed within the unified
 document instead. Reproducible CI/fixed links, source/row/sheet/manifest/export

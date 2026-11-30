@@ -187,5 +187,22 @@ jobs:
           name: registry-source-evidence
           path: ${{ runner.temp }}/registry-pdf
           if-no-files-found: error
+      - name: Render complete all-table owner comparison evidence
+        run: |
+          docker run --rm --platform linux/amd64 --entrypoint /bin/sh --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/input,readonly" --mount "type=bind,src=$RUNNER_TEMP/registry-pdf,dst=/output" tmats-pdf-source -c 'set -eu; export LC_ALL=C; /bin/sh /tool.sh extract; sha256sum /usr/bin/pdftoppm > /output/raster-tool-binary.txt; pdftoppm -f 16 -l 178 -r 144 -png /input/Chapter9.pdf /output/All'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registry-all-table-rasters
+          path: |
+            ${{ runner.temp }}/registry-pdf/All-*.png
+            ${{ runner.temp }}/registry-pdf/raster-tool-binary.txt
+          if-no-files-found: error
+      - name: Check single all-table owner comparison document
+        run: python3 scripts/registry/all-tables.py --evidence "$RUNNER_TEMP/registry-pdf" --output registry/comparison --check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registry-all-tables-comparison
+          path: registry/comparison
+          if-no-files-found: error
       - name: Re-extract and compare checked-in source rows
         run: python3 scripts/registry/extract-source.py --check --output registry/source

@@ -197,7 +197,9 @@ Never hand-patch generated rows. Human rendered-cell comparison remains pending;
 source-to-Rust generation and name-readiness gates follow separately.
 Latest owner direction (2026-11-29): ONE all-tables comparison document;
 per-batch/per-table sheet granularity is SUPERSEDED. Its implementation/storage
-plan is PENDING: assess counts/size and propose before building. Preserve the
+plan is owner-approved (build it; doc B, 2026-11-29): preserve the measured
+27.6 MB HTML directly in Git, with no further compression required. ADR-0040
+supersedes the former 25 MB stop for this document. Preserve the
 document/reproducible inputs and committed exported owner review with hashes,
 support progress across sittings, and retain a fixed CI artifact link. All
 rows remain inactive until the recorded owner review; AI/CI do not replace it.
