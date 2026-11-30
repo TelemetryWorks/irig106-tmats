@@ -1642,6 +1642,17 @@ is never imported as a counter member. NoContradiction is not a final scoped
 cannot-evaluate or compatibility verdict. Per-path parent proofs and managed
 unassigned retention remain pending; see the
 [prefix proof](research/2026-11-29-diagnostic-occurrence-prefix.md).
+`tests/diagnostic_parent_prefix.rs` adds slice-4b's exact completed-component
+prefix proof. Query positions are declared/validated first; only an uninterrupted
+exact literal/arity/end prefix supplies canonical facts. Wrong arity/high bytes/
+unclosed components stop later alignment, while earlier contradictions still
+exclude the scope. NoContradiction is not final compatibility/cannot-evaluate.
+`tests/admitted_diagnostic_name.rs` separately retains original raw evidence and
+physical ordinal with a fixed inline managed charge (no nested heap or pattern).
+Retention is not rule relevance or membership; fresh exact-family counter gates
+still apply, with high-byte/EOF presence evidence kept separate. Full diagnostic
+family compatibility, partial-component proofs and rule discovery remain pending;
+see [the proof/accounting record](research/2026-11-30-diagnostic-parent-prefix.md).
 `tests/diagnostic_parent_compatibility.rs` pins canonical parent facts with unknown
 positions unconstrained and known contradictions decisive. This helper validates
 array shape, not the caller's semantic parent mapping or membership; malformed/wrong-arity

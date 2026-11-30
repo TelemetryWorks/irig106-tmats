@@ -10,6 +10,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 mod admission;
 mod admitted_ascii_indices;
+mod admitted_diagnostic_name;
 mod admitted_literals;
 mod admitted_names;
 mod ascii_indices;
@@ -21,6 +22,7 @@ mod diagnostic_eof;
 mod diagnostic_literal;
 mod diagnostic_occurrence;
 mod diagnostic_parent;
+mod diagnostic_parent_prefix;
 mod diagnostic_projection;
 mod document;
 mod encoding;
@@ -49,6 +51,7 @@ pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use admitted_ascii_indices::{
     AdmittedAsciiIndices, AsciiIndexAdmission, AsciiIndicesAdmissionError, ParentSelectionError,
 };
+pub use admitted_diagnostic_name::{AdmittedDiagnosticName, DiagnosticNameAdmissionError};
 pub use admitted_literals::{AdmittedLiteralNameCandidates, LiteralCandidatesAdmissionError};
 pub use admitted_names::{
     AdmittedNameCandidates, NameCandidatesAdmissionError, NameCandidatesStorage,
@@ -75,6 +78,7 @@ pub use diagnostic_occurrence::{
 pub use diagnostic_parent::{
     DiagnosticParentCompatibility, DiagnosticParentError, diagnostic_parent_compatibility,
 };
+pub use diagnostic_parent_prefix::{DiagnosticParentPrefixError, DiagnosticParentPrefixRelation};
 pub use diagnostic_projection::{DiagnosticNameMatchError, DiagnosticNameProjection};
 pub use document::{DocumentStorage, TmatsDocument};
 pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker};

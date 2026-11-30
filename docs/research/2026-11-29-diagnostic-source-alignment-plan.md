@@ -139,3 +139,13 @@ unassigned rule-level retention and full diagnostic family compatibility remain
 slice-4 work before slice-5 composition. Counter relevance still requires the
 separate exact literal-family/framed-name gate, with EOF/high-byte compatibility
 kept out of membership.
+
+Slice 4b supplies [completed-component parent proofs and standalone managed raw
+retention](2026-11-30-diagnostic-parent-prefix.md). Only an uninterrupted exact
+literal/arity/end prefix proves positions. Earlier facts survive later failed
+analysis; no suffix is resynchronised after damage/wrong arity. A fixed-inline
+owner retains one actual raw item/ordinal without a pattern, heap or source copy.
+Retention is NOT family relevance, and NoContradiction is NOT a scoped verdict.
+Remaining slice-4 work is full diagnostic literal-family compatibility,
+partial-component/separator-hiding proofs and rule-engine aggregate discovery.
+Counter and presence relevance stay separate; #157/activation holds are unchanged.

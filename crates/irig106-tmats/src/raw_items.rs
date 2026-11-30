@@ -72,6 +72,41 @@ impl<'a> RawItem<'a> {
         crate::AsciiIndexSlots::new(self.source, span).map(crate::AsciiIndexRead::Aligned)
     }
 
+    /// Necessary parent-prefix constraints from completed exact components only.
+    /// All preceding components must have proven literal/arity/end; never resume
+    /// after a damaged, wrong-arity or incomplete component. Earlier facts can
+    /// exclude a scope before later analysis. NoContradiction is NOT final scope
+    /// compatibility/cannot-evaluate/coverage. No rule relevance/member or usable
+    /// key follows. EOF remains raw-only; exact-family counter gate is separate.
+    /// Caller-reviewed positions must be declared by the pattern; missing source
+    /// proof is unknown, while an undeclared position is a request error. Query
+    /// tokens supply identity only, not evidence/authority from another record.
+    /// No allocation or ledger change; O(parent count × source length), not
+    /// numeric values/metadata arity. Retained control/backing need accounting.
+    pub fn diagnostic_parent_prefix(
+        &self,
+        pattern: &NamePattern<'_>,
+        parents: &[crate::AsciiIndexPosition],
+        requested: &[&crate::IndexToken<'_>],
+    ) -> Result<Option<crate::DiagnosticParentPrefixRelation>, crate::DiagnosticParentPrefixError>
+    {
+        use crate::{DiagnosticLiteralEnd, DiagnosticParentPrefixError as Error};
+        let framed = self
+            .diagnostic_code_name_projection()
+            .map_err(Error::Projection)?;
+        crate::diagnostic_parent_prefix::validate(pattern, parents, requested.len())?;
+        let (span, end) = if let Some(name) = framed {
+            (name.raw_span(), DiagnosticLiteralEnd::Complete)
+        } else if let Some(eof) = self.diagnostic_eof_name().map_err(Error::Projection)? {
+            (eof.name().raw_span(), eof.name_end())
+        } else {
+            return Ok(None);
+        };
+        crate::diagnostic_parent_prefix::check(self.source, span, end, pattern, parents, requested)
+            .map(Some)
+            .map_err(Error::Projection)
+    }
+
     /// Necessary occurrence-prefix constraint, not full name/family relevance.
     /// INT-040/042: a clean group/index header ending at an actual path separator
     /// can exclude another occurrence despite later damage/wrong arity/EOF.
