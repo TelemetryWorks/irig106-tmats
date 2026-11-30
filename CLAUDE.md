@@ -134,6 +134,20 @@ CI includes bounded i686 library unit tests; a module-private synthetic-count
 seam pins overflow-to-refusal wiring without allocating a large source.
 `RawItem::is_standalone_comment()` recognizes the whole projected name only,
 with encoding guards; raw data/findings and value/record qualification remain unchanged.
+`TmatsDocument::standalone_comments` now exposes the INT-039 ordered raw
+collection using the fixed COMMENT literal lookup. It retains every original
+comment/value in physical order, equal/empty/opaque repeats included, plus
+located unprojectable-name scan diagnostics (including foreign visible groups).
+Entries expose recognition status and original raw item/ordinal, not scalar
+keys/proofs. The target cardinality is OrderedCollection, never an assumption
+about failed-name diagnostics. Group COM stays a separate reviewed scalar slot;
+unreviewed cardinality still refuses while raw multiplicity remains visible.
+Marker gating precedes even empty success; EOF/missing-colon names are never
+fabricated. The borrowed view allocates nothing, preserves findings/replay and
+does not update record ambiguity, choose defaults/values or prove absence.
+L3-READ-032 markers cover this document-local view and explicit cardinality
+refusal; registry discovery and effective-field classification remain pending.
+
 `RawItem::group()` separately recognizes baseline group identifiers with
 guards, without validating a full name or choosing private H/V/X grammar.
 `index_token(span)` borrows a caller-selected projected decimal token for
@@ -192,8 +206,8 @@ repeats and bad/empty values included. It borrows admitted storage, allocates
 nothing and changes no ledger/source/findings. Empty findings are not proof of
 unique values or damage coverage; source errors stay in entries(). No singular
 winner, defaults, automatic NonAmbiguous record facts, checksum/stamping verdict
-or built-in row activation. Standalone COMMENT raw collection and qualified
-field resolution are separate. L3-READ-031 markers cover explicit-pattern
+or built-in row activation. Qualified field resolution stays separate; the
+standalone COMMENT raw collection view is described below. L3-READ-031 markers cover explicit-pattern
 findings only; reader-wide registry discovery remains pending.
 `ScalarDuplicate::apply_record_ambiguity` explicitly composes a proved scalar
 finding into prior record facets: force Ambiguous, preserve completeness/cut.

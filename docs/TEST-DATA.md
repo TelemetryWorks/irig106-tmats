@@ -4545,3 +4545,25 @@ source/closure, verify digests or authorize governing/stamping. L3-REG-015 stays
 unmarked (whole-matrix/digest/provenance obligations remain); interpretation
 markers record the narrower tests only. All owner-review hashes and inactive
 vocabulary gates stand.
+
+### Standalone COMMENT ordered raw view
+
+`tests/standalone_comments.rs` uses 106-24R1 Ch9 §9.4.2 pp.9-2–3 with owner-signed
+INT-039 collection policy, and G\COM from Table 9-2 p.9-13 as the scalar contrast.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `ordered_comments_keep_every_original_value_span_and_ordinal` | Literal ordinals 1/3/4/5; raw (start,len) tuples (1,10)/(19,9)/(28,11)/(39,12), a/empty/NUL+FF/a:b values, source pointers/replay and unchanged admitted ledger; malformed/raw-only items stay outside the recognized view |
+| `group_com_and_unreviewed_cardinality_never_become_the_comment_collection` | COM entries 0/1 remain visible and refuse unreviewed scalar classification, or give their reviewed scalar duplicate group; standalone comments 2/3 have no COM structural key and never become scalar findings |
+| `all_six_orders_preserve_equal_and_empty_comments_without_deduplication` | Every permutation of a/a/empty comments retains all three source-ordered originals; repeated scans are independent |
+| `unprojectable_foreign_names_remain_located_entries_and_scan_continues` | T/G visible prefixes with high name bytes at exact offsets 5/26 remain errors at physical ordinals 0/2, with real comments at 1/3; all raw ranges pinned literally |
+| `whole_names_only_and_eof_never_fabricates_a_comment` | Group/path COM/COMMENT, prefix/suffix look-alikes, value look-alikes, missing colon and bare/open EOF stay unrecognized; empty/layout text remains an empty raw view, never semantic absence |
+| `document_markers_refuse_before_any_empty_or_named_result` | All five prefix forms (FF FE 00 00 uses two-byte prefix) refuse before iteration with marker-only or followed-comment input; source bytes untouched |
+| `projected_name_keeps_raw_controls_findings_and_independent_fused_views` | Edge SP/control and internal CR/LF project to COMMENT while original name/value and exact omission/NUL notices remain; an entry outlives its temporary cursor, scans are fused/independent |
+| `large_raw_value_cannot_expand_metadata_debug` | A 1 MiB FF value remains raw; view/entry and pretty Debug stay bounded, with exact metadata strings also pinned in the literal fixtures |
+
+L3-READ-032 markers cover the ordered document-backed raw collection and explicit
+unreviewed-cardinality refusal. The error branch is a located scan diagnostic,
+not an actual COMMENT membership claim; raw exhaustion is not absence/coverage.
+No registry/discovery/effective-field/record/matrix/checksum acceptance is claimed.
+All owner-review artifacts/hashes and inactive vocabulary gates remain intact.
