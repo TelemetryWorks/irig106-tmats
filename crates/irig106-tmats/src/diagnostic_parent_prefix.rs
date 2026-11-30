@@ -93,12 +93,16 @@ pub(crate) fn check(
     }
     Ok(DiagnosticParentPrefixRelation::NoContradiction)
 }
-struct Component<'a> {
-    raw: &'a [u8],
-    start: usize,
-    next: Option<usize>,
+pub(crate) struct Component<'a> {
+    pub(crate) raw: &'a [u8],
+    pub(crate) start: usize,
+    pub(crate) next: Option<usize>,
 }
-fn component(window: &[u8], cursor: usize, start: usize) -> Result<Component<'_>, ProjectionError> {
+pub(crate) fn component(
+    window: &[u8],
+    cursor: usize,
+    start: usize,
+) -> Result<Component<'_>, ProjectionError> {
     let tail = window.get(cursor..).ok_or(ProjectionError::OutOfBounds)?;
     let separator = tail.iter().position(|&b| b == b'\\');
     let len = separator.unwrap_or(tail.len());
@@ -117,7 +121,7 @@ fn component(window: &[u8], cursor: usize, start: usize) -> Result<Component<'_>
         .ok_or(ProjectionError::OutOfBounds)?;
     Ok(Component { raw, start, next })
 }
-fn exact(component: &Component<'_>, literal: &[u8], arity: usize) -> bool {
+pub(crate) fn exact(component: &Component<'_>, literal: &[u8], arity: usize) -> bool {
     if component.raw.iter().any(|&b| b >= 0x80) {
         return false;
     }
@@ -131,7 +135,7 @@ fn exact(component: &Component<'_>, literal: &[u8], arity: usize) -> bool {
         .eq(literal.iter().map(u8::to_ascii_uppercase))
         && component.raw.iter().filter(|&&b| b == b'-').count() == arity
 }
-fn token<'a>(
+pub(crate) fn token<'a>(
     source: &'a [u8],
     component: &Component<'_>,
     index: usize,

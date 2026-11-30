@@ -37,6 +37,7 @@ mod name_pattern;
 mod owned_setup;
 mod owned_setup_fragments;
 mod paired_spans;
+mod presence_evidence;
 mod projection;
 mod provenanced_setup;
 mod raw_decimal;
@@ -102,6 +103,7 @@ pub use name_pattern::{
 pub use owned_setup::{OwnedSetupFragment, SetupFragmentAdmissionError, SetupFragmentStorage};
 pub use owned_setup_fragments::{OwnedSetupFragments, SetupFragmentsAdmissionError};
 pub use paired_spans::{PairedDataSpans, SpanListAdmissionError};
+pub use presence_evidence::{DiagnosticPresenceError, DiagnosticPresenceEvidence};
 pub use projection::{ByteProjection, ProjectionError};
 pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
 pub use raw_decimal::{

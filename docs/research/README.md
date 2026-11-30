@@ -189,3 +189,5 @@ dated record.
 - [Completed parent prefixes and managed raw evidence](2026-11-30-diagnostic-parent-prefix.md): slice 4b, exact closed component proofs plus separately admitted original item/ordinal; no family/coverage verdict.
 
 - [Necessary literal-family constraints](2026-11-30-diagnostic-family-constraints.md): slice 4c, readable exclusions and path-count bounds before unknown separators; includes no-name request validation.
+
+- [Per-item presence evidence and completion witnesses](2026-11-30-diagnostic-presence-evidence.md): first slice-5 proof step; exact names, confirmed damage and unfinished alternate splits remain distinct before document reduction.

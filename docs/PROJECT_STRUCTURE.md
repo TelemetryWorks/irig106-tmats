@@ -411,3 +411,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/diagnostic_family.rs`: necessary negative group/path/literal constraints with high-byte alignment barriers; no positive family/scoped verdict.
 - `crates/irig106-tmats/tests/diagnostic_family_constraints.rs`: literal/boundary spans, path-count bounds, high/control sweeps, independent EOF/Complete prefix oracle and unchanged retained ownership.
 - `docs/research/2026-11-30-diagnostic-family-constraints.md`: slice-4c proof limits and source-independent request-validation contract.
+
+- `crates/irig106-tmats/src/presence_evidence.rs`: scoped per-item exact/excluded/compatible/unfinished evidence with existential literal completion witnesses; no document reducer or absence verdict.
+- `crates/irig106-tmats/tests/diagnostic_presence_evidence.rs`: full-key scope matrix, actual values/duplicates, safe high-byte/EOF witnesses, failed-split uncertainty, request precedence and owner/source preservation.
+- `docs/research/2026-11-30-diagnostic-presence-evidence.md`: slice-5a proof/accounting limits and required next document reduction.
