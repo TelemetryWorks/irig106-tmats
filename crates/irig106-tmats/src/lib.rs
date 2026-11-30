@@ -17,6 +17,7 @@ mod ascii_indices;
 mod ascii_shape;
 mod budget;
 mod character;
+mod counter_candidates;
 mod counter_indices;
 mod decimal_local;
 mod diagnostic_eof;
@@ -74,6 +75,7 @@ pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, Man
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
+pub use counter_candidates::{CounterIndexCandidate, CounterIndexCandidates};
 pub use counter_indices::{
     CounterIndexEvidence, CounterIndexRead, CounterIndexSelection, CounterIndexSelectionError,
 };

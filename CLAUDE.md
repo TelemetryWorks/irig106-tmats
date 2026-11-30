@@ -224,6 +224,14 @@ original spans/bytes, unusable slots, first contradiction and ALL unknown-parent
 counts remain explicit. Compatible is not a fully known scope or member; no
 counter/coverage/pass or rewrite result is produced. Borrowed source/role
 metadata and retained control still require aggregate accounting.
+`TmatsDocument::counter_index_candidates` now scans every physical region with
+its original RawItem/ordinal and selector Result, without filtering duplicates,
+errors, unrelated or no-name items. Document-marker/query-arity guards precede
+even empty scans. Wrong-shape/damaged framed names retain separate negative-only
+parent-prefix constraints; proved exclusions survive, NoContradiction remains
+unfinished and no slots are fabricated. No EOF prefix is imported for counters.
+No scan exhaustion proves membership/coverage or pass; retained candidate/source/
+query/metadata storage still needs aggregate accounting before collection.
 `RawItem::match_name()` matches an entire guarded name against explicit
 pattern metadata, retaining segment-attached indices and structural key
 equality/hash. It is not a registry, wildcard query or universal private grammar.

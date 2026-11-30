@@ -53,6 +53,21 @@ impl<'p, 'm> CounterIndexSelection<'p, 'm> {
             governed,
         })
     }
+    pub(crate) fn pattern(&self) -> NamePattern<'p> {
+        self.pattern
+    }
+    pub(crate) fn validate_parent_arity(
+        &self,
+        supplied: usize,
+    ) -> Result<(), CounterIndexSelectionError> {
+        if supplied != self.parents.len() {
+            return Err(CounterIndexSelectionError::ParentArityMismatch {
+                expected: self.parents.len(),
+                supplied,
+            });
+        }
+        Ok(())
+    }
     pub fn parent_positions(&self) -> &'m [AsciiIndexPosition] {
         self.parents
     }
@@ -169,12 +184,7 @@ pub(crate) fn select<'s, 'm>(
             marker,
         )));
     }
-    if requested.len() != selection.parents.len() {
-        return Err(CounterIndexSelectionError::ParentArityMismatch {
-            expected: selection.parents.len(),
-            supplied: requested.len(),
-        });
-    }
+    selection.validate_parent_arity(requested.len())?;
     let probe = item
         .probe_ascii_name_shape(&selection.pattern)
         .map_err(Projection)?;
