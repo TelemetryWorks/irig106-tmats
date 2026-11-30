@@ -54,3 +54,29 @@ borrowing. INT-031/034/048, rule/basis/default and record provenance gates stand
 no Missing/default, effective resolver, scalar winner, member-index change or
 counter pass. INT-066 A rewriting stays separate. Registry rows inactive;
 comparison/checkpoint/source hashes and required CI/CodeQL job names stay fixed.
+
+## Validation
+
+Tests/design committed before production. MSRV 1.85 full workspace/all-features:
+606 passed, including 103 library units (six new target/shared-witness tests)
+and the four existing lifetime doctests. Clippy all targets/features and rustdoc
+with warnings denied, fmt, relative Markdown file links, trace freshness and
+diff checks passed. Coverage remains 28/487, with no new markers. All exports,
+public signatures, dependency manifests, required CI/i686/CodeQL names and
+registry/source/comparison/checkpoint artifacts are unchanged. Native validation
+does not claim an i686 run; the unchanged CI job runs all bounded library units.
+
+Twenty-one compiled mutations all killed. Each invocation selects lib AND the
+actual #177–181 integration suites (diagnostic_parent_prefix,
+admitted_diagnostic_name, diagnostic_family_constraints,
+diagnostic_presence_evidence, document_presence, qualified_presence) plus the
+#211–214 binding/lazy/retention/local suites, with --no-fail-fast and NO test-name
+filter. Sources restored. Mutations: ordinal instead of declared query index;
+coalesced positions; query zero; reversed supplied order; legacy part/index off
+by one or shifted; missing legacy key, scoped actual-arity or marker guard;
+completion part-filter/index/occurrence/arity/high-byte guards removed; Complete
+names treated as open EOF; prefix constraints skipped; raw index equality; last
+mapping contradiction; slot count mistaken for query arity; key validation moved
+before marker. The scoped-marker kill uses the existing cfg(test) impossible
+marked owner; it is guard wiring, not a release construction path. No new
+synthetic source/target factory was added to release.

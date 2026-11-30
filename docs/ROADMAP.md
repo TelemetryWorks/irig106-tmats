@@ -1715,13 +1715,21 @@ all candidate/absence evidence, applicability/default origin, actual reviewed
 range/rule/freshness/applied basis and assembled-record INT-031/034/048 gates.
 Do not promote Accepted to Explicit/usable N or choose a duplicate/uncertain N.
 
-Follow the proposed [counter operand coverage/resolution gate contract](research/2026-11-30-counter-operand-resolution-contract.md)
-after approved/merged #214: first private target adaptation without a NameMatch
-capture, then fresh bound per-item presence proofs, then a complete checked
-source-bound diagnostic summary. Independent review precedes code. Keep presence
+Follow the reviewed [counter operand coverage/resolution gate contract](research/2026-11-30-counter-operand-resolution-contract.md)
+after approved/merged #214 (#215 APPROVE at 2fdec3b3, merged): first private
+target adaptation without a NameMatch capture, then fresh bound per-item presence
+proofs, then a complete checked source-bound diagnostic summary. Each code slice
+needs independent review. Keep presence
 status separate from residual candidate uncertainty: one exact accepted value
 plus related damage is Present but not unique usable N. NoExact is not absence;
 no diagnostic summary authorizes Missing/default, a semantic false accessor,
 five-state field resolution or record-qualified counter use. The real reviewed
 rule/freshness/applied basis, conditions/default origin and assembled-record
 INT-031/034/048 gates remain outstanding; do not fabricate placeholder proofs.
+
+The [private borrowed target slice](research/2026-11-30-borrowed-presence-target.md)
+implements #215 step 1: complete binding/query lookup keyed by actual positions,
+used in the existing counter-name scan, plus legacy-key adaptation of the existing
+presence proofs. Legacy ordering/refusals and all public signatures stay fixed;
+no bound field-presence API yet. Continue with per-item exposure before the
+complete diagnostic reduction. No registry activation or semantic N follows.

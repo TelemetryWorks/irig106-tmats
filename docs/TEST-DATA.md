@@ -5201,3 +5201,21 @@ not test markers, executed evidence or L3 acceptance. Existing #177–181 and
 | `counter_coverage_late_error_withholds_summary` | Typed late name/local error or checked overflow withholds the whole aggregate despite earlier Exact; item evidence kept, updates atomic. |
 | `counter_coverage_identity_empty_and_replay` | Summary borrows actual inventory/scope/query/binding/range even empty; foreign equal bytes/keys do not grant provenance, no sentinel identity. |
 | `counter_coverage_cannot_upgrade_record_or_rules` | No new field/false/usable-N accessor from diagnostic counts; cut/empty/padding, unavailable basis/scope and record ambiguity gates remain, no duplicate selection under opt-in. |
+
+### Private expected-index targets (#215 slice 1)
+
+Authority/limits: [private target factoring](research/2026-11-30-borrowed-presence-target.md).
+Existing public presence proofs/refusals and source scan semantics remain; no
+new bound presence API, resolver, usable N, L3 marker or registry activation.
+
+| Test | Oracle |
+| --- | --- |
+| `presence_target::tests::scoped_target_uses_declared_queries_for_all_mapping_permutations_and_keeps_origin_when_empty` | All 24 complete MNF mapping permutations, query 01/2/3/4: exact expected-token pointer by declared position/index, original scoped/binding identity despite empty source, missing positions typed, no ledger/capacity change. |
+| `presence_target::tests::repeated_unused_queries_are_explicit_and_guard_errors_are_data_independent` | Every counter slot may use query 1; arity 5 vs actual 4 refuses before empty data; zero-slot G106 API target retains unused query and its own group, no invented occurrence. Existing #212 marker-wiring fixtures exercise the moved constructor guard. |
+| `presence_target::tests::legacy_target_retains_syntactic_order_canonical_bytes_and_pattern_refusal` | Original occurrence then part indices, canonical >u64/zero/CRLF/03 tokens, exact token pointer, undeclared/MAX position ProofMismatch and wrong pattern KeyPatternMismatch. |
+| `presence_target::tests::target_debug_is_exact_and_never_dumps_query_or_mapping_backing` | Exact LegacyTarget/ScopedTarget type-name-only Debug and bounded pretty formatting. |
+| `presence_evidence::target_tests::shared_completion_witness_preserves_literal_damage_indices_arity_and_eof_for_both_targets` | Ten literal independent true/false cases: MN<FF> completion, wrong occurrence/index/arity/order/high index, EOF, canonical zeros and wildcard-only literal; legacy/scoped witnesses agree with oracle, no source/inventory/ledger change. |
+| `presence_evidence::target_tests::shared_zero_index_literal_digit_witness_keeps_open_and_complete_name_ends_distinct` | G106 zero-index API target: high run/open EOF may fill final digit, Complete G10 cannot; colon-ended EOF name is Complete, never presence or repaired field. |
+
+The original #177–181 and #211–214 suites remain regression evidence; new
+private target tests do not claim completed bound presence/field semantics.

@@ -325,8 +325,8 @@ original framed value span in its receiving document for an exact name, and
 returns each independent local Accepted/Unavailable/Invalid with warnings intact.
 Non-exact names keep their unchanged name evidence; operation errors stay typed.
 No allocation, extra retained array, counter selection or usable N follows. The
-next work follows the proposed [candidate-coverage contract](docs/research/2026-11-30-counter-operand-resolution-contract.md)
-(independent review required before code): private zero-copy target adaptation,
+next work follows the reviewed [candidate-coverage contract](docs/research/2026-11-30-counter-operand-resolution-contract.md)
+(#215 independently APPROVED at 2fdec3b3, merged): private zero-copy target adaptation,
 bound per-item presence evidence, then a complete diagnostic coverage/local
 summary. #214 was independently APPROVED at 6a271e69 and merged. Presence Present
 never proves a unique candidate while compatible/unfinished evidence remains.
@@ -334,6 +334,14 @@ Keep summary source/query/binding/range origin even when empty; errors withhold
 successful aggregates, and no summary is an effective resolver or usable N.
 Real rule/basis/applicability/default and assembled-record construction remain
 separate gates; do not bridge them with labels, booleans or a foreign raw token.
+The [private target slice](docs/research/2026-11-30-borrowed-presence-target.md)
+shares actual-position expected-token lookup between a checked legacy key and
+the actual scoped counter binding. #212 now uses its scoped target in release;
+legacy presence keeps marker-before-key validation and syntactic witness order.
+The shared completion witness iterates actual target positions, no captured key
+or token array for counter use. No public exports/signatures or new bound presence
+answer change. Next expose bound per-item evidence, then a complete diagnostic
+coverage/local summary, preserving all #215 semantic and ownership gates.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
