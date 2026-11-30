@@ -459,3 +459,8 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/observed_index_gaps.rs`: literal inclusive interior gaps, both witness groups/pointers, all bounded subsets, no-domain edges, large endpoints and unchanged retention.
 - `docs/research/2026-11-30-observed-index-gaps.md`: borrowed interior interval derivation, mathematical-versus-semantic boundaries, resource limits and remaining counter contracts.
+
+- `crates/irig106-tmats/tests/index_domain_observations.rs`: independent positive-domain relation oracles, raw-bound/index grammar separation, complete witness retention, width/zero/huge boundaries and orthogonal cardinality/gaps.
+- `docs/research/2026-11-30-index-domain-observations.md`: supplied positive-domain mathematical observations versus usable-counter and rule/record/coverage obligations.
+
+- `crates/irig106-tmats/src/index_domain.rs`: borrowed grouped Zero/Within/Above mathematical observations against a raw decimal upper bound, preserving all witnesses without counter/rule/coverage qualification.

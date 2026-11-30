@@ -4659,3 +4659,28 @@ aggregate retention accounting. This authenticates no rule/record/parent scope,
 source independence or required damage/coverage. It supplies no domain N or
 leading/trailing interval proof; no gap never means semantic absence or pass.
 L3-VAL-003 stays unmarked. All registry/review gates and comparison hashes stand.
+
+### Positive-domain observed identity classification
+
+`tests/index_domain_observations.rs` composes approved INT-038/040/055 primitives
+under L3-VAL-002's independent positive-domain-check intent. Indexed-entry context:
+106-24R1 Ch9 §9.5.1 a pp.9-5–6. The result is a mathematical grouped observation,
+not validation of an operand, field, reviewed rule or record.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_positive_domain_retains_every_zero_within_and_above_witness` | Literal zero/1/2/3/2^64 classes against raw 0002 -> Zero/Within/Within/Above/Above; exact slices and every witness pointer/spelling retained, bounded exact Debug and upper warning |
+| `zero_bound_and_empty_inventory_never_invent_a_positive_member_or_success` | N=0 -> zero remains Zero and every positive group Above; N=01 includes 1 exactly. Empty traversal stays fused without proving a reviewed counter can be zero or that membership is complete |
+| `cardinality_domain_and_interior_gaps_remain_independent_observations` | {1,03,3} has two identities; N=2 -> Within/Above, N=3 -> both Within, but interior [2,2] remains in each case; no pass inference |
+| `bounded_integer_oracle_covers_every_member_against_every_upper_bound` | All 65 upper bounds 0..64 against every index 0..80 using independent u32 comparisons; 5,265 grouped relations, every duplicate reference kept |
+| `full_raw_upper_width_never_narrows_or_wraps_an_index` | Raw N=2^32 and 9,999,999,999, exact/neighbor boundaries plus 10-digit excess, 2^64/+1 and a 10,000-digit index; canonical comparison never truncates or clips indices; bounded Debug |
+| `raw_upper_is_never_repaired_with_the_index_projection` | Controls, SP, sign, empty, eleven digits and high bytes cannot supply a raw upper token, although 1 CR LF 0 is a valid index identity. Both existing numeric tags compare mathematically with their tags/raw bytes unchanged, not promoted to counter semantics |
+| `results_outlive_the_bound_and_preserve_source_spans_notices_and_accounting` | Repeated occurrence 0 CR LF 1 at span (2,4); relation survives temporary upper/source drop, exact original slice pointer/spelling/character notices/replay and ledger unchanged. R-x\TK1-n syntax: Table 9-4 p.9-48 |
+
+No allocation, source sort, ledger mutation or index-to-machine conversion.
+The raw bound is lexical only: effective-field multiplicity, valid range,
+representation dispatch, applicability and record eligibility still must be
+proved independently before counter validation. The view infers none of those,
+no default count, source identity/parent scope, leading/trailing coverage or pass.
+Collected results/reference arrays/backing remain aggregate caller retention.
+L3-VAL-001/002/003 stay unmarked. Registry rows/artifacts/hashes are unchanged.
