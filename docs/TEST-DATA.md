@@ -4674,7 +4674,7 @@ not validation of an operand, field, reviewed rule or record.
 | `cardinality_domain_and_interior_gaps_remain_independent_observations` | {1,03,3} has two identities; N=2 -> Within/Above, N=3 -> both Within, but interior [2,2] remains in each case; no pass inference |
 | `bounded_integer_oracle_covers_every_member_against_every_upper_bound` | All 65 upper bounds 0..64 against every index 0..80 using independent u32 comparisons; 5,265 grouped relations, every duplicate reference kept |
 | `full_raw_upper_width_never_narrows_or_wraps_an_index` | Raw N=2^32 and 9,999,999,999, exact/neighbor boundaries plus 10-digit excess, 2^64/+1 and a 10,000-digit index; canonical comparison never truncates or clips indices; bounded Debug |
-| `raw_upper_is_never_repaired_with_the_index_projection` | Controls, SP, sign, empty, eleven digits and high bytes cannot supply a raw upper token, although 1 CR LF 0 is a valid index identity. Both existing numeric tags compare mathematically with their tags/raw bytes unchanged, not promoted to counter semantics |
+| `raw_upper_is_never_repaired_with_the_index_projection` | Controls, SP, sign, empty, eleven digits and high bytes cannot supply a raw upper token, although 1 CR LF 0 is a valid index identity. The positive-domain API now refuses enum-tagged bounds as requests (see refinement below); raw grammar/kernel behavior stays unchanged |
 | `results_outlive_the_bound_and_preserve_source_spans_notices_and_accounting` | Repeated occurrence 0 CR LF 1 at span (2,4); relation survives temporary upper/source drop, exact original slice pointer/spelling/character notices/replay and ledger unchanged. R-x\TK1-n syntax: Table 9-4 p.9-48 |
 
 No allocation, source sort, ledger mutation or index-to-machine conversion.
@@ -4684,3 +4684,21 @@ proved independently before counter validation. The view infers none of those,
 no default count, source identity/parent scope, leading/trailing coverage or pass.
 Collected results/reference arrays/backing remain aggregate caller retention.
 L3-VAL-001/002/003 stay unmarked. Registry rows/artifacts/hashes are unchanged.
+
+### Positive-domain upper representation refusal
+
+`tests/index_domain_observations.rs::enum_tag_refuses_before_any_inventory_result_without_changing_the_token`
+pins the #190 reviewer/coordinator API suggestion, not a new interpretation or
+field-invalid rule. `positive_domain_groups` now returns Result and requires a
+DecimalInteger-tagged raw upper token before building its cursor. The historical
+#190 two-tag acceptance fixture is superseded; successful old requests explicitly
+unwrap the new Result and retain their prior relation/witness expectations.
+
+Wrong-tag bounds 0, 02 and 9999999999 refuse with exact
+`IndexDomainRequestError::RepresentationMismatch { actual: NumericEnumerationCode }`
+over empty, zero-only, within-only and mixed duplicate/above-u64 inventories.
+The test pins error metadata Debug, unchanged upper raw/canonical pointers,
+source span/warning/tag/replay, original witness slice and ledger. The enum's
+independent membership/range access still works, and the same source with a
+DecimalInteger tag succeeds with zero/above evidence retained. This introduces
+no field verdict, usable-counter assertion, default, pass or L3 marker.

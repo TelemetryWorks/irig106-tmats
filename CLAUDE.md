@@ -183,8 +183,11 @@ not a pass or semantic absence; zero/excess evidence remains. No allocation or
 ledger mutation; caller-collected intervals/digits still require accounting.
 `SortedIndexWitnesses::positive_domain_groups` classifies every observed identity
 as Zero/Within/Above for a supplied mathematical 1..N, retaining all witnesses.
-The bound is an INT-055 RawDecimalToken (no index-based count repair); comparisons
-use canonical digit length/lexical order without index-to-integer conversion.
+The bound is an INT-055 RawDecimalToken (no index-based count repair). The API
+now returns Result and refuses non-DecimalInteger tags with a typed request error
+before cursor construction, even on empty input; no enum field is made Invalid.
+Successful comparisons use canonical digit length/lexical order without
+index-to-integer conversion.
 This does not establish usable counter metadata/operands, range/applicability,
 record/parent binding or coverage and produces no pass or field finding. N=0
 means an empty positive mathematical domain, never permission for a zero count.

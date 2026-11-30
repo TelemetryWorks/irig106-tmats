@@ -98,7 +98,7 @@ pub use encoding::{NonAsciiFinding, NonAsciiFindings, UnsupportedEncodingMarker}
 pub use findings::{FramingFinding, FramingFindingKind, FramingFindings};
 pub use framing::{FramedRegion, FramedRegions};
 pub use index_collisions::{IndexSpellingCollision, IndexSpellingCollisions};
-pub use index_domain::{IndexDomainGroup, IndexDomainRelation};
+pub use index_domain::{IndexDomainGroup, IndexDomainRelation, IndexDomainRequestError};
 pub use index_token::{IndexToken, NoncanonicalIndexFinding};
 pub use literal_name_candidates::{
     LiteralNameCandidate, LiteralNameCandidates, LiteralNameQueryError,

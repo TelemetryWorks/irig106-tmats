@@ -1,6 +1,14 @@
 //! Mathematical positive-domain observations, not qualified counter validation.
-use crate::{IndexToken, RawDecimalToken, SortedIndexWitnesses};
+use crate::{DecimalRepresentation, IndexToken, RawDecimalToken, SortedIndexWitnesses};
 use std::{fmt, iter::FusedIterator};
+
+/// A malformed positive-domain request, never a field-invalid finding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IndexDomainRequestError {
+    /// Only DecimalInteger is accepted as the requested mathematical upper bound.
+    /// This refuses before cursor construction, including for an empty inventory.
+    RepresentationMismatch { actual: DecimalRepresentation },
+}
 
 /// Relation to the supplied mathematical positive domain 1..=N only.
 /// No variant certifies a usable counter, reviewed membership or coverage.
@@ -50,10 +58,11 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
     ///
     /// Neither the token/tag nor this relation proves a usable counter, valid N,
     /// applicability, reviewed definition/record/parent binding or membership
-    /// coverage. The host must establish those independently. This reads digits
-    /// only; it does not infer/change the representation tag or interpret an enum
-    /// code as a counter. Zero/Above groups remain visible; no pass, missing-field
-    /// or field-Invalid verdict is produced. Cardinality and gaps stay separate.
+    /// coverage. The host must establish those independently. A non-DecimalInteger
+    /// tag is a typed request refusal before cursor construction, regardless of
+    /// inventory contents; no token is retagged or enum field made Invalid.
+    /// Zero/Above groups remain visible; no pass, missing-field or field-Invalid
+    /// verdict is produced. Cardinality and gaps stay separate.
     ///
     /// Fresh fused traversal with no allocation, ledger mutation or source
     /// sorting. Work follows supplied witness/token bytes, never numeric
@@ -61,8 +70,14 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
     pub fn positive_domain_groups<'q>(
         &'q self,
         upper: &'q RawDecimalToken<'_>,
-    ) -> impl FusedIterator<Item = IndexDomainGroup<'a, 't, 's>> + 'q {
-        self.groups().filter_map(move |witnesses| {
+    ) -> Result<impl FusedIterator<Item = IndexDomainGroup<'a, 't, 's>> + 'q, IndexDomainRequestError>
+    {
+        if upper.representation() != DecimalRepresentation::DecimalInteger {
+            return Err(IndexDomainRequestError::RepresentationMismatch {
+                actual: upper.representation(),
+            });
+        }
+        Ok(self.groups().filter_map(move |witnesses| {
             // The reviewed chunk_by groups are nonempty and canonically equal.
             let index = witnesses.first()?;
             let relation = if index.canonical_digits().eq(*b"0") {
@@ -86,6 +101,6 @@ impl<'a, 't, 's> SortedIndexWitnesses<'a, 't, 's> {
                 witnesses,
                 relation,
             })
-        })
+        }))
     }
 }
