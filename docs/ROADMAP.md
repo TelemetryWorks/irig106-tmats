@@ -1683,3 +1683,9 @@ document and ordered query bindings, complete physical/property evidence and
 whole-owner accounting. Build real semantic record association, effective operand
 and reviewed rule/basis construction paths next; do not replace them with labels,
 caller booleans or retrospective relabelling of a union.
+Review the [proposed counter operand source path](research/2026-11-30-counter-operand-source-contract.md):
+explicitly map complete counter-name slots to the retained query, preserve every
+physical candidate/unknown result, admit retained inventory, and compose raw
+local reads per exact candidate before designing the actual effective resolver.
+Keep zero exact matches separate from absence/default and all local results
+separate from unique usable operands and semantic qualification.
