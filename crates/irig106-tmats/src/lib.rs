@@ -44,6 +44,7 @@ mod provenanced_setup;
 mod qualified_presence;
 mod raw_decimal;
 mod raw_items;
+mod scalar_duplicates;
 mod setup_data;
 mod setup_join;
 mod setup_provenance;
@@ -125,6 +126,9 @@ pub use raw_decimal::{
     RawDecimalRead, RawDecimalToken,
 };
 pub use raw_items::{Group, RawItem, RawItems};
+pub use scalar_duplicates::{
+    DefinitionCardinality, ScalarDuplicate, ScalarDuplicateRefusal, ScalarDuplicates,
+};
 pub use setup_data::{Format1Data, Format1DataError};
 pub use setup_join::{
     SetupJoinCheck, SetupJoinContext, SetupJoinFields, SetupJoinPredicates, SetupJoinVerdict,

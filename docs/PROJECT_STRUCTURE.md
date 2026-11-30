@@ -435,3 +435,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `registry/comparison/VALIDATION.md`: reproducibility/hash and actual-browser checkpoint evidence; explicitly not an owner review or activation.
 
 - `scripts/registry/fixtures/merged-code-lines.xml` and its README: original word-coordinate lines for the 17 independently identified missing row starts, with input source hashes; regression evidence only.
+
+- `crates/irig106-tmats/src/scalar_duplicates.rs`: cardinality-gated borrowed INT-039 duplicate findings over admitted definition scans, preserving every member/location without value selection or registry activation.
+- `crates/irig106-tmats/tests/scalar_duplicates.rs`: duplicate/value/order/identity, explicit-cardinality refusals, group COM, error retention, source/accounting and coexisting spelling-finding oracles.
+- `docs/research/2026-11-30-scalar-duplicate-groups.md`: approved INT-039 derivation, mechanism/reader scope and verification for located scalar findings.

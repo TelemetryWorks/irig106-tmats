@@ -49,3 +49,17 @@ fused independent traversals; independent index-spelling findings coexist.
 L3-READ-031 markers cover only this explicit reviewed-pattern mechanism. They do
 not mark reader-wide registry discovery, assembly provenance, COMMENT collection,
 field resolution or other planned rows complete; L2-READ-013 stays partial.
+
+Executable validation includes seven focused tests: literal member ordinals/name
+spans, six input permutations, multiple canonical groups, nested/above-u64 keys,
+errors before and between groups, explicit cardinality refusals on empty and
+populated scans, pointer/replay and unchanged ledger, and coexisting spelling
+findings. Thirteen meaningful compiled mutants are killed: singleton admission,
+repeated group emission, stopping at errors, broadened/filtered/truncated members,
+wrong locations, cardinality bypass/refusal, inverted/raw trigger comparisons
+and metadata Debug expansion. No full intensive-coverage completion is claimed.
+
+Final local checks: all 400 workspace tests pass; formatting, Clippy/rustdoc
+with warnings denied, trace and diff checks pass. L3 marker coverage is 27/487;
+L2-READ-013 is Partially Implemented. No manifest, dependencies, workflow names
+or owner comparison artifact/hash files changed.

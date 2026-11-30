@@ -182,7 +182,19 @@ exact modes never consult the hook. This tests wiring, not real allocator OOM.
 information notice per canonical key with distinct original tuples, with every
 member/location in source order, exact repeats included. It adds no retained
 allocation; comparison cost is quadratic and membership traversal linear.
-Scalar duplicates, registry discovery and record qualification remain separate.
+Scalar value resolution, registry discovery and record qualification remain separate.
+`AdmittedNameCandidates::scalar_duplicates` now adds located INT-039 findings for
+explicit caller-reviewed SingleEntry metadata bound to the scanned definition.
+Unreviewed/OrderedCollection cardinality gives typed refusal, not empty success
+or inferred singularity. Each full canonical key repeated at least twice emits
+one group listing EVERY original member/name location in source order, equal
+repeats and bad/empty values included. It borrows admitted storage, allocates
+nothing and changes no ledger/source/findings. Empty findings are not proof of
+unique values or damage coverage; source errors stay in entries(). No singular
+winner, defaults, automatic NonAmbiguous record facts, checksum/stamping verdict
+or built-in row activation. Standalone COMMENT raw collection and qualified
+field resolution are separate. L3-READ-031 markers cover explicit-pattern
+findings only; reader-wide registry discovery remains pending.
 READ-029 markers cover explicit-pattern collections only, not reader-wide
 registry discovery. The sequential name-vocabulary plan is
 `docs/research/2026-11-29-reviewed-name-registry-plan.md`; it does not activate

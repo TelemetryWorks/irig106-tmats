@@ -1546,6 +1546,19 @@ or a clock association; zero/one-candidate default and validation rules follow.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
+**Implementation scope (located finding mechanism only)**:
+`tests/scalar_duplicates.rs` pins `AdmittedNameCandidates::scalar_duplicates`
+for explicit caller-reviewed single-entry definition metadata. Every complete
+canonical repeated key produces one located group retaining all occurrences,
+including equal/empty/high-byte values; no candidate is selected. Unreviewed or
+ordered-collection metadata is explicitly refused while raw entries remain.
+Index-spelling findings coexist. No registry discovery, standalone COMMENT
+collection, singular effective value, INT-048 aggregate classifier or checksum/
+stamping behavior is implemented here. L3-READ-031 markers cover this explicit-
+pattern mechanism, not whole-reader completion. See the
+[finding derivation](research/2026-11-30-scalar-duplicate-groups.md); intensive
+coverage and all other field/record/release gates remain pending.
+
 **Draft analysis**: [sources, alternatives and remaining work](research/2026-11-22-scalar-duplicates-draft.md)
 
 
