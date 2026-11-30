@@ -1491,6 +1491,16 @@ those scoped checks are explicitly deferred to the counter batch.
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-index-duplicate-counter-development-analysis.md) (independent analysis APPROVE: [#86 at `3a1b590`](https://github.com/TelemetryWorks/irig106-tmats/pull/86/commits/3a1b5903087ae89fba161c348b5276debbc4e1f3); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 
+**Implementation scope (numeric comparison prerequisite)**:
+`tests/index_order.rs` now pins explicit IndexToken::cmp_numeric comparison over
+canonical digit strings: actual digit count then lexical digits, without machine
+conversion or magnitude-sized work/storage. Eq/Hash, raw spelling/offsets/notices
+remain unchanged. This is neither full-key/source sorting nor legal index range,
+INT-055 field parsing, member-set/gap construction or counter evaluation.
+L3-VAL-003 stays unmarked until its full compact-gap contract is implemented.
+See the [comparison note](research/2026-11-30-canonical-index-order.md); intensive
+coverage and registry/field/record/release gates remain pending.
+
 **Draft analysis**: [sources, alternatives and 2026-11-22 review amendments](research/2026-11-22-code-name-index-draft.md#review-amendments--2026-11-22)
 
 **Sign-off and AI-check reference**: [owner approval record](research/2026-11-22-int038-owner-signoff.md), referencing [PR #20](https://github.com/TelemetryWorks/irig106-tmats/pull/20) at `29707da26fd43ec9a871d41bfd6213afdfa3f965` and the owner's 2026-11-22 relay of the independent recheck. The record also identifies the collision-group clarification requested with sign-off. Approval records the interpretation decision, not implementation, completed analysis or executable tests; those development gates remain outstanding.

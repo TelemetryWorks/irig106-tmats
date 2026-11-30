@@ -4567,3 +4567,23 @@ unreviewed-cardinality refusal. The error branch is a located scan diagnostic,
 not an actual COMMENT membership claim; raw exhaustion is not absence/coverage.
 No registry/discovery/effective-field/record/matrix/checksum acceptance is claimed.
 All owner-review artifacts/hashes and inactive vocabulary gates remain intact.
+
+### Canonical numeric index comparison prerequisite
+
+`tests/index_order.rs` follows INT-038's canonical decimal identity and the
+length/lexical comparison derivation in L3-VAL-003. It orders a single observed
+identity, never fields/full keys or source items. Zero/excess/huge indices remain
+observations, not proof of a legal range (106-24R1 §9.5.1 a pp.9-5–6).
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `literal_numeric_rank_classes_include_aliases_and_values_above_machine_widths` | 24 literal raw spellings in 16 independently assigned mathematical rank classes; all 576 pairs, antisymmetry and Eq compatibility. Zero aliases, controls, 9/10/99/100, 2^32 and 2^64 boundaries and 40/41-digit values; raw/notices preserved |
+| `bounded_numeric_oracle_covers_every_pair_without_reusing_string_ordering` | All 65,536 pairs in 0..255 against a bounded standard u16 comparison oracle; zero-prefixed source does not set ordering |
+| `comparison_keeps_nonzero_source_offsets_raw_borrow_and_spelling_notices` | R-0 CR LF 1 occurrence span (2,4), digits at offsets 2/5, equal to 1 and less than 2; original pointer, whole-token spelling notice and replay survive. R-x\TK1-n citation: Table 9-4 p.9-48 |
+| `huge_numeric_magnitude_costs_only_supplied_bytes_and_no_new_retention` | A 10,000-digit power of ten is greater than a 9,999-digit all-9 identity; both exceed u64 but remain distinct, source pointers/bytes and admitted ledger unchanged |
+
+This is comparison only. L3-VAL-003 stays unmarked: compact missing intervals,
+member binding/domain/gap evaluation, counter usability and coverage guards are
+separate obligations. INT-055 numeric FIELD VALUES still use their raw-byte
+kernel. No registry or owner review-document hash changes are made, and no
+whole-reader memory/RSS or intensive completion is claimed.

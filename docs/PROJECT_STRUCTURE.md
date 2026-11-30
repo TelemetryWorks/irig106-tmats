@@ -446,3 +446,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/standalone_comments.rs`: borrowed INT-039 ordered COMMENT view over the existing literal scanner, retaining raw matches and located scan errors without scalar keys or record qualification.
 - `crates/irig106-tmats/tests/standalone_comments.rs`: literal order/span/value and six-permutation oracles, COM/cardinality distinction, located failures, marker/EOF guards, unchanged findings/accounting and bounded Debug.
 - `docs/research/2026-11-30-standalone-comment-view.md`: approved ordered-comment policy, explicit raw/error/record boundaries and verification of the document-local view.
+
+- `crates/irig106-tmats/tests/index_order.rs`: independent literal ranks, bounded all-pairs integer oracles, canonical aliases/machine-width boundaries, nonzero source positions and source-sized huge identity comparison.
+- `docs/research/2026-11-30-canonical-index-order.md`: explicit numeric-token comparison choice, INT-038/source derivation, resource/ordering limits and remaining compact-gap/counter prerequisites.

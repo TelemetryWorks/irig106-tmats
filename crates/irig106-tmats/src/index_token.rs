@@ -1,6 +1,9 @@
 //! Borrowed INT-038 token identity; no pattern matching or numeric field parsing.
 
-use std::hash::{Hash, Hasher};
+use std::{
+    cmp::Ordering,
+    hash::{Hash, Hasher},
+};
 
 use crate::{ByteProjection, ProjectionError, Span};
 
@@ -82,6 +85,24 @@ impl<'a> IndexToken<'a> {
         self.located_digits()
             .skip(self.skip_zeroes)
             .map(|(_, byte)| byte)
+    }
+
+    /// Compare ONE canonical nonnegative decimal index identity numerically.
+    ///
+    /// INT-038 / L3-VAL-003: digit count first, then lexical digit order for
+    /// equal lengths. Leading zeros/omitted controls follow existing identity.
+    /// No integer conversion, allocation, wrapping or work sized by the number.
+    /// A bounded number of linear passes traverses only supplied raw bytes.
+    /// Equal agrees with Eq/Hash; raw spans, digits and findings stay unchanged.
+    ///
+    /// This does not order full keys/tuples or reorder source attributes, prove
+    /// a legal index range, evaluate a counter, report compact gaps or parse
+    /// INT-055 numeric FIELD VALUES. Caller-retained indexes need host accounting.
+    pub fn cmp_numeric(&self, other: &IndexToken<'_>) -> Ordering {
+        self.canonical_digits()
+            .count()
+            .cmp(&other.canonical_digits().count())
+            .then_with(|| self.canonical_digits().cmp(other.canonical_digits()))
     }
 
     /// Request the INT-038 information notice for this token's original span.
