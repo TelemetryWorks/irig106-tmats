@@ -4768,3 +4768,31 @@ markers, intensive completion or registry activation. Existing #187–193 tests
 prove mathematical prerequisites only; semantic counters still require source/
 rule/record/operand binding and complete membership/coverage evidence. The
 owner's review document, rows and hashes are not changed by this plan.
+
+### Counter slice 1: explicit source-position selection
+
+`tests/counter_position_selection.rs` follows the #194 plan, signed INT-035–040
+and the accepted #86 analysis. WP syntax and the signed malformed-parent oracle
+use 106-24R1 Table 9-7 p.9-117; framing/projection context is Ch9 §9.4.2 p.9-2.
+Constructor validation authenticates declared syntax positions only, not semantic
+role review, applicability, counter operands, membership or record readiness.
+
+| Written fixture | Independent oracle / boundary |
+| --- | --- |
+| `signed_unknown_parent_never_borrows_the_governed_index` | D-1\WP-1-1-x-2 -> parent raw positions (2,7,9,11), unknown m=1, governed 2 at 13; both m queries compatible, occurrence 2 contradictory at parent 0 while unknown still counted. Literal spans/pointers, original name/raw intervals, fresh fused slots and exact metadata Debug |
+| `explicit_reordered_nonlast_and_repeated_positions_are_not_guessed_roles` | Parents WP3/occurrence/WP3 retain 4/01/4 in caller order and first contradictory query at parent 2; governed WP0 stays 1, not the last token. Overlapping declared roles are inspectable syntax, not a certified semantic mapping |
+| `unusable_governed_and_parent_slots_keep_empty_controls_zero_and_huge_facts` | Empty/control-only/x parent slots and empty/control/sign governed slots remain separate/unusable; zero and >u64 parent facts stay readable, matching wide identity is compatible and 2^64+1 query contradicts at parent 3 |
+| `invalid_metadata_is_data_independent_and_hostile_arity_never_sizes_a_read` | Bad first/later parent, missing occurrence, undeclared part/index/governed refuse at construction; too-few/too-many parent query tokens refuse even on BROKEN;/EOF-layout/unrelated data. Arity usize::MAX with an actual short name stays WrongShape, never materialized |
+| `unaligned_actual_fields_never_supply_slots_or_borrow_value_and_eof_names` | Wrong slots, different/extra paths, code-like values, missing colon, raw EOF and high-byte names retain original probes. All offset-zero marker forms refuse even with a wrong query arity before no-name success |
+| `fresh_source_proof_value_independence_lifetimes_and_accounting_are_preserved` | Actual second physical region, nonzero control-spelled occurrence and governed 02 with FF value; evidence outlives temporary item/pattern/query array while source/parent metadata stay live; source pointers/spelling/replay/ledger kept. Same-shape foreign group freshly returns Unaligned |
+| `independent_parent_fact_matrix_keeps_first_contradiction_and_all_unknowns` | Every 16 unknown-parent mask × 16 independent query-difference mask (256 cases); first readable contradiction and complete unknown count, aliases/case folding, original parent slots and unaffected governed 7 |
+| `empty_and_large_opaque_values_do_not_affect_selection_or_expand_debug` | Empty and 1 MiB FF values select the explicit occurrence as governed with zero parents; no parent facts fabricated, fused empty parent iterator, bounded normal/pretty read Debug and original source pointer |
+
+No allocation, ledger mutation or source-byte copy. Parent selection/comparison
+rescans only actual name bytes per supplied parent entry, never metadata arity
+or numeric magnitude; collected slots/results/metadata and source still need
+aggregate retention accounting. Other probe states expose no aligned positions.
+No pass, key repair, counter operand/record/rule coverage or membership assertion
+is produced. Counter rewriting is out of scope; future recompute follows the full
+owner-approved INT-066 A conditions, preserving originals on refusal. L3 markers
+and registry activation remain unchanged; owner review artifacts/hashes stand.

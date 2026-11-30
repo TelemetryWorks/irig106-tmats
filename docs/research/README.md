@@ -219,3 +219,5 @@ dated record.
 - [Observed distinct cardinality comparison](2026-11-30-index-cardinality-comparison.md): all observed identities versus raw N, fixed-buffer scalar count formatting and pointer-width tests, with domain/gap/semantic counter qualification separate.
 
 - [Source-bound counter evidence plan](2026-11-30-source-bound-counter-plan.md): source/role/rule/record association and unassigned-evidence gates after the independent math primitives; first implementation restricted to one-pattern positional selection.
+
+- [Counter positional source selection](2026-11-30-counter-position-selection.md): first source-bound counter slice, explicit validated syntax roles, fresh exact ASCII evidence, every unknown parent retained and a separate INT-066 A rewrite boundary.

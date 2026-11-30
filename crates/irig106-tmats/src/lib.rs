@@ -17,6 +17,7 @@ mod ascii_indices;
 mod ascii_shape;
 mod budget;
 mod character;
+mod counter_indices;
 mod decimal_local;
 mod diagnostic_eof;
 mod diagnostic_family;
@@ -72,6 +73,9 @@ pub use ascii_shape::{AsciiNameShape, AsciiNameShapeProbe};
 pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, ManagedBudget};
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
+};
+pub use counter_indices::{
+    CounterIndexEvidence, CounterIndexRead, CounterIndexSelection, CounterIndexSelectionError,
 };
 pub use decimal_local::{
     DecimalLocalError, DecimalLocalInvalid, DecimalLocalRead, DecimalLocalRule,

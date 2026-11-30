@@ -44,6 +44,21 @@ pub struct RawItem<'a> {
 }
 
 impl<'a> RawItem<'a> {
+    /// Fresh exact ASCII source selection for explicit parent/governed positions.
+    /// Marker and parent-query arity guard precede every no-name/data outcome.
+    /// Wrong shape/damage/EOF stays Unaligned, never guessed into source slots.
+    /// This is syntactic evidence, not a reviewed semantic mapping, member set,
+    /// scope readiness, usable counter, coverage, field state or record result.
+    /// No allocation/source copy/ledger mutation. O(selected parents × name bytes);
+    /// retained source/control/role metadata still needs aggregate host accounting.
+    pub fn select_counter_indices<'m>(
+        &self,
+        selection: &crate::CounterIndexSelection<'_, 'm>,
+        requested: &[&crate::IndexToken<'_>],
+    ) -> Result<crate::CounterIndexRead<'a, 'm>, crate::CounterIndexSelectionError> {
+        crate::counter_indices::select(self.source, self, selection, requested)
+    }
+
     /// Slice-1 diagnostic ASCII delimiter/literal shape, not an index/key read.
     /// Explicit NamePattern metadata must be reviewed by the caller. No parent,
     /// membership, presence or field/record state is assigned. Raw-only EOF uses

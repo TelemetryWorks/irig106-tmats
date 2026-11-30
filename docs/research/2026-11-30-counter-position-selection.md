@@ -66,3 +66,21 @@ and mismatching data, marker precedence, actual field/value/EOF distinctions,
 wrong path versus bad slots, hostile metadata arity, fresh proof across documents,
 source pointers/nonzero spans/notices/replay/ledger, borrowed lifetimes and bounded
 Debug. All expected positions/classes are independent literal oracles.
+
+## Local verification
+
+Eight focused tests pass, including 256 independent parent-unknown/query masks,
+exact signed source coordinates, wrong request/marker precedence, non-last and
+repeated selections, >u64 parent disagreement and a 1 MiB opaque value. All 469
+workspace tests pass; formatting, Clippy/rustdoc with warnings denied, trace
+drift and diff checks pass. Coverage remains 28/487 with no L3 acceptance.
+
+Twenty-two compiled mutation probes are killed: first-only/omitted metadata
+validation, inclusive arity/wrong part/occurrence declaration, missing/wrong-scope
+marker guard, too-many/too-few query acceptance, omitted fresh shape gate, assumed
+last governed slot, value-inclusive governed span, raw/u64 parent equality, last
+contradiction/wrong parent ordinal, missing/truncated unknown count, reversed
+parent view, payload Debug, and copied raw evidence. Source restored afterward.
+These are selector tests, not whole-reader intensive completion, semantic counter
+coverage, a retained-collection admission or an allocator/RSS bound. No dependency,
+CI job-name, registry activation or owner review-document/hash change occurs.
