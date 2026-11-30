@@ -42,3 +42,17 @@ unchanged; same source with DecimalInteger still succeeds with old relations;
 enum token remains usable with its independent numeric code/range mechanisms.
 All #190 fixtures remain, with successful requests explicitly unwrapped. No
 new interpretation is claimed and no L3 marker is added.
+
+## Local verification
+
+All eight focused fixtures pass, including the new request/refusal fixture and
+all prior successful DecimalInteger relations. All 444 workspace tests pass;
+formatting, Clippy/rustdoc with warnings denied, trace drift and diff checks pass.
+Coverage remains 28/487. Raw decimal/local-field modules, registry comparison
+artifacts/hashes, dependencies and CI job names are unchanged.
+
+Six compiled mutation probes are killed: remove/invert the tag guard, bypass it
+for an empty inventory, bypass it for a zero upper, bypass it for single-digit
+enum values, or report DecimalInteger instead of the supplied enum tag. Source
+was restored afterward. Prior mathematical relation tests still run; no full
+counter, allocator/RSS or whole-reader completion is claimed.

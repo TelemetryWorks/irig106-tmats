@@ -6,6 +6,12 @@ contract. Indexed-entry context: 106-24R1 Ch9 §9.5.1 a pp.9-5–6; approved
 [index/counter development analysis](2026-11-28-index-duplicate-counter-development-analysis.md)
 (#86 3a1b590). This composes existing mathematical/lexical primitives only.
 
+Current API refinement: [typed upper-tag refusal](2026-11-30-index-domain-upper-refusal.md)
+supersedes only this slice's historical two-tag request policy. The API now
+returns Result and requires DecimalInteger before cursor construction; the
+mathematical, retention and semantic qualification limits below still apply.
+The original design/verification record below describes #190 as reviewed.
+
 Add positive_domain_groups(upper: &RawDecimalToken) to SortedIndexWitnesses.
 For every distinct group, emit a borrowed IndexDomainGroup retaining every
 supplied witness, with IndexDomainRelation Zero / Within / Above. Zero is never

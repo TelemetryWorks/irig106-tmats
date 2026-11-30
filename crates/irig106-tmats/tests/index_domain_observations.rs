@@ -1,6 +1,6 @@
 use irig106_tmats::{
-    DecimalRepresentation, IndexDomainRelation, IndexDomainRequestError, IndexToken, ManagedBudget, RawDecimalToken,
-    SortedIndexWitnesses, Span, TmatsDocument,
+    DecimalRepresentation, IndexDomainRelation, IndexDomainRequestError, IndexToken, ManagedBudget,
+    RawDecimalToken, SortedIndexWitnesses, Span, TmatsDocument,
 };
 
 fn whole(d: &TmatsDocument) -> Span {
@@ -86,7 +86,8 @@ fn zero_bound_and_empty_inventory_never_invent_a_positive_member_or_success() {
         let d = TmatsDocument::copy_source(bytes).unwrap();
         let u = upper(&d);
         assert_eq!(
-            view.positive_domain_groups(&u).unwrap()
+            view.positive_domain_groups(&u)
+                .unwrap()
                 .map(|g| g.relation())
                 .collect::<Vec<_>>(),
             expected
@@ -112,7 +113,8 @@ fn cardinality_domain_and_interior_gaps_remain_independent_observations() {
         let u = upper(&d);
         assert_eq!(v.distinct_count(), 2);
         assert_eq!(
-            v.positive_domain_groups(&u).unwrap()
+            v.positive_domain_groups(&u)
+                .unwrap()
                 .map(|g| g.relation())
                 .collect::<Vec<_>>(),
             expected
@@ -191,7 +193,8 @@ fn full_raw_upper_width_never_narrows_or_wraps_an_index() {
         let d = TmatsDocument::copy_source(n).unwrap();
         let u = upper(&d);
         assert_eq!(
-            v.positive_domain_groups(&u).unwrap()
+            v.positive_domain_groups(&u)
+                .unwrap()
                 .map(|g| g.relation())
                 .collect::<Vec<_>>(),
             expected
@@ -239,7 +242,6 @@ fn raw_upper_is_never_repaired_with_the_index_projection() {
     let d = TmatsDocument::copy_source(b"1\r\n0").unwrap();
     assert_eq!(index(&d).canonical_digits().collect::<Vec<_>>(), b"10");
     // An index identity cannot be substituted for the refused raw count token.
-
 }
 
 /// Interpretations: INT-038, INT-055
@@ -291,9 +293,16 @@ fn enum_tag_refuses_before_any_inventory_result_without_changing_the_token() {
         .map(|raw| TmatsDocument::admit_source(raw, &mut budget).unwrap());
     let tokens = docs.iter().map(index).collect::<Vec<_>>();
     let refs = tokens.iter().collect::<Vec<_>>();
-    for raw in [b"0".as_slice(), b"02", b"9999999999"] {
+    for (raw, number) in [
+        (b"0".as_slice(), 0_u64),
+        (b"02", 2),
+        (b"9999999999", 9_999_999_999),
+    ] {
         let doc = TmatsDocument::admit_source(raw, &mut budget).unwrap();
-        let bound = doc.raw_decimal_token(whole(&doc), DecimalRepresentation::NumericEnumerationCode).unwrap().unwrap();
+        let bound = doc
+            .raw_decimal_token(whole(&doc), DecimalRepresentation::NumericEnumerationCode)
+            .unwrap()
+            .unwrap();
         let raw_pointer = bound.raw_bytes().as_ptr();
         let canonical_pointer = bound.canonical_digits().as_ptr();
         let warning = bound.noncanonical_warning();
@@ -301,28 +310,48 @@ fn enum_tag_refuses_before_any_inventory_result_without_changing_the_token() {
         for supplied in [&refs[..0], &refs[..1], &refs[1..3], refs.as_slice()] {
             let view = SortedIndexWitnesses::new(supplied).unwrap();
             let error = view.positive_domain_groups(&bound).err().unwrap();
-            assert_eq!(error, IndexDomainRequestError::RepresentationMismatch {
-                actual: DecimalRepresentation::NumericEnumerationCode,
-            });
-            assert_eq!(format!("{error:?}"), "RepresentationMismatch { actual: NumericEnumerationCode }");
+            assert_eq!(
+                error,
+                IndexDomainRequestError::RepresentationMismatch {
+                    actual: DecimalRepresentation::NumericEnumerationCode,
+                }
+            );
+            assert_eq!(
+                format!("{error:?}"),
+                "RepresentationMismatch { actual: NumericEnumerationCode }"
+            );
             assert_eq!(view.witnesses().as_ptr(), supplied.as_ptr());
             assert_eq!(view.witnesses().len(), supplied.len());
         }
         // A refused request leaves the enum's separate numeric mechanisms intact.
-        let number = bound.checked_u64().unwrap();
-        assert_eq!(bound.check_membership(&[number]).unwrap(), DecimalMembershipVerdict::Member);
-        assert_eq!(bound.check_range(DecimalRange::new(number, number).unwrap()).unwrap(), DecimalRangeVerdict::Within);
+        assert_eq!(bound.checked_u64(), Some(number));
+        assert_eq!(
+            bound.check_membership(&[number]).unwrap(),
+            DecimalMembershipVerdict::Member
+        );
+        assert_eq!(
+            bound
+                .check_range(DecimalRange::new(number, number).unwrap())
+                .unwrap(),
+            DecimalRangeVerdict::Within
+        );
         assert_eq!(bound.raw_bytes(), raw);
         assert_eq!(bound.raw_bytes().as_ptr(), raw_pointer);
         assert_eq!(bound.canonical_digits().as_ptr(), canonical_pointer);
         assert_eq!(bound.raw_span(), whole(&doc));
-        assert_eq!(bound.representation(), DecimalRepresentation::NumericEnumerationCode);
+        assert_eq!(
+            bound.representation(),
+            DecimalRepresentation::NumericEnumerationCode
+        );
         assert_eq!(bound.noncanonical_warning(), warning);
         assert_eq!(doc.source_bytes(), raw);
         assert_eq!(budget.charged(), charge);
         let integer = upper(&doc);
         let view = SortedIndexWitnesses::new(&refs).unwrap();
-        let classified = view.positive_domain_groups(&integer).unwrap().collect::<Vec<_>>();
+        let classified = view
+            .positive_domain_groups(&integer)
+            .unwrap()
+            .collect::<Vec<_>>();
         assert_eq!(classified.len(), 4);
         assert_eq!(classified[0].relation(), IndexDomainRelation::Zero);
         assert_eq!(classified[3].relation(), IndexDomainRelation::Above);
