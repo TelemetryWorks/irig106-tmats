@@ -1,0 +1,69 @@
+# R2a: private actual-reader traversal ingress
+
+Follows [#246's R2 contract](2026-12-01-phase-closure-evidence-contract.md),
+APPROVED at `df31db44`, merged `1cf8f25f`. Exact-head CI 46618330719 passed
+12/12; CodeQL 46618324767 passed 3/3. R2a implements only the private diagnostic
+result adapter. No source-end evidence is consumed to classify or seal records.
+
+## Concrete storage and source boundary
+
+One fixed inline TraversalIngress holds caller recording/input labels, a checked
+next packet ordinal, last observed logical position and Open/Refused/Terminal
+state. It has no heap, packet owner, stable-address identity or reader lifetime.
+This is an unadmitted private component: its eventual enclosing producer must
+prepay the entire inline size before construction. No standalone debit, public
+constructor, EOF token or complete host producer is added.
+
+Each observation takes the actual caller-owned WholePacketReader by shared
+borrow, its actual Result and current PacketBuf. It performs no I/O. It checks
+logical position, packet extent/PacketInfo association and fresh R1a projection;
+non-packet outcomes require an empty completed-packet slot. It does not accept
+supplied position, header, packet observations or an EOF bool. The keys are
+opaque labels; this interface cannot authenticate that a caller passed the
+latest result or the same reader after a seek. Only the real host connector can
+demonstrate that control flow. A new input/seek requires a fresh ingress scope;
+no pointer/hash/offset equality is advertised as continuity authentication.
+
+Successful packets increment the checked ordinal only after full projection.
+A diagnostic association/projection/overflow refusal leaves every scalar
+unchanged and buffers nothing. The caller must preserve the current input for
+an explicit retry; it must not read ahead and pretend the refused input was
+processed. The next ordinal must remain representable, so u64::MAX refuses
+before any publication. Pause means no observation call, with no mutation or
+manufactured EOF. No cancellation helper manufactures a source end.
+
+For core's positioned H/B/target refusals, retain the actual copied header and
+bounded error summary and require an explicit permit_retry before another
+observation. This permits a host retry/drain; it performs neither operation and
+changes no core policy. All other core errors are terminal. Keep the original
+Error borrowed in the returned event for immediate host handling; the stored
+summary is explicitly not a lossless error archive. It retains position,
+Recovery, a cause class, NoCompletePacket's optional Tail, I/O kind or recovery
+limit where applicable. Unknown error kinds stay labelled unsupported, never
+clean EOF. Actual Tail fields and Recovery are copied without reconstruction.
+
+Once terminal, only an empty fused None at the same logical position is
+accepted; it returns the original terminal summary. A later None never replaces
+an earlier tail, error or NoCompletePacket with clean exhaustion. A packet or a
+changed terminal position refuses without altering the first cause.
+
+## Acceptance and hand-off
+
+Tests/design land before implementation. Real readers cover packets and local
+ordinals, raw-only source bytes, clean exhaustion, all three tail kinds,
+NoCompletePacket with/without tail, I/O failure followed by fused None, positioned
+refusal and explicit retry/drain, and original source/recovery/error evidence.
+Corruption seams cover equal-length foreign packet extent, nonempty packet on
+non-packet results, position regression and ordinal exhaustion with atomic state.
+These are private buffer/scalar checks, not an allocator count or host Q9 claim.
+Existing public candidate allocator tests remain unchanged. No library unsafe
+policy, dependency, workflow or public test hook changes.
+
+R2b must include the signed INT-045 channel-use finding: a time packet on channel0
+in 106-17+ gets the separate conformance finding; channel never reclassifies its
+format. R5 must explicitly carry the G\\SHA-on-sealed-text-alone exception:
+only reviewed unambiguous verification keeps an otherwise Complete sealed
+candidate Complete. Neither exception grants R2a trust, closure or governance.
+Registry activation still waits on the owner's export. The actual traversal
+connector, sourced representation/marker guard review, bounded phase engine and
+whole-host allocator acceptance remain the next gates in #246's order.
