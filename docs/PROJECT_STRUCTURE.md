@@ -585,3 +585,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/core_evidence.rs`: private full-info capture under a live enclosing reservation, source-bearing validation and corruption/budget/ownership tests.
 - [E1 capture note](research/2026-12-01-private-core-evidence-capture.md): scoped implementation and remaining receipt/public/host gates.
+
+- [Core receipt transaction factoring](research/2026-12-01-core-receipt-transaction-contract.md): concrete private payload/slot/source-binding design after E1; no production change in the contract PR.

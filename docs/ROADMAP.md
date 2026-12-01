@@ -1874,3 +1874,12 @@ full enclosing reservation/commit and receipt association. Keep pending host
 provenance policy separate. First public B1c/E3 exposure still requires the
 committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
+
+
+Review [concrete core-receipt transaction factoring](research/2026-12-01-core-receipt-transaction-contract.md)
+next: closed private payload modes, full concrete slot/inline charge, borrowed
+source binding through commit and explicit absent sideband for raw source-less
+observations. No parallel history commit, lost unknown-channel evidence or
+unsupported-source success. Implement/test both real private instantiations
+before claiming coupling; retain the separate E3 projection/temporary-peak,
+provenance-answer and first-public counting-allocator gates.

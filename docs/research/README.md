@@ -290,3 +290,5 @@ dated record.
 - [Owned core evidence coupled to mapped candidate receipts](2026-12-01-owned-core-evidence-contract.md): private full-sideband capture, enlarged receipt peak, source-bearing validation and staged adapter gates.
 
 - [Private full core evidence capture](2026-12-01-private-core-evidence-capture.md): E1 fixed owned PacketInfo beneath an enclosing reservation; exact original-source association and no public exposure.
+
+- [Core receipt transaction concrete factoring](2026-12-01-core-receipt-transaction-contract.md): closed private payload modes, bound capture through commit, full peak and unavailable-sideband boundary.
