@@ -1762,3 +1762,12 @@ Do not implement semantic authority through host flags or diagnostic counts.
 Actual core/types integration and the owner's exported registry review remain
 real prerequisites. Each construction slice requires independent review before
 code; usable N still does not alone establish member coverage or counter pass.
+
+Review the [fragment-backed framing storage contract](research/2026-12-01-fragment-backed-framing-contract.md)
+before #219 slice A implementation. Stage borrowed sequence traversal/ranges,
+assembled framing and marker inspection, then managed region metadata with
+actual source-bound item/provenance access. Preserve existing buffers and source
+maps without a second full setup copy; no public source substitution or fake
+contiguous item. This unblocked raw-source work does not establish eligible
+records, activate definitions or authorize a counter operand. Actual record
+producer and semantic API migration require separate reviewed contracts.
