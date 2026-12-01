@@ -127,7 +127,7 @@ impl<'data, 'spans, 'input, 'pieces> PreparedSetupFragment<'data, 'spans, 'input
         Ok(pair)
     }
 }
-fn validate_pair(
+pub(crate) fn validate_pair(
     pair: &ProvenancedSetupFragment,
     prefix: [u8; 4],
     text_len: usize,
@@ -216,6 +216,19 @@ fn admit_with_builder(
         .commit(actual)
         .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
     Ok(pair)
+}
+
+#[cfg(test)]
+impl ProvenancedSetupFragment {
+    pub(crate) fn from_test_parts(
+        fragment: OwnedSetupFragment,
+        provenance: SetupProvenance,
+    ) -> Self {
+        Self {
+            fragment,
+            provenance,
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1820,3 +1820,11 @@ before any private build; validate association and actual capacity before the
 single peak/retirement commit. Reuse the unadmitted builder under that complete
 reservation, never two public pair/adoption admissions. The first factoring
 preserves the standalone pair API and supplies no coupled owner or eligibility.
+
+Review B1c public exposure after the [complete private B1b kernel](research/2026-12-01-coupled-candidate-kernel.md):
+retain the one aggregate growth transaction and its post-build validation,
+error/source-disposition and lifetime guarantees. Remove the localized staged
+unused-entrypoint allowance when real external consumers exist. Candidate
+source/receipts are supplied-evidence construction only; actual phase closure,
+record/revision qualification, core/types adoption and reviewed registry/basis
+must remain separate. No Complete/usable-N shortcut or source coalescing.

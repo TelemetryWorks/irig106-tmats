@@ -5349,3 +5349,28 @@ No new representation/profile, record gate or public builder is introduced.
 All existing #153 parts/capacity/refusal and public sequence/provenance ownership
 oracles remain. Coupled candidate allocation peaks and publication are not tested
 or claimed by this private factoring; they remain the next B1b implementation.
+
+
+## Coupled mapped-candidate kernel (#224 B1b, crate-private)
+
+Authority: [B1b transaction](research/2026-12-01-coupled-candidate-kernel.md).
+No public candidate/record API, new interpretation or requirement marker.
+
+| Kernel unit test (`setup_sequence::mapped::tests`) | Independent oracle |
+| --- | --- |
+| `source_receipts_state_and_charge_advance_together_without_recopy` | Started/Joined receipts at pair ordinals 0/1, unknown receipt with no pair, recovered next pair 2; literal assembled extents, source text/map pointers, exact packet-piece maps and sticky stop, independent full inventory. |
+| `refused_append_or_receipt_keeps_all_prior_state_and_requires_explicit_retry` | Full source/receipt/witness/pointer/capacity snapshot equality after payload or receipt preflight refusal; known other channel unchanged; explicit relief/retry. |
+| `every_preflight_component_is_needed_before_any_builder_runs` | Text, map, pair slots and receipt slots separately necessary before panicking builder; exact total requested at Preflight. |
+| `mixed_growth_and_prepaid_slots_keep_independent_inventory_exact` | Pair/receipt capacities 1/1, 4/1, 1/4, 4/4 cover both, single and no buffer growth; original body pointers and receipt scopes preserved, receipt-only input never grows pairs. |
+| `planned_and_actual_growth_peaks_are_checked_before_old_slot_retirement` | Final-size-only limit refuses before build; spare replacement capacity that fits final but not peak refuses at ActualCapacity; exact independent reconciliation after explicit relief. |
+| `every_private_allocation_failure_drops_all_output_and_restores_prior_owner` | Real CapacityOverflow causes propagated for injected map/text/pair-slot/receipt-slot failures; later failures drop privately built payload/buffers with full prior snapshot unchanged. |
+| `replacement_slots_refuse_short_prefilled_and_unrequested_buffers` | Both buffer kinds reject count-1 capacity, prefilled slots and capacity allocated without a growth request, before implicit push or commit. |
+| `post_build_validation_is_load_bearing_for_all_four_pair_guards` | Builder bypasses prepared validation with wrong text length, prefix, map length or zero fragments on empty text; each returns Pair(InconsistentBuild) with exact rollback. |
+| `post_build_source_observation_geometry_and_bytes_are_all_bound_to_original_input` | Equal bytes from foreign DATA view, foreign observation, changed block label, wrong same-length body and missing source association refuse. |
+| `spare_map_capacity_is_reconciled_and_wrong_ledger_retirement_refuses` | Spare fragment/piece capacity refuses then commits exact independent inventory after relief; retirement exceeding the supplied ledger charge refuses without changing either owner or ledger (not general ledger authentication). |
+| `integer_only_count_length_and_peak_overflow_refuse_on_both_widths` | Pair/receipt count, text length, missing heap and multiplication/addition overflow seams on native/i686, without large allocations. |
+| `empty_fragments_and_nonappending_events_preserve_receipts_without_fake_data_guards` | Empty pairs retain ordinal receipts with 0..0 extents; gap event with irrelevant bad DATA evidence retains the event without copying DATA or validating its prefix/geometry. |
+
+All standalone pair, sequence, stream and framed-source APIs remain unchanged.
+B1c public lifetime/inspection/error contracts and real record/timed traversal
+remain separate reviews; module-local functional tests are not public exposure.

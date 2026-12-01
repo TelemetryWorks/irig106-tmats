@@ -75,3 +75,14 @@ packet authentication. Prepared input borrows are consumed while the caller's
 current source remains available. Returned pair ownership has no DATA/input
 lifetime and takes no core credit. No full coupled pair/receipt growth admission,
 state publication, record eligibility or semantic N is added in this factoring.
+
+
+Independent review: #226 APPROVE at de76264d4877d2fd99b4434df0ce066dadd61a83,
+now merged. CI 46555395030 passed 12/12; CodeQL 46555390768 passed 3/3.
+Reviewer differential comparison found base/head results and ownership/adoption
+accounting equal in 1,000,000 cases (supporting evidence, not committed tests).
+Of 19 reviewer mutations, 17 were killed; unreachable ActualCapacity overflow
+phase and the then-redundant builder-side validate_pair call survived. The
+[B1b enclosing kernel](2026-12-01-coupled-candidate-kernel.md) now explicitly
+validates AFTER its builder and pins all four pair conditions with malformed
+private output, so it never depends only on the prepared builder's guarantee.
