@@ -453,6 +453,20 @@ fn admit_with_builder(
     })
 }
 
+impl fmt::Display for SetupProvenanceAdmissionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "setup provenance admission refused: {self:?}")
+    }
+}
+impl std::error::Error for SetupProvenanceAdmissionError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Allocation(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

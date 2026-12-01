@@ -308,3 +308,5 @@ dated record.
 - [Private host provenance C summary](2026-12-01-host-provenance-summary.md): fixed counters attached to setup text intervals, separate possible-loss locations and original full-witness views, paid under existing concrete admission; public allocator and whole-host verification remain separate.
 
 - [First public core setup candidate contract](2026-12-01-public-core-setup-candidate-contract.md): concrete opaque owner and borrowed evidence views; implementation is the first public B1c/E3 exposure and must include the integration-crate allocation counter.
+
+- [First public core candidate implementation](2026-12-01-public-core-setup-candidate-implementation.md): concrete opaque owner and borrowed views with the committed first-public counting-allocator test; record producers and whole-host acceptance remain separate.

@@ -1,5 +1,5 @@
 //! Explicit ownership grouping only; no joins, parsing or record qualification.
-// B1b is compiled privately until B1c exposes the fully reviewed candidate API.
+// Private generic engine; only the concrete CoreSetupCandidate surface is public.
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) mod mapped;
 use crate::budget::BudgetReplacementError;

@@ -610,3 +610,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/setup_sequence/mapped/summary.rs`: closed private host mode, fixed routing/possible-loss counters with original endpoints, overflow availability and receipt-associated full-witness views; no per-packet archive or public exposure.
 
 - [First public core setup candidate contract](research/2026-12-01-public-core-setup-candidate-contract.md): proposed concrete owner/views/errors and mandatory first-public allocator acceptance; no production API in the contract PR.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/public.rs`: opaque CoreSetupCandidate and borrowed receipt/summary/witness views over the private host-mode transaction, typed public error conversion and concrete inline proof.
+- `crates/irig106-tmats/tests/public_setup_candidate.rs`: first-public allocation counter (test-crate GlobalAlloc only), real source/projection/no-text oracle, public ownership/refusal/view checks and small-core-pool survival.
+- [Public candidate implementation](research/2026-12-01-public-core-setup-candidate-implementation.md): exact scope of first-public allocator acceptance and remaining record/host/release gates.

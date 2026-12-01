@@ -1898,3 +1898,11 @@ untimed tests/-crate alloc/realloc counter, including first no-text transitions
 and sustained mixed traffic. Keep real projection/record production, registry
 activation, effective resolution, whole-host Q9/Q22 and the full 0.1 release
 scope as independent gates. No public candidate is a Complete record or usable N.
+
+
+Review the [first public core candidate implementation](research/2026-12-01-public-core-setup-candidate-implementation.md)
+with its committed integration-crate alloc/realloc gate in the same PR. Then
+review real packet/profile/scope projections and immutable record/revision/closure
+production; the public candidate's supplied scope cannot substitute for them.
+Keep whole-host Q9/Q22, timed copy measurement, registry activation/applied basis,
+effective values and full 0.1 library/CLI/time-consumer acceptance independent.
