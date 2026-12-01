@@ -89,3 +89,13 @@ source/field resolver. No data, findings, metadata, inventory or ledger is mutat
 by the actual summary/inspection methods; retained controls still need caller
 aggregate accounting. #215's diagnostic milestone is implemented, not its
 separately gated future effective-rule/default/basis/record integration.
+
+Independent review: **APPROVE at #218 6ecaac35686d1dab345e12fead0717d45185361d**,
+now merged. Exact-head CI 46541781506 succeeded 12/12; CodeQL 46541776710
+succeeded 3/3. Reviewer ran full lib plus five integration targets separately:
+13 mutants killed, one equivalent survivor (removing the redundant presence-vs-
+retained-name consistency check), one construction error that did not compile.
+The fresh #217 assessment already enforces that consistency on real input;
+no survivor is claimed killed. This completes #215's diagnostic milestone only.
+The [next construction proposal](2026-12-01-counter-usable-operand-contract.md)
+requires separate review before semantic integration.
