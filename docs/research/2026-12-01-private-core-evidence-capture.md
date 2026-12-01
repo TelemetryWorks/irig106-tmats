@@ -46,3 +46,27 @@ counter gate in a separate tests/ integration crate, without changing library
 forbid(unsafe_code), adding a hidden hook or a dev-dependency. Whole-host Q9 and
 host provenance remain separate gates. Registry artifacts and publication pins
 are unchanged; no new requirement marker or semantic interpretation is added.
+
+## Validation
+
+Tests/design first at `89eee60d`; draft #231 opened before implementation
+follow-ups. MSRV 1.85 full workspace/all features: **690 passed**, including
+147 library tests. Stable Clippy (all targets/features) and rustdoc with warnings
+denied, formatting, trace freshness, whitespace and all 367 relative Markdown
+file links in changed documents pass. No local i686 or allocation-counter claim.
+
+All **14 compiled mutants were killed**, each running the full library and
+core_source/paired_spans/owned_setup integration targets without positional
+name filters. They remove pointer identity or each known top-level field
+comparison, replace ranges/admission equality with partial checks, filter
+checksum/secondary failures, reset facts offsets or corrupt Debug metadata.
+The final foreign-source fixture clones that source's actual equal-content
+PacketInfo as well as carrying its reference. Mutated source was restored.
+
+Private capture is functional but staged: its larger enclosing owner exists
+only in the tests here. The real mapped core-receipt owner must call this kernel
+beneath its complete reservation/peak and commit before exposure; this PR does
+not claim that integration. No public export, source disposition, new binding,
+registry artifact, dependency, workflow or requirement marker changed. The
+pending provenance question and HARD first-public allocation-counter gate are
+carried forward unchanged. The library unsafe-code prohibition is unchanged.

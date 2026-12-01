@@ -470,6 +470,15 @@ growth. Retained receipt order uses pair counts, including empty fragments.
 No public B1c API, owned core sideband, core-backed entrypoint or host
 summary/archive policy is added. Whole-host Q9 still needs its actual allocation
 counter and all dispatcher/pool/bookkeeping paths, beyond the bounded oracle.
+#230 was independently APPROVED at c72c9a35 and merged as 5f02a124.
+The [private E1 core evidence capture](docs/research/2026-12-01-private-core-evidence-capture.md)
+now builds a full owned PacketInfo only while a real enclosing reservation is
+live. It checks original source association and every known field before
+returning an unadmitted inline value; the enclosing caller still owes the full
+charge and commit. No public snapshot, additional packet owner or standalone
+admission is added. The staged private module is tested but not yet coupled to
+core-backed candidate receipts. Host policy stays pending; HARD alloc/realloc
+integration testing at the first public B1c/E3 exposure is unchanged.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

@@ -1,7 +1,9 @@
 # Owned core evidence coupled to mapped candidate receipts
 
-Status: proposed storage/association contract, after #228 APPROVE 22f4b3f7,
-merged fce81160. Documentation only; implementation follows independent review.
+Status: independently APPROVED as #229 at 679a0748, merged 267786e5.
+The E2 allocator-gate amendment was independently APPROVED as #230 at c72c9a35,
+merged 5f02a124. Original baseline: #228 APPROVE 22f4b3f7, merged fce81160.
+Storage/association contract; implementation remains separately reviewed.
 The [published-core source bridge](2026-12-01-core03-source-adapter.md) binds
 current PacketBuf DATA and PacketInfo. The [B1b kernel](2026-12-01-coupled-candidate-kernel.md)
 commits supplied join observations, mapped text and receipts together. Neither

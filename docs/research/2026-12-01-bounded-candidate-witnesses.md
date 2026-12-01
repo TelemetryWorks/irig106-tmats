@@ -100,3 +100,11 @@ by the new stop-first fixture, first_unavailable by the existing hidden-barrier
 fixture. The full library and six integration targets ran per mutant without
 positional name filters. The test-only source delta leaves everything before
 cfg(test) byte-identical to b21e482a; no production or safety-policy change.
+
+
+#230 independently APPROVED at c72c9a35 and merged 5f02a124. CI 46566689623
+passed 12/12; CodeQL 46566683710 passed 3/3. The reviewer re-killed both
+level-trigger mutants and the barrier-level mutant, and corrected the proposed
+stop-then-barrier example as infeasible under #150. The hard first-public-slice
+allocator gate remains unfulfilled; the next private capture work does not
+expose the candidate or decide host history policy.
