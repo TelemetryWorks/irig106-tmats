@@ -273,3 +273,5 @@ dated record.
 - [Borrowed setup-sequence text source](2026-12-01-sequence-text-source.md): #220 A1, actual sequence identity plus original-buffer offset cursor/ranges, exhaustive pointer and lifetime tests; no framing/record authorization.
 
 - [Raw framing across owned setup fragments](2026-12-01-sequence-framing.md): #220 A2, assembled-coordinate framing and split leading-marker inspection over original buffers; typed scan failures, literal/generated seam oracles, no record qualification or retained frame admission.
+
+- [Managed sequence-backed framing metadata](2026-12-01-admitted-setup-frames.md): #220 A3, one full charge before metadata build, fresh descriptor and original source validation, original-piece item/map access, rollback and lifetime oracles; no record/semantic authority.

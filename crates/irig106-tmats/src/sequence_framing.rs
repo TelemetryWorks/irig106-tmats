@@ -8,6 +8,15 @@ pub enum SetupFramingError {
     ArithmeticOverflow,
     InconsistentSource,
 }
+impl fmt::Display for SetupFramingError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::ArithmeticOverflow => "setup framing arithmetic overflow",
+            Self::InconsistentSource => "inconsistent setup framing source",
+        })
+    }
+}
+impl std::error::Error for SetupFramingError {}
 /// One forward pass over original buffers, with fixed inline state only.
 ///
 /// 106-24R1 Ch9 section 9.4.2 p.9-2 / INT-035: a literal semicolon ends a

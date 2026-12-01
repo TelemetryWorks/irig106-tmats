@@ -389,6 +389,16 @@ not allocate, coalesce, mutate the ledger or qualify a record. Contiguous
 framing/encoding behavior is unchanged. Continue with A3 managed metadata and
 actual source-bound item/packet-map access; semantic adapter and record producer
 still require their own reviewed construction paths. All registry gates stand.
+#222 was independently APPROVED at a910b4f1 and merged. The
+[A3 managed setup frames](docs/research/2026-12-01-admitted-setup-frames.md)
+adds admit_framed_source with the actual sequence borrow, one complete metadata
+reservation before allocation, fresh descriptor/source validation, actual-capacity
+commit and atomic refusal. Items retain their metadata owner/physical ordinal
+and traverse original raw pieces and packet maps; empty/repeated/raw-only regions
+are not dropped. Source text/maps are charged once, separately; Drop does not
+refund. This raw source owner is not an assembled-record/revision classifier or
+semantic adapter. Review those next, retaining core/types and registry gates;
+timed recording traversal/allocation measurement remains explicitly outstanding.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

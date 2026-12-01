@@ -16,6 +16,7 @@ mod admitted_counters;
 mod admitted_diagnostic_name;
 mod admitted_literals;
 mod admitted_names;
+mod admitted_setup_frames;
 mod ascii_indices;
 mod ascii_shape;
 mod budget;
@@ -226,3 +227,5 @@ pub use counter_operand_summary::{
     CounterOperandDiagnosticCounts, CounterOperandDiagnosticSummary, CounterOperandObservation,
     CounterOperandSummaryError,
 };
+
+pub use admitted_setup_frames::{AdmittedSetupFrames, SetupFramedItem, SetupFramesAdmissionError};

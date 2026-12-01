@@ -1787,3 +1787,12 @@ scan error, and reconcile capacity before publication. Do not import caller
 frames, fabricate a contiguous RawItem or qualify a record from raw framing.
 The timed-traversal measurement obligation and separate record/rule owner gates
 remain in force.
+
+After [A3 managed raw frames](research/2026-12-01-admitted-setup-frames.md), review
+the actual assembly-history/record producer and fragment-backed semantic adapter
+contracts before using these frames for record-gated counters. Raw source identity
+and immutable framing do not establish join/closure, final revision eligibility
+or active definitions. Keep the real core/types integration and exported owner
+review gates. The copy-plan step-4 timed traversal must still report setup copies,
+actual region-Vec bytes and allocation count separately from zero-copy payloads;
+metadata inventory alone is not an allocation measurement or throughput claim.

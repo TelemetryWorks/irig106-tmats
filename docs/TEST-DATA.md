@@ -5289,3 +5289,27 @@ INT-035/037 and 106-24R1 Ch9 §9.4.1/9.4.2 p.9-2. No record or registry claim.
 The two framed-cursor compile-fail examples pin owner lifetime and exclusion
 of mutation/adoption while a cursor is live. Retained aggregate admission and
 whole-owner error withholding remain A3 work.
+
+
+## Managed raw setup frame metadata (#220 A3)
+
+Authority/limits: [A3 design](research/2026-12-01-admitted-setup-frames.md).
+Raw framing/source identity only; no record eligibility or new standard rule.
+
+| Test | Oracle |
+| --- | --- |
+| `admitted_setup_frames::every_frame_borrows_original_text_and_maps_both_fragment_and_source_piece_seams` | Literal raw regions at 0/6/7/14, independent original byte addresses and per-byte (fragment, packet offset, piece, block) expectation, empty pair ordinals and unknown labels kept; independent enclosing+capacity charge with no second source charge. |
+| `admitted_setup_frames::empty_source_identity_duplicates_and_marker_prefixed_raw_frames_are_retained` | Actual distinct empty sequence references despite shared region-Vec sentinels; inline charge even empty; adjacent identical frames kept separately; split marker blocks semantic interpretation but does not remove raw frames. |
+| `admitted_setup_frames::aggregate_refusal_keeps_prior_owner_and_charge_until_explicit_release_and_retry` | One-byte-short preflight leaves prior region pointer/charge intact; explicit limit relief/retry, Drop does not refund and explicit metadata release leaves original sequence charged. |
+| `admitted_setup_frames::errors_and_owner_item_debug_are_bounded_and_inspection_does_not_consume_source` | Scan Error source chain, exact small metadata Debug over large 1 MiB FF input, each compact/pretty value within a 256-byte sink, replayable original pieces. |
+| `admitted_setup_frames::tests::preflight_charges_inline_and_slots_independently_before_builder` | Inline-only and slot-only allowances each refuse at Preflight before a panicking builder; exact requested charge from independent sizeof inventory. |
+| `admitted_setup_frames::tests::count_multiply_and_add_overflow_are_typed_before_build_on_both_widths` | Count/MAX, slot multiplication and enclosing addition overflow typed before allocation; integer-only native/i686 seams with unchanged ledger. |
+| `admitted_setup_frames::tests::allocation_late_scan_error_and_count_mismatch_restore_exact_charge` | Real CapacityOverflow, located scan cause, short/excess private builds restore exact prior charge; no successful owner after failure. |
+| `admitted_setup_frames::tests::build_never_pushes_past_count_or_reserved_capacity` | Spare slot first-excess tripwire and zero-capacity injected builder refuse before unchecked Vec growth. |
+| `admitted_setup_frames::tests::foreign_equal_source_and_empty_source_refuse_at_source_bearing_seam` | Separate identical-bytes and empty sequence builders refuse even with equal frame descriptors; no content/sentinel equality as origin. |
+| `admitted_setup_frames::tests::forged_syntax_reordered_or_missing_fresh_frames_never_publish` | Same-span altered colon syntax, reordered descriptors and missing/extra fresh frames refuse before commit. |
+| `admitted_setup_frames::tests::spare_capacity_refuses_then_reconciles_exactly_once_on_explicit_retry` | Capacity >=8 vs len2 refuses at ActualCapacity when only len fits; after relief, independent full capacity+inline equals committed charge/managed_bytes; explicit release once. |
+
+Compile-fail owner/item/source lifetimes and mutation exclusion accompany the
+public methods. Actual timed traversal/allocation counting remains a separate
+step-4 follow-up; tests do not infer heap allocation counts from the ledger.
