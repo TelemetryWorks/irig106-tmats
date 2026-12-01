@@ -115,3 +115,64 @@ capacity. A separate coherent MODEL mutation ignoring free slots is killed
 by N1's new per-trace reuse assertion. All source was restored after each run.
 No integration-under-mutants, whole-host allocator or strict framed D1
 acceptance is claimed; pre-text inheritance and source/recipient gates stay open.
+
+## Follow-up: defensive corruption guards and recipient-policy stop
+
+After #264 merged as 2109f71d, its non-blocking N1/N2 follow-up adds three
+cfg(test) private-state corruption fixtures. A cycle, a missing owner, a
+broken previous link and an owner-order violation must make batch refuse
+BEFORE invoking the selection callback, with every physical slot's scratch
+still None and the complete snapshot/ledger unchanged. Separate fixtures pin
+iterator order-inversion refusal/fusing and free-head self-cycle refusal before
+page preparation. These are internal bug defences, not input constructors.
+The batch API comment now explicitly requires ONE enclosing zero-byte
+reserve/commit before apply; the helper performs no ledger operation itself.
+
+### Owner-removal recipient policy: unresolved, no implementation
+
+The coordinator asked for a check against accepted authority before recipient
+integration. [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) requires
+labelled receipt-associated summaries, separate possible-loss counts and
+original event return. [The source/evidence contract host-provenance section](2026-12-01-owned-core-evidence-contract.md#host-provenance-adr-0033-owner-question-answered)
+requires exhaustive ordinary accounting. Neither selects a successor receipt
+across distinct owners or a routing subscription lifetime after a time seal.
+[INT-045](../INTERPRETATIONS.md#int-045) requires retaining both sides of a
+continuous-but-split follower and the seal link;
+[INT-046](../INTERPRETATIONS.md#int-046) preserves the finding even with its
+identity exception. Neither chooses when the producer may remove the old
+recipient. The reviewed [coupling contract section 3](2026-12-01-record-producer-coupling-contract.md#3-dynamic-targets-and-source-derived-ownership)
+and [index contract section 3](2026-12-01-producer-owner-index-contract.md#3-batch-deactivation-mechanics-are-not-retirement-authority)
+explicitly leave this mapping to policy review. A seal does not close a summary
+interval; an archive scan, silent counter freeze or lost late finding is not
+an implementation default.
+
+Owner question (options for review, NOT accepted policy): after a candidate is
+sealed, should (A) its final receipt continue receiving the routed event summary
+until the processing scope ends, even after newer candidates start, or (B) its
+summary subscription pass to a successor at the next successfully committed
+setup-text receipt in the same reviewed routing context? Under B the old
+summary remains labelled and retained; a separate prepaid recent-seal link
+continues delivering late continuity evidence to the old owner. The link must
+survive uncertainty; its safe resolution/termination conditions need explicit
+review under INT-011/045, never an age limit or scalar +1 shortcut.
+
+Recommendation: B, subject to owner sign-off and a concrete routing/continuity
+contract. It bounds ongoing subscriptions without scanning archived owners or
+continually updating every sealed receipt. A preserves each old subscription,
+but the active target inventory can grow until ordinary operational refusal.
+B must state which routing context owns unknown-channel and other-channel
+accounting, and precisely what closes the old summary. Neither option deletes
+text/evidence, permits backward rejoining, selects governing status or adds a
+lossless exporter. Pre-text inheritance remains its separately named gate.
+
+
+Follow-up mutation evidence: X8 (remove pre-staging chain validation), X10
+(remove iterator owner-order validation) and X11 (remove free self-cycle check)
+are each KILLED in separate unfiltered 306-test library invocations by the
+corresponding new fixture. Production source is restored; no algorithm or
+public API change is made. A scope ending still does not establish EOF or
+close a summary interval under either proposed policy.
+
+Follow-up validation: all 860 MSRV workspace/all-features tests pass, including
+306 library tests and 16 doctests; formatting, strict Clippy, trace and changed
+relative-link checks pass. No recipient policy is implemented by this follow-up.

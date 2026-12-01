@@ -575,3 +575,71 @@ fn prepaid_controls_drop_without_refund_and_released_storage_needs_explicit_acco
     b.try_release(paid).unwrap();
     assert_eq!(b.charged(), 0);
 }
+
+#[test]
+fn corrupt_live_chains_refuse_before_selection_or_any_scratch_write() {
+    for case in 0..4 {
+        let (mut index, mut budget) = fixture(8);
+        let mut w = Work::default();
+        for _ in 0..4 {
+            append(&mut index, &mut budget, &mut w).unwrap();
+        }
+        // Deliberate private-state corruption, never a production constructor.
+        match case {
+            0 => index.slots.get_mut_counted(2, &mut w).unwrap().next = Some(1),
+            1 => index.slots.get_mut_counted(2, &mut w).unwrap().owner = None,
+            2 => index.slots.get_mut_counted(2, &mut w).unwrap().prev = Some(0),
+            _ => index.slots.get_mut_counted(2, &mut w).unwrap().owner = Some(0),
+        }
+        let before = snapshot(&index);
+        let paid = budget.charged();
+        let mut selections = 0;
+        assert!(matches!(
+            index.batch(&mut w, |_| {
+                selections += 1;
+                Ok(true)
+            }),
+            Err(Error::Inconsistent)
+        ));
+        assert_eq!(selections, 0, "corruption must refuse before staging");
+        assert_eq!(snapshot(&index), before);
+        assert!((0..index.slot_count()).all(|i| index.slots.get(i).unwrap().staged.is_none()));
+        assert_eq!(budget.charged(), paid);
+    }
+}
+#[test]
+fn iteration_rejects_owner_order_inversion_even_with_valid_links() {
+    let (mut index, mut budget) = fixture(8);
+    let mut w = Work::default();
+    for _ in 0..3 {
+        append(&mut index, &mut budget, &mut w).unwrap();
+    }
+    index.slots.get_mut_counted(0, &mut w).unwrap().owner = Some(1);
+    index.slots.get_mut_counted(1, &mut w).unwrap().owner = Some(0);
+    let before = snapshot(&index);
+    let mut iter = index.iter(&mut w);
+    assert_eq!(iter.next().unwrap().unwrap().owner(), 1);
+    assert!(matches!(iter.next(), Some(Err(Error::Inconsistent))));
+    assert!(iter.next().is_none());
+    assert!(iter.next().is_none());
+    assert_eq!(snapshot(&index), before);
+    assert_eq!(budget.charged(), inventory(&index));
+}
+#[test]
+fn free_head_self_cycle_refuses_before_page_preparation() {
+    let (mut index, mut budget) = fixture(8);
+    let mut w = Work::default();
+    for _ in 0..3 {
+        append(&mut index, &mut budget, &mut w).unwrap();
+    }
+    remove(&mut index, &mut budget, &mut w, |k| Ok(k.owner() == 1)).unwrap();
+    let free = index.free.unwrap();
+    index.slots.get_mut_counted(free, &mut w).unwrap().free_next = Some(free);
+    let before = snapshot(&index);
+    assert!(matches!(
+        index.plan_append(&mut w),
+        Err(Error::Inconsistent)
+    ));
+    assert_eq!(snapshot(&index), before);
+    assert_eq!(budget.charged(), inventory(&index));
+}
