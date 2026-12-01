@@ -1156,3 +1156,6 @@ still needs paged per-append bounds. One D1, no D2; no repair is implemented yet
 Owner trust C is recorded in [ADR-0042](docs/adr/0042-phase-trust-c.md). Q1/Q2 policy is resolved; historical pending wording is superseded by that record. Exact-owner-quote and synthetic executable guide are mandatory. Final phase-role inventory/storage/source review still gates trust-consuming transitions.
 
 The [R2c named phase inventory/transaction contract](docs/research/2026-12-01-phase-role-inventory.md) proposes 32 monotone roles, source-bearing receipt/capture links, aggregate setup publication and one-commit multi-owner marker updates. Review that concrete finite storage/source protocol before transition code; no caller trusted flag or sequential partial publication.
+
+
+[R2c implementation scope](docs/research/2026-12-01-phase-transition-kernel.md): private source-bound first proof and prepaid transitions; no arbitrary candidate adoption, caller trust flag or per-target partial commit. First-public whole-host allocator and framed D1 gates remain open.

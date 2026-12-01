@@ -662,3 +662,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R2c phase role inventory](research/2026-12-01-phase-role-inventory.md): concrete 32-role monotone witness/storage proposal, first-source binding, one-commit multi-owner marker protocol and allocation/work acceptance before transition implementation.
 
 - [Trust guide source audit](research/2026-12-01-trust-guide-source-audit.md): verified archived PDF hashes, printed/viewer pages and field/checksum citations.
+
+- [R2c phase transition kernel](research/2026-12-01-phase-transition-kernel.md): concrete private transition/source lifecycle and acceptance boundaries.
