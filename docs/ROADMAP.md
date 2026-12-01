@@ -1889,3 +1889,12 @@ pool/refill and bookkeeping; private counter/ledger tests do not certify it.
 Retained source facts do not qualify supplied format/version/scope or construct
 record/phase/revision identity, completeness, governance or usable N. Registry
 activation and source/review gates remain independent.
+
+
+After #239's private summary, review the [concrete public core candidate
+contract](research/2026-12-01-public-core-setup-candidate-contract.md). Its
+implementation is the first public B1c/E3 exposure: the same PR must commit the
+untimed tests/-crate alloc/realloc counter, including first no-text transitions
+and sustained mixed traffic. Keep real projection/record production, registry
+activation, effective resolution, whole-host Q9/Q22 and the full 0.1 release
+scope as independent gates. No public candidate is a Complete record or usable N.

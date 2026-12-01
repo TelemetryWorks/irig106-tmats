@@ -969,6 +969,12 @@ zero-sized summary state and their previous layouts. No real projection/record
 producer or public candidate API is added. The HARD first-public integration
 allocator counter and whole-host Q9 verification remain required.
 
+The next [concrete public core candidate surface](docs/research/2026-12-01-public-core-setup-candidate-contract.md)
+is under design review after #239 merged 04b5de65. The implementation PR is
+first public B1c/E3 exposure and must include the committed tests/-crate counting
+allocator with no library safety-policy change. Keep the generic engine private;
+public candidate storage does not qualify supplied scope or construct records.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,
