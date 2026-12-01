@@ -373,6 +373,13 @@ sequence. No full text copy, caller-supplied source factory or fabricated
 contiguous RawItem. Raw source provenance is not assembly/record eligibility;
 record producer and semantic adapter migration remain separate designs. Review
 this storage contract before code; existing contiguous APIs remain unchanged.
+#220 was independently APPROVED at ce159faa and merged. Its
+[A1 sequence text source](docs/research/2026-12-01-sequence-text-source.md)
+adds text_source() with the actual sequence borrow, exact ranges and a fused
+located-byte cursor over original buffers. No allocation/coalescing, source
+substitution or ledger mutation; empty owners keep actual object identity.
+This is raw traversal only. Continue with A2 framing/marker inspection, then A3
+managed frame metadata; no record eligibility or semantic N follows from A1.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

@@ -1771,3 +1771,11 @@ maps without a second full setup copy; no public source substitution or fake
 contiguous item. This unblocked raw-source work does not establish eligible
 records, activate definitions or authorize a counter operand. Actual record
 producer and semantic API migration require separate reviewed contracts.
+
+Continue #220 after the [A1 sequence text source](research/2026-12-01-sequence-text-source.md)
+with A2's assembled-coordinate framing and source-wide marker query. Retain
+raw-only EOF regions and all buffers without a second setup copy; then implement
+A3's managed framing metadata and source-bound item/packet-map access. Include
+setup-text copies in timed traversal and report region-Vec bytes/allocation
+count separately per copy-plan step 4, without a new threshold. Record/revision
+classification, semantic adapter migration and registry activation stay separate.
