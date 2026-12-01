@@ -3,8 +3,21 @@
 version = 4
 
 [[package]]
+name = "irig106-core"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ea54b2d4907e63e5b52dc594a0d153d5b055897d36d3c86017e1db6ed4fc7c76"
+dependencies = [
+ "irig106-types",
+]
+
+[[package]]
 name = "irig106-tmats"
 version = "0.1.0"
+dependencies = [
+ "irig106-core",
+ "irig106-types",
+]
 
 [[package]]
 name = "irig106-tmats-cli"
@@ -12,3 +25,9 @@ version = "0.1.0"
 dependencies = [
  "irig106-tmats",
 ]
+
+[[package]]
+name = "irig106-types"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "61da023e3fbd8212095e55be1fbff57ee52432870202fdc9a29c42f1c2cf5789"

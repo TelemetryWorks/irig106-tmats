@@ -13,4 +13,8 @@ readme = "README.md"
 [features]
 # Required, default-on std; disabling it is unsupported, not a no_std promise.
 default = ["std"]
-std = []
+std = ["irig106-types/std"]
+
+[dependencies]
+irig106-core.workspace = true
+irig106-types.workspace = true
