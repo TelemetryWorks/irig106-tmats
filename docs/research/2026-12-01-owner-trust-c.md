@@ -113,3 +113,13 @@ against the unfiltered 242-test library target; source was restored afterwards.
 Formatting, warning-denied Clippy, trace freshness, relative links/anchors
 and whitespace checks pass. This is local evidence; full CI at the revised
 head is required separately, including macOS and i686.
+
+### Coordinator clarification of Q1 scope
+
+The coordinator explicitly ruled that the setup-packet framing requirement
+stays: Q1 was put to the owner as applying to any packet used in the phase
+proof, together with INT-045's untrusted-first-fragment-SRCC guard. This
+clarifies the derivation in ADR-0042; it does not alter the verbatim owner
+answer or invent a separately quoted setup row. Guide example 10 and its
+P1-killing assertion already exercise that exact composition. Role 25 remains
+in the separately reviewed phase inventory and cites this derivation.
