@@ -67,9 +67,12 @@ supply no Complete, usable operand, registry activation or public caller flag.
 The first fragment's own framing dimension must support the positive SRCC
 proof, in addition to a literal SRCC=1 and satisfactory applicable DATA
 integrity. This is a **derived composition**, not an extra row separately
-quoted to the owner. The coordinator explicitly confirmed that trust C Q1
-was put to the owner as applying to **any packet used in the phase proof**,
-including the first setup packet. INT-045 says an unreadable or untrusted
+quoted to the owner. The coordinator ruled on 2026-12-01 (UTC relay) that trust C Q1's framing
+dimension applies to **any packet used in the phase proof**, including the
+first setup packet. This records the coordinator's scope ruling layered on
+the owner's answer; it does not assert that the owner separately saw that
+exact scope sentence. The retained owner-question tables remain the record
+of the questions as relayed. INT-045 says an unreadable or untrusted
 first-fragment SRCC does not establish eligibility; together these supply
 the framing requirement for the packet carrying that bit. Therefore StreamOptIn on that
 setup packet withholds the proof even when DATA is Verified. A later trusted

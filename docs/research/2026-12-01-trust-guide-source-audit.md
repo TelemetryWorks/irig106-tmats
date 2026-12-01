@@ -23,6 +23,7 @@ viewer page, while labels state the printed page.
 | Chapter 11 §11.1; Table 11-2 | 11-1; 11-3 | 9; 11 | Structural byte orientation and primary-header layout; general DATA retains native order |
 | §11.2.1 c, Table 11-3 | 11-4 | 12 | Time packet maximum 524,288; large guide time fixtures exceed it deliberately |
 | §11.2.1 e | 11-5 | 13 | Packets contain DATA; corroborating packet also contains DATA |
+| §11.2.1.1 b(2) | 11-5 | 13 | Reserved channel 0; example 10 explicitly labels its non-conforming setup placement |
 | §11.2.1.1 a–d | 11-5–6 | 13–14 | Sync, channel, packet/data lengths |
 | §11.2.1.1 e, Table 11-4 | 11-6 | 14 | Data Type Version: Setup Record 09, Time Format 1 06 |
 | §11.2.1.1 f–i | 11-8–9 | 16–17 | Sequence, flags, data type and RTC; flag bit 7, bits 3–2 and bits 1–0 kept separate |

@@ -102,7 +102,7 @@ const CASES: [Case; 10] = [
     },
     Case {
         title: "The first setup packet also needs framing support",
-        why: "This deliberately large setup packet uses channel 7, which takes core 0.3.0's ordinary soft-limit path with legacy setup allowance disabled. The reader delivers it under StreamOptIn, and DATA is Verified with SRCC=1 still readable. tmats nevertheless withholds the positive first-bit proof because its source framing is withheld; the following short time packet on channel 8 cannot replace that source proof.",
+        why: "This deliberately non-conforming reader-admission stress case puts a 106-24R1 setup packet on channel 7. That placement takes core 0.3.0's ordinary soft-limit path with legacy setup allowance disabled; it is not normal conforming setup placement. The reader delivers it under StreamOptIn, and DATA is Verified with SRCC=1 still readable. tmats nevertheless withholds the positive first-bit proof because its source framing is withheld; the following short time packet on channel 8 cannot replace that source proof.",
         mode: Mode::SetupStream,
         data: Data::Good,
         secondary_bad: false,
@@ -415,7 +415,7 @@ fn breakout(out: &mut String, title: &str, start: usize, b: &[u8]) {
             14,
             14,
             "Flags bits 6 / 5 / 4",
-            "0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted".to_owned(),
+            "0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted".to_owned(),
             "11.2.1.1 g",
             "pp. 11-8–9",
             16,
@@ -691,8 +691,9 @@ fn breakout(out: &mut String, title: &str, start: usize, b: &[u8]) {
             start + fe - 1,
             "Filler",
             &format!(
-                "{} copies of 00, exactly (compressed hex notation)",
-                fe - fs
+                "{} {} of 00, exactly (compressed hex notation)",
+                fe - fs,
+                if fe - fs == 1 { "copy" } else { "copies" }
             ),
             &reference(
                 "11.2.1.4 a",
@@ -753,7 +754,7 @@ fn policy_reason(c: &Case) -> &'static str {
             "A new authorization kind is withheld until reviewed. Current core cannot emit that future kind; the source-bound baseline and production fallback result are kept separate here."
         }
         Mode::SetupStream => {
-            "DERIVED composition: INT-045 rejects an untrusted first SRCC proof, and trust C supplies the framing dimension. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards."
+            "DERIVED composition; not separately shown to the owner. The coordinator ruled that Q1's framing dimension applies to any packet used in the phase proof. Together with INT-045's untrusted-first-SRCC guard, this supplies the framing requirement on the bit's source. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards."
         }
         _ => match c.data {
             Data::Bad => {
@@ -837,9 +838,9 @@ Each outcome is conditional on the remaining source/session/phase guards. The fi
     out.push_str(r#"
 ### How to read the examples
 
-**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved project choices and derivations in [ADR-0042 trust C](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md). The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
+**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved choices (the [ADR-0042 trust C tables](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md)) and derivations recorded in ADR-0042 (examples 6 and 10). The first-SRCC framing composition in example 10 is a coordinator-ruled derivation, not a separate row shown to the owner. The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
 
-We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 uses setup channel 7 and time channel 8 to exercise core's ordinary soft-limit path without a legacy allowance; this is reader-admission evidence, not a new channel-use rule.
+We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 deliberately uses non-conforming setup placement on channel 7, with time on channel 8, to exercise core's ordinary soft-limit path without a legacy allowance. A conforming 106-17+ setup on channel 0 uses core's setup allowance; this stress case is not an ordinary conforming recording. The channel-use standard reference appears beside that example's bytes.
 
 Offsets are decimal in tables and hexadecimal at the left of dump lines; ranges are inclusive. Structural fields are little-endian. The chosen native order of the synthetic time words is little-endian too; general packet DATA otherwise retains its native order (§11.1, p. 11-1). Long zero filler is compressed as an exact repetition count. The large time-packet examples intentionally exceed the printed 524,288-byte time-packet limit by four bytes, so they are policy stress cases, not conforming-size examples.
 
@@ -912,6 +913,9 @@ Citations beside each breakout were checked against archived IRIG 106-24R1 PDFs,
         wire.extend(&follower);
         let (s, m) = reports(c, wire);
         breakout(&mut out, "Setup packet", 0, &setup);
+        if c.mode == Mode::SetupStream {
+            writeln!(out, "**Standard says:** {} reserves channel 0 for Format 1 setup / Format 4 streaming configuration records as of 106-17. This example deliberately places its 106-24R1 setup packet on channel 7 and is a **non-conforming reader-admission stress case**, not normal setup placement. A conforming 106-17+ setup on channel 0 uses core's setup allowance. This StreamOptIn first-setup row therefore concerns legacy/non-conforming placement or a policy where that allowance does not apply; it is not the normal conforming channel-0 path.\n", reference("11.2.1.1 b(2)", "Reserved Channel ID, p. 11-5", 13)).unwrap();
+        }
         breakout(&mut out, "Following time packet", setup.len(), &marker);
         if !follower.is_empty() {
             breakout(

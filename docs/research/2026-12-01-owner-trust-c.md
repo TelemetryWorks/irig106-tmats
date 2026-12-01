@@ -117,9 +117,28 @@ head is required separately, including macOS and i686.
 ### Coordinator clarification of Q1 scope
 
 The coordinator explicitly ruled that the setup-packet framing requirement
-stays: Q1 was put to the owner as applying to any packet used in the phase
-proof, together with INT-045's untrusted-first-fragment-SRCC guard. This
+stays: Q1's framing dimension applies to any packet used in the phase proof,
+together with INT-045's untrusted-first-fragment-SRCC guard. This is recorded
+as a coordinator scope ruling, not a claim that the owner separately saw that
+exact scope sentence. The questions as relayed remain the tables above. This
 clarifies the derivation in ADR-0042; it does not alter the verbatim owner
 answer or invent a separately quoted setup row. Guide example 10 and its
 P1-killing assertion already exercise that exact composition. Role 25 remains
 in the separately reviewed phase inventory and cites this derivation.
+
+### Guide R7/R8 precision delta
+
+The generator explicitly labels example 10's channel-7 setup as a deliberately
+non-conforming reader-admission stress case, cites §11.2.1.1 b(2), p.11-5 beside
+its bytes, and distinguishes the ordinary conforming channel-0 setup allowance.
+The guide separates the owner-approved tables from the recorded derivations;
+example 10 states that its composition was not separately shown to the owner.
+The coordinator's 2026-12-01 UTC relay ruling is identified in ADR-0042.
+Filler singular/plural and the flag-bit-6 IPTS wording are corrected too.
+
+Coordinator's 2026-12-01 UTC relay instruction, verbatim excerpt:
+
+> KEEP the setup-packet framing requirement on the first-fragment SRCC proof.
+
+This excerpt records the ruling; the owner's verbatim answer and the relayed
+question tables are unchanged. No additional owner quote is reconstructed.
