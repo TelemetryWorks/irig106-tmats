@@ -454,6 +454,14 @@ accounting and load-bearing post-build pair checks. No public unbudgeted snapsho
 parallel history commit, invented block ID or guessed interpretation binding.
 Private capture, enclosing storage and actual adapter projections need separate
 review; none supplies record/revision eligibility or activates registry rows.
+#229's Q9 correction requires E2 to replace #227's unbounded non-appending
+receipt history before B1c/E3: text receipts grow only for contributions; at most
+three state-transition witnesses use fully prepaid fixed inline slots. Ordinary
+non-setup events return without candidate allocation, including first barrier
+transitions and sustained post-stop traffic. Full host provenance summary/archive
+policy is PENDING OWNER under ADR-0033 (see the contract's explicit question);
+returning events is not itself a recorded history or whole-host Q9 acceptance.
+
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

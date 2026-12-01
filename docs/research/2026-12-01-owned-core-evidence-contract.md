@@ -78,9 +78,10 @@ INT-051 checksum failure alone never invents a cut or quarantines a packet.
 ## 3. Inline evidence belongs in the same receipt transaction
 
 Extend the private mapped mechanism with an inline receipt payload appropriate
-to the concrete path: the existing supplied-evidence path retains its current
-receipt layout and accounting; the core-backed path retains a full owned core
-info per relevant receipt. A private parameterized receipt/owner is a possible
+to the concrete path: both supplied and core-backed paths adopt the bounded
+non-appending retention policy in section 4; the core-backed path adds a full
+owned core info per retained receipt. The supplied path adds no core sideband.
+A private parameterized receipt/owner is a possible
 factoring, not a public generic extension point. Review the concrete factoring
 before exposing B1c. Do not allocate a parallel history and commit it afterward,
 wrap a published host candidate in a claimed core-backed proof, or accept an
@@ -90,17 +91,20 @@ Each core receipt must be produced by the same operation as its event and any
 mapped pair. Retain original supplied scope, before/after text extents and the
 optional contributing pair ordinal; preserve unknown findings after damaged-A
 recovery. Validate its complete association with the actual packet and pair,
-including a no-text receipt. An equal foreign core source or swapped receipt
-cannot pass merely because length, header or final state agrees.
+including each retained no-text transition witness. An equal foreign core
+source or swapped receipt cannot pass merely because length, header or final
+state agrees.
 
-Receipt-slot size includes the evidence inline. Candidate enclosing size includes
-all fixed state and Vec headers once. Compute ONE additional reservation for
-new payload/map heap, replacement pair slots and replacement enlarged receipt
+Text-receipt slot size includes the evidence inline. Candidate enclosing size
+includes all fixed state, all three inactive no-text witness slots (section 4)
+and Vec headers once. Compute ONE additional reservation for
+new payload/map heap, replacement pair slots and replacement enlarged text-receipt
 slots while old slots remain live. Reconcile actual capacities, check the peak
 before retiring only replaced old slot backing, then perform only infallible
-moves/pushes/state installation. Existing spare receipt slots are already paid;
-using the last spare slot allocates nothing. No separately charged standalone
-snapshot inline is retired, because no standalone snapshot was published.
+moves/pushes/state installation. Existing spare text-receipt slots are already
+paid; using the last spare slot allocates nothing. No-text witnesses use only
+their prepaid fixed slots, never a growing receipt buffer. No separately charged
+standalone snapshot inline is retired, because no standalone snapshot was published.
 Post-build pair validation remains load-bearing, per #226/#227.
 
 Any temporary span-reference list or source-piece descriptors used by the future
@@ -122,17 +126,104 @@ not refund. Release the full final owner once; core's pool remains a separate
 accounting domain. Allocator overhead stays excluded uncertainty, not RSS.
 
 Known OtherChannel keeps the #224 behavior: return the original event without
-mutating the candidate or allocating a redundant per-channel receipt. Its full
-core information/provenance obligation remains with the host's charged returned event
-history. This contract does not authorize dropping that information.
+mutating the candidate or allocating a redundant per-channel receipt. All other
+unretained events likewise remain available to the host with their original
+scope and core evidence. The host-history obligation and its unresolved storage
+policy are explicit below; this is not permission to drop provenance.
 
-## 4. Stages and independent oracles
+## 4. Q9: bounded transition witnesses, no non-setup allocation
+
+[ADR-0038 Q9](../adr/0038-owner-lookup-streaming-and-cli-policies.md) and
+[L3-PERF-009](../L3-REQ.md) require zero per-packet
+steady-state non-setup host allocation. This includes same-channel traffic:
+channel 0 carries other Computer Generated formats as well as setup (see the
+[edition source inventory](2026-11-23-channel-zero-edition-sources.md)).
+OtherChannel's existing early return alone is insufficient.
+
+The merged #227 private kernel currently retains every non-OtherChannel event
+and grows its receipt buffer to the exact next count. Repeated same-channel
+non-setup observations therefore allocate/move history indefinitely, even after
+a sticky stop. Adding PacketInfo to those receipts would amplify the defect.
+This is a storage-contract correction, not a new joining interpretation. **E2
+must adjust the merged private kernel before B1c or E3 exposure.** Preserve the
+reviewed event kinds, predicates, state changes, scope and refusal semantics;
+do not preserve the unbounded history shape merely because #227 passed review.
+
+The corrected candidate retains:
+
+- One text receipt per Started/Joined contribution, alongside its actual pair.
+  Setup text/metadata growth remains explicitly charged to setup processing.
+- At most three no-text transition witnesses: the event that first installs
+  first_stop, the event that first installs first_unavailable, and the event
+  that first changes the same-channel unavailable barrier from false to true.
+  If one event changes two facets, retain it once, with both facets identified.
+  These three monotone facets each change at most once for this candidate.
+- No candidate receipt for a no-text event whose preview leaves state unchanged:
+  pre-start repeats, OtherChannel, post-stop repeats and later unknowns without
+  a new facet transition return to the host without candidate allocation.
+
+Reserve/charge all three fixed inline witness slots with the full initial
+candidate owner, including full core sideband storage even while inactive.
+Filling the first stop/unknown/barrier slot therefore needs no heap allocation
+or ledger growth, including the first such non-setup transition after warm-up.
+After that, arbitrary sustained non-setup traffic cannot exhaust the candidate
+budget. Do not replace this with amortized Vec growth, an overflowing ring,
+per-packet formatting, or bookkeeping that allocates on refill. Routing must
+not allocate a fresh candidate/channel entry for every ordinary non-setup packet.
+
+Original event, scope (Some for append, None for observe), before/after extent
+and original core info stay in each retained witness. Keep the original stop
+and unknown after recovery/wrap; the hidden unavailable-barrier transition must
+not be missed just because first_unavailable was already set by another event.
+Fixed witness ordering plus the actual contributing-pair count at capture must
+preserve retained admission order, including empty text pairs; do not infer it
+from optional packet IDs, byte extents or source offsets. Any failure before
+publication leaves witness slots, state and prior owner/ledger unchanged.
+
+E2's executable Q9 oracle must warm initialization separately, then count every
+observation in a sustained run of N same-channel non-setup packets after a
+known stop, asserting **zero alloc and realloc calls, zero ledger growth**, fixed
+receipt capacity/pointers and unchanged sticky witnesses. Also cover pre-start
+repeats, OtherChannel, the first stop, first unknown and later same-channel
+barrier (all fixed storage), interleaving and sequence wraps. Count allocations
+with an untimed allocator probe; inventory/ledger equality is not an allocation
+counter. The standalone and mounted host tests must include dispatch, event
+handling, pool/refill and bookkeeping per Q9, not just the preview function.
+Retained setup text and original map pointers remain intact during the run.
+
+### Host provenance: ADR-0033 owner question, pending
+
+INT-011 says other-channel packets are recorded as provenance/information;
+#224 places returned-event history with the host. Returning an unretained event
+with its original borrowed core evidence before packet reuse preserves access,
+but by itself does not satisfy that recording obligation or prove host Q9.
+No unbounded host Vec, deferred formatting queue or automatic archive is allowed
+to hide the same per-packet allocation outside the candidate measurement.
+
+**Owner question (ADR-0033; not answered by this PR):** may the host satisfy this
+provenance obligation with bounded transition witnesses plus explicitly labelled
+counts/source intervals for unretained observations, or is a lossless per-event
+record required (for example an initialized, allocation-free streaming sink)?
+The signed texts do not select a lossy summary, report format, archive mode or
+an opt-in exemption from Q9. Do not assume counts are sufficient, silently drop
+returned evidence, choose a winner among events, or relabel normal host history
+as rendering to exempt its allocations. Any proposed opt-in full archive needs
+its own explicitly approved accounting/scope, not an exemption invented here.
+
+Record the owner's relayed answer and independent concurrence under ADR-0033
+before implementing a summary/discard/archive policy or claiming complete E3
+host provenance/Q9 acceptance. E1 capture and E2's bounded candidate storage can
+proceed independently: they return all events and establish the candidate's
+allocation property while the full host history policy remains gated. No new
+INT behavior or requirement acceptance marker is assigned to this open question.
+
+## 5. Stages and independent oracles
 
 | Stage | Required deliverable / test |
 | --- | --- |
 | E1 private capture | Full PacketInfo clone from actual CorePacketSource; all known fields compared independently. Both invalid secondary readings and every data-checksum disposition retained; no integrity filtering. Equal-bytes foreign source and a changed field refuse through the source-bearing seam. Output survives reader/packet drop, Send+Sync, bounded Debug, no core owners. No public unbudgeted retained snapshot. |
-| E2 enclosing receipt storage | Concrete private factoring preserves the old supplied-evidence path. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
-| E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Measure allocations separately if claimed. |
+| E2 enclosing receipt storage | Adjust #227 to section 4 for both supplied/core paths; preserve event/state semantics, not unbounded history. Three prepaid no-text slots, text-only dynamic receipts, original scopes and retained order. Count N post-stop/pre-start non-setup events with zero alloc/realloc and ledger growth; test first-stop/unknown/barrier too. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
+| E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Complete standalone/mounted Q9 allocation tests include host history and bookkeeping; host summary/archive policy requires the owner relay and independent check from section 4. |
 
 Each stage needs tests/design first, independent review and the full relevant
 legacy suites as separate Cargo target invocations without positional name
@@ -141,7 +232,7 @@ paths in tests and actual code before claiming integration; unused generic
 scaffolding is not an implemented adapter. Explicitly distinguish private-seam
 mutants from production-reachable behavior.
 
-## 5. Producer and release gates remain separate
+## 6. Producer and release gates remain separate
 
 No FRMT/RCCVER layout decoder, edition/profile selection or interpretation
 binding is created here. Header channel/type/sequence and original CSDW bytes
@@ -181,7 +272,12 @@ remain setup-copy-plan step 4; no threshold or allocation-count claim here.
 Documentation only. Library/CLI source, manifests/lock, workflows and registry
 artifacts are byte-unchanged from main fce81160. No build or mutation run is
 claimed for this contract; no executable surface changed. Trace freshness and
-whitespace checks pass; all 285 relative Markdown file links in changed files
-resolve. The representation audit above is based on the published pinned crate,
+whitespace checks pass; relative Markdown file links in changed files resolve.
+The representation audit above is based on the published pinned crate,
 not memory or a sibling checkout. Future implementation must run its own
 behavior, accounting, lifetime and mutation oracles before acceptance.
+
+
+The #229 review at 3ef69b67 requested this Q9 correction despite green CI
+46563061549 (12/12) and CodeQL 46563056635 (3/3). The delta is docs only;
+no bounded-witness or whole-host allocation implementation is claimed yet.
