@@ -648,3 +648,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R3b prospective frame append contract](research/2026-12-01-prospective-frame-append-contract.md): concrete borrowed/private source views, shared scanner and framed-mode transaction/peak prerequisites; F1's immutable-source validation-cost fix is explicitly separate.
 
 - [R3b D1 bounded suffix design](research/2026-12-01-bounded-suffix-framing-contract.md): cached restart proof, proposed fixed-page storage, per-append work and transaction gates. `src/suffix_framing_design_tests.rs` is a cfg(test) design model only; no production source/append/page API.
+
+- [Paged-slot staging](research/2026-12-01-paged-slot-staging.md): concrete private radix storage interfaces, source/transaction boundary and implementation/counter evidence before framed integration.

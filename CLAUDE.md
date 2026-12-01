@@ -1148,3 +1148,5 @@ before 0.1. The [release checklist](docs/RELEASE-0.1.md#delivery-and-release-gat
 requires checked geometric growth for those flat stores, charged actual slack,
 actual move-counter bounds and no near-limit exact fallback. New framed mode
 still needs paged per-append bounds. One D1, no D2; no repair is implemented yet.
+
+#255 merged 06394651. The [concrete paged-slot staging substrate](docs/research/2026-12-01-paged-slot-staging.md) supplies the required private ownership/interface review before source-bound framed integration. Store-only work counters do not close whole-append D1.
