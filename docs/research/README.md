@@ -338,3 +338,5 @@ dated record.
 - [R3b D1 bounded suffix design](2026-12-01-bounded-suffix-framing-contract.md): cached restart rather than old-suffix replay, bounded-page proposal, executable design model and mandatory production work-counter gate.
 
 - [Owner trust C](2026-12-01-owner-trust-c.md): verbatim answer, relayed tables, labelled dates, independent direct #250 input and derived prefix-ordering row.
+
+- [R2c finite phase roles](2026-12-01-phase-role-inventory.md): named 32-role witness inventory and concrete aggregate source/capture/publication contract, pending review before consuming transitions.

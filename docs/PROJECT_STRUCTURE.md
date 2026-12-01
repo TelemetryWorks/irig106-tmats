@@ -652,3 +652,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `docs/adr/0042-phase-trust-c.md`, `docs/research/2026-12-01-owner-trust-c.md` and `docs/guide/time-seal-trust.md`: owner trust mapping/sign-off and test-generated synthetic Chapter 10 byte breakouts; no actual recording coverage claim.
 
 - `crates/irig106-tmats/src/phase_trust.rs` and `phase_trust/guide_examples.rs`: private source-bound trust C local readings, synthetic real-reader fixtures and whole-guide snapshot; no phase transition/record authority yet.
+
+- [R2c phase role inventory](research/2026-12-01-phase-role-inventory.md): concrete 32-role monotone witness/storage proposal, first-source binding, one-commit multi-owner marker protocol and allocation/work acceptance before transition implementation.
