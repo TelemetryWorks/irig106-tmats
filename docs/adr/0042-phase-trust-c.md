@@ -11,7 +11,9 @@ Owner decision **2026-12-01 (owner local time)**; coordinator relay
 **2026-12-01 (UTC)**; **time zones not otherwise confirmed**. Under
 [ADR-0033](0033-owner-signoff-and-independent-ai-interpretation-review.md), the
 independent check is the reviewer's #250 view (Q1 C; Q2 as below), supplied
-directly to the coordinator, with no repository artifact. It was input before
+directly to the coordinator, with no repository artifact. The accompanying
+docs APPROVE was at #250 head `1a8d0752ab7eabb9e295321032f92a3c4136f725`;
+that hash identifies the docs head, not a published policy concurrence. It was input before
 the owner's answer, not a PR comment/review/commit. The coordinator initially
 favoured Q1 A, then changed to C on the evidence that ExactEof is seek-checked
 stable EOF. The [approval record](../research/2026-12-01-owner-trust-c.md)

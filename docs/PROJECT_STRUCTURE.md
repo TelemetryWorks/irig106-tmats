@@ -650,3 +650,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R3b D1 bounded suffix design](research/2026-12-01-bounded-suffix-framing-contract.md): cached restart proof, proposed fixed-page storage, per-append work and transaction gates. `src/suffix_framing_design_tests.rs` is a cfg(test) design model only; no production source/append/page API.
 
 - `docs/adr/0042-phase-trust-c.md`, `docs/research/2026-12-01-owner-trust-c.md` and `docs/guide/time-seal-trust.md`: owner trust mapping/sign-off and test-generated synthetic Chapter 10 byte breakouts; no actual recording coverage claim.
+
+- `crates/irig106-tmats/src/phase_trust.rs` and `phase_trust/guide_examples.rs`: private source-bound trust C local readings, synthetic real-reader fixtures and whole-guide snapshot; no phase transition/record authority yet.

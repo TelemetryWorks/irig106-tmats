@@ -2095,6 +2095,23 @@ packet. A time packet on channel 0 in 106-17+ gets the separate channel-use
 conformance finding (Chapter 11 section 11.2.1.1 b), never silent acceptance
 as compliant; channel number does not turn it into setup or another format.
 
+**Owner trust C scope, 2026-12-01 (owner local time)**:
+[ADR-0042](adr/0042-phase-trust-c.md) and the
+[verbatim sign-off](research/2026-12-01-owner-trust-c.md) fill the phase-trust
+gap. WithinSoft, NextHeader and stable checked Unconfirmed(ExactEof) support
+the framing dimension with labels kept; StreamOptIn and future unreviewed
+cases withhold it without damage/quarantine claims. A first-fragment SRCC 1
+needs satisfactory applicable DATA integrity: Failed withholds; NotChecked
+withholds as unavailable/not checked, not failed; absent checksum permits the
+literal bit. A secondary-only failure stays separate because that checksum
+does not cover the CSDW (106-24R1 11.2.1.2 c). DATA failure/NotChecked does not
+erase the readable header Format1 ordering fact: this is DERIVED from
+INT-045/051/034 and the primary-header exclusion in 11.2.1.4, not a new
+ordering interpretation. All other guards, findings, source/phase proof and
+cut/ambiguity precedence remain. Integrity never makes text Incomplete.
+See the [test-generated synthetic guide](guide/time-seal-trust.md); no real
+recording coverage, Complete or governing authority is inferred.
+
 **Per-edition channel-use review input (not a new approval)**: Bind the
 separate channel-use check to an exact edition/source profile; do not infer
 all historical behavior from the baseline's "as of 106-17" wording. The

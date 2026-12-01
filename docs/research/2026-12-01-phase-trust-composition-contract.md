@@ -3,8 +3,8 @@
 Status: construction contract; Q1/Q2 policy is now owner-approved as
 [ADR-0042 trust C](../adr/0042-phase-trust-c.md). Historical proposals in §4
 are retained as review history, not active alternatives.
-Follows R2b #249 APPROVE at `4e4db262`, merged `6917924e`. No source, public
-surface, transition engine, registry artifact or interpretation is changed.
+Follows R2b #249 APPROVE at `4e4db262`, merged `6917924e`. The original #250 contract PR changed no source, public surface, transition
+engine, registry artifact or interpretation.
 The two questions in §4 were answered by the owner; final role inventory and
 concrete storage/transition design still require review before consumption.
 A documentation APPROVE does not select an option or supply owner sign-off.
@@ -133,7 +133,7 @@ The actual whole-host tests/-crate alloc/realloc gate includes source projection
 profile/phase routing, pool/refill and bookkeeping; #241's candidate gate alone
 does not establish that property.
 
-## 4. ADR-0033 questions for the coordinator
+## 4. Historical ADR-0033 questions (answered by trust C)
 
 Process: [owner sign-off and independent review](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
 Draft author: maintainer agent. Owner choice/sign-off: **trust C**, 2026-12-01 owner local time; independent
@@ -189,7 +189,7 @@ for independent input: the known header ordering fact survives DATA-integrity
 findings; the positive SRCC proof requires satisfactory applicable **DATA**
 checksum evidence; a secondary-only failure remains separate from that CSDW
 proof. Marker checks themselves still require the selected secondary reading.
-**None of this proposal is selected.** Alternative: all available literal CSDW
+**Historical proposal; the selected trust C mapping is in ADR-0042.** Alternative: all available literal CSDW
 readings remain sufficient with findings only, or require all applicable packet
 checks for the positive proof; either needs explicit scope and sign-off.
 
@@ -214,11 +214,12 @@ not just several roles on the first event.
 Run old and new targets unfiltered, real-reader association and rollback tests,
 and the actual-host allocation oracle when the connector is exposed. An
 independent review plus the owner's relayed verbatim sign-off must be recorded
-before the selected new mapping is implemented. Until then, R2a/R2b remain
-usable diagnostic producers; **R2c trust-consuming transitions and their final
-witness inventory are gated**, not silently completed by a default.
+before the selected new mapping is implemented. That policy sign-off is now
+recorded in ADR-0042; source-bound local readings and the synthetic guide may
+proceed. The concrete named role inventory and atomic storage/source review
+still gate trust-consuming transitions; no default silently completes them.
 
-## Contract PR checks
+## Original #250 contract PR checks (historical)
 
 Documentation only. No source, exports, manifests/lock, dependencies, apps,
 workflows, registry artifacts or requirement markers change. All 380 relative

@@ -5726,3 +5726,21 @@ validation pass. Exact-by-one pair/receipt-growth mutants must fail the work
 bound. Near-limit page-peak refusal must preserve state without exact-growth
 fallback; relief/retry must succeed with the exact retained charge. The design
 model and framing-only counters cannot close D1.
+
+
+## Owner trust C synthetic byte guide
+
+[Guide](guide/time-seal-trust.md), [accepted ADR](adr/0042-phase-trust-c.md).
+`generated_time_seal_guide_matches_actual_reader_and_tmats_results` builds
+ordinary/NextHeader/stable-EOF/stream-opt-in packets and setup DATA
+Verified/Failed/NotChecked/Absent/secondary-only cases, asserts actual core and
+tmats local readings, and compares the entire generated document. A future
+Authorization is unrepresentable in core 0.3.0: its example explicitly shows
+ordinary bytes/current-reader outcome and separately tests the production
+unknown-case fallback, never fabricated PacketInfo. Wildcard dispatch into an
+as-yet nonexistent core enum variant is not claimed as runtime coverage.
+`trust_views_require_original_receiver_and_context_even_for_equal_bytes`,
+`srcc_zero_and_undefined_layout_are_never_positive_proofs`, and
+`marker_checks_stay_independent_and_clock_channel_findings_do_not_veto` pin
+original association, unavailable fields, separate marker checks and findings.
+These are local readings, not complete phase-engine/host acceptance.

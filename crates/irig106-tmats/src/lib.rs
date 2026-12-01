@@ -255,3 +255,7 @@ pub use admitted_setup_frames::{AdmittedSetupFrames, SetupFramedItem, SetupFrame
 // Executable R3b D1 design oracle only; no source-bound append implementation.
 #[cfg(test)]
 mod suffix_framing_design_tests;
+
+// Accepted trust C local readings; phase transitions require their own reviewed storage.
+#[cfg_attr(not(test), allow(dead_code))]
+mod phase_trust;

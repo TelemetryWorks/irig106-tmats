@@ -3,7 +3,9 @@
 Owner decision 2026-12-01 (owner local time); coordinator relay 2026-12-01
 (UTC); time zones not otherwise confirmed. Record author: maintainer agent.
 The independent reviewer's #250 view preceded the owner's answer and was
-sent directly to the coordinator, with no repository artifact. It recommended
+sent directly to the coordinator, with no repository artifact. Its associated
+#250 docs APPROVE head was `1a8d0752ab7eabb9e295321032f92a3c4136f725`;
+that head is not an artifact of the separately relayed policy view. It recommended
 Q1 C and the Q2 mapping below. This is independent input, not a decision, PR
 comment/review or commit. The coordinator changed the initial Q1 A preference
 to C because ExactEof is checked against stable source EOF.
@@ -41,3 +43,48 @@ be labelled hypothetical with the production default-branch test identified.
 The concrete final phase role inventory, storage/source composition, atomic
 multi-owner publication, allocation and whole-path work gates remain separate
 implementation obligations. No placeholder trusted flag or Complete authority.
+
+
+## Executable local scope and remaining transition gate
+
+The private phase_trust module now composes the accepted local dimensions
+from the actual BoundSetupFields/BoundMarkerGuards and original PacketInfo.
+It allocates/stores no packet body, mutates no phase or ledger and supplies no
+public trusted flag. Its original source/context checks are revalidated.
+The first-SRCC proof excludes failed/not-checked DATA but does not consult the
+setup secondary checksum. Prefix ordering reads the actual primary type.
+Marker support consumes all previously reviewed structural and applicable
+checksum dimensions plus trust C's admission mapping; clock/channel findings
+remain separate. Raw sideband is kept on the actual source, not filtered.
+
+The whole guide is regenerated from nine synthetic cases and fails snapshot
+comparison on drift. Supported current-core authorizations use actual
+WholePacketReader outcomes, including seek-checked stable EOF. A hypothetical
+future variant cannot be emitted by core 0.3.0; that row explicitly separates
+the actual ordinary packet outcome from a test of the production unknown-case
+fallback. Wildcard dispatch to a nonexistent core variant is not claimed as
+runtime coverage or forged with a PacketInfo constructor.
+
+The named finite role inventory and concrete atomic phase storage/transaction
+still require their #250 construction review before trust-consuming transition
+implementation. Local supports_seal/supports_srcc results are not phase
+adoption, Complete, governing, registry activation or usable-N authority.
+
+## Validation
+
+783 workspace/all-features tests pass on MSRV 1.85, including 229 library
+tests and 16 doctests. Focused tests/snapshot comparison pass again after
+lint-style and explanatory guide edits. Formatting, warning-denied Clippy
+and rustdoc, trace freshness, relative link/anchor and whitespace checks pass.
+No dependency/workflow/public-export/unsafe-policy/registry changes.
+
+Twelve compiled local-trust mutations were killed in separate unfiltered
+library runs (229 tests each): withhold ExactEof; accept StreamOptIn; label
+NotChecked Failed; accept failed DATA; erase ordering on failed DATA; let a
+setup-secondary failure veto SRCC; accept failed marker secondary; accept
+unchecked marker DATA; skip marker receiver/context validation; skip setup
+binding validation; use SRCC zero; and make the future fallback support trust.
+Source was restored before final checks. No integration-under-mutants or
+runtime dispatch of a nonexistent future Authorization variant is claimed.
+No phase-transition, allocation/work gate or usable-record acceptance follows
+from these local-view/guide tests.
