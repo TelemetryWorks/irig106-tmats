@@ -849,3 +849,70 @@ fn unretained_core_events_never_reach_capture_or_heap_build() {
         assert!(snapshot(c, &b) == before);
     }
 }
+
+#[test]
+fn two_span_core_piece_boundaries_and_exact_count_are_source_bound() {
+    let (mut r, mut buf, _) = reader(frame(10, 1, &vec![b'x'; BLOCK_BYTES + 17], false));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let mut b = ManagedBudget::new(1 << 22);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let list = source.admit_data_spans(&mut b).unwrap();
+    // This external test input includes the extra descriptor being rejected.
+    b.try_add(size_of::<[SetupSourcePiece; 3]>()).unwrap();
+    let data = list.format1_data().unwrap();
+    let (aligned, count) = pieces(source, &data);
+    assert_eq!(count, 2);
+    assert_eq!(data.text_spans().count(), 2);
+    assert!(aligned[1].packet_span.len() > 1);
+    let bound = source.packet_facts().packet_length() as usize;
+    let end = source.info().ranges.data.end as usize;
+    let mut bad = [aligned[0], aligned[1], aligned[1]];
+    let before = snapshot(&c, &b);
+    for kind in 0..3 {
+        bad[..2].copy_from_slice(&aligned);
+        let requested = match kind {
+            0 => {
+                // Same contiguous extent and total, but the split crosses the
+                // original core DATA-span boundary by one byte.
+                let first = aligned[0].packet_span;
+                let second = aligned[1].packet_span;
+                bad[0].packet_span = Span::new(first.start(), first.len() + 1, bound).unwrap();
+                bad[1].packet_span =
+                    Span::new(second.start() + 1, second.len() - 1, bound).unwrap();
+                assert_eq!(
+                    bad[0].packet_span.start() + bad[0].packet_span.len(),
+                    bad[1].packet_span.start()
+                );
+                assert_eq!(bad[1].packet_span.start() + bad[1].packet_span.len(), end);
+                &bad[..2]
+            }
+            1 => {
+                bad[2] = SetupSourcePiece {
+                    packet_span: Span::new(end, 0, bound).unwrap(),
+                    block: None,
+                };
+                &bad[..3]
+            }
+            _ => &bad[..1],
+        };
+        assert!(
+            matches!(
+                c.append_packet(source, obs, scope(), &data, requested, &mut b),
+                Err(AdmissionError::InconsistentBuild)
+            ),
+            "piece geometry case {kind} must refuse"
+        );
+        assert!(snapshot(&c, &b) == before, "piece geometry case {kind}");
+    }
+    // The original span-aligned descriptors remain usable after every refusal.
+    assert_eq!(
+        c.append_packet(source, obs, scope(), &data, &aligned, &mut b)
+            .unwrap()
+            .kind(),
+        SetupStreamEventKind::Started
+    );
+    assert_eq!(c.sequence.pairs().len(), 1);
+    assert_eq!(c.entries().count(), 1);
+}
