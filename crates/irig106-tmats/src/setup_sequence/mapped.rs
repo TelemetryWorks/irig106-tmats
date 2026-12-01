@@ -1,5 +1,5 @@
 //! Closed private supplied/core receipt transaction; no public assembly claim.
-use super::{OwnedSetupSequence, SlotStore, move_slots};
+use super::{OwnedSetupSequence, SlotStore, growth_target, move_slots};
 use crate::budget::{BudgetReplacementError, BudgetReservation};
 use crate::provenanced_setup::{PreparedSetupFragment, validate_pair};
 use crate::setup_stream::{JoinPreview, JoinState};
@@ -153,8 +153,8 @@ fn plan<E: Mode>(
     let pair_count = pair_len.checked_add(usize::from(incoming.is_some()))?;
     let receipt_count = receipt_len.checked_add(1)?;
     let text_len = text_len.checked_add(incoming.unwrap_or(0))?;
-    let pair_slots = (pair_count > pair_cap).then_some(pair_count);
-    let receipt_slots = (receipt_count > receipt_cap).then_some(receipt_count);
+    let pair_slots = growth_target(pair_count, pair_cap)?;
+    let receipt_slots = growth_target(receipt_count, receipt_cap)?;
     let planned = heap?
         .checked_add(bytes::<ProvenancedSetupFragment>(pair_slots.unwrap_or(0))?)?
         .checked_add(bytes::<Entry<E>>(receipt_slots.unwrap_or(0))?)?;
@@ -1323,6 +1323,58 @@ mod tests {
             );
             assert_eq!((c.receipts.as_ptr(), c.receipts.capacity()), receipts);
             assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    }
+    #[test]
+    fn each_geometric_store_can_refuse_when_exact_growth_would_fit() {
+        for (pair_cap, receipt_cap) in [(3, 3), (3, 16), (16, 3)] {
+            let (mut c, mut b) = seeded(pair_cap, receipt_cap);
+            let d = data();
+            let pieces = pieces();
+            let full = c.sequence.pair_capacity().min(c.receipts.capacity());
+            for n in 1..full {
+                c.append(observation((10 + n) as u8), scope(), &d, &pieces, &mut b)
+                    .unwrap();
+            }
+            let obs = observation((10 + full) as u8);
+            let input = [SetupProvenanceInput {
+                observation: obs,
+                text_len: 4,
+                pieces: &pieces,
+            }];
+            let heap = PreparedSetupFragment::new(&d, &input)
+                .unwrap()
+                .planned_heap_bytes()
+                .unwrap();
+            let before = snapshot(&c, &b);
+            let count = full + 1;
+            let exact = heap
+                + usize::from(count > c.sequence.pair_capacity())
+                    * count
+                    * size_of::<ProvenancedSetupFragment>()
+                + usize::from(count > c.receipts.capacity()) * count * size_of::<Entry>();
+            b.try_set_limit(b.charged() + exact).unwrap();
+            assert!(matches!(
+                c.finish_with(
+                    c.state.preview_fragment(obs, scope()),
+                    Some(scope()),
+                    Some(Source {
+                        data: &d,
+                        pieces: &pieces
+                    }),
+                    Some(heap),
+                    &mut b,
+                    |_| panic!("exact-growth fallback reached builder")
+                ),
+                Err(AdmissionError::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    ..
+                })
+            ));
+            assert!(snapshot(&c, &b) == before);
+            b.try_set_limit(1 << 20).unwrap();
+            c.append(obs, scope(), &d, &pieces, &mut b).unwrap();
             assert_eq!(b.charged(), inventory(&c));
         }
     }

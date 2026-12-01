@@ -45,3 +45,24 @@ three prepaid no-text transition witnesses and unchanged-event summaries:
 receipt-only floods must not allocate or grow pair/receipt/frame storage.
 All returned events retain their original evidence. No host-history policy,
 trust transition or new receipt class is selected.
+
+## Validation
+
+785 workspace/all-features tests pass on MSRV 1.85, including 231 unfiltered
+library tests and 16 doctests. Formatting, warning-denied Clippy/rustdoc, trace
+freshness, 397 relative links / seven anchors and diff checks pass. The actual
+move loops are shared by supplied, core and host modes; real-reader core/host
+adversaries each append 1,024 alternating empty/nonempty fragments and release
+the current packet each time. Pair and receipt counters each stay below 2*N.
+Adoption and supplied mapped adversaries each use 4,096 fragments; the mapped
+receipt-only/no-text flood uses 65,536 original returned events without slot
+moves or capacity/ledger growth. Independent inventories agree with the ledger.
+
+Five compiled mutations were killed in separate unfiltered library runs
+(231 tests each): exact-growth shared target, exact mapped pair target, exact
+mapped receipt target, saturating target overflow and omission of adoption
+old-slot retirement. Original source was restored before the full workspace
+check. No integration-under-mutants, local i686, timing or whole-host Q9 claim.
+Existing public allocator gates pass unchanged in the workspace run. The
+strictly bounded paged route and production whole-append framing counters
+remain unimplemented; D1 does not close here.

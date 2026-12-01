@@ -38,6 +38,14 @@ pub(super) enum SlotStore {
 thread_local! {
     static SLOT_MOVES: std::cell::Cell<[usize; 3]> = const { std::cell::Cell::new([0; 3]) };
 }
+// Outer None is overflow; inner None means prepaid capacity is sufficient.
+fn growth_target(required: usize, actual_capacity: usize) -> Option<Option<usize>> {
+    if required <= actual_capacity {
+        Some(None)
+    } else {
+        Some(Some(required.max(actual_capacity.checked_mul(2)?.max(1))))
+    }
+}
 fn move_slots<T>(target: &mut Vec<T>, source: &mut Vec<T>, _store: SlotStore) {
     debug_assert!(target.capacity() - target.len() >= source.len());
     for value in source.drain(..) {
@@ -64,7 +72,10 @@ impl OwnedSetupSequence {
     /// ledger stay unchanged. Success moves source out of its Option exactly once.
     /// There is no automatic buffering/retry; caller retries explicitly after relief.
     /// Growth charges simultaneous OLD and NEW slot backing before retirement.
-    /// Exact slot growth may move O(n) headers; no throughput claim is made.
+    /// Checked geometric growth charges all slack and the old/new peak. Across N
+    /// successful single-item adoptions from empty, old-header moves total < 2*N.
+    /// A doubled peak can refuse near the limit even when len+1 would fit; there
+    /// is no exact-growth fallback. This is not a worst-case latency/RSS claim.
     pub fn try_adopt(
         &mut self,
         source: &mut Option<ProvenancedSetupFragment>,
@@ -214,8 +225,10 @@ impl OwnedSetupSequence {
             .len()
             .checked_add(1)
             .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
-        let grow = count > self.pairs.capacity();
-        let planned = if grow { slot_bytes(count) } else { Some(0) }
+        let target = growth_target(count, self.pairs.capacity())
+            .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
+        let grow = target.is_some();
+        let planned = slot_bytes(target.unwrap_or(0))
             .ok_or_else(|| overflow(before, AdmissionPhase::Preflight))?;
         let old_slots = if grow {
             slot_bytes(self.pairs.capacity())
@@ -230,10 +243,9 @@ impl OwnedSetupSequence {
         let reservation = budget
             .reserve(planned)
             .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        let mut slots =
-            build(grow.then_some(count)).map_err(SetupSequenceAdoptionError::Allocation)?;
+        let mut slots = build(target).map_err(SetupSequenceAdoptionError::Allocation)?;
         if !slots.is_empty()
-            || (grow && slots.capacity() < count)
+            || (grow && slots.capacity() < target.unwrap())
             || (!grow && slots.capacity() != 0)
         {
             return Err(SetupSequenceAdoptionError::InconsistentBuild);
@@ -598,6 +610,59 @@ mod tests {
             budget,
         )
         .unwrap()
+    }
+    #[test]
+    fn checked_geometric_targets_use_actual_spare_and_refuse_overflow() {
+        assert_eq!(growth_target(0, 0), Some(None));
+        assert_eq!(growth_target(1, 0), Some(Some(1)));
+        assert_eq!(growth_target(4, 3), Some(Some(6)));
+        assert_eq!(growth_target(8, 3), Some(Some(8)));
+        assert_eq!(growth_target(3, 3), Some(None));
+        assert_eq!(growth_target(usize::MAX, usize::MAX), Some(None));
+        assert_eq!(growth_target(usize::MAX, usize::MAX / 2 + 1), None);
+    }
+    #[test]
+    fn doubled_adoption_peak_refuses_without_exact_fallback_then_retries() {
+        let mut b = ManagedBudget::new(1 << 20);
+        let mut c = OwnedSetupSequence::admit_empty(&mut b).unwrap();
+        // Seed actual spare capacity, fill it and retain each original pointer.
+        let mut incoming = Some(source(&mut b));
+        c.adopt_with(&mut incoming, &mut b, |_| {
+            let mut slots = Vec::new();
+            slots.try_reserve_exact(3)?;
+            Ok(slots)
+        })
+        .unwrap();
+        while c.pairs.len() < c.pairs.capacity() {
+            let mut incoming = Some(source(&mut b));
+            c.try_adopt(&mut incoming, &mut b).unwrap();
+        }
+        let old = (c.pairs.as_ptr(), c.pairs.capacity(), c.text_len());
+        let mut incoming = Some(source(&mut b));
+        let text = incoming.as_ref().unwrap().fragment().text_bytes().as_ptr();
+        let before = b.charged();
+        let required = c.pairs.len() + 1;
+        b.try_set_limit(before + slot_bytes(required).unwrap())
+            .unwrap();
+        assert!(matches!(
+            c.adopt_with(&mut incoming, &mut b, |_| panic!(
+                "exact fallback or pre-reserve allocation"
+            )),
+            Err(SetupSequenceAdoptionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
+        assert_eq!(b.charged(), before);
+        assert_eq!((c.pairs.as_ptr(), c.pairs.capacity(), c.text_len()), old);
+        assert_eq!(
+            incoming.as_ref().unwrap().fragment().text_bytes().as_ptr(),
+            text
+        );
+        b.try_set_limit(1 << 20).unwrap();
+        c.try_adopt(&mut incoming, &mut b).unwrap();
+        assert!(c.pair_capacity() >= 2 * old.1);
+        assert_eq!(c.managed_bytes(), Some(b.charged()));
     }
     #[test]
     fn many_adoptions_have_total_linear_actual_header_moves() {
