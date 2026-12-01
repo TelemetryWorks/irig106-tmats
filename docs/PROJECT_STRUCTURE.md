@@ -614,3 +614,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/setup_sequence/mapped/public.rs`: opaque CoreSetupCandidate and borrowed receipt/summary/witness views over the private host-mode transaction, typed public error conversion and concrete inline proof.
 - `crates/irig106-tmats/tests/public_setup_candidate.rs`: first-public allocation counter (test-crate GlobalAlloc only), real source/projection/no-text oracle, public ownership/refusal/view checks and small-core-pool survival.
 - [Public candidate implementation](research/2026-12-01-public-core-setup-candidate-implementation.md): exact scope of first-public allocator acceptance and remaining record/host/release gates.
+
+- [Record producer construction contract](research/2026-12-01-record-producer-construction-contract.md): step-2 source/profile/phase, closure, immutable revision and assessment construction order; registry-dependent eligibility and governing gates remain explicit.

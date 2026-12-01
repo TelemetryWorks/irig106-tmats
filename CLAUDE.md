@@ -980,6 +980,15 @@ Public PacketInfo means a core-pin change is a tmats API change. Candidate
 storage does not qualify supplied scope or construct records; whole-host Q9,
 real projections, record/rule production and release acceptance remain separate.
 
+#241 was independently APPROVED at b8c2ad6e and merged 4f909473; exact-head
+CI (including macOS) and CodeQL passed. The committed first-public candidate
+allocator gate is met; whole-host Q9 and record/rule qualification remain open.
+Next review the [record-producer construction contract](docs/research/2026-12-01-record-producer-construction-contract.md):
+actual source/profile projections, guarded phase/closure evidence, immutable
+revision/framing and versioned assessments. No caller status/scope flag replaces
+these producers. Registry activation still waits on the owner's review export;
+unknown field cardinality cannot be promoted to NonAmbiguous in the meantime.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

@@ -1906,3 +1906,13 @@ review real packet/profile/scope projections and immutable record/revision/closu
 production; the public candidate's supplied scope cannot substitute for them.
 Keep whole-host Q9/Q22, timed copy measurement, registry activation/applied basis,
 effective values and full 0.1 library/CLI/time-consumer acceptance independent.
+
+
+Review the [record-producer construction contract](research/2026-12-01-record-producer-construction-contract.md)
+next, beginning with actual source-bound packet/profile projections. Derive
+phase/closure evidence before constructing immutable record/revision assessment;
+do not adopt an arbitrary public candidate or caller Complete enum. Review the
+concrete channel/framing/snapshot storage and whole-host Q9 path before code.
+Keep registry-dependent field assessment unavailable until step 3's owner export
+and existing activation gates pass; source/structural work can proceed without
+inventing NonAmbiguous, governing adoption or usable N.

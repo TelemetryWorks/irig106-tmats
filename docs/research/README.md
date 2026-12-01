@@ -310,3 +310,5 @@ dated record.
 - [First public core setup candidate contract](2026-12-01-public-core-setup-candidate-contract.md): concrete opaque owner and borrowed evidence views; implementation is the first public B1c/E3 exposure and must include the integration-crate allocation counter.
 
 - [First public core candidate implementation](2026-12-01-public-core-setup-candidate-implementation.md): concrete opaque owner and borrowed views with the committed first-public counting-allocator test; record producers and whole-host acceptance remain separate.
+
+- [Record producer construction contract](2026-12-01-record-producer-construction-contract.md): source-derived profile/phase and closure evidence, immutable byte/assessment revisions, Q9/budget storage prerequisites and independent slices after #241; no registry activation or eligible N.

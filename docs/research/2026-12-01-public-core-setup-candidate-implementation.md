@@ -141,3 +141,16 @@ filter. Sources were restored before the full suite. No other mutant-suite
 coverage or local macOS run is claimed; exact-head macOS CI remains required.
 Production source, exports, manifests/lock, workflows and registry artifacts
 are byte-unchanged from `345c8515`.
+
+
+## Independent acceptance and next producer
+
+#241 was independently APPROVED at `b8c2ad6e` and merged `4f909473`.
+CI 46602871188 passed 12/12, including macOS, Windows, Ubuntu, i686 and MSRV;
+CodeQL 46602863436 passed 3/3 at that same head. The reviewer re-killed P4/P6
+and seven allocation-injection mutants through separate unfiltered targets;
+production was unchanged in the test-only delta. The first-public candidate
+allocator gate is met, with whole-host Q9 explicitly separate. The new
+[record-producer contract](2026-12-01-record-producer-construction-contract.md)
+begins the source/profile/closure/revision path; public storage acceptance is
+not permission to wrap caller facts as eligible records or activate registry rows.
