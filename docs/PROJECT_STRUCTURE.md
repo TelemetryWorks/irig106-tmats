@@ -604,3 +604,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [ADR-0041 bounded host provenance summaries](adr/0041-bounded-host-provenance-summaries.md): accepted owner provenance C policy; no lossless export or complete per-packet provenance claim.
 - [Owner provenance C approval record](research/2026-12-01-owner-provenance-c.md): relayed decision text and ADR-0033 author/sign-off/independent-check attribution, with implementation sequencing and verification boundaries.
+
+- [Private host provenance C implementation](research/2026-12-01-host-provenance-summary.md): fixed receipt-associated routing/loss summaries and original full witnesses, with unchanged public allocator gate.

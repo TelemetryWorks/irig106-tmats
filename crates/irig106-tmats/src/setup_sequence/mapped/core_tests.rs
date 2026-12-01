@@ -1592,3 +1592,167 @@ fn atomic_core_inputs_have_no_two_span_limit_and_keep_old_body_maps_on_growth() 
     assert_eq!(c.sequence.pairs()[1].provenance().pieces().len(), 0);
     assert_eq!(b.charged(), inventory(&c));
 }
+
+#[test]
+fn host_summary_is_paid_before_admission_and_both_legacy_layouts_stay_fixed() {
+    use super::summary::{HostCandidate, HostPayload};
+    #[allow(dead_code)]
+    struct OldCoreEntry {
+        receipt: Receipt,
+        payload: CorePayload,
+    }
+    #[allow(dead_code)]
+    struct OldCoreWitness {
+        entry: OldCoreEntry,
+        pair_count: usize,
+        changed: [bool; 3],
+    }
+    #[allow(dead_code)]
+    struct OldCoreCandidate {
+        state: JoinState,
+        sequence: OwnedSetupSequence,
+        receipts: Vec<OldCoreEntry>,
+        witnesses: [Option<OldCoreWitness>; 3],
+    }
+    assert_eq!(size_of::<Entry<CorePayload>>(), size_of::<OldCoreEntry>());
+    assert_eq!(
+        size_of::<CoreMappedCandidate>(),
+        size_of::<OldCoreCandidate>()
+    );
+    assert!(size_of::<HostCandidate>() > size_of::<CoreMappedCandidate>());
+    assert!(size_of::<Entry<HostPayload>>() > size_of::<Entry<CorePayload>>());
+    let mut b = ManagedBudget::new(size_of::<HostCandidate>() - 1);
+    assert!(HostCandidate::admit_host(7, &mut b).is_err());
+    assert_eq!(b.charged(), 0);
+    b.try_set_limit(size_of::<HostCandidate>()).unwrap();
+    let c = HostCandidate::admit_host(7, &mut b).unwrap();
+    assert_eq!(c.managed_bytes(), Some(size_of::<HostCandidate>()));
+    assert_eq!(b.charged(), size_of::<HostCandidate>());
+    assert_eq!(c.text_summaries().count(), 0);
+    println!(
+        "host summary pointer_bits={} inline={}",
+        usize::BITS,
+        size_of::<HostCandidate>()
+    );
+}
+
+#[test]
+fn host_summary_intervals_keep_prestart_empty_pairs_full_witnesses_and_original_events() {
+    use super::summary::{HostCandidate, LossClass as L, OrdinaryClass as O};
+    let (mut r, mut buf, _) = reader(
+        [
+            frame(9, 17, b"before", false),
+            frame(10, 1, b"A:b;", true),
+            frame(11, 1, b"", false),
+            frame(12, 1, b"C:d;", false),
+            frame(13, 17, b"stop", false),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let first = c.observe_packet(source, obs, &mut b).unwrap();
+    assert_eq!(first.observation(), obs);
+    assert_eq!(c.pending_summary.ordinary(O::PreStart).count(), Some(1));
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    c.append_core_packet(source, obs, scope(), &mut b).unwrap();
+    let mut unknown = obs;
+    unknown.fields.channel = None;
+    unknown.origin.packet_offset = Some(0);
+    c.observe_without_packet_info(unknown, &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    c.append_core_packet(source, obs, scope(), &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let unavailable = SetupJoinScope {
+        same_reviewed_binding: None,
+        ..scope()
+    };
+    c.append_core_packet(source, obs, unavailable, &mut b)
+        .unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let stop = c.observe_packet(source, obs, &mut b).unwrap();
+    assert_eq!(stop.observation(), obs);
+    let charge = b.charged();
+    b.try_set_limit(charge).unwrap();
+    let pointers = (
+        c.sequence.pairs.as_ptr(),
+        c.sequence.pairs.capacity(),
+        c.receipts.as_ptr(),
+        c.receipts.capacity(),
+    );
+    for _ in 0..4096 {
+        assert_eq!(c.observe_packet(source, obs, &mut b).unwrap(), stop);
+    }
+    assert_eq!(b.charged(), charge);
+    assert_eq!(
+        pointers,
+        (
+            c.sequence.pairs.as_ptr(),
+            c.sequence.pairs.capacity(),
+            c.receipts.as_ptr(),
+            c.receipts.capacity()
+        )
+    );
+    let views: Vec<_> = c.text_summaries().collect();
+    assert_eq!(views.len(), 2);
+    assert_eq!(views[0].receipt().pair_ordinal, Some(0));
+    assert_eq!(views[1].receipt().pair_ordinal, Some(1));
+    assert_eq!(views[0].summary().ordinary(O::PreStart).count(), Some(1));
+    assert_eq!(views[1].summary().ordinary(O::PreStart).count(), Some(0));
+    assert_eq!(
+        views[0].summary().ordinary(O::UnknownChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[0].summary().loss(L::UnreadableChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[0]
+            .summary()
+            .loss(L::UnreadableChannel)
+            .first()
+            .unwrap()
+            .packet_offset,
+        Some(0)
+    );
+    assert_eq!(views[1].summary().ordinary(O::PostStop).count(), Some(4096));
+    assert_eq!(views[0].witnesses().count(), 1);
+    assert_eq!(views[1].witnesses().count(), 2);
+    assert_eq!(
+        views[0]
+            .witnesses()
+            .next()
+            .unwrap()
+            .receipt
+            .event
+            .observation(),
+        unknown
+    );
+    assert!(matches!(
+        &views[0].witnesses().next().unwrap().receipt.payload.0,
+        CorePayload::NoPacketInfo
+    ));
+    assert_eq!(views[1].witnesses().last().unwrap().receipt.event, stop);
+    assert!(
+        views
+            .iter()
+            .all(|v| v.label().contains("summary") && v.label().contains("not complete"))
+    );
+    assert_eq!(c.pending_summary.ordinary(O::PreStart).count(), Some(0));
+}
