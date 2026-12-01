@@ -5726,3 +5726,19 @@ validation pass. Exact-by-one pair/receipt-growth mutants must fail the work
 bound. Near-limit page-peak refusal must preserve state without exact-growth
 fallback; relief/retry must succeed with the exact retained charge. The design
 model and framing-only counters cannot close D1.
+
+
+## R3b private paged single-insertion substrate
+
+[Concrete interface and remaining integration gate](research/2026-12-01-paged-slot-staging.md).
+
+| Test | Oracle |
+| --- | --- |
+| real_paged_insertions_are_bounded_across_multiple_radix_levels | 65,537 actual single insertions; each measured plan/prepare/validate/apply <= 32*LEVELS steps, old first-item pointer unchanged, ordered independent values and exact retained inventory; crosses 16/256/4096/65536 |
+| planned_and_actual_peaks_preserve_old_pages_and_retry_without_residue | Planned peak refusal, injected actual leaf spare capacity refusal, same old pages and charge, explicit relief/retry, exact inventory and no Drop refund |
+| equal_content_foreign_receiver_and_corrupt_page_shapes_refuse_before_commit | Foreign receiver and equal-content swap at same address refuse; empty/filled short page factory outputs refuse before commit |
+| checked_count_overflow_and_foreign_plan_refuse_without_large_allocation | usize count seam and corrupted plan refuse; actual fallible allocation error retained |
+
+This is a raw one-item store, not a multi-frame append or source proof. Atomic
+batch/shared E3b integration, framing/cache coupling and the receipt-only flood
+remain obligations of the WHOLE-append D1 gate; store counters do not close it.
