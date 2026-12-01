@@ -4,53 +4,65 @@ Record author: maintainer agent, 2026-12-01.
 
 ## Sign-off, independent check and time bases
 
-Owner sign-off: **provenance C**. Owner-reported date: **2026-11-30**;
-owner timezone is **unconfirmed**. Coordinator relay recorded **2026-12-01
-UTC**; the coordinator's source timezone is not confirmed. The independent
-reviewer states that the conditional concurrence was provided to the
-coordinator **for that owner decision on 2026-12-01 UTC**, preceding or
-accompanying the decision. These different calendar/time bases do not establish
-a day gap or that the independent check followed the owner decision.
+Owner decision **2026-11-30 (owner local time)**; #229 concurrence and relay
+**2026-12-01 (UTC)**; **time zones not otherwise confirmed**. The conditional
+concurrence came **before the owner's answer**, as the coordinator confirms.
+The local/UTC calendar labels do not imply that the check followed the answer.
 
 The check was **conditional concurrence**, “concur with the bounded option,
 under these conditions …”, sent directly to the coordinator together with the
 #229 delta APPROVE at `679a0748d45f0cd699f06759b4310b3752f0dbd2`.
-It was input to the owner decision, not itself a decision. It is **not a PR
-comment, repository review or commit**; there is **no repository artifact to
-link for that concurrence**. The hash identifies the accompanying code/delta
-approval, not a committed policy approval. The reviewer's #238 clarification
-is the source for these distinctions and the independent-check UTC date.
-ADR-0041's policy corresponds to the concurrence conditions, including the
-future export's own accounting/scope, pre-initialisation and non-default status.
+It was **input, not a decision**. It is **not a PR comment, repository review or
+commit**; there is **no repository artifact for that concurrence**. The hash
+identifies the accompanying delta approval, not a committed policy approval.
+ADR-0041's policy corresponds to the conditions, including the future export's
+own accounting/scope, pre-initialisation and non-default status.
 
 The original [host-provenance question](2026-12-01-owned-core-evidence-contract.md#host-provenance-adr-0033-owner-question-answered)
-asked whether bounded summary evidence or lossless per-event history was needed.
-[ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) records the decision
-under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
+and the coordinator's subsequent source relay establish the context for
+[ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) under
+[ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
 
-## Relayed owner direction, verbatim
+## Options and recommendation as put to the owner, verbatim
 
-The following is the complete available coordinator relay, including its
-definition of provenance C. The export accounting/scope and pre-initialisation
-conditions above come from the independent check; they are not inserted into
-this quote of the coordinator's words.
+Source: coordinator's clarification of the owner-local 2026-11-30 exchange.
+The following quoted text is supplied verbatim by the coordinator; it is not
+reconstructed from the independent reviewer's conditions.
 
-> Coordinator: OWNER DECISION under ADR-0033, 'provenance C' (2026-11-30). The independent check is the reviewer's concurrence from the #229 review.
->
-> The decision:
->
-> - The host satisfies INT-011 provenance with a bounded summary: the three transition witnesses in full, plus fixed-size labelled per-class counts (other channel, unknown channel, pre-start/post-stop repeats) with first and last original byte offsets. These attach to each setup text receipt and are paid for by setup processing.
-> - The summary is labelled as a summary, never as complete per-packet provenance.
-> - Possible-loss evidence (skipped bytes before a packet, unconfirmed size admission, unreadable channel or sequence fields) is counted and located separately, never folded into ordinary counts.
-> - Every event is still returned to the caller with its original evidence before the packet is reused.
-> - A lossless per-event export is NOT built now. It's only a future, separately approved opt-in with a caller-supplied, allocation-free writer.
+Option A:
 
-**Source text still needed:** the separate option-C prompt/definition as
-originally put to the owner has not been supplied in this thread or repository.
-The relay above is not claimed to reproduce that earlier prompt. Add its exact
-text, or the coordinator's confirmation that the quoted definition is the same
-wording shown to the owner, before closing that part of the record check. Do
-not reconstruct the owner's original options from the reviewer's conditions.
+> summary only. tmats keeps the three packets that actually changed the setup's state, in full. For everything else it keeps labelled counts and file-offset ranges. Memory use is fixed and small. Per-packet detail isn't stored, but every packet is still in the file and can be re-read.
+
+Option C:
+
+> A, plus each packet's details go to your program as they happen. tmats keeps only the small summary from A. Every packet, with its full original details, is still handed to whatever program is using tmats, at the moment it's read, so that program can keep a full history in its own memory if it wants one.
+
+After relaying the reviewer's view, the coordinator wrote:
+
+> So my recommendation is now provenance C with those two conditions: tmats keeps the bounded, labelled summary, and every packet's details still go to the calling program as they happen.
+
+The coordinator identifies the two conditions as: (1) the counts and offset
+ranges must be labelled as a summary, never as complete per-packet history;
+(2) skipped bytes, sizes that could not be confirmed and unreadable fields are
+never folded into ordinary counts; they stay separately counted and located.
+
+## Owner's answer, verbatim, and subsequent explanation
+
+> I am not sure the consequences of my selection but I will say "provenance C"
+
+The stated uncertainty is part of the sign-off and is retained as given.
+The coordinator then explained the consequences: the summary is bounded;
+the caller can keep a full history; packets remain re-readable in the recording;
+and a lossless export can be added later as an opt-in. The coordinator reports
+that the owner **did not change the answer**. This account of the explanation
+is a relay, not a claimed verbatim quotation of wording not supplied.
+
+The separately specified export conditions remain: no exporter now; any future
+lossless export needs its own accounting and scope, a pre-initialised
+caller-supplied allocation-free writer and separate opt-in approval. It is not
+the default or a Q9/managed-budget exemption. The original option-C wording
+about what the calling program may retain is not permission to add an unbounded
+TMATS-owned history or to bypass those conditions.
 
 No count-width, overflow, receipt-interval layout or missing-offset
 representation is selected by this transcription.
@@ -92,9 +104,8 @@ comparison artifacts/hashes are unchanged. The decision is accepted; this
 transcription and the future code still receive their own reviews.
 
 
-Review correction at #238: the reviewer requested precise concurrence/time-base
-attribution and the export's own accounting/scope, pre-initialisation and
-non-default conditions. Those are restored. The available coordinator relay is
-quoted without inserting reviewer conditions into the owner's words. The
-separate original option-C prompt remains explicitly unavailable, pending the
-coordinator's source text or confirmation of identical wording.
+Review correction at #238: the coordinator has now supplied the original
+options/recommendation, the owner's exact answer including uncertainty, the
+subsequent explanation and unchanged answer, and confirmed local/UTC time
+bases and ordering. These replace the earlier explicitly missing-source note.
+The decision stands; implementation and allocator gates remain separate.

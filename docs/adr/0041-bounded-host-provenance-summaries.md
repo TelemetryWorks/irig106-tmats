@@ -1,22 +1,31 @@
 ---
 status: accepted
 date: 2026-11-30
-date-basis: owner-reported date; timezone unconfirmed
+date-basis: owner local time; time zones not otherwise confirmed
 decision-makers: Joey (owner)
 ---
 
 # 0041 — Bounded host provenance summaries (provenance C)
 
-Owner decision **provenance C**: owner-reported date 2026-11-30 (timezone
-unconfirmed); coordinator relay recorded 2026-12-01 UTC (source timezone
-unconfirmed). Under [ADR-0033](0033-owner-signoff-and-independent-ai-interpretation-review.md),
-the independent check was conditional concurrence sent directly to the
-coordinator for that decision on 2026-12-01 UTC, preceding or accompanying it.
-It accompanied #229 delta APPROVE `679a0748`, but is not a PR comment, review
-or commit; no repository artifact exists for the concurrence. Calendar labels
-do not imply a day gap. See the [approval record](../research/2026-12-01-owner-provenance-c.md)
-for the verbatim available relay and the missing earlier option-C prompt.
-The policy below corresponds to the independent concurrence's conditions.
+Owner decision **2026-11-30 (owner local time)**; #229 concurrence and relay
+**2026-12-01 (UTC)**; **time zones not otherwise confirmed**. The independent
+conditional concurrence was sent directly to the coordinator before the
+owner's answer, together with #229 delta APPROVE `679a0748`. It was input,
+not a decision, PR comment, repository review or commit; no repository artifact
+exists for it. The calendar labels do not imply a day gap. The policy below
+corresponds to those conditions under
+[ADR-0033](0033-owner-signoff-and-independent-ai-interpretation-review.md).
+
+The [approval record](../research/2026-12-01-owner-provenance-c.md) quotes
+options A/C and the coordinator's recommendation as put to the owner. The
+owner replied verbatim:
+
+> I am not sure the consequences of my selection but I will say "provenance C"
+
+The coordinator then explained the bounded summary, the caller's ability to
+retain full history, re-reading packets from the recording and a possible
+later opt-in lossless export. The owner did not change the answer. The stated
+uncertainty is retained as part of the sign-off.
 
 The host satisfies INT-011 provenance with a bounded summary: the three
 transition witnesses in full, plus fixed-size labelled per-class counts for
@@ -32,4 +41,5 @@ with its original evidence before the packet is reused.
 
 No lossless per-event export is built now. It is only a future, separately
 approved opt-in with its own accounting and scope and a pre-initialised,
-caller-supplied allocation-free writer. It is not the default.
+caller-supplied allocation-free writer. It is not the default and grants no
+Q9 or managed-budget exemption.

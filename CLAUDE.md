@@ -459,7 +459,9 @@ receipt history before B1c/E3: text receipts grow only for contributions; at mos
 three state-transition witnesses use fully prepaid fixed inline slots. Ordinary
 non-setup events return without candidate allocation, including first barrier
 transitions and sustained post-stop traffic. Host provenance policy is now owner [provenance C](docs/adr/0041-bounded-host-provenance-summaries.md),
-2026-11-30, coordinator-relayed with #229 concurrence under ADR-0033. Use a
+owner decision 2026-11-30 (owner local time); #229 concurrence and relay
+2026-12-01 (UTC); time zones not otherwise confirmed. Concurrence preceded the
+owner's answer under ADR-0033. Use a
 bounded labelled summary attached to setup text receipts and paid by setup
 processing: full three witnesses, fixed per-class counts/first-last byte offsets,
 possible-loss evidence counted/located separately. Return original events before

@@ -57,7 +57,7 @@ status line points to the later record.
 
 | [0040](0040-preserve-single-owner-comparison-document.md) | Owner doc B: preserve the measured 27.6 MB single comparison HTML in Git; review gate unchanged | accepted (owner, 2026-11-29) |
 
-| [0041](0041-bounded-host-provenance-summaries.md) | Owner provenance C: bounded labelled host summary, separate possible-loss evidence and unchanged returned events; lossless export deferred | accepted (owner-reported 2026-11-30, timezone unconfirmed; relay recorded 2026-12-01 UTC, source zone unconfirmed; conditional check 2026-12-01 UTC for the decision) |
+| [0041](0041-bounded-host-provenance-summaries.md) | Owner provenance C: bounded labelled host summary, separate possible-loss evidence and unchanged returned events; lossless export deferred | accepted (owner decision 2026-11-30, owner local time; #229 concurrence and relay 2026-12-01 UTC; time zones not otherwise confirmed; concurrence before answer) |
 
 New records take the next number and use the same front matter
 (`status`, `date`, `decision-makers`).

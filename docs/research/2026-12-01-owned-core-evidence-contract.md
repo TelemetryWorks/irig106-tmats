@@ -5,9 +5,10 @@ The E2 allocator-gate amendment was independently APPROVED as #230 at c72c9a35,
 merged 5f02a124. Original baseline: #228 APPROVE 22f4b3f7, merged fce81160.
 Storage/association contract; implementation remains separately reviewed.
 The host-policy question below is answered by owner **provenance C**:
-owner-reported 2026-11-30 (timezone unconfirmed), relay recorded 2026-12-01 UTC
-(source timezone unconfirmed), with conditional concurrence supplied for that
-decision on 2026-12-01 UTC, preceding or accompanying it: [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md).
+owner decision 2026-11-30 (owner local time); #229 concurrence and relay
+2026-12-01 (UTC); time zones not otherwise confirmed. The conditional
+concurrence came before the owner's answer. See
+[ADR-0041](../adr/0041-bounded-host-provenance-summaries.md).
 Historical pending-answer wording records the earlier hold; it does not reopen
 the accepted decision or certify a summary implementation.
 The [published-core source bridge](2026-12-01-core03-source-adapter.md) binds
@@ -222,16 +223,18 @@ or L3-PERF-009 acceptance claim. The committed counter gate above remains open.
 
 Original #229 question: whether INT-011's provenance obligation requires a
 lossless per-event history or can use bounded labelled summary evidence without
-per-packet allocation. The coordinator relays owner **provenance C**:
-owner-reported date 2026-11-30 (timezone unconfirmed), relay recorded 2026-12-01 UTC (source zone
-unconfirmed). The conditional concurrence was supplied directly for that
-decision on 2026-12-01 UTC, preceding or accompanying it, alongside #229 delta
-APPROVE `679a0748`. It was input, not itself a decision, PR comment, repository
-review or commit; there is no repository artifact for it. Do not infer a day
-gap from the calendar labels. Under ADR-0033 the policy corresponds to those
-conditions, including the future export boundary.
+per-packet allocation. The decision record's time bases are: owner decision
+2026-11-30 (owner local time); #229 concurrence and relay 2026-12-01 (UTC);
+time zones not otherwise confirmed. The conditional concurrence was sent
+directly to the coordinator before the owner's answer, together with #229
+delta APPROVE `679a0748`. It was input, not itself a decision, PR comment,
+repository review or commit; there is no repository artifact for it. Do not
+infer a day gap from the calendar labels. Under ADR-0033 the policy corresponds
+to those conditions, including the future export boundary.
 [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) and the
-[approval record](2026-12-01-owner-provenance-c.md) retain the decision and scope.
+[approval record](2026-12-01-owner-provenance-c.md) preserve options A/C, the
+recommendation and the owner's answer verbatim, including uncertainty, followed
+by the coordinator's explanation and the unchanged answer.
 
 The accepted summary retains the three transition witnesses in full and
 fixed-size labelled per-class counts (other channel, unknown channel,
