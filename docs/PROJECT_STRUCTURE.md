@@ -566,3 +566,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-12-01-admitted-setup-frames.md`: #220 A3 source-bound raw metadata admission design/tests and separate record/measurement gates.
 
 - `crates/irig106-tmats/src/admitted_setup_frames.rs`: single-reservation raw frame metadata owner, actual sequence/descriptor validation, source-bound item/range/map views and atomic rollback/capacity seams; no record eligibility.
+
+- `docs/research/2026-12-01-mapped-setup-candidate-contract.md`: proposed atomic joining/mapped-text/transition-receipt construction, shared private state and peak accounting; real record/adapter eligibility remains separate.

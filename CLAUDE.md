@@ -399,6 +399,15 @@ are not dropped. Source text/maps are charged once, separately; Drop does not
 refund. This raw source owner is not an assembled-record/revision classifier or
 semantic adapter. Review those next, retaining core/types and registry gates;
 timed recording traversal/allocation measurement remains explicitly outstanding.
+#223 was independently APPROVED at d19f9bd7 and merged. Its two-region owner/
+second-item Debug fixtures are now pinned. The next separate review is the
+[coupled mapped candidate contract](docs/research/2026-12-01-mapped-setup-candidate-contract.md):
+private shared join-state preview, then one aggregate mapped-text/provenance/
+receipt growth transaction with state installation only after commit. No shadow
+copy through SetupStream, retroactive caller-supplied history or two-public-
+transaction append. This is supplied-evidence candidate construction, not an
+authenticated record/revision; actual core/types/phase and registry gates remain.
+Review this contract before implementing the new path.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
