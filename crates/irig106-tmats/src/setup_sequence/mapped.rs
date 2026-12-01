@@ -13,7 +13,8 @@ use std::{collections::TryReserveError, mem::size_of, ops::Deref};
 mod inputs;
 mod payload;
 pub(crate) use payload::CorePayload;
-use payload::Mode;
+use payload::{Mode, PacketMode};
+mod summary;
 pub(crate) type CoreMappedCandidate = MappedCandidate<CorePayload>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -25,11 +26,12 @@ pub(crate) struct Receipt {
     pub(crate) pair_ordinal: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct Entry<E = ()> {
+struct Entry<E: Mode = ()> {
     receipt: Receipt,
     payload: E,
+    summary: E::Summary,
 }
-impl<E> Deref for Entry<E> {
+impl<E: Mode> Deref for Entry<E> {
     type Target = Receipt;
     fn deref(&self) -> &Receipt {
         &self.receipt
@@ -40,17 +42,19 @@ impl From<Receipt> for Entry<()> {
         Self {
             receipt,
             payload: (),
+            summary: (),
         }
     }
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct TransitionWitness<E = ()> {
+struct TransitionWitness<E: Mode = ()> {
     receipt: Entry<E>,
     pair_count: usize,
     changed: [bool; 3],
 }
-pub(crate) struct MappedCandidate<E = ()> {
+pub(crate) struct MappedCandidate<E: Mode = ()> {
     state: JoinState,
+    pending_summary: E::Summary,
     sequence: OwnedSetupSequence,
     receipts: Vec<Entry<E>>,
     witnesses: [Option<TransitionWitness<E>>; 3],
@@ -86,7 +90,7 @@ struct Transition<'data, 'spans, 'pieces, 'packet> {
     heap: Option<usize>,
     packet: Option<CorePacketSource<'packet>>,
 }
-struct Built<'data, 'spans, E = ()> {
+struct Built<'data, 'spans, E: Mode = ()> {
     source: Option<&'data Format1Data<'spans>>,
     pair: Option<ProvenancedSetupFragment>,
     pairs: Vec<ProvenancedSetupFragment>,
@@ -133,7 +137,7 @@ struct Plan {
 fn bytes<T>(capacity: usize) -> Option<usize> {
     capacity.checked_mul(size_of::<T>())
 }
-fn plan<E>(
+fn plan<E: Mode>(
     pair_len: usize,
     pair_cap: usize,
     receipt_len: usize,
@@ -197,7 +201,7 @@ fn slots<T>(request: Option<usize>) -> Result<Vec<T>, AdmissionError> {
     }
     Ok(result)
 }
-fn built_for<'d, 's, E>(
+fn built_for<'d, 's, E: Mode>(
     p: Plan,
     pair: Option<ProvenancedSetupFragment>,
     source: Option<&'d Format1Data<'s>>,
@@ -286,6 +290,8 @@ impl MappedCandidate<CorePayload> {
     ) -> Result<SetupStreamEvent, AdmissionError> {
         self.append_inner(Some(packet), observation, scope, data, pieces, budget)
     }
+}
+impl<E: PacketMode> MappedCandidate<E> {
     pub(crate) fn observe_packet(
         &mut self,
         packet: CorePacketSource<'_>,
@@ -310,6 +316,7 @@ impl<E: Mode> MappedCandidate<E> {
             .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
         Ok(Self {
             state: JoinState::new(channel),
+            pending_summary: E::empty_summary(),
             sequence: OwnedSetupSequence {
                 pairs: Vec::new(),
                 text_len: 0,
@@ -432,6 +439,7 @@ impl<E: Mode> MappedCandidate<E> {
         let event = op.preview.event();
         E::preflight(op.packet, event.observation(), op.preview.appends_text())?;
         if event.kind() == SetupStreamEventKind::OtherChannel {
+            self.record_returned(event, op.packet, self.state);
             return Ok(event);
         }
         if op.preview.appends_text() != op.source.is_some() {
@@ -440,6 +448,7 @@ impl<E: Mode> MappedCandidate<E> {
         if !op.preview.appends_text() {
             let next = op.preview.state();
             if next == self.state {
+                self.record_returned(event, op.packet, next);
                 return Ok(event);
             }
             let changed = [
@@ -472,12 +481,14 @@ impl<E: Mode> MappedCandidate<E> {
                     pair_ordinal: None,
                 },
                 payload: E::finish(pending),
+                summary: E::empty_summary(),
             };
             self.witnesses[index] = Some(TransitionWitness {
                 receipt: entry,
                 pair_count: self.sequence.pairs.len(),
                 changed,
             });
+            self.record_returned(event, op.packet, next);
             self.state = next;
             return Ok(event);
         }
@@ -576,6 +587,19 @@ impl<E: Mode> MappedCandidate<E> {
             })?;
         Ok(self.apply_text(ready))
     }
+    fn record_returned(
+        &mut self,
+        event: SetupStreamEvent,
+        packet: Option<CorePacketSource<'_>>,
+        after: JoinState,
+    ) {
+        let before = self.state;
+        let summary = match self.receipts.last_mut() {
+            Some(entry) => &mut entry.summary,
+            None => &mut self.pending_summary,
+        };
+        E::record_summary(summary, before, after, event, packet);
+    }
     // Only infallible moves follow the one full-capacity commit.
     fn apply_text(&mut self, mut ready: ValidatedText<'_, E>) -> SetupStreamEvent {
         let p = ready.plan;
@@ -589,9 +613,22 @@ impl<E: Mode> MappedCandidate<E> {
         }
         self.sequence.pairs.push(ready.pair);
         self.sequence.text_len = p.text_len;
+        let mut summary = if self.receipts.is_empty() {
+            std::mem::replace(&mut self.pending_summary, E::empty_summary())
+        } else {
+            E::empty_summary()
+        };
+        E::record_summary(
+            &mut summary,
+            self.state,
+            ready.state,
+            ready.receipt.event,
+            ready.packet,
+        );
         self.receipts.push(Entry {
             receipt: ready.receipt,
             payload: E::finish(ready.pending),
+            summary,
         });
         self.state = ready.state;
         debug_assert_eq!(self.sequence.pairs.len(), p.pair_count);
