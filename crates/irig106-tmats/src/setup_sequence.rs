@@ -253,6 +253,45 @@ pub struct SetupTextSource<'a> {
     sequence: &'a OwnedSetupSequence,
 }
 impl<'a> SetupTextSource<'a> {
+    /// Scan raw INT-035 regions in assembled coordinates, across buffer seams.
+    /// No encoding guard, semantic field, join or record classification occurs.
+    /// The cursor borrows the original sequence, not this temporary control.
+    ///
+    /// ```compile_fail
+    /// use irig106_tmats::{ManagedBudget, OwnedSetupSequence};
+    /// let mut budget = ManagedBudget::default();
+    /// let frames = {
+    ///     let source = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+    ///     source.text_source().framed_regions()
+    /// };
+    /// let _ = frames.count();
+    /// ```
+    /// ```compile_fail
+    /// use irig106_tmats::{ManagedBudget, OwnedSetupSequence};
+    /// let mut budget = ManagedBudget::default();
+    /// let mut source = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+    /// let mut frames = source.text_source().framed_regions();
+    /// let _ = source.try_adopt(&mut None, &mut budget);
+    /// let _ = frames.next();
+    /// ```
+    pub fn framed_regions(&self) -> crate::SetupFramedRegions<'a> {
+        crate::SetupFramedRegions::new(*self)
+    }
+    /// INT-037 marker inspection at original assembled offset zero, before any
+    /// omission. Copies at most four prefix bytes to fixed stack storage only.
+    /// A recognized marker does not prevent raw framing, nor decode the text.
+    pub fn check_leading_encoding_marker(&self) -> Result<(), crate::UnsupportedEncodingMarker> {
+        let mut prefix = [0; 4];
+        let mut len = 0;
+        for ((_, byte), slot) in self.located_bytes().take(4).zip(prefix.iter_mut()) {
+            *slot = *byte;
+            len += 1;
+        }
+        match crate::encoding::leading_marker(&prefix[..len]) {
+            Some(marker) => Err(marker),
+            None => Ok(()),
+        }
+    }
     /// Actual source owner, retained even for empty text.
     pub fn sequence(&self) -> &'a OwnedSetupSequence {
         self.sequence

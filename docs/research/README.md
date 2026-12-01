@@ -271,3 +271,5 @@ dated record.
 - [Fragment-backed framing and source provenance](2026-12-01-fragment-backed-framing-contract.md): proposed #219 slice A storage design, borrowed sequence cursor, assembled raw framing and managed metadata tied to actual retained buffers/maps; no second body copy or record eligibility claim.
 
 - [Borrowed setup-sequence text source](2026-12-01-sequence-text-source.md): #220 A1, actual sequence identity plus original-buffer offset cursor/ranges, exhaustive pointer and lifetime tests; no framing/record authorization.
+
+- [Raw framing across owned setup fragments](2026-12-01-sequence-framing.md): #220 A2, assembled-coordinate framing and split leading-marker inspection over original buffers; typed scan failures, literal/generated seam oracles, no record qualification or retained frame admission.

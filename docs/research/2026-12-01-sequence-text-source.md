@@ -82,3 +82,10 @@ killed by both corrected fixtures; production restored byte-identical to
 marker, workflow or registry artifact changes. The optional allocation-counter
 fixture is not added; the reviewer's independent zero-allocation probe is
 supporting evidence, not a new test claimed in this tree.
+
+
+Independent delta review: #221 APPROVE at dbfa7818869c8821708e7144bb373ba8e7315c96,
+now merged. CI 46545541039 passed 12/12 and CodeQL 46545534516 passed 3/3.
+Reviewer killed M5 and narrower M5b on the adjacent-buffer fixtures, with unit,
+integration and doctest targets run separately. No open items; production stayed
+byte-identical to 670fb1ee. Continue with [A2](2026-12-01-sequence-framing.md).

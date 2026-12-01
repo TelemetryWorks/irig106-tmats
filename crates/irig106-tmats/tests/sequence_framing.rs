@@ -251,7 +251,7 @@ fn framing_debug_is_bounded_replayable_and_keeps_a_sequence_borrow() {
         "SetupFramedRegions { source_len: 1048579, cursor: 0, .. }"
     );
     assert_eq!(
-        span(frames.next().unwrap().unwrap().raw_span().into()),
+        span(Some(frames.next().unwrap().unwrap().raw_span())),
         Some((0, 3))
     );
     assert_eq!(

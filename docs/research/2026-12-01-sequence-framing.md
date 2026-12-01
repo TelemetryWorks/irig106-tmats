@@ -34,3 +34,34 @@ short prefixes, layout-before/later markers over every partition; bounded Debug
 on 1 MiB opaque suffix. Lifetime examples must reject escaping/mutating the
 source while a framed cursor is live. Private integer/source-corruption seams
 pin typed failure rather than EOF. No new L3 marker or record/registry claim.
+
+## Validation
+
+Tests/design committed first at 205e7697; the red run failed on the missing
+source methods. MSRV 1.85 full workspace/all-features: 637 passed, including
+112 lib units, four new integration tests and nine library doctests (two new
+compile-fail source/mutation examples). All 65,536 literal layouts pass. Stable
+workspace Clippy all targets/features and rustdoc with warnings denied pass;
+fmt, trace freshness, 385 relative file links and diff whitespace pass. No new
+L3 markers; coverage remains 28/487. Only existing INT-035/037 trace rows gain
+tests. Registry/source/comparison/checkpoints, manifests, dependencies and
+workflows/job names are unchanged. Native checks do not claim local i686;
+the existing required job runs the bounded integer lib seams unchanged.
+
+Fourteen compiled mutants killed; the harness selected the full lib and each
+of sequence_framing, legacy framing, encoding_marker and setup_text_ranges
+with --no-fail-fast and NO test-name filter. It covered last-colon selection,
+wrong delimiter, skipped empty region, dropped EOF suffix, fabricated EOF
+components, ignored short source, swallowed/repeated errors, colon-span offset,
+colon at the terminator, omitted zero/layout prefix bytes, a three-byte prefix
+limit and skipped first byte. Sources restored. Literal and independent
+split-based oracles assert expected coordinates, not newly generated Rust.
+
+Operational scan errors are defence against inconsistent private state, not
+classifications of malformed source or a way to manufacture a cut/EOF. The
+region-construction helper is crate-private, has no source identity and is not
+an active rule or public from_parts path. Contiguous framing and encoding code
+paths remain unchanged; only the checked constructor is added to FramedRegion.
+No full setup text copy, payload allocation, ledger mutation or semantic access
+is introduced. A3 still must reserve retained metadata before building and
+withhold the complete owner on any scan/validation failure.

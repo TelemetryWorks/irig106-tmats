@@ -63,6 +63,7 @@ mod qualified_presence;
 mod raw_decimal;
 mod raw_items;
 mod scalar_duplicates;
+mod sequence_framing;
 mod setup_data;
 mod setup_join;
 mod setup_provenance;
@@ -156,6 +157,7 @@ pub use positive_index_gaps::PositiveIndexGap;
 pub use presence_evidence::{DiagnosticPresenceError, DiagnosticPresenceEvidence};
 pub use projection::{ByteProjection, ProjectionError};
 pub use provenanced_setup::{ProvenancedSetupAdmissionError, ProvenancedSetupFragment};
+pub use sequence_framing::{SetupFramedRegions, SetupFramingError};
 // Record-gated predicates; raw diagnostic booleans remain explicitly labelled.
 pub use qualified_presence::{
     AmbiguityAcceptanceLabel, PresenceAccess, PresenceRecordEvidence, PresenceTextBoundary,
