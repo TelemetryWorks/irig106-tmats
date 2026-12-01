@@ -59,3 +59,14 @@ production count/build path and complete refusal matrix remain future work.
 No host policy, real projection/record producer, allocator acceptance, public
 export, dependency/lock/workflow change, unsafe-policy change or registry
 artifact/activation is added.
+
+
+## Independent review and production input follow-up
+
+#236 independently APPROVED at `e467d013461da16ee9171505ee6e1782e08f2202`,
+merged `8228af27`. Exact-head CI 46581393831 passed 12/12 and CodeQL
+46581387937 passed 3/3. The reviewer confirmed the input-independent validated
+output, read-only peak, one retained commit and unchanged production semantics.
+[E3b](2026-12-01-atomic-core-input-implementation.md) adds the requested
+in-validation geometry refusal on the internally built-input path, where the
+old transact precheck is absent. Public allocator and host-policy gates remain.

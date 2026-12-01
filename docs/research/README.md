@@ -300,3 +300,5 @@ dated record.
 - [Atomic private core-input preparation](2026-12-01-atomic-core-input-preparation-contract.md): proposed allocation-free source count, single temporary/retained peak, source-bound private validation and temporary release before final retained commit; no public exposure or host policy.
 
 - [E3a private text transaction staging](2026-12-01-private-text-transaction-staging.md): reusable validated build/retained commit for both modes, checked provenance count charging and actual temporary-peak tests; no public exposure.
+
+- [E3b private atomic core-input implementation](2026-12-01-atomic-core-input-implementation.md): actual source-derived temporary inputs within one simultaneous peak, checked while live, then one retained commit; no public/producer/host-policy acceptance.
