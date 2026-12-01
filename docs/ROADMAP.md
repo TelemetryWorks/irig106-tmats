@@ -1837,3 +1837,23 @@ phase/record/revision scope. Preserve complete core admission/ranges/integrity,
 without core owners, under the enclosing transaction before claiming full adapter
 completion. Keep B1c exposure, registry activation and timed traversal separately
 reviewed. Never replace core's reader/checksum policy or infer source disposition.
+
+
+Review [owned core evidence and receipt storage](research/2026-12-01-owned-core-evidence-contract.md)
+after the published source bridge: private full-info capture, complete enclosing
+receipt accounting, then separately reviewed concrete geometry/projection and
+real-pool integration. Do not compose published snapshots/list/candidate owners
+as an atomic append or turn retained core metadata into record/revision proof.
+Keep source association, field/binding producers, B1c, registry activation and
+measurement gates explicit; missing semantics follow ADR-0033.
+
+
+Before B1c/E3, correct #227's private receipt retention under Q9: text-contributing
+receipts only in growable storage; first stop/unknown/same-channel barrier in
+three fully prepaid fixed slots; unchanged-state non-setup events return without
+allocation. Test sustained same-channel post-stop and pre-start traffic with an
+actual alloc/realloc counter and no ledger growth, including first transitions.
+Host history remains PENDING OWNER under ADR-0033: obtain a relay and independent
+check on bounded summaries versus lossless per-event provenance before choosing
+a summary/archive policy or claiming whole-host Q9/provenance acceptance. See
+[the contract's Q9 section](research/2026-12-01-owned-core-evidence-contract.md#4-q9-bounded-transition-witnesses-no-non-setup-allocation).
