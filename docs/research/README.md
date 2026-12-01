@@ -343,4 +343,6 @@ dated record.
 
 - [Owner trust C](2026-12-01-owner-trust-c.md): verbatim answer, relayed tables, labelled dates, independent direct #250 input and derived prefix-ordering row.
 
+- [R2c finite phase roles](2026-12-01-phase-role-inventory.md): named 32-role witness inventory and concrete aggregate source/capture/publication contract, pending review before consuming transitions.
+
 - [Trust guide source audit](2026-12-01-trust-guide-source-audit.md): hash-pinned archived passages and byte-annotation references for the synthetic trust C guide.
