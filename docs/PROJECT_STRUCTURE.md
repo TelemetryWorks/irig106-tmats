@@ -587,3 +587,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [E1 capture note](research/2026-12-01-private-core-evidence-capture.md): scoped implementation and remaining receipt/public/host gates.
 
 - [Core receipt transaction factoring](research/2026-12-01-core-receipt-transaction-contract.md): concrete private payload/slot/source-binding design after E1; no production change in the contract PR.
+
+- [Bound core evidence handoff](research/2026-12-01-bound-core-evidence-handoff.md): private source-bound capture, strict header-option preflight and enclosing receiver revalidation; not yet core receipt storage.

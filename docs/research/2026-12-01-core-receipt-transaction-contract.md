@@ -1,6 +1,7 @@
 # E2 core-receipt payload transaction: concrete private factoring
 
-Status: proposed concrete design after #231 APPROVE 7080efab, merged 864ded42.
+Status: independently APPROVED as #232 at f78e0e3c, merged f38d3579.
+Original baseline: #231 APPROVE 7080efab, merged 864ded42.
 This PR changes docs and the requested E1 secondary-reading corruption fixtures
 only. No production implementation or public exposure. This is an independent
 storage slice; it does not need or decide the pending host provenance answer.
@@ -127,7 +128,21 @@ the host; no summary/discard/archive policy is selected here.
 This is private storage coupling, not the complete packet adapter entrypoint.
 Every Packet payload must come from the actual receiving CorePacketSource. Its
 header channel/type/sequence and original packet offset must agree with the
-retained observation; reject a mismatched association, never repair it. Keep
+retained observation; reject a mismatched association, never repair it.
+Agreement is strict for a Packet payload: fields.channel, fields.data_type and
+fields.sequence must each be Some(the corresponding raw header value), and
+origin.packet_offset must be Some(info.offset), including Some(0) at offset
+zero. None is a mismatch for all four because a complete core header provides
+them. Do not fill, normalize or weaken missing observations. The other host
+origin keys remain explicitly supplied; no recording/input/ordinal is inferred.
+Preflight these header associations before preview/routing, including an event
+that might be returned unretained, with no capture/allocation or ledger effect.
+Recheck the association against the bound payload before enclosing commit.
+Only unknown scope/FRMT/RCCVER evidence can supply a same-channel unavailable
+barrier on this complete-header path; an unreadable header sequence belongs to
+an explicitly source-less observation, not a Packet payload with None sequence.
+raw_csdw and text_span still require the independent DATA-association checks
+below; header agreement alone does not establish them. Keep
 supplied recording/input/ordinal keys as supplied, not authenticated record IDs.
 Core metadata does not establish FRMT/RCCVER decoding, reviewed binding or phase.
 The existing supplied format/version/scope evidence stays explicitly supplied
