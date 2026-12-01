@@ -601,3 +601,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/inputs.rs`: private actual-core DATA/piece counting and bounded temporary construction under one full peak reservation; shared E3a validation and retained commit, without projection or host policy.
 - [E3b atomic core input implementation](research/2026-12-01-atomic-core-input-implementation.md): concrete private lifecycle, source/geometry/refusal/peak oracles and remaining public/producer gates.
+
+- [ADR-0041 bounded host provenance summaries](adr/0041-bounded-host-provenance-summaries.md): accepted owner provenance C policy; no lossless export or complete per-packet provenance claim.
+- [Owner provenance C approval record](research/2026-12-01-owner-provenance-c.md): relayed decision text and ADR-0033 author/sign-off/independent-check attribution, with implementation sequencing and verification boundaries.

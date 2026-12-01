@@ -1853,10 +1853,13 @@ receipts only in growable storage; first stop/unknown/same-channel barrier in
 three fully prepaid fixed slots; unchanged-state non-setup events return without
 allocation. Test sustained same-channel post-stop and pre-start traffic with an
 actual alloc/realloc counter and no ledger growth, including first transitions.
-Host history remains PENDING OWNER under ADR-0033: obtain a relay and independent
-check on bounded summaries versus lossless per-event provenance before choosing
-a summary/archive policy or claiming whole-host Q9/provenance acceptance. See
-[the contract's Q9 section](research/2026-12-01-owned-core-evidence-contract.md#4-q9-bounded-transition-witnesses-no-non-setup-allocation).
+Implement host provenance under owner [provenance C](adr/0041-bounded-host-provenance-summaries.md)
+after E3b review: a bounded labelled summary, full three witnesses, fixed
+per-class counts and first/last original offsets, attached to setup text
+receipts and paid by setup processing. Possible-loss evidence stays separately
+counted/located. Return all events before reuse; do not build lossless export
+or claim complete per-packet provenance. First-public allocator and whole-host
+Q9 acceptance remain gates. See the [approval record](research/2026-12-01-owner-provenance-c.md).
 
 
 Review the independent [E2 bounded candidate correction](research/2026-12-01-bounded-candidate-witnesses.md):
@@ -1864,27 +1867,27 @@ its prepaid witnesses address private supplied-path growth while returning all
 events. Whole-host provenance policy and allocation-counter acceptance remain
 separate. Proceed to reviewed owned core capture/association only after those
 storage and source/peak prerequisites; do not treat private candidate boundedness
-as B1c, core-backed integration or a decision on the pending owner history policy.
+as B1c, core-backed integration or implementation of owner provenance C.
 
 
 Review [private E1 capture](research/2026-12-01-private-core-evidence-capture.md)
 before coupling its full owned core info into the mapped receipt transaction.
 No standalone snapshot publication or constructor may bypass the actual source,
-full enclosing reservation/commit and receipt association. Keep pending host
-provenance policy separate. First public B1c/E3 exposure still requires the
+full enclosing reservation/commit and receipt association. Keep provenance C implementation and its Q9 acceptance separate. First public B1c/E3 exposure still requires the
 committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
 After [E3b private core-input construction](research/2026-12-01-atomic-core-input-implementation.md),
-review the concrete public candidate surface and real projection-producer
-contract separately. The existing supplied observations are not qualified by
-retained PacketInfo or internally generated source pieces. First public B1c/E3
-exposure MUST include the committed untimed tests/-crate alloc/realloc counter,
-with setup allocation and initialization identified separately, all first
-no-text transitions and sustained mixed traffic counted, and no library unsafe
-policy change or hidden hook. Whole-host Q9 additionally covers dispatch,
-event handling, pool/refill and bookkeeping. Host history implementation and
-complete E3 host provenance still need the pending owner answer; do not select
-a summary/discard/archive policy. Real record/phase/revision, cut/completeness,
-governing and usable-counter production remain separate reviewed work.
+implement the host summary under owner [provenance C](adr/0041-bounded-host-provenance-summaries.md):
+fixed storage, full three witnesses, labelled counts/first-last original offsets,
+separate possible-loss counts/locations and unchanged original-event return.
+Attach summaries to setup text receipts and pay them through setup processing;
+never label them complete per-packet provenance. No lossless per-event export
+is built now. First public B1c/E3 exposure needs independent review and the
+committed tests/-crate alloc/realloc counter, with initialization/setup allocation
+identified separately, all first no-text transitions and sustained mixed traffic
+counted, and no library unsafe-policy change. Whole-host Q9 additionally covers
+dispatch, event handling, pool/refill and bookkeeping. Real projections,
+record/phase/revision, cut/completeness, governing and usable-counter production
+remain separate reviewed work; retained PacketInfo does not qualify them.
