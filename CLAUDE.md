@@ -1161,3 +1161,11 @@ The [R2c named phase inventory/transaction contract](docs/research/2026-12-01-ph
 [R2c implementation scope](docs/research/2026-12-01-phase-transition-kernel.md): private source-bound first proof and prepaid transitions; no arbitrary candidate adoption, caller trust flag or per-target partial commit. First-public whole-host allocator and framed D1 gates remain open.
 
 The private `mapped::phase` bank stages first evidence against the actual E3b Started/ordinal-zero ready receiver and publishes all marker targets after one commit. Its configured fixed inventory is not the dynamic R2d host; [the record](docs/research/2026-12-01-phase-transition-kernel.md) lists hard allocator, strict-framed-work, source-connector and role-31 gates that remain unclosed.
+
+#260's private R2c kernel was APPROVED at 0f0673e8 and merged 97268a4c.
+Next review [R2d delivery/ownership coupling](docs/research/2026-12-01-record-producer-coupling-contract.md):
+ingress delivery and producer acceptance have distinct cursors; explicit tmats
+retry reuses the same pending delivery. Dynamic routing, aggregate new-owner
+admission, follower association and actual host sequencing need their own
+source/storage review. No public EOF/trusted token or hidden I/O callback.
+Whole-host allocator and strict framed D1 gates remain hard.

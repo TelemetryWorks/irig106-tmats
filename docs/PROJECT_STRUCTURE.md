@@ -667,3 +667,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/phase.rs` and `phase/tests.rs`: private configured R2c phase bank, source-bound E3b first proof, prepaid role slots and aggregate no-text publication.
 - `crates/irig106-tmats/src/work_counter.rs`: test-only visits from actual shared input/copy loops; no public hook or release counter state.
+
+- [R2d producer coupling contract](research/2026-12-01-record-producer-coupling-contract.md): distinct delivery/acceptance frontiers, pending-input retry, dynamic ownership/active-index admission and real-host allocation/source gates.

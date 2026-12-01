@@ -221,3 +221,13 @@ before composing guard readings into phase transitions. Local checksum/support
 rules are settled; the proposed admission/CSDW trust mappings are explicitly
 unselected. No documentation approval supplies owner sign-off or completes the
 finite witness inventory and atomic multi-owner storage review.
+
+## R2d construction boundary after the private engine
+
+#260's configured private R2c kernel is reviewed and merged. Review the
+[concrete delivery and producer-coupling contract](2026-12-01-record-producer-coupling-contract.md)
+before dynamic host code: ingress delivery publication is not producer
+acceptance, and an admission retry must reuse the original pending delivery.
+Actual connector/source scope, dynamic index/owner admission, closure handoff
+and continuous-follower association remain separately tested constructions.
+No component result replaces whole-host allocator or strict framed D1 gates.

@@ -348,3 +348,5 @@ dated record.
 - [Trust guide source audit](2026-12-01-trust-guide-source-audit.md): hash-pinned archived passages and byte-annotation references for the synthetic trust C guide.
 
 - [R2c phase transition kernel](2026-12-01-phase-transition-kernel.md): actual source/first-receipt binding, prepaid role storage, aggregate publication and private acceptance gates.
+
+- [R2d producer coupling](2026-12-01-record-producer-coupling-contract.md): actual delivery lifetime, explicit retry without double ingress, aggregate dynamic-owner admission and still-open host/follower gates.

@@ -2047,3 +2047,22 @@ Review the [R2c closed role inventory and atomic protocol](research/2026-12-01-p
 Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-transition-kernel.md) after #259: bind first proof inside E3b, prepay all witness controls, and validate all targets before one publication. R2d host routing, first-public alloc/realloc acceptance and strict framed D1 remain hard gates.
 
 [R2c private implementation](research/2026-12-01-phase-transition-kernel.md) now supplies configured prepaid controls, first proof inside E3b and aggregate source-validated marker transitions. Review this kernel before R2d dynamic routing/actual-host coupling. The first-public whole-host alloc/realloc gate, role-31 producer association, strict framed D1, R3/R4/R5 and registry activation remain open.
+
+## Next delivery sequence toward 0.1
+
+1. Review [R2d coupling](research/2026-12-01-record-producer-coupling-contract.md),
+   then delivery/retry scope, dynamic owner/index admission and actual follower
+   association. First public host exposure must include the whole-host
+   tests/-crate alloc/realloc gate; private R2c is not that acceptance.
+2. Complete R3b paged whole-append integration and adversarial D1 counters,
+   then R3c immutable revision/framing handoff. Keep the deferred public-growth
+   repair fixtures and actual-capacity accounting on the release checklist.
+3. Implement R4 structural and R5 versioned assessment, including cut precedence,
+   later continuity, revisable time seals and the reviewed sealed-text G\SHA
+   exception. No boundary alone supplies Complete or governing authority.
+4. Activate the reviewed registry only after the owner's export. Until then,
+   dependent field assessment/usable operands remain unavailable.
+5. Complete qualified bounded time views, checksums, writing and the full CLI
+   under [the unchanged 0.1 scope](RELEASE-0.1.md#full-01-acceptance-scope).
+6. Satisfy whole-host Q9/Q22, copy/traversal measurements, platform/consumer and
+   package/release evidence. Green component CI is not release acceptance.
