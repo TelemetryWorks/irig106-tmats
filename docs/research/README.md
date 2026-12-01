@@ -285,3 +285,5 @@ dated record.
 - [Coupled mapped-candidate transaction kernel](2026-12-01-coupled-candidate-kernel.md): #224 B1b private functional state/text/map/receipt owner with full peak reservation, load-bearing post-build validation, actual capacity and old-slot retirement; B1c exposure/record gates remain separate.
 
 - [Published core 0.3 current-packet source adapter](2026-12-01-core03-source-adapter.md): source/evidence association, charged temporary list and real pool reuse; no record qualification.
+
+- [E2 bounded candidate witnesses](2026-12-01-bounded-candidate-witnesses.md): text-only dynamic receipts and three prepaid no-text transition slots, independent of pending host history policy.

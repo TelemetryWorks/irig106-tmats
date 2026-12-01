@@ -463,6 +463,154 @@ mod tests {
         }
     }
     #[test]
+    fn repeated_non_setup_events_use_prepaid_witnesses_without_heap_construction() {
+        let mut b = ManagedBudget::new(1 << 20);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let d = data();
+        let pieces = pieces();
+        // Before any text: every observation returns, no source or builder needed.
+        let initial = snapshot(&c, &b);
+        for n in 0..4096 {
+            let mut incoming = observation(n as u8);
+            incoming.fields.data_type = Some(17);
+            let preview = c.state.preview_intervening(incoming);
+            let event = c
+                .finish_with(preview, None, None, Some(0), &mut b, |_| {
+                    panic!("no-text event reached heap builder")
+                })
+                .unwrap();
+            assert_eq!(event.kind(), SetupStreamEventKind::BeforeFirstFragment);
+            assert_eq!(event.observation(), incoming);
+        }
+        assert!(snapshot(&c, &b) == initial);
+        c.append(observation(10), scope(), &d, &pieces, &mut b)
+            .unwrap();
+        // Fill the ledger: even the first stop must use prepaid inline storage.
+        b.try_set_limit(b.charged()).unwrap();
+        let charge = b.charged();
+        let buffers = (
+            c.sequence.pairs.as_ptr(),
+            c.sequence.pairs.capacity(),
+            c.receipts.as_ptr(),
+            c.receipts.capacity(),
+        );
+        let mut ordinary = observation(11);
+        ordinary.fields.data_type = Some(17);
+        let first = c.observe(ordinary, &mut b).unwrap();
+        assert_eq!(first.kind(), SetupStreamEventKind::Interrupted);
+        assert_eq!(b.charged(), charge);
+        assert_eq!(c.witnesses.iter().flatten().count(), 1);
+        let stopped = snapshot(&c, &b);
+        for n in 0..4096 {
+            let mut incoming = observation(n as u8);
+            incoming.origin.packet_ordinal = Some(1000 + n);
+            incoming.fields.data_type = Some(17);
+            let event = if n % 2 == 0 {
+                c.observe(incoming, &mut b).unwrap()
+            } else {
+                c.append(incoming, scope(), &d, &pieces, &mut b).unwrap()
+            };
+            assert_eq!(event.observation(), incoming);
+            assert_eq!(
+                event.kind(),
+                if n % 2 == 0 {
+                    SetupStreamEventKind::Interrupted
+                } else {
+                    SetupStreamEventKind::NotJoinable
+                }
+            );
+        }
+        assert!(snapshot(&c, &b) == stopped);
+        assert_eq!(
+            (
+                c.sequence.pairs.as_ptr(),
+                c.sequence.pairs.capacity(),
+                c.receipts.as_ptr(),
+                c.receipts.capacity()
+            ),
+            buffers
+        );
+        assert_eq!(b.charged(), charge);
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+        // Independently tripwire the private builder after the stop as well.
+        c.finish_with(
+            c.state.preview_intervening(ordinary),
+            None,
+            None,
+            Some(0),
+            &mut b,
+            |_| panic!("post-stop heap builder"),
+        )
+        .unwrap();
+    }
+    #[test]
+    fn fixed_witnesses_keep_hidden_barrier_and_retained_order_with_empty_pairs() {
+        let mut b = ManagedBudget::new(1 << 20);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let spans: &[&[u8]] = &[b"\x0e\0\0\0"];
+        let empty = Format1Data::new(spans).unwrap();
+        let mut start = observation(10);
+        start.text_span = None;
+        c.append(start, scope(), &empty, &[], &mut b).unwrap();
+        let mut unknown = observation(77);
+        unknown.fields.channel = None;
+        c.observe(unknown, &mut b).unwrap();
+        let mut next = observation(11);
+        next.text_span = None;
+        c.append(next, scope(), &empty, &[], &mut b).unwrap();
+        let charge = b.charged();
+        b.try_set_limit(charge).unwrap();
+        let mut unreadable = observation(12);
+        unreadable.fields.sequence = None;
+        let barrier = c.append(unreadable, scope(), &empty, &[], &mut b).unwrap();
+        assert_eq!(barrier.kind(), SetupStreamEventKind::Unavailable);
+        let mut ordinary = observation(13);
+        ordinary.fields.data_type = Some(17);
+        c.observe(ordinary, &mut b).unwrap();
+        let witnesses: Vec<_> = c.witnesses.iter().flatten().collect();
+        assert_eq!(witnesses.len(), 3);
+        assert_eq!(
+            witnesses.iter().map(|w| w.pair_count).collect::<Vec<_>>(),
+            [1, 2, 2]
+        );
+        assert_eq!(
+            witnesses.iter().map(|w| w.changed).collect::<Vec<_>>(),
+            [
+                [false, true, false],
+                [false, false, true],
+                [true, false, false]
+            ]
+        );
+        assert_eq!(witnesses[1].receipt.scope, Some(scope()));
+        assert_eq!(witnesses[0].receipt.scope, None);
+        let mut all = c.receipts();
+        for expected in [start, unknown, next, unreadable, ordinary] {
+            let receipt = all.next().unwrap();
+            assert_eq!(receipt.event.observation(), expected);
+            assert_eq!((receipt.before, receipt.after), (0, 0));
+        }
+        assert!(all.next().is_none());
+        assert!(all.next().is_none());
+        assert_eq!(b.charged(), charge);
+        assert_eq!(c.state.first_unavailable().unwrap().observation(), unknown);
+    }
+    #[test]
+    fn one_unavailable_event_keeps_both_new_facets_in_one_fixed_slot() {
+        let (mut c, mut b) = seeded(1, 1);
+        let charge = b.charged();
+        b.try_set_limit(charge).unwrap();
+        let mut unknown = observation(11);
+        unknown.fields.sequence = None;
+        c.append(unknown, scope(), &data(), &pieces(), &mut b)
+            .unwrap();
+        let first = c.witnesses[0].unwrap();
+        assert_eq!(first.changed, [false, true, true]);
+        assert_eq!(first.receipt.scope, Some(scope()));
+        assert_eq!(first.receipt.event.observation(), unknown);
+        assert!(c.witnesses[1..].iter().all(Option::is_none));
+        assert_eq!(b.charged(), charge);
+    }
+    #[test]
     fn source_receipts_state_and_charge_advance_together_without_recopy() {
         let mut budget = ManagedBudget::new(1 << 20);
         let mut c = MappedCandidate::admit(7, &mut budget).unwrap();
