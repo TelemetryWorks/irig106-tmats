@@ -1,15 +1,19 @@
-//! Private B1b transaction; B1c public exposure remains separately reviewed.
-
+//! Closed private supplied/core receipt transaction; no public assembly claim.
 use super::OwnedSetupSequence;
-use crate::budget::BudgetReplacementError;
+use crate::budget::{BudgetReplacementError, BudgetReservation};
 use crate::provenanced_setup::{PreparedSetupFragment, validate_pair};
 use crate::setup_stream::{JoinPreview, JoinState};
 use crate::{
-    AdmissionPhase, BudgetExhausted, Format1Data, ManagedBudget, ProvenancedSetupAdmissionError,
-    ProvenancedSetupFragment, SetupJoinScope, SetupPacketObservation, SetupProvenanceInput,
-    SetupSourcePiece, SetupStreamEvent, SetupStreamEventKind, Span,
+    AdmissionPhase, BudgetExhausted, CorePacketSource, Format1Data, ManagedBudget,
+    ProvenancedSetupAdmissionError, ProvenancedSetupFragment, SetupJoinScope,
+    SetupPacketObservation, SetupProvenanceInput, SetupSourcePiece, SetupStreamEvent,
+    SetupStreamEventKind, Span,
 };
-use std::{collections::TryReserveError, mem::size_of};
+use std::{collections::TryReserveError, mem::size_of, ops::Deref};
+mod payload;
+pub(crate) use payload::CorePayload;
+use payload::Mode;
+pub(crate) type CoreMappedCandidate = MappedCandidate<CorePayload>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Receipt {
@@ -19,20 +23,36 @@ pub(crate) struct Receipt {
     pub(crate) after: usize,
     pub(crate) pair_ordinal: Option<usize>,
 }
-/// A no-text event can change only these three monotone facets.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct TransitionWitness {
+struct Entry<E = ()> {
     receipt: Receipt,
+    payload: E,
+}
+impl<E> Deref for Entry<E> {
+    type Target = Receipt;
+    fn deref(&self) -> &Receipt {
+        &self.receipt
+    }
+}
+impl From<Receipt> for Entry<()> {
+    fn from(receipt: Receipt) -> Self {
+        Self {
+            receipt,
+            payload: (),
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct TransitionWitness<E = ()> {
+    receipt: Entry<E>,
     pair_count: usize,
-    // first stop, first unavailable, same-channel unavailable barrier.
     changed: [bool; 3],
 }
-pub(crate) struct MappedCandidate {
+pub(crate) struct MappedCandidate<E = ()> {
     state: JoinState,
     sequence: OwnedSetupSequence,
-    // Growable storage is only for Started/Joined text contributions.
-    receipts: Vec<Receipt>,
-    witnesses: [Option<TransitionWitness>; 3],
+    receipts: Vec<Entry<E>>,
+    witnesses: [Option<TransitionWitness<E>>; 3],
 }
 #[derive(Debug)]
 pub(crate) enum AdmissionError {
@@ -52,15 +72,23 @@ pub(crate) enum AdmissionError {
     InconsistentBuild,
 }
 #[derive(Clone, Copy)]
-struct Source<'data, 'spans, 'pieces> {
+pub(crate) struct Source<'data, 'spans, 'pieces> {
     data: &'data Format1Data<'spans>,
     pieces: &'pieces [SetupSourcePiece],
 }
-struct Built<'data, 'spans> {
+#[derive(Clone, Copy)]
+struct Transition<'data, 'spans, 'pieces, 'packet> {
+    preview: JoinPreview,
+    scope: Option<SetupJoinScope>,
+    source: Option<Source<'data, 'spans, 'pieces>>,
+    heap: Option<usize>,
+    packet: Option<CorePacketSource<'packet>>,
+}
+struct Built<'data, 'spans, E = ()> {
     source: Option<&'data Format1Data<'spans>>,
     pair: Option<ProvenancedSetupFragment>,
     pairs: Vec<ProvenancedSetupFragment>,
-    receipts: Vec<Receipt>,
+    receipts: Vec<Entry<E>>,
 }
 #[derive(Clone, Copy, Debug)]
 struct Plan {
@@ -75,7 +103,7 @@ struct Plan {
 fn bytes<T>(capacity: usize) -> Option<usize> {
     capacity.checked_mul(size_of::<T>())
 }
-fn plan(
+fn plan<E>(
     pair_len: usize,
     pair_cap: usize,
     receipt_len: usize,
@@ -94,10 +122,10 @@ fn plan(
     let receipt_slots = (receipt_count > receipt_cap).then_some(receipt_count);
     let planned = heap?
         .checked_add(bytes::<ProvenancedSetupFragment>(pair_slots.unwrap_or(0))?)?
-        .checked_add(bytes::<Receipt>(receipt_slots.unwrap_or(0))?)?;
+        .checked_add(bytes::<Entry<E>>(receipt_slots.unwrap_or(0))?)?;
     let retired =
         bytes::<ProvenancedSetupFragment>(if pair_slots.is_some() { pair_cap } else { 0 })?
-            .checked_add(bytes::<Receipt>(if receipt_slots.is_some() {
+            .checked_add(bytes::<Entry<E>>(if receipt_slots.is_some() {
                 receipt_cap
             } else {
                 0
@@ -139,17 +167,25 @@ fn slots<T>(request: Option<usize>) -> Result<Vec<T>, AdmissionError> {
     }
     Ok(result)
 }
-fn built<'d, 's>(
+fn built_for<'d, 's, E>(
     p: Plan,
     pair: Option<ProvenancedSetupFragment>,
     source: Option<&'d Format1Data<'s>>,
-) -> Result<Built<'d, 's>, AdmissionError> {
+) -> Result<Built<'d, 's, E>, AdmissionError> {
     Ok(Built {
         source,
         pair,
         pairs: slots(p.pair_slots)?,
         receipts: slots(p.receipt_slots)?,
     })
+}
+#[cfg(test)]
+fn built<'d, 's>(
+    p: Plan,
+    pair: Option<ProvenancedSetupFragment>,
+    source: Option<&'d Format1Data<'s>>,
+) -> Result<Built<'d, 's>, AdmissionError> {
+    built_for(p, pair, source)
 }
 fn valid_slots<T>(buffer: &Vec<T>, request: Option<usize>) -> bool {
     buffer.is_empty()
@@ -158,8 +194,87 @@ fn valid_slots<T>(buffer: &Vec<T>, request: Option<usize>) -> bool {
             None => buffer.capacity() == 0,
         }
 }
-impl MappedCandidate {
+impl MappedCandidate<()> {
     pub(crate) fn admit(channel: u16, budget: &mut ManagedBudget) -> Result<Self, AdmissionError> {
+        Self::admit_typed(channel, budget)
+    }
+    pub(crate) fn append(
+        &mut self,
+        observation: SetupPacketObservation,
+        scope: SetupJoinScope,
+        data: &Format1Data<'_>,
+        pieces: &[SetupSourcePiece],
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.append_inner(None, observation, scope, data, pieces, budget)
+    }
+    pub(crate) fn observe(
+        &mut self,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.observe_inner(None, observation, budget)
+    }
+    #[cfg(test)]
+    fn finish_with<'d, 's>(
+        &mut self,
+        preview: JoinPreview,
+        scope: Option<SetupJoinScope>,
+        expected: Option<Source<'d, 's, '_>>,
+        heap: Option<usize>,
+        budget: &mut ManagedBudget,
+        build: impl FnOnce(Plan) -> Result<Built<'d, 's>, AdmissionError>,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.finish(
+            Transition {
+                preview,
+                scope,
+                source: expected,
+                heap,
+                packet: None,
+            },
+            budget,
+            build,
+        )
+    }
+}
+impl MappedCandidate<CorePayload> {
+    pub(crate) fn admit_core(
+        channel: u16,
+        budget: &mut ManagedBudget,
+    ) -> Result<Self, AdmissionError> {
+        Self::admit_typed(channel, budget)
+    }
+    pub(crate) fn append_packet(
+        &mut self,
+        packet: CorePacketSource<'_>,
+        observation: SetupPacketObservation,
+        scope: SetupJoinScope,
+        data: &Format1Data<'_>,
+        pieces: &[SetupSourcePiece],
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.append_inner(Some(packet), observation, scope, data, pieces, budget)
+    }
+    pub(crate) fn observe_packet(
+        &mut self,
+        packet: CorePacketSource<'_>,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.observe_inner(Some(packet), observation, budget)
+    }
+    /// Explicit supplied no-text input; never an automatic packet/resource-error fallback.
+    pub(crate) fn observe_without_packet_info(
+        &mut self,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.observe_inner(None, observation, budget)
+    }
+}
+impl<E: Mode> MappedCandidate<E> {
+    fn admit_typed(channel: u16, budget: &mut ManagedBudget) -> Result<Self, AdmissionError> {
         budget
             .try_add(size_of::<Self>())
             .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
@@ -170,14 +285,13 @@ impl MappedCandidate {
                 text_len: 0,
             },
             receipts: Vec::new(),
-            witnesses: [None; 3],
+            witnesses: std::array::from_fn(|_| None),
         })
     }
     pub(crate) fn sequence(&self) -> &OwnedSetupSequence {
         &self.sequence
     }
-    /// Retained events in admission order, including empty text pairs.
-    pub(crate) fn receipts(&self) -> impl std::iter::FusedIterator<Item = &Receipt> {
+    fn entries(&self) -> impl std::iter::FusedIterator<Item = &Entry<E>> {
         let mut text = self.receipts.iter();
         let mut witnesses = self.witnesses.iter().flatten().peekable();
         let mut pair_count = 0;
@@ -185,33 +299,48 @@ impl MappedCandidate {
             if witnesses.peek().is_some_and(|w| w.pair_count <= pair_count) {
                 return witnesses.next().map(|w| &w.receipt);
             }
-            let receipt = text.next()?;
-            pair_count += 1; // Bounded by the actual receipt slice length.
-            Some(receipt)
+            let entry = text.next()?;
+            pair_count += 1;
+            Some(entry)
         })
         .fuse()
+    }
+    pub(crate) fn receipts(&self) -> impl std::iter::FusedIterator<Item = &Receipt> {
+        self.entries().map(|e| &e.receipt)
     }
     pub(crate) fn managed_bytes(&self) -> Option<usize> {
         self.sequence
             .managed_bytes()?
             .checked_sub(size_of::<OwnedSetupSequence>())?
             .checked_add(size_of::<Self>())?
-            .checked_add(bytes::<Receipt>(self.receipts.capacity())?)
+            .checked_add(bytes::<Entry<E>>(self.receipts.capacity())?)
     }
-    pub(crate) fn append(
+    fn append_inner(
         &mut self,
+        packet: Option<CorePacketSource<'_>>,
         observation: SetupPacketObservation,
         scope: SetupJoinScope,
         data: &Format1Data<'_>,
         pieces: &[SetupSourcePiece],
         budget: &mut ManagedBudget,
     ) -> Result<SetupStreamEvent, AdmissionError> {
+        E::preflight(packet, observation, false)?;
         let preview = self.state.preview_fragment(observation, scope);
         if !preview.appends_text() {
-            return self.finish_with(preview, Some(scope), None, Some(0), budget, |p| {
-                built(p, None, None)
-            });
+            return self.finish(
+                Transition {
+                    preview,
+                    scope: Some(scope),
+                    source: None,
+                    heap: Some(0),
+                    packet,
+                },
+                budget,
+                |p| built_for(p, None, None),
+            );
         }
+        let source = Source { data, pieces };
+        E::check_text(packet, source, observation)?;
         let input = [SetupProvenanceInput {
             observation,
             text_len: data.text_len(),
@@ -219,122 +348,157 @@ impl MappedCandidate {
         }];
         let prepared = PreparedSetupFragment::new(data, &input).map_err(AdmissionError::Pair)?;
         let heap = prepared.planned_heap_bytes();
-        self.finish_with(
-            preview,
-            Some(scope),
-            Some(Source { data, pieces }),
-            heap,
+        self.finish(
+            Transition {
+                preview,
+                scope: Some(scope),
+                source: Some(source),
+                heap,
+                packet,
+            },
             budget,
             |p| {
                 let pair = prepared.build(data).map_err(AdmissionError::Pair)?;
-                built(p, Some(pair), Some(data))
+                built_for(p, Some(pair), Some(data))
             },
         )
     }
-    pub(crate) fn observe(
+    fn observe_inner(
         &mut self,
+        packet: Option<CorePacketSource<'_>>,
         observation: SetupPacketObservation,
         budget: &mut ManagedBudget,
     ) -> Result<SetupStreamEvent, AdmissionError> {
+        E::preflight(packet, observation, false)?;
         let preview = self.state.preview_intervening(observation);
-        self.finish_with(preview, None, None, Some(0), budget, |p| {
-            built(p, None, None)
-        })
+        self.finish(
+            Transition {
+                preview,
+                scope: None,
+                source: None,
+                heap: Some(0),
+                packet,
+            },
+            budget,
+            |p| built_for(p, None, None),
+        )
     }
-    fn finish_with<'d, 's>(
+    fn finish<'d, 's, 'p>(
         &mut self,
-        preview: JoinPreview,
-        scope: Option<SetupJoinScope>,
-        expected: Option<Source<'d, 's, '_>>,
-        heap: Option<usize>,
+        op: Transition<'d, 's, '_, 'p>,
         budget: &mut ManagedBudget,
-        build: impl FnOnce(Plan) -> Result<Built<'d, 's>, AdmissionError>,
+        build: impl FnOnce(Plan) -> Result<Built<'d, 's, E>, AdmissionError>,
     ) -> Result<SetupStreamEvent, AdmissionError> {
-        let event = preview.event();
+        let packet = op.packet;
+        self.transact(op, budget, |reserved| E::capture(packet, reserved), build)
+    }
+    fn transact<'d, 's, 'p>(
+        &mut self,
+        op: Transition<'d, 's, '_, 'p>,
+        budget: &mut ManagedBudget,
+        capture: impl FnOnce(&BudgetReservation<'_>) -> Result<E::Pending<'p>, AdmissionError>,
+        build: impl FnOnce(Plan) -> Result<Built<'d, 's, E>, AdmissionError>,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        let event = op.preview.event();
+        E::preflight(op.packet, event.observation(), op.preview.appends_text())?;
         if event.kind() == SetupStreamEventKind::OtherChannel {
             return Ok(event);
         }
-        if preview.appends_text() != expected.is_some() {
+        if op.preview.appends_text() != op.source.is_some() {
             return Err(AdmissionError::InconsistentBuild);
         }
-        if !preview.appends_text() {
-            let next = preview.state();
-            if next != self.state {
-                let changed = [
-                    self.state.first_stop().is_none() && next.first_stop().is_some(),
-                    self.state.first_unavailable().is_none() && next.first_unavailable().is_some(),
-                    !self.state.unavailable_join() && next.unavailable_join(),
-                ];
-                if !changed.contains(&true) {
-                    return Err(AdmissionError::InconsistentBuild);
-                }
-                let slot = self
-                    .witnesses
-                    .iter_mut()
-                    .find(|s| s.is_none())
-                    .ok_or(AdmissionError::InconsistentBuild)?;
-                *slot = Some(TransitionWitness {
-                    receipt: Receipt {
-                        event,
-                        scope,
-                        before: self.sequence.text_len,
-                        after: self.sequence.text_len,
-                        pair_ordinal: None,
-                    },
-                    pair_count: self.sequence.pairs.len(),
-                    changed,
-                });
+        if !op.preview.appends_text() {
+            let next = op.preview.state();
+            if next == self.state {
+                return Ok(event);
             }
-            // Only prepaid Copy scalars above: no builder, Vec, debit or retry queue.
+            let changed = [
+                self.state.first_stop().is_none() && next.first_stop().is_some(),
+                self.state.first_unavailable().is_none() && next.first_unavailable().is_some(),
+                !self.state.unavailable_join() && next.unavailable_join(),
+            ];
+            if !changed.contains(&true) {
+                return Err(AdmissionError::InconsistentBuild);
+            }
+            let index = self
+                .witnesses
+                .iter()
+                .position(Option::is_none)
+                .ok_or(AdmissionError::InconsistentBuild)?;
+            let reservation = budget
+                .reserve(0)
+                .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+            let pending = capture(&reservation)?;
+            E::validate(&pending, op.packet, event.observation(), false)?;
+            reservation
+                .commit(0)
+                .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
+            let entry = Entry {
+                receipt: Receipt {
+                    event,
+                    scope: op.scope,
+                    before: self.sequence.text_len,
+                    after: self.sequence.text_len,
+                    pair_ordinal: None,
+                },
+                payload: E::finish(pending),
+            };
+            self.witnesses[index] = Some(TransitionWitness {
+                receipt: entry,
+                pair_count: self.sequence.pairs.len(),
+                changed,
+            });
             self.state = next;
             return Ok(event);
         }
+        let expected = op.source.ok_or(AdmissionError::InconsistentBuild)?;
+        E::check_text(op.packet, expected, event.observation())?;
         let before = (budget.limit(), budget.charged());
-        let p = plan(
+        let p = plan::<E>(
             self.sequence.pairs.len(),
             self.sequence.pairs.capacity(),
             self.receipts.len(),
             self.receipts.capacity(),
             self.sequence.text_len,
-            expected.map(|e| e.data.text_len()),
-            heap,
+            Some(expected.data.text_len()),
+            op.heap,
         )
         .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
         let receipt = Receipt {
             event,
-            scope,
+            scope: op.scope,
             before: self.sequence.text_len,
             after: p.text_len,
-            pair_ordinal: expected.map(|_| self.sequence.pairs.len()),
+            pair_ordinal: Some(self.sequence.pairs.len()),
         };
         let reservation = budget
             .reserve(p.planned)
             .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        let pending = capture(&reservation)?;
         let mut output = build(p)?;
         if !valid_slots(&output.pairs, p.pair_slots)
             || !valid_slots(&output.receipts, p.receipt_slots)
         {
             return Err(AdmissionError::InconsistentBuild);
         }
-        let pair_heap = match (expected, output.source, output.pair.as_ref()) {
-            (Some(source), Some(actual), Some(pair)) if std::ptr::eq(source.data, actual) => {
-                // LOAD-BEARING: validate AFTER the builder, even if it is replaced
-                // by a private corruption seam. Never rely only on prepare.build.
-                validate_pair(pair, source.data.csdw_bytes(), source.data.text_len())
+        let pair_heap = match (output.source, output.pair.as_ref()) {
+            (Some(actual), Some(pair)) if std::ptr::eq(expected.data, actual) => {
+                validate_pair(pair, expected.data.csdw_bytes(), expected.data.text_len())
                     .map_err(AdmissionError::Pair)?;
-                validate_source(pair, source, event.observation())?;
+                validate_source(pair, expected, event.observation())?;
                 pair.heap_bytes()
                     .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?
             }
-            (None, None, None) => 0,
             _ => return Err(AdmissionError::InconsistentBuild),
         };
+        E::check_text(op.packet, expected, event.observation())?;
+        E::validate(&pending, op.packet, event.observation(), true)?;
         let actual = pair_heap
             .checked_add(
                 bytes::<ProvenancedSetupFragment>(output.pairs.capacity())
                     .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?,
             )
-            .and_then(|n| n.checked_add(bytes::<Receipt>(output.receipts.capacity())?))
+            .and_then(|n| n.checked_add(bytes::<Entry<E>>(output.receipts.capacity())?))
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?;
         reservation
             .commit_replacing(actual, p.retired)
@@ -344,7 +508,7 @@ impl MappedCandidate {
                     AdmissionError::RetirementExceedsCharge { charged, requested }
                 }
             })?;
-        // All fallible work is complete. Move owners; never clone their buffers.
+        // Only infallible moves follow the one full-capacity commit.
         if p.pair_slots.is_some() {
             output.pairs.append(&mut self.sequence.pairs);
             self.sequence.pairs = output.pairs;
@@ -357,8 +521,11 @@ impl MappedCandidate {
             self.sequence.pairs.push(pair);
         }
         self.sequence.text_len = p.text_len;
-        self.receipts.push(receipt);
-        self.state = preview.state();
+        self.receipts.push(Entry {
+            receipt,
+            payload: E::finish(pending),
+        });
+        self.state = op.preview.state();
         debug_assert_eq!(self.sequence.pairs.len(), p.pair_count);
         debug_assert_eq!(self.receipts.len(), p.receipt_count);
         Ok(event)
@@ -486,7 +653,7 @@ mod tests {
         receipt_ptr: usize,
         receipt_cap: usize,
         pairs: Vec<PairSnapshot>,
-        receipts: Vec<Receipt>,
+        receipts: Vec<Entry>,
         state: JoinState,
         witnesses: [Option<TransitionWitness>; 3],
     }
@@ -1030,7 +1197,7 @@ mod tests {
         let heap = PreparedSetupFragment::new(&d, &input)
             .unwrap()
             .planned_heap_bytes();
-        let p = plan(
+        let p = plan::<()>(
             1,
             c.sequence.pair_capacity(),
             1,
@@ -1233,13 +1400,16 @@ mod tests {
                                 if spare {
                                     out.receipts = slots(Some(1))?;
                                 }
-                                out.receipts.push(Receipt {
-                                    event: candidate_event(obs),
-                                    scope: Some(scope()),
-                                    before: 4,
-                                    after: 8,
-                                    pair_ordinal: Some(1),
-                                });
+                                out.receipts.push(
+                                    Receipt {
+                                        event: candidate_event(obs),
+                                        scope: Some(scope()),
+                                        before: 4,
+                                        after: 8,
+                                        pair_ordinal: Some(1),
+                                    }
+                                    .into(),
+                                );
                             }
                             Ok(out)
                         },
@@ -1417,7 +1587,7 @@ mod tests {
         let heap = PreparedSetupFragment::new(&d, &input)
             .unwrap()
             .planned_heap_bytes();
-        let plan = plan(
+        let plan = plan::<()>(
             1,
             c.sequence.pair_capacity(),
             1,
@@ -1485,11 +1655,11 @@ mod tests {
     }
     #[test]
     fn integer_only_count_length_and_peak_overflow_refuse_on_both_widths() {
-        assert!(plan(usize::MAX, usize::MAX, 0, 0, 0, Some(0), Some(0)).is_none());
-        assert!(plan(0, 0, usize::MAX, usize::MAX, 0, None, Some(0)).is_none());
-        assert!(plan(0, 0, 0, 0, usize::MAX, Some(1), Some(0)).is_none());
-        assert!(plan(0, 0, 0, 0, 0, Some(0), None).is_none());
-        assert!(plan(0, 0, 0, 0, 0, Some(0), Some(usize::MAX)).is_none());
+        assert!(plan::<()>(usize::MAX, usize::MAX, 0, 0, 0, Some(0), Some(0)).is_none());
+        assert!(plan::<()>(0, 0, usize::MAX, usize::MAX, 0, None, Some(0)).is_none());
+        assert!(plan::<()>(0, 0, 0, 0, usize::MAX, Some(1), Some(0)).is_none());
+        assert!(plan::<()>(0, 0, 0, 0, 0, Some(0), None).is_none());
+        assert!(plan::<()>(0, 0, 0, 0, 0, Some(0), Some(usize::MAX)).is_none());
         assert!(bytes::<Receipt>(usize::MAX).is_none());
         assert!(bytes::<ProvenancedSetupFragment>(usize::MAX).is_none());
         println!("mapped kernel pointer_bits={}", usize::BITS);
@@ -1529,3 +1699,6 @@ mod tests {
         assert_eq!(b.charged(), inventory(&c));
     }
 }
+
+#[cfg(test)]
+mod core_tests;

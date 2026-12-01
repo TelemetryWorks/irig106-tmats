@@ -1876,18 +1876,14 @@ committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
-Review [concrete core-receipt transaction factoring](research/2026-12-01-core-receipt-transaction-contract.md)
-next: closed private payload modes, full concrete slot/inline charge, borrowed
-source binding through commit and explicit absent sideband for raw source-less
-observations. No parallel history commit, lost unknown-channel evidence or
-unsupported-source success. Implement/test both real private instantiations
-before claiming coupling; retain the separate E3 projection/temporary-peak,
-provenance-answer and first-public counting-allocator gates.
-
-
-Review the [bound E1 handoff](research/2026-12-01-bound-core-evidence-handoff.md)
-first, then continue the concrete closed-payload engine under one complete
-reservation. Keep strict header preflight before routing and recheck against
-bound evidence before commit, alongside independent DATA/piece validations.
-No header-only result qualifies a record or a complete receipt. Pending host
-history policy and the first-public B1c/E3 allocation counter remain gates.
+After the [private generic transaction](research/2026-12-01-generic-core-receipt-transaction.md),
+continue with the concrete producer/temporary-input peak under the
+[core-receipt contract](research/2026-12-01-core-receipt-transaction-contract.md).
+Retain the [bound handoff](research/2026-12-01-bound-core-evidence-handoff.md)'s
+strict header preflight before routing and source-bound validation before commit,
+alongside original DATA/piece checks. Keep source-less observations explicitly
+unqualified; do not turn an operational refusal into a packet event. No
+header-only result qualifies a record or complete receipt. Public B1c/E3 remains
+gated on the committed integration-crate alloc/realloc counter, without library
+unsafe-policy changes. Complete host provenance and any summary/discard/archive
+policy still require the pending owner answer.

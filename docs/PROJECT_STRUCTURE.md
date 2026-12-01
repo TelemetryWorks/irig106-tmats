@@ -589,3 +589,8 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Core receipt transaction factoring](research/2026-12-01-core-receipt-transaction-contract.md): concrete private payload/slot/source-binding design after E1; no production change in the contract PR.
 
 - [Bound core evidence handoff](research/2026-12-01-bound-core-evidence-handoff.md): private source-bound capture, strict header-option preflight and enclosing receiver revalidation; not yet core receipt storage.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/core_tests.rs`: real core payload/layout/no-text/coupling oracles.
+- [Generic core receipt transaction](research/2026-12-01-generic-core-receipt-transaction.md): closed private engine implementation and remaining public/host gates.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/payload.rs`: sealed supplied/core modes, reservation-bound capture, original DATA association and infallible post-commit handoff; no public extension point.
