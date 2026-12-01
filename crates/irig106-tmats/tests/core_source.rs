@@ -127,6 +127,51 @@ fn actual_packet_source_binds_original_data_facts_and_complete_sideband() {
 }
 
 #[test]
+fn failed_secondary_readings_remain_original_source_evidence() {
+    let mut bytes = frame(b"A:b;", true, false, false);
+    // Neither the literal byte sum (106) nor word sum (0x2644).
+    bytes[34..36].copy_from_slice(&107u16.to_le_bytes());
+    let (mut r, mut buf, _) = reader(bytes, true);
+    assert!(matches!(
+        r.next_packet_into(&mut buf, deadline()).unwrap(),
+        Some(WholeEvent::Packet)
+    ));
+    let source = CorePacketSource::new(&buf).unwrap();
+    assert!(std::ptr::eq(source.info(), buf.info().unwrap()));
+    let sec = source.info().secondary_integrity.unwrap();
+    assert_eq!(
+        (sec.byte_sum, sec.word_sum, sec.reserved, sec.stored),
+        (106, 0x2644, 0x1234, 107)
+    );
+    assert!(!sec.byte_valid());
+    assert!(!sec.word_valid());
+    let mut budget = ManagedBudget::default();
+    let list = source.admit_data_spans(&mut budget).unwrap();
+    assert!(std::ptr::eq(list.evidence(), buf.info().unwrap()));
+    assert!(std::ptr::eq(list.source_identity(), &buf));
+    assert_eq!(list.evidence().secondary_integrity, Some(sec));
+    assert_eq!(list.format1_data().unwrap().text_len(), 4);
+}
+
+#[test]
+fn debug_counts_data_spans_when_only_trailer_occupies_second_block() {
+    // DATA ends exactly at the first block boundary; filler/checksum use block 2.
+    let bytes = frame(&vec![b'X'; BLOCK_BYTES - 28], false, true, false);
+    let (mut r, mut buf, _) = reader(bytes, true);
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    assert_eq!(buf.frame_spans().count(), 2);
+    assert_eq!(buf.data_spans().count(), 1);
+    let source = CorePacketSource::new(&buf).unwrap();
+    assert_eq!(
+        format!("{source:?}"),
+        format!(
+            "CorePacketSource {{ data_len: {}, span_count: 1, .. }}",
+            BLOCK_BYTES - 24
+        )
+    );
+}
+
+#[test]
 fn core_checksum_dispositions_pass_through_without_upgrade() {
     for (declared, verify, corrupt) in [
         (false, true, false),
