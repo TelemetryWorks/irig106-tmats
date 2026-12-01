@@ -283,7 +283,7 @@ impl<'a> SetupLayoutContext<'a> {
     pub(crate) fn label(&self) -> &'static str {
         "explicit packet-format context premise; not authenticated edition discovery"
     }
-    fn select(&self) -> Result<&'static LayoutDescriptor, LayoutReadError> {
+    pub(crate) fn select(&self) -> Result<&'static LayoutDescriptor, LayoutReadError> {
         let first = self
             .premises
             .first()

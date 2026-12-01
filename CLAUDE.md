@@ -1035,6 +1035,14 @@ No raw reserved version becomes a known edition, undefined FRMT is not false,
 and no guard view alone grants trusted closure. Source/prefix consumption,
 phase storage, public surface and whole-host acceptance remain separate.
 
+#248 R2b was APPROVED at 639e2fc4 and merged 612c6bc3. The next
+[private producers](docs/research/2026-12-01-record-input-guard-producers.md)
+retain source/context-bound literal join operands and individual time-profile,
+revision/geometry, checksum, clock and channel-use readings. No raw version
+fallback or unknown-to-success upgrade. Unsupported profile/revision/shape is
+separate from failed/unavailable checksums. No public surface, phase mutation,
+composite trusted flag, registry activation or whole-host-Q9 claim follows.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

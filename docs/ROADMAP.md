@@ -1970,3 +1970,13 @@ marker guards bind exact profiles, original geometry and core qualifications;
 channel0/106-17+ conformance is reported separately, never format substitution.
 Source/prefix/phase consumption and whole-host acceptance remain gated. No
 registry activation follows; the owner's export is still required.
+
+
+#248 R2b contract APPROVED 639e2fc4, merged 612c6bc3. Implement the reviewed
+[private join/marker guard producers](research/2026-12-01-record-input-guard-producers.md)
+with literal wire operands, original absent-field tags, exact time-profile
+sources and independent geometry/revision/core-integrity/clock/channel readings.
+No composite trust or phase adoption. R2c still needs source/prefix consumption
+and bounded prepaid phase controls. Keep unsupported revisions/shapes distinct
+from checksum trust failures; later relaxation needs cited review. Registry
+activation waits on the owner's export; whole-host allocator acceptance remains.
