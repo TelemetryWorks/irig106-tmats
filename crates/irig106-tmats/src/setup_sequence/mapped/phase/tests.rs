@@ -1669,3 +1669,124 @@ fn prepaid_control_factory_shape_and_actual_spare_capacity_are_reconciled() {
         assert_eq!(added.managed_bytes(), Some(inventory(&added)));
     });
 }
+
+/// Interpretations: INT-045
+#[test]
+fn stream_authorized_initial_prefix_withholds_an_otherwise_trusted_first_seal() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        for setup_prefix in [true, false] {
+            // Guide example 10's deliberately non-conforming channel-7 setup
+            // placement exercises core's ordinary soft limit. The non-setup
+            // variant also has an independent initial ordering violation.
+            let mut oversized = if setup_prefix {
+                setup(7, 0, 1, b"A:b;")
+            } else {
+                frame(8, 0, 2, &[0; 4], false, false)
+            };
+            let old = oversized.len();
+            oversized[old - 1] = 0;
+            oversized.resize(524_292, 0);
+            oversized[4..8].copy_from_slice(&524_292u32.to_le_bytes());
+            let last = oversized.len() - 1;
+            oversized[last] = oversized[24..last]
+                .iter()
+                .fold(0u8, |s, &v| s.wrapping_add(v));
+            header(&mut oversized);
+            let mut bytes = if setup_prefix {
+                Vec::new()
+            } else {
+                setup(7, 0, 1, b"A:b;")
+            };
+            bytes.extend(oversized);
+            bytes.extend(time(9, 0));
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut c = bank([spec(7, Kind::Initial)], ctx, &mut b);
+            append(&mut s, &mut c, 0, &mut b);
+            if !setup_prefix {
+                observe(&mut s, &mut c, &mut b);
+            }
+            let mask = c.state(0).unwrap().mask;
+            assert_ne!(mask & Role::FramingStreamOptIn.bit(), 0);
+            assert_eq!(
+                c.state(0).unwrap().has(Role::InitialOrderingViolation),
+                !setup_prefix
+            );
+            s.packet(|raw| {
+                let packet = Packet::read(raw, ctx).unwrap();
+                assert!(packet.marker_supported());
+                c.observe(raw, &mut b, &mut Work::default()).unwrap();
+            });
+            let state = c.state(0).unwrap();
+            assert!(state.has(Role::FirstTimeCandidate));
+            assert!(!state.has(Role::InitialFirstCandidateUntrusted));
+            assert!(state.has(Role::FramingStreamOptIn));
+            assert!(!state.has(Role::InitialSealBoundary));
+            assert!(state.boundary().is_none());
+            assert_eq!(state.mask & mask, mask);
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    });
+}
+
+/// Interpretations: INT-045
+#[test]
+fn unavailable_prefix_binding_blocks_a_trusted_marker_reducer_preview() {
+    let missing = SetupLayoutContext::explicit(&[]);
+    in_context(ExactSetupLayout::V24R1, |supported| {
+        let mut bytes = setup(7, 0, 1, b"A:b;");
+        bytes.extend(time(8, 0));
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = bank([spec(7, Kind::Initial)], &missing, &mut b);
+        append(&mut s, &mut c, 0, &mut b);
+        let state = c.state(0).unwrap();
+        assert!(state.has(Role::LayoutBindingUnavailable));
+        assert!(!state.has(Role::BindingConflict));
+        assert!(state.first.is_some());
+        let before = snapshot(&c, &b);
+        s.packet(|raw| {
+            // Local reducer defence, not a bank context-change operation:
+            // both readings come from real packets/contexts. The bank has no
+            // context mutator, and this preview is never committed/published.
+            let marker = Packet::read(raw, supported).unwrap();
+            assert!(marker.marker_supported());
+            let p = Plan::packet(state, &marker, true, &mut Work::default()).unwrap();
+            state.validate(&p).unwrap();
+            assert_eq!(p.first_time, Some(raw.observation().origin));
+            assert_eq!(p.new_roles & Role::InitialFirstCandidateUntrusted.bit(), 0);
+            assert_eq!(p.new_roles & Role::InitialSealBoundary.bit(), 0);
+            assert!(p.seal.is_none());
+        });
+        assert_eq!(before, snapshot(&c, &b));
+        assert!(c.state(0).unwrap().has(Role::LayoutBindingUnavailable));
+    });
+}
+
+/// Interpretations: INT-045
+#[test]
+fn a_terminal_before_first_update_text_keeps_the_role_mask_empty() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        for bytes in [Vec::new(), vec![0xa5; 40]] {
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut c = bank([spec(7, Kind::Update)], ctx, &mut b);
+            let charged = b.charged();
+            b.try_set_limit(charged).unwrap();
+            let result = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let actual = s.ingress.observe(&s.reader, &s.buf, &result).unwrap();
+            assert!(matches!(actual, Observation::Terminal { .. }));
+            c.terminal(&actual, &mut b, &mut Work::default()).unwrap();
+            let state = c.state(0).unwrap();
+            assert!(state.terminal.is_some());
+            assert_eq!(state.mask, 0);
+            assert_eq!(state.witness_count(), 0);
+            assert!(state.first.is_none());
+            assert!(state.boundary().is_none());
+            assert_eq!(b.charged(), charged);
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    });
+}

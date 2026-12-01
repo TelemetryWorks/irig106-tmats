@@ -151,7 +151,7 @@ supplies no phase authority.
 
 ## Local verification
 
-The final unfiltered library baseline has 275 passing tests, including 32
+The initial implementation baseline had 275 passing library tests, including 32
 phase-bank tests and the shared foreign-ready receiver refusal. Thirty-five
 compiled mutation variants each ran that unfiltered library target separately
 and were killed. They cover dropped first-SRCC/integrity/framing guards, lost
@@ -164,8 +164,41 @@ and validation-seam sensitivity checks; it is not a claim that every role or
 production branch has mutation coverage. No integration mutation coverage is
 claimed. Source was restored after each invocation and after the run.
 
-The final MSRV workspace/all-features run passed 829 tests (including 16
+The initial implementation MSRV workspace/all-features run passed 829 tests (including 16
 doctests). Format, strict Clippy, rustdoc, trace/retransmission checks and
 493 relative links (17 anchors) also pass. Native layout evidence is local;
 macOS/windows/i686 and exact-head CI acceptance require the PR to target main
 after its parent lands. The private scope does not bypass either public gate.
+
+## #260 review follow-up: prefix guards
+
+Tests-only T1/T2 additions pin StreamOptIn framing on both a setup prefix
+(guide example 10's deliberate non-conforming placement) and a non-setup
+prefix, followed by an actually supported first marker. Role 17 survives,
+and no initial boundary is selected. The setup case independently tests
+framing without an ordering violation; the non-setup case keeps both findings.
+
+A real unavailable-binding first-text admission supplies the state for a
+local trusted-marker reducer preview. Missing context cannot become supported
+inside this fixed-context bank; the test therefore uses an actual supported
+marker reading at the reducer boundary without publishing it or changing the
+bank's context. It pins the independent retained role-3 veto without claiming
+a new context-change operation. Future authorization variants remain
+unconstructible through pinned core and are not fabricated as reader outcomes.
+
+A pre-first-text update terminal test also pins an empty role mask for actual
+terminal outcomes, preserving the cause and zero-headroom charge. Redundant
+ordinal-zero and plan-mask guards remain defence in depth. INT-045's test
+reference now distinguishes implemented private tests from planned record/host
+acceptance; no policy or production code is changed.
+
+Review mutants Q1 (initial framing veto), Q13 (initial binding veto), Q16
+(prefix framing omitted) and Q22 (pre-first-update terminal roles) were each
+killed in separate unfiltered 278-test library runs. Q13 specifically removes
+the binding veto from initial boundary selection, not the separate diagnostic
+`blocking_roles()` mask. Source was restored after every invocation. The
+follow-up changes only tests and documentation.
+
+Follow-up verification: all 832 workspace/all-features tests pass on MSRV,
+including 16 doctests; format, strict Clippy, trace and relative-link checks
+pass. These are local checks, not a claim about queued macOS CI.
