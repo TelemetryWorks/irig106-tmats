@@ -750,3 +750,117 @@ fn owned_text_and_metadata_outlive_scope_reader_and_pool_without_implicit_refund
         assert_eq!(b.charged(), 0);
     });
 }
+
+// Invoked by budget's unit-test child so only that module can create the
+// deliberately overdrawn ledger. No invalid-ledger production hook is exposed.
+// All packet, ingress and bank operations below use the actual reader path.
+pub(crate) fn observe_refusal_fixture(mut inject_limit: impl FnMut(&mut ManagedBudget, usize)) {
+    context(|ctx| {
+        for abandon_after_refusal in [true, false] {
+            let mut bytes = setup(0, b"A:b;");
+            bytes.extend(frame(9, 0, 0x11, &[0x11, 0, 0, 0, 0, 0, 0, 0, 1, 0]));
+            let (mut r, mut packet, _pool, reads) = reader(bytes, u32::MAX, false);
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut bank = make_bank(ctx, &mut b);
+            let mut scope =
+                DeliveryScope::admit(&mut r, &mut packet, &mut bank, (Some(4), Some(8)), &mut b)
+                    .unwrap();
+            let calls = Cell::new(0);
+            let first = next(&mut scope, &calls, ReadKind::Next);
+            {
+                let mut p = scope.project(&first).unwrap();
+                p.try_append(0, &mut b, &mut Work::default()).unwrap();
+            }
+            let marker = next(&mut scope, &calls, ReadKind::Next);
+            let mut p = scope.project(&marker).unwrap();
+            let Observation::Packet(raw) = p.observation().unwrap() else {
+                panic!("actual marker")
+            };
+            assert!(
+                crate::phase_trust::BoundMarkerTrust::read(raw.source(), ctx)
+                    .unwrap()
+                    .supports_seal()
+            );
+            let original_ordinal = ordinal(&p);
+            assert_eq!(original_ordinal, 1);
+            let info = p.packet().info().unwrap() as *const _;
+            let ingress = *p.ingress;
+            let before = bank_snapshot(p.bank());
+            assert!(p.bank().state(0).unwrap().boundary().is_none());
+            let charged = b.charged();
+            assert!(matches!(
+                b.try_set_limit(charged - 1),
+                Err(crate::BudgetEditError::LimitBelowCharge { .. })
+            ));
+            // Unreachable through the public budget API: fault-inject only the
+            // ledger to exercise the otherwise infallible zero-byte reserve.
+            inject_limit(&mut b, charged - 1);
+            let before_ledger = (b.limit(), b.charged());
+            let before_reads = reads.get();
+            for _ in 0..2 {
+                assert!(matches!(p.try_observe(&mut b, &mut Work::default()),
+                    Err(DeliveryError::Phase(PhaseError::Admission(AdmissionError::BudgetExhausted {
+                        phase: crate::AdmissionPhase::Preflight, limit, charged: paid,
+                        requested: Some(0), overflowed: false,
+                    }))) if limit == charged - 1 && paid == charged));
+                assert_eq!(*p.gate, Gate::Pending);
+                assert_eq!(bank_snapshot(p.bank()), before);
+                assert_eq!((b.limit(), b.charged()), before_ledger);
+                assert_eq!(*p.ingress, ingress);
+                assert_eq!(ordinal(&p), original_ordinal);
+                assert_eq!(p.packet().info().unwrap() as *const _, info);
+                assert!(std::ptr::eq(p.actual(), &marker));
+                assert!(p.events().is_none());
+                assert_eq!(calls.get(), 2);
+                assert_eq!(reads.get(), before_reads);
+            }
+            if abandon_after_refusal {
+                drop(p);
+                assert!(matches!(
+                    scope.read_access(),
+                    Err(DeliveryError::UnfinishedDelivery)
+                ));
+                assert!(matches!(
+                    scope.project(&marker),
+                    Err(DeliveryError::UnfinishedDelivery)
+                ));
+                assert_eq!(bank_snapshot(scope.bank()), before);
+                assert_eq!(scope.ingress, ingress);
+                // Repair through the normal public API; relief alone does not
+                // acknowledge or discard an abandoned delivery.
+                b.try_set_limit(charged).unwrap();
+                assert!(matches!(
+                    scope.read_access(),
+                    Err(DeliveryError::UnfinishedDelivery)
+                ));
+            } else {
+                // Explicit public relief, while the SAME guard/input remains
+                // live, followed by one successful zero-headroom reduction.
+                b.try_set_limit(charged).unwrap();
+                p.try_observe(&mut b, &mut Work::default()).unwrap();
+                assert_eq!(*p.gate, Gate::Ready(ReadKind::Next));
+                assert_eq!(ordinal(&p), original_ordinal);
+                assert_eq!(*p.ingress, ingress);
+                assert_eq!(b.charged(), charged);
+                assert!(p.bank().state(0).unwrap().has(Role::UpdateSealBoundary));
+                assert_eq!(p.bank().state(0).unwrap().witness_count(), 1);
+                assert_eq!(p.bank().sequence(0).unwrap().text_len(), 4);
+                let events = p.events().unwrap().collect::<Vec<_>>();
+                assert_eq!(events.len(), 1);
+                assert_eq!(
+                    events[0].observation().origin.packet_ordinal,
+                    Some(original_ordinal)
+                );
+                let accepted = bank_snapshot(p.bank());
+                assert!(matches!(
+                    p.try_observe(&mut b, &mut Work::default()),
+                    Err(DeliveryError::AlreadyAccepted)
+                ));
+                assert_eq!(bank_snapshot(p.bank()), accepted);
+                assert_eq!(b.charged(), charged);
+                assert_eq!(calls.get(), 2);
+                assert_eq!(reads.get(), before_reads);
+            }
+        }
+    });
+}

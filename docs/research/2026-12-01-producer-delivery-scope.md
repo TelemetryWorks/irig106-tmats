@@ -86,7 +86,8 @@ not that actual connector proof. No public API or host acceptance is inferred.
 
 ## Local evidence
 
-All 842 MSRV workspace/all-features tests pass, including 288 library tests
+The initial implementation passed 842 MSRV workspace/all-features tests,
+including 288 library tests
 (10 new delivery tests) and 16 doctests. Formatting, strict Clippy/rustdoc,
 trace freshness and relative links pass. The configured bank/public candidate
 suites remain unchanged; no public item, dependency, workflow, registry or
@@ -113,3 +114,29 @@ configured-bank fixtures, not dynamic setup routing, a public record host or
 authentication of arbitrary caller I/O. Actual lifecycle/index/new-owner
 admission and role-31/archive handoff remain R2d-b/c; whole-host alloc/realloc
 and strict framed whole-append D1 gates remain hard.
+
+## #262 T1: refused no-text reduction
+
+`budget::replacement_tests::observe_refusal_preserves_pending_delivery_and_retries_the_same_ordinal`
+uses the actual core reader and R2c marker path to exercise a refused
+try_observe. ManagedBudget's public try_set_limit rejects a limit below charge,
+so a valid ledger cannot make reserve(0) fail. The defensive test injects that
+overdraw only from budget's unit-test child, through a crate-private test
+fixture; no production setter, constructor or integration/public hook is added.
+It first checks that the public API rejects the invalid edit.
+
+An actual setup is admitted, then a real supported time packet installs new
+phase roles. Two zero-byte preflight refusals preserve the complete checked
+bank/ledger snapshot, Pending gate, ingress, packet identity and ordinal.
+One fixture drops that refused guard and proves read_access/project remain
+blocked; another keeps it alive, restores the limit through public explicit
+relief, and accepts try_observe once at zero headroom with the same ordinal.
+There is one witness, no text change, no extra read/projection and no second
+acceptance. Everything compiled outside cfg(test) remains byte-identical.
+
+T1 validation: 843 MSRV workspace/all-features tests pass, including 289
+library tests and 16 doctests. D11 (observe error reopens Ready) is KILLED by
+this new test in a separate unfiltered 289-test library invocation; all other
+tests passed in that mutant run. Production source was restored afterwards.
+Format, strict Clippy, trace/link and whitespace checks pass. No allocator
+acceptance, public API or legal overdrawn-ledger workflow is claimed.

@@ -250,4 +250,5 @@ impl<'ctx, R: Read> Pending<'_, 'ctx, R> {
 }
 
 #[cfg(test)]
-mod tests;
+// Crate-private test fixture sharing keeps ledger fault injection in budget tests.
+pub(crate) mod tests;
