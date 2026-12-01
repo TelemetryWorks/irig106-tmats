@@ -462,6 +462,14 @@ transitions and sustained post-stop traffic. Full host provenance summary/archiv
 policy is PENDING OWNER under ADR-0033 (see the contract's explicit question);
 returning events is not itself a recorded history or whole-host Q9 acceptance.
 
+The [independent E2 bounded-witness correction](docs/research/2026-12-01-bounded-candidate-witnesses.md)
+now changes only the private supplied-evidence candidate: text receipts remain
+in the charged Vec, while three prepaid inline slots retain state-changing
+no-text events. State-unchanged events return without a heap builder or ledger
+growth. Retained receipt order uses pair counts, including empty fragments.
+No public B1c API, owned core sideband, core-backed entrypoint or host
+summary/archive policy is added. Whole-host Q9 still needs its actual allocation
+counter and all dispatcher/pool/bookkeeping paths, beyond the bounded oracle.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

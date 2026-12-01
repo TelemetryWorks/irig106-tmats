@@ -5395,3 +5395,31 @@ Compile-fail docs pin source lifetime and list exclusion of packet mutation.
 No new requirement/interpretation marker: this is a real current-packet boundary
 probe, not mapped sideband retention, join/record qualification, timed allocation
 measurement or full Q22/ROB acceptance. Registry artifacts are untouched.
+
+
+## E2 bounded no-text candidate retention
+
+[Contract and validation](research/2026-12-01-bounded-candidate-witnesses.md).
+Private mapped-kernel unit oracles reserve all three inactive witness slots in
+the enclosing owner. Sustained pre-start and post-stop observations check every
+returned event across sequence wraps, unchanged text/map/Vec pointers/capacities,
+exact snapshots and zero ledger growth, with a panicking heap-builder tripwire.
+This uses the coordinator-permitted pointer/capacity oracle, not a counting
+allocator; no whole-host L3-PERF-009 marker is claimed.
+
+- `repeated_non_setup_events_use_prepaid_witnesses_without_heap_construction`:
+  4,096 pre-start tripwire observations, 4,096 pre-start mixed-channel append
+  calls, first stop at a full ledger, then 4,096 alternating observe/append
+  non-setup calls; all original events/checks returned, no retained growth.
+- `fixed_witnesses_keep_hidden_barrier_and_retained_order_with_empty_pairs`:
+  unknown channel, exact +1 recovery, later same-channel unknown and first stop;
+  three separate facets in fixed storage, all original scopes, pair counts and
+  merged retained order even when every text extent is empty.
+- `one_unavailable_event_keeps_both_new_facets_in_one_fixed_slot`: one event
+  installs first_unavailable and the same-channel barrier, retained once.
+
+Existing #227 copy/source/post-build validation, peak/actual-capacity, rollback,
+last-spare-slot and inventory tests remain and now include fixed witness values
+in snapshots. Full-budget text append still refuses atomically; a prepaid
+no-text witness succeeds without growing or debiting the owner. No host
+provenance policy or core sideband association is implemented by these tests.

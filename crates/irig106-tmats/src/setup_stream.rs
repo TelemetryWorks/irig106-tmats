@@ -128,6 +128,9 @@ impl JoinState {
     pub(crate) fn first_unavailable(self) -> Option<SetupStreamEvent> {
         self.first_unavailable
     }
+    pub(crate) fn unavailable_join(self) -> bool {
+        self.unavailable_join
+    }
     pub(crate) fn preview_intervening(self, incoming: SetupPacketObservation) -> JoinPreview {
         let kind = match incoming.fields.channel {
             Some(channel) if channel != self.channel => SetupStreamEventKind::OtherChannel,
