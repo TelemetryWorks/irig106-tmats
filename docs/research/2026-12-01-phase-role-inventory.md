@@ -164,7 +164,13 @@ A marker may visit at most A indexed active owners and a fixed number of
 32-role passes per owner, plus current-packet spans/profile premises. This
 is O(A * 32), not a channel-count-independent constant. A counts initial and
 update owners separately; no unproved one-owner-per-channel assumption is
-used. Implementation must report/limit A, count routing visits against that
+used. Growth of the active-owner index itself follows the applicable D1
+storage rules: paged storage for the strict per-append route, or checked
+geometric growth where D1 permits the tested total-linear move bound. Never
+grow exact-by-one or fall back to smaller/exact growth after refusal or near
+the limit. Charge actual capacity including slack and the full old/new peak
+before retirement. Index moves and routing visits belong in the whole-append
+work counters; a geometric subtotal alone does not certify the strict route. Implementation must report/limit A, count routing visits against that
 admitted bound and test a full index. Archived owners are excluded. This is
 a resource bound, not a rule dropping candidates or selecting governance.
 
