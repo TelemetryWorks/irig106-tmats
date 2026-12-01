@@ -202,3 +202,14 @@ follow-up changes only tests and documentation.
 Follow-up verification: all 832 workspace/all-features tests pass on MSRV,
 including 16 doctests; format, strict Clippy, trace and relative-link checks
 pass. These are local checks, not a claim about queued macOS CI.
+
+## Review completion and next boundary
+
+#260 was independently APPROVED at `0f0673e85f44a03a0dd5f6e67e11270bc5058513`
+and merged as `97268a4c9d6f1c56e44f4ac8000dc11d54cc13d5`. CI 46692088087
+and CodeQL 46692067269 passed at that exact head, including macOS and i686.
+The reviewer independently killed Q1/Q13/Q16/Q22 with the new tests; the
+production implementation was unchanged by the delta. This closes the private
+kernel review, not dynamic producer or public host acceptance. The next
+[R2d construction contract](2026-12-01-record-producer-coupling-contract.md)
+keeps delivery retry, dynamic ownership and follower association explicit.
