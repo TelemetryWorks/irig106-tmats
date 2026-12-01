@@ -130,3 +130,11 @@ K10 (branch bytes omitted from planned peak), K12 (branch charge by requested
 rather than actual capacity), and K11 (stale count guard omitted) are all
 KILLED in separate unfiltered 232-test library runs. Source was restored
 before final validation. No integration-under-mutants coverage is claimed.
+
+Main integration after #256: merge b0aa872186110c12594968e8bdfe77a1df8a0db8
+once, without rebasing #257. The four append-at-end documentation conflicts
+retain both growth and paging records. paged_slots.rs and its tests are
+byte-identical to fc9203a5. The combined tree passes 792 workspace tests,
+formatting, warning-denied Clippy/rustdoc, trace freshness, relative links and
+whitespace checks. The source/interface R1/R2 fixes and stale-stage test remain
+intact; no framed integration/D1 closure is inferred.
