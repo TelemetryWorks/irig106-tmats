@@ -67,18 +67,44 @@ supply no Complete, usable operand, registry activation or public caller flag.
 The first fragment's own framing dimension must support the positive SRCC
 proof, in addition to a literal SRCC=1 and satisfactory applicable DATA
 integrity. This is a **derived composition**, not an extra row separately
-quoted to the owner. The coordinator ruled on 2026-12-01 (UTC relay) that trust C Q1's framing
-dimension applies to **any packet used in the phase proof**, including the
-first setup packet. This records the coordinator's scope ruling layered on
-the owner's answer; it does not assert that the owner separately saw that
-exact scope sentence. The retained owner-question tables remain the record
-of the questions as relayed. INT-045 says an unreadable or untrusted
-first-fragment SRCC does not establish eligibility; together these supply
-the framing requirement for the packet carrying that bit. Therefore StreamOptIn on that
-setup packet withholds the proof even when DATA is Verified. A later trusted
-time packet cannot repair the missing first-fragment proof. The no-DATA-check
-row permits that integrity dimension only; it does not waive framing or any
-other guard.
+quoted to the owner. It is a **coordinator ruling layered on the owner's
+generic Q1 wording**, reported to the owner without objection and **not
+explicitly approved by the owner**.
+
+The tables above summarize the accepted options/outcomes. The actual Q1
+prompt and final Part 1 heading were generic; neither mentioned setup packets
+specifically. Their wording is distinct from the later scope ruling.
+
+What the owner was shown on **2026-12-01 (owner local time)**, in the
+coordinator's words, supplied verbatim by the coordinator:
+
+> Q1 — size not fully confirmed. Sometimes core reads a packet fine, but couldn't double-check its size: it was the last packet in the file, or the input was a stream where you allowed large packets. Should that alone stop tmats from using the packet to place a seal?
+
+The final summary's Part 1 heading, verbatim:
+
+> Part 1 — packets whose size core couldn't fully double-check.
+
+That wording was generic ("a packet"); it did not mention setup packets
+specifically. After the first #258 review, the coordinator told the owner,
+verbatim as relayed:
+
+> I ruled to keep it: your "trust C" Part 1 applies to any packet used to place a seal, setup packets included. It'll be documented as following from your decision, with its own worked example in the guide and a test.
+
+The owner **did not object and did not explicitly approve**. This is a
+coordinator ruling layered on the owner's generic Q1 wording, reported to
+the owner without objection, not an explicit owner approval of setup-packet
+scope. Owner-question time is local; the clarification is relayed on
+2026-12-01 UTC; time zones are not otherwise confirmed.
+
+The [approval record](../research/2026-12-01-owner-trust-c.md#exact-q1-wording-and-subsequent-coordinator-ruling)
+preserves this chronology alongside the original tables and owner answer.
+INT-045 says an unreadable or untrusted first-fragment SRCC does not establish
+eligibility; together with the coordinator's scope ruling this supplies the
+framing requirement for the packet carrying that bit. Therefore StreamOptIn
+on that setup packet withholds the proof even when DATA is Verified. A later
+trusted time packet cannot repair the missing first-fragment proof. The
+no-DATA-check row permits that integrity dimension only; it does not waive
+framing or any other guard.
 
 [Synthetic example 10](../guide/time-seal-trust.md#synthetic-example-10-the-first-setup-packet-also-needs-framing-support)
 exercises this composition with a real oversoft StreamOptIn setup packet,

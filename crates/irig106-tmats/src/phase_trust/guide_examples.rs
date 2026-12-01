@@ -754,7 +754,7 @@ fn policy_reason(c: &Case) -> &'static str {
             "A new authorization kind is withheld until reviewed. Current core cannot emit that future kind; the source-bound baseline and production fallback result are kept separate here."
         }
         Mode::SetupStream => {
-            "DERIVED composition; not separately shown to the owner. The coordinator ruled that Q1's framing dimension applies to any packet used in the phase proof. Together with INT-045's untrusted-first-SRCC guard, this supplies the framing requirement on the bit's source. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards."
+            "DERIVED composition; not separately shown to the owner as a decision row. The later coordinator ruling was reported to the owner without objection, not explicitly approved. The coordinator ruled that Q1's framing dimension applies to any packet used in the phase proof. Together with INT-045's untrusted-first-SRCC guard, this supplies the framing requirement on the bit's source. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards."
         }
         _ => match c.data {
             Data::Bad => {
@@ -838,7 +838,7 @@ Each outcome is conditional on the remaining source/session/phase guards. The fi
     out.push_str(r#"
 ### How to read the examples
 
-**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved choices (the [ADR-0042 trust C tables](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md)) and derivations recorded in ADR-0042 (examples 6 and 10). The first-SRCC framing composition in example 10 is a coordinator-ruled derivation, not a separate row shown to the owner. The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
+**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved choices (the [ADR-0042 trust C tables](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md)) and derivations recorded in ADR-0042 (examples 6 and 10). The first-SRCC framing composition in example 10 is a coordinator-ruled derivation layered on the owner's generic Q1 wording, not a separate row shown to the owner. The later ruling was reported to the owner without objection, but was not explicitly approved by the owner. The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
 
 We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 deliberately uses non-conforming setup placement on channel 7, with time on channel 8, to exercise core's ordinary soft-limit path without a legacy allowance. A conforming 106-17+ setup on channel 0 uses core's setup allowance; this stress case is not an ordinary conforming recording. The channel-use standard reference appears beside that example's bytes.
 
