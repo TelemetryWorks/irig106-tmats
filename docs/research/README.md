@@ -286,4 +286,5 @@ dated record.
 
 - [Published core 0.3 current-packet source adapter](2026-12-01-core03-source-adapter.md): source/evidence association, charged temporary list and real pool reuse; no record qualification.
 
+- [E2 bounded candidate witnesses](2026-12-01-bounded-candidate-witnesses.md): text-only dynamic receipts and three prepaid no-text transition slots, independent of pending host history policy.
 - [Owned core evidence coupled to mapped candidate receipts](2026-12-01-owned-core-evidence-contract.md): private full-sideband capture, enlarged receipt peak, source-bearing validation and staged adapter gates.

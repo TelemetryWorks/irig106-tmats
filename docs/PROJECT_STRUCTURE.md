@@ -580,4 +580,5 @@ Core adapter first slice: `src/core_source.rs` in the library binds the actual
 core PacketBuf DATA and PacketInfo; `tests/core_source.rs` checks the published
 reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-source-adapter.md).
 
+- [Bounded candidate witness implementation](research/2026-12-01-bounded-candidate-witnesses.md): E2 correction of private mapped retention under Q9; prepaid no-text slots and merged retained receipt order.
 - [Owned core evidence storage contract](research/2026-12-01-owned-core-evidence-contract.md): reviewed-before-code path from published PacketInfo to inline candidate receipts; no new source file or runtime API.

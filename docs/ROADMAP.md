@@ -1857,3 +1857,11 @@ Host history remains PENDING OWNER under ADR-0033: obtain a relay and independen
 check on bounded summaries versus lossless per-event provenance before choosing
 a summary/archive policy or claiming whole-host Q9/provenance acceptance. See
 [the contract's Q9 section](research/2026-12-01-owned-core-evidence-contract.md#4-q9-bounded-transition-witnesses-no-non-setup-allocation).
+
+
+Review the independent [E2 bounded candidate correction](research/2026-12-01-bounded-candidate-witnesses.md):
+its prepaid witnesses address private supplied-path growth while returning all
+events. Whole-host provenance policy and allocation-counter acceptance remain
+separate. Proceed to reviewed owned core capture/association only after those
+storage and source/peak prerequisites; do not treat private candidate boundedness
+as B1c, core-backed integration or a decision on the pending owner history policy.
