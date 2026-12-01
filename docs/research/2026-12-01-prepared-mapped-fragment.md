@@ -37,3 +37,41 @@ all public owned-copy/provenance/sequence suites. New private oracles pin exact
 plan/output heap exclusion, empty input, prefix/geometry priority and foreign
 DATA association. B1b's pair/receipt growth peak transaction and B1c exposure are
 still outstanding; this factoring cannot claim either complete.
+
+## Validation
+
+Tests/design committed first at 14c54e01. The new stopped-stream Debug assertions
+passed against the original production stream (16/16 setup_stream); private
+kernel tests initially failed on the missing prepared type. MSRV 1.85 full
+workspace/all-features: 660 passed, including 126 lib units (four new preparation
+oracles) and all unchanged public ownership/source suites and doctests. Stable
+Clippy all workspace targets/features and rustdoc with warnings denied pass.
+Fmt, trace freshness, 346 relative file links and diff whitespace pass. No new
+marker; coverage stays 28/487. No public export, dependency/manifest, workflow/
+job-name, registry/comparison/checkpoint or production setup_stream change.
+Native validation makes no local i686 claim; the existing bounded lib job
+includes the new heap-add overflow assertions and old preflight integer seams.
+
+Nineteen compiled mutants are now killed, using full lib and provenanced_setup,
+setup_provenance, setup_sequence and setup_stream integration targets with
+--no-fail-fast and NO name filter. They omit plan text/map, add plan inline,
+omit actual text/map, charge text len rather than capacity, omit standalone
+inline, remove source-pointer checking or substitute value equality, accept
+multiple inputs, omit data/input length or prefix checks, build before reserve,
+commit planned, drop each of four pair-consistency guards, or hard-code Debug
+stopped:false. Sources restored. The multiple-input mutant initially survived
+because its fixture also had a bad length; both inputs are now independently
+valid, and that compiled mutant was re-run and killed before the full suite.
+
+The old parts/corruption tests use a test-only adapter to provide their original
+text/metadata cases to the new heap-plan admission helper. Their independent
+expected charges and refusal/capacity oracles are preserved. Production has no
+parts constructor or external custom builder. The shared validation is used by
+both unadmitted build and standalone publication; an individual redundant check
+on naturally valid output is not claimed independently falsifiable.
+
+Temporary DATA identity is checked before map/text construction; it is not
+packet authentication. Prepared input borrows are consumed while the caller's
+current source remains available. Returned pair ownership has no DATA/input
+lifetime and takes no core credit. No full coupled pair/receipt growth admission,
+state publication, record eligibility or semantic N is added in this factoring.

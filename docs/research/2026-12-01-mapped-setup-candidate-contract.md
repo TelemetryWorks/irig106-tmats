@@ -219,3 +219,11 @@ fixture delta killed A24/A25 and reviewer A27; the reviewer corrected and
 re-ran an initial harness exit-status error before reporting those results.
 [B1a](2026-12-01-setup-transition-preview.md) factors the private transition
 preview in the existing stream; no mapped candidate is exposed by that slice.
+
+
+Implementation staging: B1a [private preview](2026-12-01-setup-transition-preview.md)
+merged after #225 APPROVE at 6a78e2ec. B1b first factors
+[prepared mapped-fragment building](2026-12-01-prepared-mapped-fragment.md), used
+in the existing standalone release path. This is not the complete pair-slot/
+receipt-slot transaction; that and B1c exposure remain independently reviewed
+follow-ups. No partially admitted candidate is exposed as a shortcut.

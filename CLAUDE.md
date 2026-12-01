@@ -417,6 +417,15 @@ install state only after unchanged prefix/length checks and atomic text admissio
 Legacy events, witnesses, damaged-A semantics and managed inventory remain.
 Continue with B1b's complete peak-accounting kernel before any mapped candidate
 exposure; B1a does not add receipts, phase closure or record eligibility.
+#225 was independently APPROVED at 6a78e2ec and merged. The
+[first B1b mapped-fragment factoring](docs/research/2026-12-01-prepared-mapped-fragment.md)
+prepares one actual current DATA/input association without allocation, reports
+heap-only planned/actual cost, and builds owned text/map privately after the
+caller reserves its entire transaction. The existing standalone admission uses
+this path with its complete inline and actual-capacity commit unchanged. No
+public builder, separate pair publication or candidate transaction is exposed.
+Complete B1b pair/receipt growth peaks and atomic state/source/history commit
+remain next; do not treat this private factoring as the full mapped candidate.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

@@ -1813,3 +1813,10 @@ and atomic state/source/history publication. Keep existing standalone APIs and
 their refusal/ownership tests. B1c candidate exposure follows only after complete
 private accounting/build/association checks; no two-public-transaction append,
 second payload copy, phase classifier or host-fact eligibility shortcut.
+
+Continue B1b after [private mapped-fragment preparation](research/2026-12-01-prepared-mapped-fragment.md):
+reserve the combined text/map, pair slots and transition-receipt growth peak
+before any private build; validate association and actual capacity before the
+single peak/retirement commit. Reuse the unadmitted builder under that complete
+reservation, never two public pair/adoption admissions. The first factoring
+preserves the standalone pair API and supplies no coupled owner or eligibility.

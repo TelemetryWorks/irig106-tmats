@@ -322,7 +322,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/setup_provenance.rs`: independent packet-byte/range oracles, boundary/error/history ownership and metadata admission tests.
 - `docs/research/2026-11-29-owned-setup-provenance-map.md`: source geometry/admission contract, pending stream-recovery hold and remaining integration.
 
-- `crates/irig106-tmats/src/provenanced_setup.rs`: atomic single-fragment owned text/source-map pair with aggregate preflight, rollback and actual-capacity reconciliation; no stream-state decisions.
+- `crates/irig106-tmats/src/provenanced_setup.rs`: atomic single-fragment owned text/source-map pair with aggregate preflight, rollback and actual-capacity reconciliation; private borrowed preparation, heap-only inventory and source-associated unadmitted build; no stream-state decisions.
 - `crates/irig106-tmats/tests/provenanced_setup.rs`: independent raw partition/byte/range and capacity/ownership/refusal/retry oracles.
 - `docs/research/2026-11-29-atomic-setup-fragment-provenance-pair.md`: enclosing ownership/accounting transaction and held integration boundaries.
 
