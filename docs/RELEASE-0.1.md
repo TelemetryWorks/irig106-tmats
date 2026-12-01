@@ -507,6 +507,28 @@ bad-data kinds/class, not informational notes (ADR-0038).
 
 ## Delivery and release gates
 
+D1 growth/work acceptance is mandatory before tmats 0.1; see the
+[whole-append design and growth policy](research/2026-12-01-bounded-suffix-framing-contract.md).
+No separate D2 gate is created. The checklist is:
+
+- Repair exact-one-slot growth in public OwnedSetupSequence::try_adopt and
+  every supplied/core/public mapped append route. Land the reviewed repair
+  before release, even if it is a separate PR from framed storage.
+- For these existing flat stores, verify checked geometric growth and the
+  stated total-linear header-move bound using actual work counters over many
+  tiny/empty appends. Charge requested and actual capacity slack; reconcile
+  the full old/new peak before retiring replaced backing. No exact-growth
+  fallback near the budget limit, on overflow or after a refusal.
+- Exercise pair/receipt/map growth and moves, capacity/root/page boundaries,
+  near-limit atomic refusal, explicit relief/retry, full ledger/inventory
+  equality and unchanged no-text buffers. Counter coverage must expose any
+  remaining quadratic whole-path work; allocation counts alone are insufficient.
+- Keep new framed R3b public reachability blocked until its stricter paged
+  whole-transaction per-append bound and production adversarial counter tests
+  are independently reviewed and merged. Model/framing-only tests do not
+  certify this gate or the pre-existing public paths.
+
+
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
 extensions; CSDW/editions; assembly/session checks; bounded time view;

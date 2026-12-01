@@ -2022,3 +2022,19 @@ the full setup-time cost. Existing modes remain unchanged and no-text routes
 never enter framing. F1's old immutable-source path now validates once in
 prepare and checks receiver identity at commit; source-error-before-peak is
 mandatory. No R2c trust/witness or R3c record hand-off is authorised here.
+
+
+[R3b D1 bounded suffix continuation](research/2026-12-01-bounded-suffix-framing-contract.md)
+supersedes the whole-table replacement proposal. Review cached suffix state,
+new-byte-only scans and bounded radix-page growth before implementation. D1
+blocks public reachability until REAL whole-transaction work counters
+(including pair/receipt/map growth and moves) and adversarial tiny-fragment
+tests pass independent review and merge. Exact-by-one fallback at the managed
+limit is forbidden; page-peak refusal preserves state for explicit retry. A
+test-only model is not that gate. No trust or final witness policy follows.
+
+D1 also blocks 0.1 until exact-growth public try_adopt and every mapped path
+are repaired; see [release acceptance](RELEASE-0.1.md#delivery-and-release-gates).
+Existing flat stores use reviewed checked geometric growth with charged slack,
+a tested total-linear move bound and no near-limit exact-growth fallback.
+The framed route retains its stricter paged per-append gate. No separate D2.

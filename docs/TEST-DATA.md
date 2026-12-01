@@ -5704,3 +5704,25 @@ The [prospective-append contract](research/2026-12-01-prospective-frame-append-c
 lists future R3b acceptance; those source/framing-policy tests are not claimed
 implemented by this F1 fixture. Existing foreign-receiver rejection at commit
 remains mandatory under the immutable borrowed source's pointer check.
+
+
+## R3b D1 executable design oracles (not production append acceptance)
+
+[Design and remaining HARD gate](research/2026-12-01-bounded-suffix-framing-contract.md).
+The model's result Vec is test-report storage, not the proposed paged store.
+No production scan/page work bound or host Q9 acceptance is claimed here.
+
+| Test | Oracle |
+| --- | --- |
+| suffix_design_matches_whole_source_for_every_small_input_and_partition | All length 0–6 strings over a/colon/semicolon/high-byte, all partitions plus empties, every intermediate extent equals unchanged whole-source scanner |
+| suffix_design_retains_hidden_first_colon_until_real_termination | Literal A:b + :c; keeps first colon and BROKEN + :v; changes raw suffix into one terminated item |
+| suffix_design_many_tiny_appends_visit_only_new_bytes_even_without_semicolons | Four 65,536 one-byte streams; per-append actual byte visits = 1, at most one new terminator, empty append = 0; final independent whole-source equality |
+| equal_content_foreign_label_is_rejected_before_an_oversized_capacity_peak | Actual receiver versus equal-content foreign Built label with spare slots: InconsistentBuild before capacity refusal, no finish/ledger/source change |
+
+Implementation must repeat the adversaries with counters in actual source,
+WHOLE aggregate transaction, including pair/receipt/map growth, old-pair
+traversal, metadata/header copying, all stores' leaf/root growth and every
+validation pass. Exact-by-one pair/receipt-growth mutants must fail the work
+bound. Near-limit page-peak refusal must preserve state without exact-growth
+fallback; relief/retry must succeed with the exact retained charge. The design
+model and framing-only counters cannot close D1.

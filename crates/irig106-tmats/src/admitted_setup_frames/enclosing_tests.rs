@@ -386,3 +386,33 @@ fn inconsistent_framing_is_rejected_before_an_oversized_capacity_peak() {
     assert_eq!(budget.charged(), before);
     assert_eq!(sequence.pairs().as_ptr(), source_slots);
 }
+
+#[test]
+fn equal_content_foreign_label_is_rejected_before_an_oversized_capacity_peak() {
+    let (sequence, mut budget) = tests::fixture(b"A:;B:;");
+    let (foreign, _) = tests::fixture(b"A:;B:;");
+    assert!(!std::ptr::eq(&sequence, &foreign));
+    let before = budget.charged();
+    let called = Cell::new(false);
+    let source_slots = sequence.pairs().as_ptr();
+    budget.try_set_limit(before + planned(2)).unwrap();
+    let error = admit_with_builder_into::<Enclosing<'_>>(
+        &sequence,
+        2,
+        &mut budget,
+        |n| build(&foreign, n, 8, foreign.text_source().framed_regions()),
+        |frames| {
+            called.set(true);
+            finish(frames)
+        },
+    )
+    .err()
+    .unwrap();
+    assert!(matches!(
+        error,
+        SetupFramesAdmissionError::InconsistentBuild
+    ));
+    assert!(!called.get());
+    assert_eq!(budget.charged(), before);
+    assert_eq!(sequence.pairs().as_ptr(), source_slots);
+}

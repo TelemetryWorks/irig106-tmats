@@ -1132,3 +1132,19 @@ Do **not** add `Co-Authored-By: Claude ...` trailers to commit messages on this 
 Commit subjects follow the Conventional Commits style used across the
 TelemetryWorks crates: `type(scope): summary` (`feat`, `fix`, `docs`, `test`,
 `refactor`, `chore`, `ci`), with `!` after the type for a breaking change.
+
+#254 APPROVED a79c256b, merged 1cfbf732. D1 is a HARD public-reachability gate:
+review [bounded suffix continuation](docs/research/2026-12-01-bounded-suffix-framing-contract.md)
+and then its actual WHOLE framed-append implementation and adversarial
+work-counter tests, including pair/receipt/map slot growth and moves. Neither
+whole-text rescans, suffix replay on every append, nor full prefix frame-Vec
+copies meet the required per-append bound. The
+cfg(test) model is design evidence only, not production/gate acceptance.
+N3 pins equal-content foreign-source rejection before capacity reconciliation.
+Q1/Q2 and trust-consuming transitions remain gated.
+
+D1 also requires repairing existing public try_adopt/mapped exact-growth paths
+before 0.1. The [release checklist](docs/RELEASE-0.1.md#delivery-and-release-gates)
+requires checked geometric growth for those flat stores, charged actual slack,
+actual move-counter bounds and no near-limit exact fallback. New framed mode
+still needs paged per-append bounds. One D1, no D2; no repair is implemented yet.

@@ -251,3 +251,7 @@ pub use counter_operand_summary::{
 };
 
 pub use admitted_setup_frames::{AdmittedSetupFrames, SetupFramedItem, SetupFramesAdmissionError};
+
+// Executable R3b D1 design oracle only; no source-bound append implementation.
+#[cfg(test)]
+mod suffix_framing_design_tests;
