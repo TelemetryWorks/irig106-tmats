@@ -354,3 +354,35 @@ fn actual_spare_region_peak_is_checked_while_temporary_inputs_are_alive() {
         before - retired + owner.inventory() + temporary
     );
 }
+
+#[test]
+fn inconsistent_framing_is_rejected_before_an_oversized_capacity_peak() {
+    let (sequence, mut budget) = tests::fixture(b"A:;B:;");
+    let (foreign, _) = tests::fixture(b"AA;B:;");
+    let before = budget.charged();
+    let called = Cell::new(false);
+    let source_slots = sequence.pairs().as_ptr();
+    budget.try_set_limit(before + planned(2)).unwrap();
+    // Equal raw extents/count, different first-region colon syntax. The builder
+    // labels the actual receiver but supplies foreign framing and spare slots.
+    // Preparation must reject syntax before the eight-slot peak is considered.
+    let error = admit_with_builder_into::<Enclosing<'_>>(
+        &sequence,
+        2,
+        &mut budget,
+        |n| build(&sequence, n, 8, foreign.text_source().framed_regions()),
+        |frames| {
+            called.set(true);
+            finish(frames)
+        },
+    )
+    .err()
+    .unwrap();
+    assert!(matches!(
+        error,
+        SetupFramesAdmissionError::InconsistentBuild
+    ));
+    assert!(!called.get());
+    assert_eq!(budget.charged(), before);
+    assert_eq!(sequence.pairs().as_ptr(), source_slots);
+}
