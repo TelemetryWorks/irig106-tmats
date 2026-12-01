@@ -372,4 +372,156 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn prepared_heap_plan_and_owned_output_exclude_all_embedded_headers() {
+        let spans: &[&[u8]] = &[b"1234X:", b"a;"];
+        let data = Format1Data::new(spans).unwrap();
+        let pieces = [
+            SetupSourcePiece {
+                packet_span: Span::new(40, 2, 80).unwrap(),
+                block: Some(11),
+            },
+            SetupSourcePiece {
+                packet_span: Span::new(42, 2, 80).unwrap(),
+                block: None,
+            },
+        ];
+        let input = [SetupProvenanceInput {
+            observation: observation(4),
+            text_len: 4,
+            pieces: &pieces,
+        }];
+        let prepared = PreparedSetupFragment::new(&data, &input).unwrap();
+        let heap = 4 + size_of::<SetupProvenanceFragment>() + 2 * size_of::<SetupProvenancePiece>();
+        assert_eq!(prepared.planned_heap_bytes(), Some(heap));
+        let mut budget = ManagedBudget::new(16384);
+        budget.try_add(7).unwrap();
+        let reservation = budget
+            .reserve(heap + size_of::<ProvenancedSetupFragment>())
+            .unwrap();
+        let pair = prepared.build(&data).unwrap();
+        assert_eq!(reservation.before_state(), (16384, 7));
+        let actual = pair.fragment().storage_inventory().text_capacity()
+            + pair.provenance().fragment_capacity() * size_of::<SetupProvenanceFragment>()
+            + pair.provenance().piece_capacity() * size_of::<SetupProvenancePiece>();
+        assert_eq!(pair.heap_bytes(), Some(actual));
+        assert_eq!(
+            pair.managed_bytes(),
+            Some(actual + size_of::<ProvenancedSetupFragment>())
+        );
+        assert_eq!(pair.fragment().text_bytes(), b"X:a;");
+        assert_eq!(pair.fragment().csdw_bytes(), [b'1', b'2', b'3', b'4']);
+        assert_eq!(
+            pair.provenance().fragments()[0].observation(),
+            input[0].observation
+        );
+        assert_eq!(pair.provenance().pieces()[0].source(), pieces[0]);
+        assert_eq!(pair.provenance().pieces()[1].source(), pieces[1]);
+        drop(pair);
+        drop(reservation);
+        assert_eq!(budget.charged(), 7);
+    }
+    #[test]
+    fn preparation_keeps_prefix_priority_and_geometry_refusals_without_allocating() {
+        let spans: &[&[u8]] = &[b"1234X:a;"];
+        let data = Format1Data::new(spans).unwrap();
+        let mut input = [SetupProvenanceInput {
+            observation: observation(4),
+            text_len: 4,
+            pieces: &[],
+        }];
+        input[0].observation.raw_csdw = Some([99; 4]);
+        input[0].observation.text_span = None;
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &input),
+            Err(ProvenancedSetupAdmissionError::PrefixMismatch {
+                reported: [99, 99, 99, 99],
+                actual: [b'1', b'2', b'3', b'4']
+            })
+        ));
+        input[0].observation.raw_csdw = None;
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &input),
+            Err(ProvenancedSetupAdmissionError::Provenance(
+                SetupProvenanceAdmissionError::UnavailableTextSpan { fragment: 0 }
+            ))
+        ));
+        input[0].observation = observation(3);
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &input),
+            Err(ProvenancedSetupAdmissionError::Provenance(
+                SetupProvenanceAdmissionError::TextLengthMismatch {
+                    fragment: 0,
+                    text_len: 4,
+                    span_len: 3
+                }
+            ))
+        ));
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &[]),
+            Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+        ));
+        input[0].text_len = 3;
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &input),
+            Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+        ));
+        let doubled = [input[0], input[0]];
+        assert!(matches!(
+            PreparedSetupFragment::new(&data, &doubled),
+            Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+        ));
+    }
+    #[test]
+    fn equal_bytes_foreign_data_view_refuses_before_build_and_keeps_reservation_reversible() {
+        for raw in [b"1234X:a;".as_slice(), b"1234"] {
+            let spans = [raw];
+            let data = Format1Data::new(&spans).unwrap();
+            let foreign = Format1Data::new(&spans).unwrap();
+            let piece = [SetupSourcePiece {
+                packet_span: Span::new(40, data.text_len(), 80).unwrap(),
+                block: None,
+            }];
+            let input = [SetupProvenanceInput {
+                observation: observation(data.text_len()),
+                text_len: data.text_len(),
+                pieces: &piece,
+            }];
+            let prepared = PreparedSetupFragment::new(&data, &input).unwrap();
+            let planned =
+                prepared.planned_heap_bytes().unwrap() + size_of::<ProvenancedSetupFragment>();
+            let mut budget = ManagedBudget::new(16384);
+            budget.try_add(7).unwrap();
+            let reservation = budget.reserve(planned).unwrap();
+            assert!(matches!(
+                prepared.build(&foreign),
+                Err(ProvenancedSetupAdmissionError::InconsistentBuild)
+            ));
+            drop(reservation);
+            assert_eq!(budget.charged(), 7);
+        }
+    }
+    #[test]
+    fn empty_prepared_pair_keeps_exactly_one_map_fragment_and_raw_prefix() {
+        let spans: &[&[u8]] = &[b"12", b"", b"34"];
+        let data = Format1Data::new(spans).unwrap();
+        let mut observed = observation(0);
+        observed.text_span = None;
+        let input = [SetupProvenanceInput {
+            observation: observed,
+            text_len: 0,
+            pieces: &[],
+        }];
+        let prepared = PreparedSetupFragment::new(&data, &input).unwrap();
+        assert_eq!(
+            prepared.planned_heap_bytes(),
+            Some(size_of::<SetupProvenanceFragment>())
+        );
+        let pair = prepared.build(&data).unwrap();
+        assert_eq!(pair.fragment().text_bytes(), b"");
+        assert_eq!(pair.fragment().csdw_bytes(), *b"1234");
+        assert_eq!(pair.provenance().fragments().len(), 1);
+        assert_eq!(pair.provenance().fragments()[0].observation(), observed);
+        assert!(pair.provenance().pieces().is_empty());
+    }
 }

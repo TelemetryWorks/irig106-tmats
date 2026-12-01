@@ -570,3 +570,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-12-01-mapped-setup-candidate-contract.md`: proposed atomic joining/mapped-text/transition-receipt construction, shared private state and peak accounting; real record/adapter eligibility remains separate.
 
 - `docs/research/2026-12-01-setup-transition-preview.md`: #224 B1a private pure join-state factoring, existing-stream transaction integration and independent state/event oracles; no new record or mapped owner.
+
+- `docs/research/2026-12-01-prepared-mapped-fragment.md`: first B1b private mapped-copy factoring, borrowed preparation/source association and heap-only accounting for future enclosing admission; no candidate exposure.
