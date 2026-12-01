@@ -249,6 +249,9 @@ fn exact_sources_literal_fields_and_reserved_evidence_match_all_fourteen_layouts
         assert_eq!(src.sha256, expected_hash);
         assert_eq!(src.sha256.len(), 64);
         assert!(!src.byte_order.is_empty());
+        if edition == E::V05 {
+            assert_eq!(src.byte_order, "10.5.3.2 / Table10-5 p.10-15");
+        }
         assert_eq!(fields.fields().version_name(), name);
         assert_eq!(
             fields.fields().version(),

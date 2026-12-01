@@ -82,7 +82,7 @@ static DESCRIPTORS: [LayoutDescriptor; 14] = [
             figure: "10-34b",
             printed_pages: "10-55",
             sha256: "7aa84ef996df5ecd59da4159b82415ef2ba791a81dd20266c7d96a29adbf6bae",
-            byte_order: "10.6.1 p.10-16 / Fig.10-6",
+            byte_order: "10.5.3.2 / Table10-5 p.10-15",
         },
     },
     LayoutDescriptor {
