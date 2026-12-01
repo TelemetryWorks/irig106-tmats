@@ -1,0 +1,220 @@
+//! Public candidate gate. Reader/refill and setup allocations are reported separately.
+use irig106_core::{BLOCK_BYTES, BlockPool, PacketBuf, WholeEvent, WholePacketReader, WholePolicy};
+use irig106_tmats::{
+    CorePacketSource, CoreSetupCandidate, ManagedBudget, SetupCandidateAdmissionError,
+    SetupJoinFields, SetupJoinScope, SetupLossClass, SetupPacketObservation, SetupPacketOrigin,
+    SetupStreamEventKind as K, SetupSummaryClass as C, Span,
+};
+use std::{
+    alloc::{GlobalAlloc, Layout, System},
+    cell::Cell,
+    io::Cursor,
+    time::{Duration, Instant},
+};
+
+thread_local! {
+    static COUNTS: Cell<(bool, u64, u64)> = const { Cell::new((false, 0, 0)) };
+}
+struct CounterAllocator;
+fn allocation(realloc: bool) {
+    let _ = COUNTS.try_with(|c| {
+        let (on, a, r) = c.get();
+        if on { c.set((on, a + u64::from(!realloc), r + u64::from(realloc))); }
+    });
+}
+// SAFETY: every allocation/deallocation is forwarded unchanged to System.
+unsafe impl GlobalAlloc for CounterAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        allocation(false);
+        unsafe { System.alloc(layout) }
+    }
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        allocation(false);
+        unsafe { System.alloc_zeroed(layout) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, layout: Layout, n: usize) -> *mut u8 {
+        allocation(true);
+        unsafe { System.realloc(p, layout, n) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(p, layout) }
+    }
+}
+#[global_allocator]
+static ALLOCATOR: CounterAllocator = CounterAllocator;
+fn measured<T>(f: impl FnOnce() -> T) -> (T, (u64, u64)) {
+    struct Stop;
+    impl Drop for Stop {
+        fn drop(&mut self) { COUNTS.with(|c| { let (_, a, r) = c.get(); c.set((false, a, r)); }); }
+    }
+    COUNTS.with(|c| { assert!(!c.get().0); c.set((true, 0, 0)); });
+    let stop = Stop;
+    let value = f();
+    drop(stop); // Disable BEFORE reporting/assertions, including on unwind.
+    let (_, a, r) = COUNTS.with(Cell::get);
+    (value, (a, r))
+}
+fn deadline() -> Instant { Instant::now() + Duration::from_secs(5) }
+fn scope() -> SetupJoinScope {
+    SetupJoinScope { same_reviewed_binding: Some(true), same_candidate_phase: Some(true) }
+}
+// Independent Chapter 11 primary-header fixture, as in the reviewed core-source tests.
+fn frame(channel: u16, seq: u8, kind: u8, text: &[u8]) -> Vec<u8> {
+    let data = 4 + text.len();
+    let len = (24 + data + 3) & !3;
+    let mut b = vec![0; len];
+    b[..2].copy_from_slice(&[0x25, 0xeb]);
+    b[2..4].copy_from_slice(&channel.to_le_bytes());
+    b[4..8].copy_from_slice(&(len as u32).to_le_bytes());
+    b[8..12].copy_from_slice(&(data as u32).to_le_bytes());
+    b[12] = 9; b[13] = seq; b[15] = kind;
+    b[24..28].copy_from_slice(&[14, 0, 0, 0]);
+    b[28..28+text.len()].copy_from_slice(text);
+    let sum = b[..22].chunks_exact(2).fold(0u16, |s, w| s.wrapping_add(u16::from_le_bytes([w[0],w[1]])));
+    b[22..24].copy_from_slice(&sum.to_le_bytes()); b
+}
+fn reader(bytes: Vec<u8>) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, BlockPool) {
+    let pool = BlockPool::new(2 * BLOCK_BYTES).unwrap();
+    let buf = PacketBuf::new(pool.clone()).unwrap();
+    let r = WholePacketReader::stream(Cursor::new(bytes), WholePolicy::new().with_stream_opt_in(true), pool.clone()).unwrap();
+    (r, buf, pool)
+}
+// This test-host projection is supplied/unqualified; it is not a record/phase producer.
+// ALL source construction, header facts, range arithmetic and observation building
+// are inside each measured closure, not precomputed outside the allocator gate.
+fn observation(p: CorePacketSource<'_>) -> SetupPacketObservation {
+    let f = p.packet_facts();
+    let setup = f.data_type() == 1;
+    SetupPacketObservation {
+        origin: SetupPacketOrigin { recording: Some(1), input: Some(2), packet_ordinal: Some(u64::from(f.sequence())), packet_offset: Some(f.byte_offset()) },
+        fields: SetupJoinFields { channel: Some(f.channel_id()), data_type: Some(f.data_type()), sequence: Some(f.sequence()), format: setup.then_some(false), rccver: setup.then_some(14) },
+        raw_csdw: setup.then_some([14,0,0,0]),
+        text_span: if setup { Span::new(p.info().ranges.data.start as usize + 4, f.data_length() as usize - 4, f.packet_length() as usize) } else { None },
+    }
+}
+fn unknown() -> SetupPacketObservation {
+    SetupPacketObservation {
+        origin: SetupPacketOrigin { recording: Some(1), input: Some(2), packet_ordinal: None, packet_offset: None },
+        fields: SetupJoinFields { channel: None, data_type: None, sequence: None, format: None, rccver: None },
+        raw_csdw: None, text_span: None,
+    }
+}
+const CLASSES: [C; 5] = [C::OtherChannel, C::UnknownChannel, C::PreStart, C::PostStop, C::OtherUnchanged];
+fn counts(c: &CoreSetupCandidate) -> [u64; 5] {
+    let s = c.text_summaries().last().map(|v| v.summary()).unwrap_or_else(|| c.pending_summary());
+    CLASSES.map(|k| s.ordinary(k).count().unwrap())
+}
+fn unchanged_storage(c: &CoreSetupCandidate) -> (usize, usize, usize, usize) {
+    let s = c.sequence();
+    (s.pairs().as_ptr() as usize, s.pair_capacity(),
+     c.receipts().next().and_then(|r| r.packet_info()).map_or(0, |i| i as *const _ as usize), c.managed_bytes().unwrap())
+}
+
+#[test]
+fn first_public_allocator_gate_counts_sources_projections_and_all_no_text_paths() {
+    // Construct/read/refill outside candidate-only measured calls; report separately.
+    let mut bytes = frame(7, 8, 17, b""); // Pre-start same channel.
+    bytes.extend(frame(8, 9, 17, b"")); // Pre-start other channel.
+    bytes.extend(frame(7, 10, 1, b"A:b;"));
+    for _ in 0..4 { bytes.extend(frame(7, 11, 1, b"B:c;")); }
+    bytes.extend(frame(7, 12, 1, b"D:e;"));
+    for i in 0..4096 { bytes.extend(frame(if i % 3 == 0 {8} else {7}, i as u8, if i % 2 == 0 {2} else {3}, b"")); }
+    let ((mut r, mut buf, pool), initialization) = measured(|| reader(bytes));
+    let mut b = ManagedBudget::new(1 << 24);
+    let (candidate, owner_allocations) = measured(|| CoreSetupCandidate::admit(7, &mut b));
+    let mut c = candidate.unwrap();
+    assert_eq!(owner_allocations, (0,0));
+    b.try_set_limit(b.charged()).unwrap();
+    let mut refill_calls = (0,0);
+    let mut setup_calls = (0,0);
+    let mut no_text_calls = 0;
+    for ordinal in 0..4104 {
+        let (read, allocations) = measured(|| r.next_packet_into(&mut buf, deadline()));
+        assert!(matches!(read.unwrap(), Some(WholeEvent::Packet)));
+        refill_calls.0 += allocations.0; refill_calls.1 += allocations.1;
+        if ordinal == 2 { b.try_set_limit(1 << 24).unwrap(); }
+        let prior = counts(&c);
+        let storage = unchanged_storage(&c);
+        let charged = b.charged();
+        let (result, allocations) = measured(|| {
+            let p = CorePacketSource::new(&buf).unwrap();
+            let o = observation(p);
+            let phase = SetupJoinScope { same_candidate_phase: if (3..=6).contains(&ordinal) { None } else { Some(true) }, ..scope() };
+            let event = if ordinal < 2 || ordinal >= 8 { c.try_observe_packet(p, o, &mut b) } else { c.try_append_packet(p, o, phase, &mut b) };
+            (event, o)
+        });
+        let (event, o) = result; let event = event.unwrap();
+        assert_eq!(event.observation(), o);
+        if ordinal == 2 {
+            assert_eq!(event.kind(), K::Started);
+            setup_calls = allocations;
+            assert!(allocations.0 > 0); // Counter sees actual setup allocations.
+            b.try_set_limit(b.charged()).unwrap();
+            // Unknown channel installs first-unavailable before the hidden barrier.
+            let before = b.charged();
+            let ((e, original), a) = measured(|| {
+                let o = unknown(); (c.try_observe_without_packet_info(o, &mut b), o)
+            });
+            assert_eq!(a,(0,0)); assert_eq!(e.unwrap().observation(),original);
+            assert_eq!(b.charged(),before); no_text_calls += 1;
+        } else {
+            assert_eq!(allocations,(0,0),"ordinal={ordinal}");
+            assert_eq!(b.charged(), charged); assert_eq!(unchanged_storage(&c), storage);
+            no_text_calls += 1;
+            if ordinal != 3 && ordinal != 7 { // Barrier/stop are full witnesses.
+                let now=counts(&c);
+                let delta: u64=now.into_iter().zip(prior).map(|(a,b)|a.checked_sub(b).unwrap()).sum();
+                assert_eq!(delta,1,"ordinal={ordinal}");
+            }
+        }
+        if (4..=6).contains(&ordinal) { assert_eq!(event.kind(),K::Unavailable); }
+        buf.clear(); assert_eq!(pool.stats().pinned_capacity_bytes,0);
+    }
+    let s = c.text_summaries().next().unwrap();
+    assert_eq!(s.summary().ordinary(C::OtherUnchanged).count(),Some(3));
+    let fallback=s.summary().ordinary(C::OtherUnchanged);
+    assert!(fallback.first().unwrap().packet_offset < fallback.last().unwrap().packet_offset);
+    assert_eq!(s.label(),"receipt summary; not complete per-packet provenance");
+    assert!(!s.interval_closed());
+    let facets: Vec<_> = s.witnesses().map(|w| (w.installs_first_stop(),w.installs_first_unavailable(),w.installs_unavailable_barrier())).collect();
+    assert_eq!(facets,[(false,true,false),(false,false,true),(true,false,false)]);
+    assert!(s.summary().sideband_unavailable());
+    assert_eq!(s.summary().loss(SetupLossClass::UnreadableChannel).count(),Some(1));
+    assert_eq!(c.receipts().count(),4); // One text receipt, three full witnesses.
+    drop(buf); drop(r); drop(pool);
+    assert_eq!(c.receipts().next().unwrap().packet_info().unwrap().offset,56);
+    assert_eq!(c.sequence().text_source().located_bytes().map(|(_,b)|*b).collect::<Vec<_>>(),b"A:b;");
+    let charge = c.managed_bytes().unwrap(); assert_eq!(b.charged(),charge);
+    drop(c); assert_eq!(b.charged(),charge); b.try_release(charge).unwrap(); assert_eq!(b.charged(),0);
+    eprintln!("initialization alloc/realloc={initialization:?}; refill={refill_calls:?}; setup={setup_calls:?}; {no_text_calls} no-text calls=0/0 (source construction and projection included)");
+}
+
+#[test]
+fn public_refusal_retry_double_facet_and_owned_source_survival() {
+    let (mut r,mut buf,pool)=reader([frame(7,10,1,b"A:b;"),frame(7,11,1,b"B:c;")].concat());
+    let mut b=ManagedBudget::new(1<<24); let mut c=CoreSetupCandidate::admit(7,&mut b).unwrap();
+    r.next_packet_into(&mut buf,deadline()).unwrap();
+    let p=CorePacketSource::new(&buf).unwrap(); let mut o=observation(p);
+    o.origin.packet_offset=None;
+    let before=b.charged();
+    assert!(matches!(c.try_append_packet(p,o,scope(),&mut b),Err(SetupCandidateAdmissionError::InconsistentBuild)));
+    assert_eq!(b.charged(),before); assert_eq!(c.receipts().count(),0);
+    let o=observation(p); b.try_set_limit(before).unwrap();
+    assert!(matches!(c.try_append_packet(p,o,scope(),&mut b),Err(SetupCandidateAdmissionError::BudgetExhausted{..})));
+    assert_eq!(b.charged(),before); assert_eq!(c.sequence().text_len(),0);
+    b.try_set_limit(1<<24).unwrap(); c.try_append_packet(p,o,scope(),&mut b).unwrap(); buf.clear();
+    r.next_packet_into(&mut buf,deadline()).unwrap(); b.try_set_limit(b.charged()).unwrap();
+    let ((e,o),a)=measured(|| {
+        let p=CorePacketSource::new(&buf).unwrap(); let o=observation(p);
+        ( (c.try_append_packet(p,o,SetupJoinScope{same_candidate_phase:None,..scope()},&mut b),o) )
+    });
+    assert_eq!(a,(0,0)); assert_eq!(e.unwrap().kind(),K::Unavailable);
+    let s=c.text_summaries().next().unwrap(); let w=s.witnesses().next().unwrap();
+    assert_eq!(w.receipt().event().observation(),o); assert!(!w.installs_first_stop());
+    assert!(w.installs_first_unavailable()); assert!(w.installs_unavailable_barrier());
+    assert_eq!(w.receipt().scope(),Some(SetupJoinScope{same_candidate_phase:None,..scope()}));
+    assert_eq!(w.pair_count(),1); assert_eq!(w.receipt().packet_info().unwrap().offset,32);
+    buf.clear(); drop(buf); drop(r); assert_eq!(pool.stats().pinned_capacity_bytes,0); drop(pool);
+    assert_eq!(c.receipts().count(),2); assert_eq!(c.sequence().text_len(),4);
+    assert_eq!(b.charged(),c.managed_bytes().unwrap());
+}

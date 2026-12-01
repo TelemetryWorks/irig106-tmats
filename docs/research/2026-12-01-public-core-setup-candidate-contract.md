@@ -36,9 +36,9 @@ Proposed operations, with final signatures checked against the implementation:
 | Operation | Inputs and result |
 | --- | --- |
 | `admit` | Explicit channel and `&mut ManagedBudget`; fallible owner admission before publication. |
-| `append_packet` | Actual `CorePacketSource`, original `SetupPacketObservation`, explicit `SetupJoinScope`, ledger; returns the original `SetupStreamEvent` or typed operational refusal. Internally uses E3b, not a standalone span-list admission. |
-| `observe_packet` | Actual source, original observation and ledger; shared no-text path, original event returned. |
-| `observe_without_packet_info` | Explicit source-less observation and ledger; no-text only, never an automatic fallback after packet, allocation or source-association failure. |
+| `try_append_packet` | Actual `CorePacketSource`, original `SetupPacketObservation`, explicit `SetupJoinScope`, ledger; returns the original `SetupStreamEvent` or typed operational refusal. Internally uses E3b, not a standalone span-list admission. |
+| `try_observe_packet` | Actual source, original observation and ledger; shared no-text path, original event returned. |
+| `try_observe_without_packet_info` | Explicit source-less observation and ledger; no-text only, never an automatic fallback after packet, allocation or source-association failure. |
 | `sequence` | Shared borrow of the existing `OwnedSetupSequence`; framing/range maps use the owned fragments without another full text copy. |
 | `receipts` / `text_summaries` | Borrowed fused views over retained receipts/full witnesses and receipt-associated summaries; no result Vec. |
 | `pending_summary` | Borrowed fixed summary before first successful text admission, so pre-start counts are inspectable without inventing a text receipt. |
@@ -135,8 +135,8 @@ parallel test threads cannot contaminate the count; initialize the counter
 before enabling it and disable it before assertion/report formatting.
 
 Identify initialization, reader construction/refill and setup-copy allocation
-separately. Prepare real reader packets and observations outside each measured
-candidate-only call. Count all no-text calls, including first state transitions,
+separately. Prepare real reader packets outside each measured candidate call; construct
+CorePacketSource and build observations inside the measured region. Count all no-text calls, including first state transitions,
 not only warmed-up post-stop repeats. The sustained run must cover:
 
 - pre-start same/other/unknown-channel traffic;
@@ -177,3 +177,21 @@ Actual projection producers, immutable record/revision/closure, parser migration
 registry activation/applied basis and effective counter resolution follow their
 own reviewed contracts. The owner review export still gates row activation.
 No first-public pass is a claim that tmats 0.1 is release-ready.
+
+
+## Implementation-start API decisions (#240 review)
+
+Coordinator decisions after #240 merged `32ee1baa`:
+
+- Summary class enums, loss-evidence enums and SetupCandidateAdmissionError use
+  `#[non_exhaustive]`; callers must retain a wildcard arm for future variants.
+- `packet_info` exposes core's PacketInfo, so changing the exact core pin is a
+  tmats public-API change, requiring compatibility review as well as re-auditing
+  storage and source evidence. No dependency-pin change is made here.
+- Fallible mutators are `try_append_packet`, `try_observe_packet` and
+  `try_observe_without_packet_info`, consistent with existing try_ operations.
+- The committed allocator region includes CorePacketSource::new, packet_facts
+  and complete supplied observation construction. Actual reader/refill and
+  setup-copy costs are measured separately, not hidden or certified as whole-host.
+
+The implementation keeps this surface and allocator test in the same PR.
