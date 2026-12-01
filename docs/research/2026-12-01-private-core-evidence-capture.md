@@ -70,3 +70,15 @@ not claim that integration. No public export, source disposition, new binding,
 registry artifact, dependency, workflow or requirement marker changed. The
 pending provenance question and HARD first-public allocation-counter gate are
 carried forward unchanged. The library unsafe-code prohibition is unchanged.
+
+
+## Independent review and next factoring
+
+#231 independently APPROVED at 7080efab and merged 864ded42. CI 46568763336
+passed 12/12; CodeQL 46568757969 passed 3/3. The reviewer killed 15 of 16
+mutants; comparing secondary integrity by stored alone survived as a private-
+seam-only nit. The next slice adds individual byte_sum/word_sum/reserved
+corruptions and reviews the [concrete receipt transaction](2026-12-01-core-receipt-transaction-contract.md).
+Its source-bound capture handoff, actual payload slot sizes and prepaid
+no-text paths must be implemented under one enclosing operation before core
+receipt coupling can be claimed. Host policy and the public counter gate remain.

@@ -5445,7 +5445,7 @@ this is not a public retained snapshot API or production receipt integration.
 | Unit test | Oracle |
 |---|---|
 | complete_capture_preserves_raw_fields_and_every_integrity_reading | 128 captures over secondary absent/byte-valid/word-valid/neither-valid, checksum widths 0/1/2/4, verification on/off and corrupt/valid checksums; every field/raw header/facts unchanged at zero and nonzero offsets, clear/release/reuse |
-| enclosing_charge_precedes_capture_and_each_source_or_field_mismatch_rolls_back | Short full-enclosing budget panics if builder runs; 13 field corruptions plus equal-bytes foreign source refuse, ledger and prior owner intact, release and explicit retry |
+| enclosing_charge_precedes_capture_and_each_source_or_field_mismatch_rolls_back | Short full-enclosing budget panics if builder runs; 16 field corruptions plus equal-bytes foreign source refuse, ledger and prior owner intact, release and explicit retry |
 | actual_admission_authorization_recovery_and_offsets_survive_capture | WithinSoft, StreamOptIn, seek NextHeader and ExactEof from real core, 100 recovered bytes, non-default edition/legacy policy preserved as evidence |
 | fixed_enclosing_group_survives_all_core_owners_and_has_bounded_debug | Eight prepaid fixed captures after packet clear and reader/pool drop, zero core payload credits, Send+Sync+'static, exact inline inventory and bounded exact Debug at nonzero offsets |
 
@@ -5454,3 +5454,12 @@ literal. Capture validates the actual reference carried by the private seam;
 scalar equality is not authentication. No public API, allocator-counter claim,
 core-backed candidate/record producer or new requirement marker is added. The
 first-public B1c/E3 counter gate and pending host policy are unchanged.
+
+
+E1 follow-up after #231: the existing corruption matrix now independently changes
+SecondaryIntegrity.stored, byte_sum, word_sum and reserved. There are 16 field
+corruptions plus an actual equal-content foreign source, all expected to refuse
+before the test enclosing commit and preserve the prior owner/ledger. Partial
+secondary equality by stored alone is no longer sufficient. This is a test-only
+source delta alongside the [next transaction design](research/2026-12-01-core-receipt-transaction-contract.md),
+not production receipt coupling or public allocator exposure.

@@ -479,6 +479,15 @@ charge and commit. No public snapshot, additional packet owner or standalone
 admission is added. The staged private module is tested but not yet coupled to
 core-backed candidate receipts. Host policy stays pending; HARD alloc/realloc
 integration testing at the first public B1c/E3 exposure is unchanged.
+#231 was independently APPROVED at 7080efab and merged 864ded42. The
+[next concrete core-receipt design](docs/research/2026-12-01-core-receipt-transaction-contract.md)
+reviews private payload/slot factoring and a source-bound E1 handoff through
+commit before implementation. Preserve the supplied instantiation's charge,
+three prepaid witnesses and every returned event; never invent PacketInfo for
+source-less observations or upgrade raw supplied profile/scope facts. The optional
+secondary-reading corruption cases now cover all four readings independently.
+No host history policy or public exposure is added by this design/test slice;
+the first-public B1c/E3 integration-counter gate remains HARD.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

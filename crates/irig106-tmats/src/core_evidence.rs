@@ -264,10 +264,10 @@ mod tests {
             alternate[13] = 7;
             primary(&mut alternate);
             let header = Header::parse(&alternate).unwrap();
-            for kind in 0..14 {
+            for kind in 0..17 {
                 let error = admit(&mut b, |reserved| {
                     capture_with(source, reserved, |actual| {
-                        let mut info = if kind == 13 {
+                        let mut info = if kind == 16 {
                             foreign.info().clone()
                         } else {
                             actual.clone()
@@ -292,10 +292,13 @@ mod tests {
                                 info.admission.legacy_setup_any_channel =
                                     !info.admission.legacy_setup_any_channel
                             }
+                            13 => info.secondary_integrity.as_mut().unwrap().byte_sum ^= 1,
+                            14 => info.secondary_integrity.as_mut().unwrap().word_sum ^= 1,
+                            15 => info.secondary_integrity.as_mut().unwrap().reserved ^= 1,
                             _ => (),
                         }
                         BuiltCoreEvidence {
-                            source: if kind == 13 { foreign.info() } else { actual },
+                            source: if kind == 16 { foreign.info() } else { actual },
                             info,
                         }
                     })
