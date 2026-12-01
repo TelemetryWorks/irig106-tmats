@@ -672,3 +672,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [R2d-a delivery scope](research/2026-12-01-producer-delivery-scope.md): private reader/buffer borrowing fence, one-projection explicit retry protocol and fixed control accounting; actual host/API gates remain open.
 - `crates/irig106-tmats/src/producer_delivery.rs` and `producer_delivery/tests.rs`: private prepaid reader/buffer/bank borrowing fence, one-ingress delivery guard and explicit core-versus-tmats retry protocol; no library I/O or public host surface.
+
+- [R2d-b1 owner/index contract](research/2026-12-01-producer-owner-index-contract.md): paged ownership, linked live/free slots, aggregate activation and batch scratch/rollback before producer integration.
+- `crates/irig106-tmats/src/producer_index_design_tests.rs`: cfg(test)-only logical live/free/order/rollback model; no production storage, source, allocator or D1 acceptance.

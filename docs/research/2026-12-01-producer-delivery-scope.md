@@ -140,3 +140,14 @@ this new test in a separate unfiltered 289-test library invocation; all other
 tests passed in that mutant run. Production source was restored afterwards.
 Format, strict Clippy, trace/link and whitespace checks pass. No allocator
 acceptance, public API or legal overdrawn-ledger workflow is claimed.
+
+## Review completion and next boundary
+
+#262 was independently APPROVED at `599e127751992f97ef67bc14caa11c116eef4ce4`
+and merged as `ab3a48d60d032e77195296c81ff463ec7ab63e91`. All 16 checks passed;
+macOS passed on attempt 3 of CI 46706845695 after two no-runner cancellations.
+The reviewer independently killed D11 with T1 and confirmed that its ledger
+fault injection is test-only. This closes R2d-a's private protocol review, not
+whole-host or dynamic ownership acceptance. The next
+[owner/index transaction design](2026-12-01-producer-owner-index-contract.md)
+requires concrete storage/source review before replacing the configured bank.

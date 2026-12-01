@@ -1175,3 +1175,10 @@ Whole-host allocator and strict framed D1 gates remain hard.
 implements only the private borrowing/retry boundary: no library I/O, public
 surface, dynamic routing or host allocator acceptance. No unaccepted delivery
 may be silently re-observed or bypassed by another read in the same scope.
+
+#262's private delivery scope was APPROVED at 599e1277 (macOS passed on attempt
+3) and merged ab3a48d6. Next review [R2d-b1 owner/index transactions](docs/research/2026-12-01-producer-owner-index-contract.md)
+before dynamic storage integration. Its cfg(test) model checks list/order/
+rollback logic only, not production paged work or source proof. Physical
+retirement is not permission to stop provenance or late-continuity updates;
+recipient/lifecycle composition stays a separate integration gate.
