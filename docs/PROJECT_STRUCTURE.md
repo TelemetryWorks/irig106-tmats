@@ -619,3 +619,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/source_observation.rs`: private R1a source-bound actual-header/raw-prefix observations; no historical layout decoding, phase proof or public exposure.
 - [R1a source observation note](research/2026-12-01-source-bound-setup-observation.md): design/tests and remaining supported-layout/record/host gates.
+
+- [R1b supported setup-layout binding contract](research/2026-12-01-setup-layout-binding-contract.md): explicit exact-edition context, source-bound raw field availability and private decoder acceptance before implementation; no automatic layout selection.

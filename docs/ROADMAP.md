@@ -1925,3 +1925,12 @@ FRMT/SRCC/version authority. Then review the concrete R1b producer contract and
 R2 traversal/EOF/marker/bounded-storage inputs. The first R-slice also carries
 INT-028(c)/(d), INT-029/032 and Q17 completeness constraints into later use;
 registry activation still waits on the owner export.
+
+
+Review the concrete [R1b setup-layout binding contract](research/2026-12-01-setup-layout-binding-contract.md)
+before decoding historical fields. Preserve exact edition/source identity and
+explicit context provenance, NotDefined versus false/zero, reserved bits and
+original source/context association. No implicit selector from core policy,
+header codes, RCCVER or G\106, and no raw field becomes join/phase authority by
+itself. Then implement private binding/decoding before the separate R2 producers;
+registry activation and whole-host Q9 remain gated.

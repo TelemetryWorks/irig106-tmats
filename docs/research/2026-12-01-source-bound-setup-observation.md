@@ -109,3 +109,18 @@ Sources were restored before the full workspace/Clippy/doc checks. No integratio
 mutant coverage is claimed for those commands. Library unsafe policy, public
 exports, manifests/lock, runtime dependencies, workflows and registry artifacts
 are unchanged. R1b's layout-binding contract and whole-host Q9 remain separate.
+
+
+## Independent review and R1b boundary
+
+#243 was independently APPROVED at `d8837a2e`, merged `5ddd8424`.
+Exact-head CI 46607291931 passed 12/12 and CodeQL 46607284326 passed 3/3.
+The reviewer's separate real-reader probe supports source equivalence and zero
+projection allocations, but is not a committed whole-host allocator gate.
+Sixteen reviewer mutants were killed; range-length and repeated span-bound
+checks were redundant defences under the current core/R1a construction path.
+The optional lib.rs comment move is folded into the next
+[R1b concrete binding contract](2026-12-01-setup-layout-binding-contract.md).
+That review precedes decoding; no layout selector was implicitly approved by
+R1a or by core's admission-size policy. Raw access and public candidate semantics
+remain unchanged.
