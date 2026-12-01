@@ -1,6 +1,7 @@
 # R2b: source-bound join operands and time-marker guard readings
 
-Status: proposed concrete contract after R2a #247 APPROVE at
+Status: independently APPROVED as #248 at `639e2fc4`, merged `612c6bc3`.
+Concrete contract after R2a #247 APPROVE at
 `4848fd2d`, merged `7cd63fe0`. Follows the independently approved
 [R2 construction contract](2026-12-01-phase-closure-evidence-contract.md).
 Review this table before code. No public API, time-value decoder, phase engine,
@@ -227,3 +228,13 @@ registry artifact changes. All 373 relative links and 14 anchors resolve;
 trace freshness and git diff --check pass. No executable suite or new marker
 implementation was run in this PR; test/mutant rows above are acceptance work,
 not claimed coverage. Existing R2a acceptance is recorded at its reviewed head.
+
+
+## Implementation hand-off
+
+The [private guard producers](2026-12-01-record-input-guard-producers.md)
+implement the borrowed projections and independent readings. Keep unsupported
+revision/shape distinct from untrusted checksum evidence, as #248's review
+emphasised. Relaxing either API-support restriction requires its own cited
+review. R2c still owes actual source/prefix/phase consumption and prepaid storage;
+no composite trust or closure authority follows from the projections.

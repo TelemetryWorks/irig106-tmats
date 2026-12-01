@@ -324,3 +324,5 @@ dated record.
 - [R2a actual-reader traversal ingress](2026-12-01-traversal-ingress.md): private fixed-state result adapter, original errors and bounded terminal causes, explicit retry and checked ordinals; no record closure or host proof.
 
 - [R2b representation and marker guard contract](2026-12-01-representation-marker-guard-contract.md): concrete wire-equality/absence projection and exact-profile time-type/body/structural-integrity readings, with separate channel-use findings and phase/host gates.
+
+- [R2b record-input guard producers](2026-12-01-record-input-guard-producers.md): private source-bound wire operands and separate time-profile/revision/shape/checksum/clock/channel readings, retaining original core evidence and context; no closure authority.

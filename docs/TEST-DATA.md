@@ -5657,3 +5657,21 @@ coverage marker or public API is added.
 The existing R1a 512 partition/empty-buffer cases and public candidate allocation
 counter remain in the full test suite. A future host must separately count this
 private binder in its complete Q9 path. Library unsafe policy is unchanged.
+
+
+## R2b source-bound record-input guards
+
+Private producer tests; no active registry rule, public input factory, time-value
+or phase/record verdict. Sources and support limits are in the
+[R2b contract](research/2026-12-01-representation-marker-guard-contract.md).
+
+| Test | Independent oracle |
+| --- | --- |
+| join_operands_preserve_every_raw_code_flag_and_historical_absence | All 14 profiles ×256 bytes ×both flags; exact wire operands, absence never false/zero, R1a unchanged |
+| join_source_context_and_derived_fields_are_revalidated_without_aliasing_premises | Actual binding pointer, equal-but-distinct contexts unavailable, different profiles disagree, foreign packet and corrupt derived operand refuse |
+| marker_exact_profile_type_revision_and_channel_findings_are_independent | Literal exact source rows, header types/revisions, channel0/nonzero; separate profile/revision and channel-use readings |
+| literal_geometry_raw_clock_fields_and_unsupported_shapes_never_become_trust | Independent 10/12 DATA byte shapes and original spans, short/excess shapes, NTF0–2 versus reserved, SRC/FMT/NTF/TS raw evidence |
+| core_selected_checksum_qualifications_preserve_every_original_reading_and_never_use_word_or | Actual selected-byte/alternative-word/both/neither/absent readings and DATA Absent/NotChecked/Verified/Mismatch, original pointer and exact secondary-aware body spans |
+| marker_receiver_context_corruption_and_bounded_debug_never_forge_a_reading | Foreign equal-byte packet/context, profile and reading corruptions, bounded metadata Debug |
+| prefix_extraction_covers_all_partitions_empty_seams_and_real_two_span_unsupported_data | Every literal partition with/without empty buffers; checked length; actual two-block oversized shape stays unsupported |
+| raw_clock_absence_reserved_bits_and_clock_none_are_not_conflated_with_checksums | Literal DATE/FMT/SRC/ITS/reserved values across profiles, SRC=None versus FMT=None, no clock-to-checksum inference |

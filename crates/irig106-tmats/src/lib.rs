@@ -67,6 +67,9 @@ mod provenanced_setup;
 mod qualified_presence;
 mod raw_decimal;
 mod raw_items;
+// Private R2b input guards, without phase/closure authority.
+#[cfg_attr(not(test), allow(dead_code))]
+mod record_inputs;
 mod scalar_duplicates;
 mod sequence_framing;
 mod setup_data;

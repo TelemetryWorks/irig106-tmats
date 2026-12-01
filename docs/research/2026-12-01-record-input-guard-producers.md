@@ -17,13 +17,14 @@ for the same actual context/descriptor, Some(false) for different profiles,
 and None for distinct equal-profile premise objects. Phase/intervener scope
 is never supplied or inferred here.
 
-BoundMarkerGuards retains the actual CorePacketSource, exact context, static
-profile and copyable readings. Unsupported 04/05, reserved 12-before-17 and
+BoundMarkerGuards retains the actual CorePacketSource, exact context, selected R1b descriptor, static
+profile and copyable readings. The descriptor/context remain inspectable even
+for unsupported 04/05 marker profiles. Unsupported 04/05, reserved 12-before-17 and
 unrelated types remain distinct. Revision mismatch and unsupported shape/selector
 are separate from failed/unavailable checksum readings. It returns original
 PacketInfo by borrow, including admission/recovery and both secondary readings.
 Its validation checks actual PacketInfo pointer identity and exact context,
-then freshly reconstructs and compares every reading/profile. No from_parts,
+then freshly reconstructs and compares every reading/profile/descriptor. No from_parts,
 Clone/Default, caller success flag, packet reconstruction or owned snapshot.
 
 MarkerProfile entries retain exact edition and source strings from #248's
@@ -54,3 +55,33 @@ A pure extraction oracle covers every partition with/without empty spans;
 real two-block oversized DATA remains unsupported while all evidence survives.
 No private counting allocator or library unsafe-policy change is claimed.
 Run old/new targets unfiltered, and report actual mutant target counts.
+
+## Implementation validation
+
+Eight new library tests pass. The all-code/flag/profile and marker matrices
+reuse each actual packet across explicit contexts, preserving every combination
+while avoiding repeated reader initialization. Tests also pin exact secondary-
+header-aware CSDW/body spans, reserved bits/ITS availability, clock NONE,
+foreign equal-content sources, equal-but-distinct contexts and all stored
+reading/profile/descriptor corruption checks. Original sideband stays borrowed;
+there is no owned snapshot or invented checksum evidence.
+
+Twenty-six compiled mutants were killed in separate full-library runs
+(214 tests each, no name filter): inverted/missing FRMT, version normalization,
+missing join validation or premise identity; reserved-type/old-profile upgrade;
+revision ignored; word/OR checksum selection; unchecked/mismatch promoted;
+wrong DATE bit, selector bound, excess shape or endian; missing marker source,
+context, reading, descriptor or profile validation; wrong ITS/reserved bits,
+channel finding/offset; missing prefix-length check. Source was restored before
+final checks. No integration mutation coverage is claimed.
+
+MSRV 1.85 workspace/all-features: 767 tests pass, including 214 library tests and
+16 doctests. Stable warning-denied Clippy/rustdoc, formatting, trace freshness,
+439 relative links/13 anchors and git diff --check pass. No local i686 or
+private alloc/realloc measurement is claimed. Original public candidate gate
+runs unchanged in the workspace; whole-host acceptance remains future work.
+
+Production changes outside the new private module: lib.rs adds only its private
+mod, and R1b select becomes pub(crate) with the exact same algorithm. Public
+exports, manifests/lock, dependencies, apps, workflows and registry artifacts
+are unchanged. This is not R2c's trust composition, phase storage or closure.
