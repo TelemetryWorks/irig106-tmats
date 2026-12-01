@@ -261,6 +261,17 @@ fn errors_and_owner_item_debug_are_bounded_and_inspection_does_not_consume_sourc
             .is_some()
     );
     let mut budget = ManagedBudget::new(8 << 20);
+    let two = sequence(&[b"A:;", b"B:;"], &mut budget);
+    let two_frames = two.admit_framed_source(&mut budget).unwrap();
+    let second = two_frames.items().nth(1).unwrap();
+    assert_eq!(
+        format!("{two_frames:?}"),
+        "AdmittedSetupFrames { region_count: 2, .. }"
+    );
+    assert_eq!(
+        format!("{second:?}"),
+        "SetupFramedItem { physical_ordinal: 1, raw_span: Span { start: 3, len: 3 }, .. }"
+    );
     let payload = vec![0xff; 1 << 20];
     let sequence = sequence(&[b"A:", &payload, b";"], &mut budget);
     let owner = sequence.admit_framed_source(&mut budget).unwrap();

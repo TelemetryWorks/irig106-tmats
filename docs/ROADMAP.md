@@ -1796,3 +1796,12 @@ or active definitions. Keep the real core/types integration and exported owner
 review gates. The copy-plan step-4 timed traversal must still report setup copies,
 actual region-Vec bytes and allocation count separately from zero-copy payloads;
 metadata inventory alone is not an allocation measurement or throughput claim.
+
+Review the [coupled mapped candidate contract](research/2026-12-01-mapped-setup-candidate-contract.md)
+before extending record construction: share the existing join transition state
+privately, then couple actual mapped text and internally generated receipts
+under one full peak reservation. Do not run two payload-copy owners or publish
+a pair before history/slot admission. Preserve existing paths and supplied-
+evidence limits. Actual source/admission/profile/closure/record classification
+and registry review remain separate producer gates; candidate history alone
+never makes Complete, active definitions or a usable counter operand.

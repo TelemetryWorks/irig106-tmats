@@ -275,3 +275,5 @@ dated record.
 - [Raw framing across owned setup fragments](2026-12-01-sequence-framing.md): #220 A2, assembled-coordinate framing and split leading-marker inspection over original buffers; typed scan failures, literal/generated seam oracles, no record qualification or retained frame admission.
 
 - [Managed sequence-backed framing metadata](2026-12-01-admitted-setup-frames.md): #220 A3, one full charge before metadata build, fresh descriptor and original source validation, original-piece item/map access, rollback and lifetime oracles; no record/semantic authority.
+
+- [Coupled setup joining, mapped text and transition provenance](2026-12-01-mapped-setup-candidate-contract.md): proposed post-A3 construction contract, one shared transition engine and aggregate transaction rather than duplicate text or retroactive host history; staged review and explicit real-record dependencies.

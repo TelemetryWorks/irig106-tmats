@@ -88,3 +88,13 @@ sequence. Record/revision classification, fragment-backed semantic migration,
 active rule/default/basis construction and timed recording-traversal measurement
 remain separate reviewed work. The owner's exported registry review is still
 required; this implementation activates no rows or semantic counter operand.
+
+
+Independent review: #223 APPROVE at d19f9bd7af52187b717c640510b170781778a278,
+now merged. CI 46549739980 passed 12/12; CodeQL 46549734226 passed 3/3.
+Reviewer killed 25 of 27 compiled mutations, with separate unit/integration/
+doctest invocations. The two remaining Debug-only mutations (constant owner
+count and item span from region 0) now fail the two-region owner and second-item
+literal Debug assertions. Production is unchanged. The reviewer's independent
+allocation/map probe is supporting evidence, not a new committed benchmark or
+allocator test. Actual timed traversal remains outstanding.
