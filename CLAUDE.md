@@ -1018,6 +1018,14 @@ terminal cause; raw layout fields cannot become trusted marker/join facts by
 conversion. No classification/public API is added by this contract; registry
 activation and whole-host Q9 remain separate gates.
 
+#246 R2's construction contract was APPROVED at df31db44 and merged 1cf8f25f.
+The next [R2a private traversal ingress](docs/research/2026-12-01-traversal-ingress.md)
+projects actual core results, checked packet ordinals and bounded terminal causes,
+requiring explicit positioned-refusal retry. It performs no I/O and cannot
+authenticate a host's call sequence. No closure classification/source-end
+consumption is enabled until the real connector review. R2b carries channel-use
+conformance separately; R5 carries the reviewed sealed-text G\SHA exception.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

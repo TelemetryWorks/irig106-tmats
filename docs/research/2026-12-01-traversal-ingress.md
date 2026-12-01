@@ -8,7 +8,7 @@ result adapter. No source-end evidence is consumed to classify or seal records.
 ## Concrete storage and source boundary
 
 One fixed inline TraversalIngress holds caller recording/input labels, a checked
-next packet ordinal, last observed logical position and Open/Refused/Terminal
+next packet ordinal, last observed logical position, last accepted packet end and Open/Refused/Terminal
 state. It has no heap, packet owner, stable-address identity or reader lifetime.
 This is an unadmitted private component: its eventual enclosing producer must
 prepay the entire inline size before construction. No standalone debit, public
@@ -34,8 +34,12 @@ manufactured EOF. No cancellation helper manufactures a source end.
 
 For core's positioned H/B/target refusals, retain the actual copied header and
 bounded error summary and require an explicit permit_retry before another
-observation. This permits a host retry/drain; it performs neither operation and
-changes no core policy. All other core errors are terminal. Keep the original
+observation. This permits a host whole-packet retry; it performs no reader operation and
+changes no core policy. The last accepted packet end is tracked separately
+from the consumed header position, so a retried packet may begin before that
+header position without admitting a previously accepted packet twice. DrainEvent
+projection is outside R2a; no claim that a drain was processed or that omitted
+packets preserve continuity is made. All other core errors are terminal. Keep the original
 Error borrowed in the returned event for immediate host handling; the stored
 summary is explicitly not a lossless error archive. It retains position,
 Recovery, a cause class, NoCompletePacket's optional Tail, I/O kind or recovery
@@ -52,7 +56,7 @@ changed terminal position refuses without altering the first cause.
 Tests/design land before implementation. Real readers cover packets and local
 ordinals, raw-only source bytes, clean exhaustion, all three tail kinds,
 NoCompletePacket with/without tail, I/O failure followed by fused None, positioned
-refusal and explicit retry/drain, and original source/recovery/error evidence.
+refusal and explicit whole-packet retry, and original source/recovery/error evidence.
 Corruption seams cover equal-length foreign packet extent, nonempty packet on
 non-packet results, position regression and ordinal exhaustion with atomic state.
 These are private buffer/scalar checks, not an allocator count or host Q9 claim.
@@ -61,9 +65,27 @@ policy, dependency, workflow or public test hook changes.
 
 R2b must include the signed INT-045 channel-use finding: a time packet on channel0
 in 106-17+ gets the separate conformance finding; channel never reclassifies its
-format. R5 must explicitly carry the G\\SHA-on-sealed-text-alone exception:
+format. R5 must explicitly carry the G\SHA-on-sealed-text-alone exception:
 only reviewed unambiguous verification keeps an otherwise Complete sealed
 candidate Complete. Neither exception grants R2a trust, closure or governance.
 Registry activation still waits on the owner's export. The actual traversal
 connector, sourced representation/marker guard review, bounded phase engine and
 whole-host allocator acceptance remain the next gates in #246's order.
+
+
+## Implementation validation
+
+Eight new real-reader/library tests pass. MSRV 1.85 workspace/all-features:
+757 tests pass, including 204 library tests and 16 doctests; old and new targets
+run without test-name filters. Nine compiled mutants were killed by separate
+full-library runs (204 tests each): fused cause replaced with clean EOF;
+ordinal not advanced; state not committed; duplicate-packet floor removed;
+packet-end association removed; positioned-refusal gate removed; tail made
+clean; NoCompletePacket tail dropped; I/O kind replaced. Original source was
+restored before final validation. No integration mutation coverage is claimed.
+
+Stable formatting, warning-denied Clippy/rustdoc, trace freshness, relative
+links/anchors and whitespace checks pass. No allocation count or complete-host
+Q9 measurement is claimed for this private component; public candidate gates
+remain unchanged. No public export, dependency, manifest/lock, workflow or
+registry artifact change. The library retains forbid(unsafe_code).

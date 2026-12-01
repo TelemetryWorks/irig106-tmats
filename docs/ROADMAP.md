@@ -1951,3 +1951,12 @@ R2b sourced representation/marker guard composition; R2c bounded phase storage;
 R2d atomic producer coupling and actual host connector. Each has independent
 acceptance; no caller status token replaces a real producer. Keep immutable
 revision/classification, registry activation and whole-host Q9 gates explicit.
+
+
+#246 APPROVED df31db44, merged 1cf8f25f. The next implementation is
+[R2a private actual-reader ingress](research/2026-12-01-traversal-ingress.md):
+fixed inline diagnostic state, original error return, checked ordinals and
+terminal causes preserved across fused calls. No I/O, closure classification,
+public surface or host-Q9 claim. Real connector review remains required before
+source-end consumption. R2b includes INT-045 channel-use conformance; R5 includes
+the reviewed unambiguous sealed-text G\SHA exception.

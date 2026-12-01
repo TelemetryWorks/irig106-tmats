@@ -320,3 +320,5 @@ dated record.
 - [R1b bound setup-layout fields](2026-12-01-bound-setup-layout-fields.md): private explicit context and raw decoder, exact source/word/context identity and unchanged record/phase/registry gates.
 
 - [R2 traversal, phase and closure evidence](2026-12-01-phase-closure-evidence-contract.md): concrete ingress/terminal-cause protocol, separately sourced marker/representation guards, bounded storage and host-coupling acceptance after R1b.
+
+- [R2a actual-reader traversal ingress](2026-12-01-traversal-ingress.md): private fixed-state result adapter, original errors and bounded terminal causes, explicit retry and checked ordinals; no record closure or host proof.

@@ -627,3 +627,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R1b bound layout fields](research/2026-12-01-bound-setup-layout-fields.md): concrete context/binding design, fresh byte-order source verification and implementation limits.
 
 - [R2 phase/closure evidence contract](research/2026-12-01-phase-closure-evidence-contract.md): actual traversal outcomes, conditional profile/marker composition, prepaid phase storage and staged producer coupling; no public API or closure classification yet.
+
+- `crates/irig106-tmats/src/traversal_ingress.rs`: private R2a actual-reader result projection, fixed terminal/refusal protocol and checked local packet ordinals; no closure classification or I/O.
+- `crates/irig106-tmats/src/traversal_ingress/tests.rs`: actual packet/tail/EOF/error/refusal readers and atomic projection/association/overflow seams.
+- [R2a traversal ingress](research/2026-12-01-traversal-ingress.md): concrete bounded diagnostic storage, actual host connector limits and R2b/R5 hand-offs.

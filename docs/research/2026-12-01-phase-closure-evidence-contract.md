@@ -1,6 +1,7 @@
 # R2: source traversal, phase and closure evidence
 
-Status: proposed concrete construction contract after #245 APPROVE at
+Status: independently APPROVED as #246 at `df31db44`, merged `1cf8f25f`.
+Concrete construction contract after #245 APPROVE at
 `b56d2dab`, merged `b6c3dcc0`. R2 follows the
 [record-producer construction order](2026-12-01-record-producer-construction-contract.md).
 This PR adds no phase engine, record classification or public API. Registry
@@ -195,3 +196,14 @@ unchanged. MSRV 1.85 workspace/all-features tests pass (749 tests, including
 196 library tests and 16 doctests); stable formatting, trace freshness, relative
 links/anchors and whitespace checks pass. These checks validate this contract
 and existing behaviour, not the unimplemented R2 acceptance oracles.
+
+
+## R2a implementation hand-off
+
+The [private traversal ingress](2026-12-01-traversal-ingress.md) follows §2;
+it does not classify closure. Carry two #246 review reminders forward:
+R2b's marker table must report the separate INT-045 channel-use conformance
+finding for channel0 time packets in 106-17+, without changing their format.
+R5 must include the G\SHA-on-sealed-text-alone exception, with reviewed
+unambiguous verification required to keep an otherwise Complete sealed
+candidate Complete. Neither changes source-end evidence or permits rejoining.
