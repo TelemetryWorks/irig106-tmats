@@ -582,3 +582,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [Bounded candidate witness implementation](research/2026-12-01-bounded-candidate-witnesses.md): E2 correction of private mapped retention under Q9; prepaid no-text slots and merged retained receipt order.
 - [Owned core evidence storage contract](research/2026-12-01-owned-core-evidence-contract.md): reviewed-before-code path from published PacketInfo to inline candidate receipts; no new source file or runtime API.
+
+- `crates/irig106-tmats/src/core_evidence.rs`: private full-info capture under a live enclosing reservation, source-bearing validation and corruption/budget/ownership tests.
+- [E1 capture note](research/2026-12-01-private-core-evidence-capture.md): scoped implementation and remaining receipt/public/host gates.
