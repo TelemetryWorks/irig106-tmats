@@ -5269,3 +5269,23 @@ Raw synthetic bytes only; no new standard field meanings or requirement marker.
 | `setup_text_ranges::source_identity_bounds_and_equal_consecutive_buffers_stay_distinct` | Distinct empty owners retain actual references; adjacent equal nonempty buffers keep separate pointers, empty pairs remain in the source; invalid spans return original descriptor/actual length, not clamped success. |
 | `setup_text_ranges::source_and_cursor_debug_are_fixed_size_and_do_not_consume_bytes` | Exact source/cursor Debug before and after next; compact/pretty 256-byte sink on 1 MiB FF, replayable bytes and unchanged ledger/owner capacity. |
 | `OwnedSetupSequence::text_source` doctests | Temporary control may yield a sequence-borrowed cursor; dropping original owner or mutating via adoption while cursor is live fails to compile. |
+
+
+## Sequence-backed raw framing (#220 A2)
+
+Authority: [A2 raw framing design](research/2026-12-01-sequence-framing.md),
+INT-035/037 and 106-24R1 Ch9 §9.4.1/9.4.2 p.9-2. No record or registry claim.
+
+| Test | Oracle |
+| --- | --- |
+| `sequence_framing::literal_frames_cross_every_seam_without_losing_empty_or_raw_only_regions` | Literal 16-byte fixture spans at 0/6/7/14 over all 32,768 partitions, each adjacent and empty-separated; every empty/missing-colon/EOF region kept, first-colon value and raw replay exact, ledger unchanged. |
+| `sequence_framing::generated_punctuation_uses_an_independent_split_oracle_and_preserves_contiguous_api` | All words of length 0–5 over a/colon/semicolon/FF, independent terminator-split and first-colon oracle; both original contiguous scanner and single-byte sequence layouts agree without filtering. |
+| `sequence_framing::prefix_guard_reads_original_assembled_zero_across_all_marker_splits` | Literal 3/2/2/4 marker extents, short prefixes, preceding layout and later markers under every split; shared-prefix FF FE retains 2-byte reading; raw frames and original bytes remain unchanged. |
+| `sequence_framing::framing_debug_is_bounded_replayable_and_keeps_a_sequence_borrow` | Exact metadata Debug at cursor 0/3, bounded pretty/compact over 1 MiB FF, raw suffix retained, fused cursor and unchanged ledger/inventory. |
+| `sequence_framing::tests::checked_scan_bounds_refuse_without_large_allocation_on_both_widths` | Native/i686 integer-only offset MAX refuses overflow, mismatch/overrun typed, MAX-1 advances to MAX and near-MAX colon/empty-value/terminator spans stay exact. |
+| `sequence_framing::tests::malformed_private_descriptors_never_publish_a_region` | Inverted/out-of-range/empty/private-colon-invalid descriptors refuse, not malformed-field data or a public region constructor. |
+| `sequence_framing::tests::private_short_source_refuses_once_instead_of_successful_exhaustion` | Private inconsistent source length yields one typed error, then fused termination; no successful EOF or replayed error. |
+
+The two framed-cursor compile-fail examples pin owner lifetime and exclusion
+of mutation/adoption while a cursor is live. Retained aggregate admission and
+whole-owner error withholding remain A3 work.

@@ -380,6 +380,15 @@ located-byte cursor over original buffers. No allocation/coalescing, source
 substitution or ledger mutation; empty owners keep actual object identity.
 This is raw traversal only. Continue with A2 framing/marker inspection, then A3
 managed frame metadata; no record eligibility or semantic N follows from A1.
+#221 was independently APPROVED at dbfa7818 and merged. The
+[A2 raw sequence framing](docs/research/2026-12-01-sequence-framing.md) adds
+framed_regions() across all buffer seams, preserving INT-035 raw spans and
+raw-only EOF, plus check_leading_encoding_marker() at original assembled zero.
+A typed scan failure withholds any later successful aggregate; inspection does
+not allocate, coalesce, mutate the ledger or qualify a record. Contiguous
+framing/encoding behavior is unchanged. Continue with A3 managed metadata and
+actual source-bound item/packet-map access; semantic adapter and record producer
+still require their own reviewed construction paths. All registry gates stand.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

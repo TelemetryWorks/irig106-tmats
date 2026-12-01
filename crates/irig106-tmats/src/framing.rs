@@ -17,6 +17,24 @@ pub struct FramedRegion {
 }
 
 impl FramedRegion {
+    /// Construct only from a checked scan, with a relative first-colon offset.
+    /// No source identity or semantic qualification is conferred by spans.
+    pub(crate) fn scanned(raw: Span, colon: Option<usize>, terminated: bool) -> Option<Self> {
+        let syntax = if terminated {
+            let body_len = raw.len().checked_sub(1)?;
+            match colon {
+                Some(c) if c < body_len => c.checked_add(2)?,
+                Some(_) => return None,
+                None => 1,
+            }
+        } else {
+            if raw.is_empty() || colon.is_some() {
+                return None;
+            }
+            0
+        };
+        Some(Self { raw, syntax })
+    }
     /// Complete physical region, retaining all original bytes.
     pub fn raw_span(&self) -> Span {
         self.raw

@@ -1779,3 +1779,11 @@ A3's managed framing metadata and source-bound item/packet-map access. Include
 setup-text copies in timed traversal and report region-Vec bytes/allocation
 count separately per copy-plan step 4, without a new threshold. Record/revision
 classification, semantic adapter migration and registry activation stay separate.
+
+After [A2 raw sequence framing](research/2026-12-01-sequence-framing.md), continue
+with A3's one managed metadata owner, bound to the original sequence and its
+source maps. Count/build/validate actual assembled frames, propagate any typed
+scan error, and reconcile capacity before publication. Do not import caller
+frames, fabricate a contiguous RawItem or qualify a record from raw framing.
+The timed-traversal measurement obligation and separate record/rule owner gates
+remain in force.
