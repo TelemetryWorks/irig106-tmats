@@ -217,3 +217,14 @@ Documentation only against main `e2fde72f`. No source, public export, manifest,
 lock, app, workflow, marker or registry artifact changes. All 305 relative Markdown links (including four anchors), trace freshness and
 whitespace checks pass. No build, execution, mutant, allocation
 measurement or acceptance of the proposed E3a/E3b implementation is claimed.
+
+
+## Independent review and first implementation
+
+#235 independently APPROVED at `7ac092da6b86b97b7790ba931a8ecfeaf6b46b17`,
+merged `eaef48f9`. Exact-head CI 46579848457 passed 12/12 and CodeQL
+46579844574 passed 3/3. The reviewer checked the existing check_actual and
+commit_replacing arithmetic and all temporary/retained lifetime boundaries.
+No allocator or host policy gate was waived. The first implementation is
+[E3a private text staging](2026-12-01-private-text-transaction-staging.md);
+E3b actual source-input construction remains separate.

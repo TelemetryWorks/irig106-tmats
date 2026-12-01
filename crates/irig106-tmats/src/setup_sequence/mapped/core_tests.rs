@@ -1056,24 +1056,29 @@ fn staged_core_build_releases_temporary_views_before_one_retained_commit() {
         BLOCK_BYTES + 17
     );
     assert!(
-        matches!(&c.entries().next().unwrap().payload, CorePayload::Packet(info) if info.info().header.sequence() == 10)
+        matches!(&c.entries().next().unwrap().payload, CorePayload::Packet(info) if info.packet_facts().sequence() == 10)
     );
 }
 
 #[test]
 fn staged_temporary_actual_peak_refuses_before_retirement_and_retries_exactly() {
-    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", false));
+    let (mut r, mut buf, _) =
+        reader([frame(10, 1, b"A:b;", false), frame(11, 1, b"C:d;", false)].concat());
     r.next_packet_into(&mut buf, deadline()).unwrap();
-    let packet = CorePacketSource::new(&buf).unwrap();
     let mut b = ManagedBudget::new(1 << 24);
     let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    append_current(&mut c, &buf, &mut b, scope());
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
     let (plan, temporary) = stage_plan(&c, packet);
+    assert!(plan.retired > 0);
     b.try_set_limit(b.charged() + plan.planned + temporary)
         .unwrap();
     let before = snapshot(&c, &b);
     let result = (|| {
         let reserved = b.reserve(plan.planned + temporary).unwrap();
-        let ready = stage_core_text(&c, packet, &reserved, 1024)?;
+        let ready = stage_core_text(&c, packet, &reserved, 1)?;
         c.commit_text(ready, reserved)
     })();
     assert!(matches!(
@@ -1087,10 +1092,10 @@ fn staged_temporary_actual_peak_refuses_before_retirement_and_retries_exactly() 
     assert!(snapshot(&c, &b) == before);
     b.try_set_limit(1 << 24).unwrap();
     let reserved = b.reserve(plan.planned + temporary).unwrap();
-    let ready = stage_core_text(&c, packet, &reserved, 1024).unwrap();
+    let ready = stage_core_text(&c, packet, &reserved, 1).unwrap();
     c.commit_text(ready, reserved).unwrap();
     assert_eq!(b.charged(), inventory(&c));
-    assert_eq!(c.entries().count(), 1);
+    assert_eq!(c.entries().count(), 2);
 }
 
 #[test]

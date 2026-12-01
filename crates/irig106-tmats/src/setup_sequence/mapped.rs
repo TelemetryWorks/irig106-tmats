@@ -90,6 +90,34 @@ struct Built<'data, 'spans, E = ()> {
     pairs: Vec<ProvenancedSetupFragment>,
     receipts: Vec<Entry<E>>,
 }
+// Validated private output carries no DATA-view or input-list lifetime.
+// The actual packet/pending evidence borrow remains until the final commit.
+struct ValidatedText<'p, E: Mode> {
+    plan: Plan,
+    receipt: Receipt,
+    state: JoinState,
+    packet: Option<CorePacketSource<'p>>,
+    pending: E::Pending<'p>,
+    pair: ProvenancedSetupFragment,
+    pairs: Vec<ProvenancedSetupFragment>,
+    receipts: Vec<Entry<E>>,
+    actual: usize,
+}
+impl<E: Mode> ValidatedText<'_, E> {
+    fn check_peak(
+        &self,
+        reserved: &BudgetReservation<'_>,
+        temporary_actual: usize,
+    ) -> Result<(), AdmissionError> {
+        let peak = self
+            .actual
+            .checked_add(temporary_actual)
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reserved.before_state()))?;
+        reserved
+            .check_actual(peak)
+            .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))
+    }
+}
 #[derive(Clone, Copy, Debug)]
 struct Plan {
     pair_slots: Option<usize>,
@@ -464,71 +492,109 @@ impl<E: Mode> MappedCandidate<E> {
             op.heap,
         )
         .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
-        let receipt = Receipt {
-            event,
-            scope: op.scope,
-            before: self.sequence.text_len,
-            after: p.text_len,
-            pair_ordinal: Some(self.sequence.pairs.len()),
-        };
         let reservation = budget
             .reserve(p.planned)
             .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
         let pending = capture(&reservation)?;
-        let mut output = build(p)?;
+        let output = build(p)?;
+        let ready = self.validate_text_build(op, p, pending, output, &reservation)?;
+        ready.check_peak(&reservation, 0)?;
+        self.commit_text(ready, reservation)
+    }
+    fn validate_text_build<'p>(
+        &self,
+        op: Transition<'_, '_, '_, 'p>,
+        p: Plan,
+        pending: E::Pending<'p>,
+        output: Built<'_, '_, E>,
+        reserved: &BudgetReservation<'_>,
+    ) -> Result<ValidatedText<'p, E>, AdmissionError> {
+        let before = reserved.before_state();
+        let event = op.preview.event();
+        let expected = op.source.ok_or(AdmissionError::InconsistentBuild)?;
         if !valid_slots(&output.pairs, p.pair_slots)
             || !valid_slots(&output.receipts, p.receipt_slots)
         {
             return Err(AdmissionError::InconsistentBuild);
         }
-        let pair_heap = match (output.source, output.pair.as_ref()) {
+        let pair = match (output.source, output.pair) {
             (Some(actual), Some(pair)) if std::ptr::eq(expected.data, actual) => {
-                validate_pair(pair, expected.data.csdw_bytes(), expected.data.text_len())
+                validate_pair(&pair, expected.data.csdw_bytes(), expected.data.text_len())
                     .map_err(AdmissionError::Pair)?;
-                validate_source(pair, expected, event.observation())?;
-                pair.heap_bytes()
-                    .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?
+                validate_source(&pair, expected, event.observation())?;
+                pair
             }
             _ => return Err(AdmissionError::InconsistentBuild),
         };
         E::check_text(op.packet, expected, event.observation())?;
         E::validate(&pending, op.packet, event.observation(), true)?;
-        let actual = pair_heap
-            .checked_add(
-                bytes::<ProvenancedSetupFragment>(output.pairs.capacity())
-                    .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?,
-            )
+        let actual = pair
+            .heap_bytes()
+            .and_then(|n| {
+                n.checked_add(bytes::<ProvenancedSetupFragment>(output.pairs.capacity())?)
+            })
             .and_then(|n| n.checked_add(bytes::<Entry<E>>(output.receipts.capacity())?))
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?;
-        reservation
-            .commit_replacing(actual, p.retired)
+        Ok(ValidatedText {
+            plan: p,
+            receipt: Receipt {
+                event,
+                scope: op.scope,
+                before: self.sequence.text_len,
+                after: p.text_len,
+                pair_ordinal: Some(self.sequence.pairs.len()),
+            },
+            state: op.preview.state(),
+            packet: op.packet,
+            pending,
+            pair,
+            pairs: output.pairs,
+            receipts: output.receipts,
+            actual,
+        })
+    }
+    fn commit_text<'p>(
+        &mut self,
+        ready: ValidatedText<'p, E>,
+        reserved: BudgetReservation<'_>,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        E::validate(
+            &ready.pending,
+            ready.packet,
+            ready.receipt.event.observation(),
+            true,
+        )?;
+        reserved
+            .commit_replacing(ready.actual, ready.plan.retired)
             .map_err(|e| match e {
                 BudgetReplacementError::Budget(e) => refusal(e, AdmissionPhase::ActualCapacity),
                 BudgetReplacementError::RetirementExceedsCharge { charged, requested } => {
                     AdmissionError::RetirementExceedsCharge { charged, requested }
                 }
             })?;
-        // Only infallible moves follow the one full-capacity commit.
+        Ok(self.apply_text(ready))
+    }
+    // Only infallible moves follow the one full-capacity commit.
+    fn apply_text(&mut self, mut ready: ValidatedText<'_, E>) -> SetupStreamEvent {
+        let p = ready.plan;
         if p.pair_slots.is_some() {
-            output.pairs.append(&mut self.sequence.pairs);
-            self.sequence.pairs = output.pairs;
+            ready.pairs.append(&mut self.sequence.pairs);
+            self.sequence.pairs = ready.pairs;
         }
         if p.receipt_slots.is_some() {
-            output.receipts.append(&mut self.receipts);
-            self.receipts = output.receipts;
+            ready.receipts.append(&mut self.receipts);
+            self.receipts = ready.receipts;
         }
-        if let Some(pair) = output.pair {
-            self.sequence.pairs.push(pair);
-        }
+        self.sequence.pairs.push(ready.pair);
         self.sequence.text_len = p.text_len;
         self.receipts.push(Entry {
-            receipt,
-            payload: E::finish(pending),
+            receipt: ready.receipt,
+            payload: E::finish(ready.pending),
         });
-        self.state = op.preview.state();
+        self.state = ready.state;
         debug_assert_eq!(self.sequence.pairs.len(), p.pair_count);
         debug_assert_eq!(self.receipts.len(), p.receipt_count);
-        Ok(event)
+        ready.receipt.event
     }
 }
 fn validate_source(

@@ -262,7 +262,7 @@ impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
         })
     }
     pub(crate) fn planned_heap_bytes(&self) -> Option<usize> {
-        heap_charge(self.plan.fragments, self.plan.pieces)
+        heap_bytes_for_counts(self.plan.fragments, self.plan.pieces)
     }
     // Caller must reserve the complete enclosing charge before calling build.
     pub(crate) fn build(self) -> Result<SetupProvenance, SetupProvenanceAdmissionError> {
@@ -280,16 +280,17 @@ impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
 impl SetupProvenance {
     // Enclosing owners count the embedded map header in their own inline size.
     pub(crate) fn heap_bytes(&self) -> Option<usize> {
-        heap_charge(self.fragments.capacity(), self.pieces.capacity())
+        heap_bytes_for_counts(self.fragments.capacity(), self.pieces.capacity())
     }
 }
 fn span_end(span: Span) -> Option<usize> {
     span.start().checked_add(span.len())
 }
 fn charge(fragments: usize, pieces: usize) -> Option<usize> {
-    heap_charge(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
+    heap_bytes_for_counts(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
 }
-fn heap_charge(fragments: usize, pieces: usize) -> Option<usize> {
+// Arithmetic only: counts do not establish source geometry or admit storage.
+pub(crate) fn heap_bytes_for_counts(fragments: usize, pieces: usize) -> Option<usize> {
     fragments
         .checked_mul(size_of::<SetupProvenanceFragment>())?
         .checked_add(pieces.checked_mul(size_of::<SetupProvenancePiece>())?)

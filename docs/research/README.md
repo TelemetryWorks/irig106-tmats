@@ -298,3 +298,5 @@ dated record.
 - [Generic core receipt transaction](2026-12-01-generic-core-receipt-transaction.md): one concrete-capacity transaction for supplied/core entries and prepaid witnesses; no public exposure.
 
 - [Atomic private core-input preparation](2026-12-01-atomic-core-input-preparation-contract.md): proposed allocation-free source count, single temporary/retained peak, source-bound private validation and temporary release before final retained commit; no public exposure or host policy.
+
+- [E3a private text transaction staging](2026-12-01-private-text-transaction-staging.md): reusable validated build/retained commit for both modes, checked provenance count charging and actual temporary-peak tests; no public exposure.
