@@ -173,3 +173,11 @@ CI 46543817475 succeeded 12/12, CodeQL 46543812029 succeeded 3/3. The measuremen
 sentence above and the wrapped #219 status fold its two non-blocking nits.
 [A1 source traversal](2026-12-01-sequence-text-source.md) starts implementation;
 framing, metadata admission and record eligibility remain separate.
+
+
+Implementation staging: A1 [sequence source](2026-12-01-sequence-text-source.md)
+merged after #221 APPROVE at dbfa7818; A2 [raw framing/marker scan](2026-12-01-sequence-framing.md)
+merged after #222 APPROVE at a910b4f1. A3 [managed frame metadata](2026-12-01-admitted-setup-frames.md)
+retains the actual source and complete raw descriptors under a single reservation,
+with exact range/map views. Its code needs independent review; no record/semantic
+construction or timed recording-traversal completion is implied by these slices.

@@ -273,7 +273,10 @@ fn errors_and_owner_item_debug_are_bounded_and_inspection_does_not_consume_sourc
         format!("{item:?}"),
         "SetupFramedItem { physical_ordinal: 0, raw_span: Span { start: 0, len: 1048579 }, .. }"
     );
-    write!(&mut Sink(0), "{owner:?}{owner:#?}{item:?}{item:#?}").unwrap();
+    write!(&mut Sink(0), "{owner:?}").unwrap();
+    write!(&mut Sink(0), "{owner:#?}").unwrap();
+    write!(&mut Sink(0), "{item:?}").unwrap();
+    write!(&mut Sink(0), "{item:#?}").unwrap();
     assert_eq!(
         item.raw_text().unwrap().map(|p| p.len()).sum::<usize>(),
         payload.len() + 3

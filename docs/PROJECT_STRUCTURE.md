@@ -564,3 +564,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/tests/admitted_setup_frames.rs`: managed sequence metadata, original text/map identities, refusal/retry and bounded Debug oracles.
 - `docs/research/2026-12-01-admitted-setup-frames.md`: #220 A3 source-bound raw metadata admission design/tests and separate record/measurement gates.
+
+- `crates/irig106-tmats/src/admitted_setup_frames.rs`: single-reservation raw frame metadata owner, actual sequence/descriptor validation, source-bound item/range/map views and atomic rollback/capacity seams; no record eligibility.

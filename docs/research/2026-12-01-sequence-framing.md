@@ -65,3 +65,12 @@ paths remain unchanged; only the checked constructor is added to FramedRegion.
 No full setup text copy, payload allocation, ledger mutation or semantic access
 is introduced. A3 still must reserve retained metadata before building and
 withhold the complete owner on any scan/validation failure.
+
+
+Independent review: #222 APPROVE at a910b4f1ad5a0c4462b3c5db89ec8b891d9ff45a,
+now merged. CI 46547377864 passed 12/12; CodeQL 46547373403 passed 3/3.
+Reviewer ran 21 compiled mutants with separate unit, integration and doctest
+invocations; all killed. Independent all-partition framing and marker probes
+are supporting evidence, not additional committed tests. No blocking item.
+[A3](2026-12-01-admitted-setup-frames.md) integrates Display/Error for the scan
+error because it now surfaces through a managed-owner admission error.

@@ -48,3 +48,43 @@ The actual region capacity bytes are reported. Timed whole-record traversal and
 its allocation measurement remain the explicit copy-plan step-4 follow-up; this
 primitive is not that recording traversal and does not claim an allocation count
 from a ledger alone. No new threshold/dependency or registry activation.
+
+## Validation
+
+Design/tests committed first at db220889; the initial red run reported the
+missing owner/API. MSRV 1.85 full workspace/all-features: 651 passed, including
+119 lib units (seven new admission tests), four new integration tests and
+12 library doctests (three new compile-fail lifetime/mutation cases). Stable
+workspace Clippy all targets/features and rustdoc with warnings denied pass.
+Fmt, trace freshness, 333 relative Markdown file links and diff whitespace pass.
+No new requirement/INT marker; coverage remains 28/487. No registry/comparison/
+checkpoint, manifest/dependency, workflow or required job-name changes. Native
+validation does not claim local i686; existing bounded lib CI runs the integer
+seams without a workflow change.
+
+Twenty compiled mutations killed, with full lib plus admitted_setup_frames,
+sequence_framing and setup_text_ranges integration targets selected using
+--no-fail-fast and NO name filter. Mutations omitted/doubled enclosing inline,
+omitted slots, built before reserve, committed planned charge, reconciled len
+instead of capacity, reported managed/heap bytes by len, removed final count,
+skipped validation/source identity/fresh tail, compared only raw span, removed
+count/capacity push guards, reserved zero, swallowed count/build scan errors,
+changed ordinals and narrowed packet mapping to the value. Production restored.
+
+Private foreign-source builders carry the foreign reference explicitly; equal
+coordinate descriptors alone are not claimed to authenticate source. Fresh
+validation compares every full FramedRegion, and both missing and extra frames
+refuse. Injected reserved capacity >=8 with only two regions pins actual-capacity
+refusal and exact reconciliation after explicit relief. All failures publish
+nothing and preserve the prior charge; actual production has no custom builder.
+The Debug fixture checks each compact/pretty value in its own fixed 256-byte
+sink; concatenating four bounded metadata values was corrected during development.
+No allocator count is inferred from unchanged ledger values.
+
+Only raw metadata is admitted. Source controls and maps retain their original
+managed charge, no body is copied and no packet/core owner is retained here.
+Item views are tied to the metadata owner; byte/map iterators borrow the actual
+sequence. Record/revision classification, fragment-backed semantic migration,
+active rule/default/basis construction and timed recording-traversal measurement
+remain separate reviewed work. The owner's exported registry review is still
+required; this implementation activates no rows or semantic counter operand.
