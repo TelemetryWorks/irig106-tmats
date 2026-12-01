@@ -556,3 +556,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-12-01-fragment-backed-framing-contract.md`: proposed #219 slice A source/storage contract for sequence-backed byte traversal, raw framing and managed metadata; preserves original buffers/maps without claiming record eligibility.
 
 - `docs/research/2026-12-01-sequence-text-source.md`: #220 A1 borrowed sequence-source traversal design, original-pointer/range/lifetime oracles and separate framing/record gates.
+
+- `crates/irig106-tmats/tests/sequence_framing.rs`: cross-buffer literal/generated framing, marker split and bounded Debug oracles.
+- `docs/research/2026-12-01-sequence-framing.md`: #220 A2 raw framing/marker traversal design and validation, separate from managed metadata and record qualification.

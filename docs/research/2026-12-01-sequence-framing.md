@@ -1,0 +1,36 @@
+# Raw framing across owned setup fragments (#220 A2)
+
+Tests/design before production. Authority: #220 APPROVE ce159faa, #221 APPROVE
+dbfa7818, both merged; [storage contract](2026-12-01-fragment-backed-framing-contract.md),
+INT-035/037 and 106-24R1 Ch9 §9.4.1/9.4.2 p.9-2. This implements raw framing
+and marker inspection only, not a joined/Complete record or semantic lookup.
+
+SetupTextSource::framed_regions returns SetupFramedRegions, a fused borrowed
+cursor yielding Result<FramedRegion, SetupFramingError>. Walk the A1 located
+bytes once; carry region start and the first colon across every buffer boundary.
+Only literal semicolon closes a region. Keep empty and missing-colon regions;
+EOF suffix remains raw-only despite a colon; do not trim layout or high bytes.
+Use a private checked FramedRegion constructor; no public from_parts or syntax
+tag. Existing contiguous scanner and public results remain unchanged.
+
+The cursor has no public constructor, callback or source substitution. Checked
+arithmetic/inconsistent cursor state yields a typed error and terminates the
+cursor, never successful exhaustion or a partial successful aggregate. It stores
+only fixed inline controls, no source copy, allocation or ledger mutation. A3
+must withhold its whole owner on any such error. Public range access continues
+to borrow original byte buffers in assembled coordinates.
+
+check_leading_encoding_marker reads at most four original assembled bytes into
+a four-byte stack prefix, then uses the existing INT-037 signature helper. It
+never skips layout or strips per-fragment prefixes. This bounded prefix is not
+another setup body copy. Raw framing remains available under a marker; later
+semantic adapters must guard before interpretation. Preserve original marker
+span and shared-prefix FF FE behavior without deciding UTF-16 versus UTF-32.
+
+Oracles: literal A:b:c;;BROKEN;Z: descriptors over all 32,768 partitions, both
+adjacent-nonempty and all-empty-separated layouts; independent split-based
+punctuation oracle plus unchanged contiguous path; all marker signatures,
+short prefixes, layout-before/later markers over every partition; bounded Debug
+on 1 MiB opaque suffix. Lifetime examples must reject escaping/mutating the
+source while a framed cursor is live. Private integer/source-corruption seams
+pin typed failure rather than EOF. No new L3 marker or record/registry claim.
