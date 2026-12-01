@@ -330,3 +330,5 @@ dated record.
 - [R2c phase trust and coordinator questions](2026-12-01-phase-trust-composition-contract.md): separates settled marker/phase guards from unselected size-admission and setup-CSDW-integrity mappings; trust transitions and final witness inventory remain gated.
 
 - [R3 immutable byte revisions and fragment-backed frame storage](2026-12-01-immutable-byte-revision-framing-contract.md): independent flat-storage/identity/append-admission contract while Q1/Q2 wait; no seal constructor, public record factory, persistent snapshot or semantic capability.
+
+- [R3a enclosing-output frame admission](2026-12-01-enclosing-frame-admission.md): one-reservation source-bound metadata factoring, actual temporary peak versus mandatory retained-ledger success and unchanged public borrowed frame owner.

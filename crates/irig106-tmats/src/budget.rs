@@ -170,14 +170,18 @@ impl BudgetReservation<'_> {
     pub(crate) fn check_actual(&self, actual: usize) -> Result<(), BudgetExhausted> {
         checked_total(self.budget.limit, self.before, actual).map(|_| ())
     }
-    // Validate the whole simultaneous peak BEFORE retiring already charged storage.
-    // Callers must have no fallible operations left before moving/freeing old owners.
+    // Commit only RETAINED additions, never already dropped temporary capacity.
+    // If temporaries coexist, callers first check_actual(retained + temporary)
+    // while they are live, then drop them before this commit. Recheck the
+    // retained overlap against BEFORE before retiring old charged storage;
+    // final charge is before - retired + retained_additions.
+    // No fallible operation may remain before moving/freeing old owners.
     pub(crate) fn commit_replacing(
         mut self,
-        actual_peak: usize,
+        retained_additions: usize,
         retired: usize,
     ) -> Result<(), BudgetReplacementError> {
-        checked_total(self.budget.limit, self.before, actual_peak)
+        checked_total(self.budget.limit, self.before, retained_additions)
             .map_err(BudgetReplacementError::Budget)?;
         let remaining = self.before.checked_sub(retired).ok_or(
             BudgetReplacementError::RetirementExceedsCharge {
@@ -185,7 +189,7 @@ impl BudgetReservation<'_> {
                 requested: retired,
             },
         )?;
-        let next = checked_total(self.budget.limit, remaining, actual_peak)
+        let next = checked_total(self.budget.limit, remaining, retained_additions)
             .map_err(BudgetReplacementError::Budget)?;
         self.budget.charged = next;
         self.committed = true;

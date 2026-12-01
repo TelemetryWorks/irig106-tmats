@@ -641,3 +641,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R2c phase-trust composition contract](research/2026-12-01-phase-trust-composition-contract.md): signed-rule ledger, pending ADR-0033 size-admission/CSDW-integrity questions and bounded/atomic storage prerequisites; no policy or phase code selected.
 
 - [R3 immutable-byte/revision framing contract](research/2026-12-01-immutable-byte-revision-framing-contract.md): source-owned coordinates, borrowed owner identity, prospective append framing, complete enclosing accounting and producer-only hand-off gates independent of pending R2c policy.
+
+- `crates/irig106-tmats/src/admitted_setup_frames/enclosing_tests.rs`: enclosing-header preflight, real prior-metadata replacement with temporary/spare peaks, exact retained ledger, refusal/finish/source and release/retry checks.
+- [R3a enclosing frame admission](research/2026-12-01-enclosing-frame-admission.md): private generic preparation/commit design, budget-argument clarification and unchanged public/phase scope.

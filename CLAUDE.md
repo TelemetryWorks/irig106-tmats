@@ -1060,6 +1060,14 @@ for borrowed owner identity, flat coordinates, prospective append framing and
 full enclosing charges. No seal/Complete/caller ID or arbitrary candidate
 adoption supplies a record. R3c activation still needs the actual producer.
 
+#252 R3 storage was APPROVED at c8c1e84d and merged e8be1a37. The next
+[R3a enclosing frame admission](docs/research/2026-12-01-enclosing-frame-admission.md)
+keeps the public borrowed frame API unchanged while charging complete private
+Output controls, checking transient capacity and committing only retained
+additions after source validation. Mandatory success ledger: B − R + retained
+additions, with no dropped-temporary residue. No record/source adoption,
+trust transitions or final phase witness inventory; Q1/Q2 still await owner.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

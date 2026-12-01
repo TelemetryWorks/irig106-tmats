@@ -5675,3 +5675,20 @@ or phase/record verdict. Sources and support limits are in the
 | marker_receiver_context_corruption_and_bounded_debug_never_forge_a_reading | Foreign equal-byte packet/context, profile and reading corruptions, bounded metadata Debug |
 | prefix_extraction_covers_all_partitions_empty_seams_and_real_two_span_unsupported_data | Every literal partition with/without empty buffers; checked length; actual two-block oversized shape stays unsupported |
 | raw_clock_absence_reserved_bits_and_clock_none_are_not_conflated_with_checksums | Literal DATE/FMT/SRC/ITS/reserved values across profiles, SRC=None versus FMT=None, no clock-to-checksum inference |
+
+
+## R3a enclosing frame metadata and exact retained ledger
+
+Raw metadata storage only, not record identity, closure or phase trust. The
+[R3a note](research/2026-12-01-enclosing-frame-admission.md) distinguishes
+committed retained additions from the temporary simultaneous peak.
+
+| Test | Required oracle |
+| --- | --- |
+| complete_enclosing_header_and_slots_are_charged_before_any_builder_or_finish | Full enclosing inline plus slots, one-byte short and overflow before panicking build; finish never runs on refusal |
+| actual_region_capacity_and_enclosing_inventory_commit_once_only_after_validation | Actual region capacity, independent sizeof enclosing inventory, unchanged source, explicit release/no Drop refund |
+| mandatory_success_ledger_keeps_retained_additions_not_dropped_temporary_peak | REAL old frame owner stays intact on temporary spare-peak refusal; relief/retry commits exactly B−R+retained additions; no temporary residue |
+| actual_spare_region_peak_is_checked_while_temporary_inputs_are_alive | Retained region capacity fits, retained plus temporary does not; refuse before retire, then explicit retry with exact successful ledger |
+| private_finish_never_runs_on_build_validation_peak_or_retirement_refusal | Allocation/count/scan, foreign commit receiver, peak overflow and excess retirement preserve charge; no finish |
+| replacement_commits_retained_additions_after_separate_temporary_peak_check | Ledger primitive commits retained additions after separate live-peak check; dropped temporary term is never retained |
+| distinct_fragmentations_keep_assembled_byte_equality_without_sharing_source_identity | Equal assembled original text despite distinct fragments/maps and source owners; no identity/eligibility transfer |

@@ -3,8 +3,11 @@ use crate::{
     AdmissionPhase, BudgetExhausted, FramedRegion, ManagedBudget, OwnedSetupSequence,
     SetupFramingError, SetupProvenanceRangeError, SetupSequenceMappedRanges, SetupTextRangeError,
     SetupTextRanges, SetupTextSource,
+    budget::{BudgetReplacementError, BudgetReservation},
 };
-use std::{collections::TryReserveError, fmt, iter::FusedIterator, mem::size_of};
+use std::{
+    collections::TryReserveError, fmt, iter::FusedIterator, marker::PhantomData, mem::size_of,
+};
 
 /// Managed raw metadata, not a joined/Complete record or semantic source.
 ///
@@ -201,11 +204,10 @@ fn charge_parts(capacity: usize, slot: usize, inline: usize) -> Option<usize> {
     capacity.checked_mul(slot)?.checked_add(inline)
 }
 fn charge(capacity: usize) -> Option<usize> {
-    charge_parts(
-        capacity,
-        size_of::<FramedRegion>(),
-        size_of::<AdmittedSetupFrames<'_>>(),
-    )
+    charge_for::<AdmittedSetupFrames<'_>>(capacity)
+}
+fn charge_for<Output>(capacity: usize) -> Option<usize> {
+    charge_parts(capacity, size_of::<FramedRegion>(), size_of::<Output>())
 }
 fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> SetupFramesAdmissionError {
     SetupFramesAdmissionError::BudgetExhausted {
@@ -265,13 +267,89 @@ fn validate(
         None => Ok(()),
     }
 }
+// Private source-bearing coordinates, not a record or transferable source proof.
+// Output is fixed at preparation so a later finish cannot substitute a larger
+// uncharged enclosing type. Fields are never exposed mutably to a caller.
+struct PreparedFrames<'s, Output> {
+    built: Built<'s>,
+    output: PhantomData<fn() -> Output>,
+}
+fn prepare_with_builder_for<'s, Output>(
+    sequence: &'s OwnedSetupSequence,
+    count: usize,
+    reservation: &BudgetReservation<'_>,
+    build: impl FnOnce(usize) -> Result<Built<'s>, SetupFramesAdmissionError>,
+) -> Result<PreparedFrames<'s, Output>, SetupFramesAdmissionError> {
+    let built = build(count)?;
+    if built.regions.len() != count {
+        return Err(SetupFramesAdmissionError::InconsistentBuild);
+    }
+    validate(sequence, &built)?;
+    charge_for::<Output>(built.regions.capacity())
+        .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+    Ok(PreparedFrames {
+        built,
+        output: PhantomData,
+    })
+}
+impl<'s, Output> PreparedFrames<'s, Output> {
+    fn check_peak(
+        &self,
+        reservation: &BudgetReservation<'_>,
+        temporary_actual: usize,
+    ) -> Result<(), SetupFramesAdmissionError> {
+        let retained = charge_for::<Output>(self.built.regions.capacity())
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+        let peak = retained
+            .checked_add(temporary_actual)
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+        reservation
+            .check_actual(peak)
+            .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))
+    }
+    // Temporary owners must already be dropped. This operation is private and
+    // publishes only after receiving-source validation and a single commit.
+    fn commit_into(
+        self,
+        receiver: &OwnedSetupSequence,
+        reservation: BudgetReservation<'_>,
+        retired: usize,
+        finish: impl FnOnce(AdmittedSetupFrames<'s>) -> Output,
+    ) -> Result<Output, SetupFramesAdmissionError> {
+        validate(receiver, &self.built)?;
+        let retained_additions = charge_for::<Output>(self.built.regions.capacity())
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
+        reservation
+            .commit_replacing(retained_additions, retired)
+            .map_err(|e| match e {
+                BudgetReplacementError::Budget(e) => refusal(e, AdmissionPhase::ActualCapacity),
+                BudgetReplacementError::RetirementExceedsCharge { .. } => {
+                    SetupFramesAdmissionError::InconsistentBuild
+                }
+            })?;
+        Ok(finish(AdmittedSetupFrames {
+            sequence: self.built.sequence,
+            regions: self.built.regions,
+        }))
+    }
+}
 fn admit_with_builder<'s>(
     sequence: &'s OwnedSetupSequence,
     count: usize,
     budget: &mut ManagedBudget,
     build: impl FnOnce(usize) -> Result<Built<'s>, SetupFramesAdmissionError>,
 ) -> Result<AdmittedSetupFrames<'s>, SetupFramesAdmissionError> {
-    let planned = charge(count).ok_or_else(|| {
+    admit_with_builder_into(sequence, count, budget, build, |frames| frames)
+}
+// No public output-size flag/factory. Production finish is an infallible move.
+fn admit_with_builder_into<'s, Output>(
+    sequence: &'s OwnedSetupSequence,
+    count: usize,
+    budget: &mut ManagedBudget,
+    build: impl FnOnce(usize) -> Result<Built<'s>, SetupFramesAdmissionError>,
+    finish: impl FnOnce(AdmittedSetupFrames<'s>) -> Output,
+) -> Result<Output, SetupFramesAdmissionError> {
+    let planned = charge_for::<Output>(count).ok_or_else(|| {
         overflow(
             AdmissionPhase::Preflight,
             (budget.limit(), budget.charged()),
@@ -280,21 +358,13 @@ fn admit_with_builder<'s>(
     let reservation = budget
         .reserve(planned)
         .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-    let built = build(count)?;
-    if built.regions.len() != count {
-        return Err(SetupFramesAdmissionError::InconsistentBuild);
-    }
-    validate(sequence, &built)?;
-    let actual = charge(built.regions.capacity())
-        .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
-    reservation
-        .commit(actual)
-        .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
-    Ok(AdmittedSetupFrames {
-        sequence: built.sequence,
-        regions: built.regions,
-    })
+    let ready = prepare_with_builder_for::<Output>(sequence, count, &reservation, build)?;
+    ready.check_peak(&reservation, 0)?;
+    ready.commit_into(sequence, reservation, 0, finish)
 }
+
+#[cfg(test)]
+mod enclosing_tests;
 
 #[cfg(test)]
 mod tests {
@@ -303,7 +373,7 @@ mod tests {
         Format1Data, ProvenancedSetupFragment, SetupJoinFields, SetupPacketObservation,
         SetupPacketOrigin, SetupSourcePiece, Span,
     };
-    fn fixture(raw: &[u8]) -> (OwnedSetupSequence, ManagedBudget) {
+    pub(super) fn fixture(raw: &[u8]) -> (OwnedSetupSequence, ManagedBudget) {
         let mut budget = ManagedBudget::new(1 << 20);
         let mut sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
         let mut packet = vec![14, 0, 0, 0];

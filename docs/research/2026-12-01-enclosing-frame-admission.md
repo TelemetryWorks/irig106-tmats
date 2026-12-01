@@ -21,7 +21,7 @@ or nested reservation. check_peak accounts retained additions plus any actual
 external temporary capacity while it is live. A private commit_into performs
 source validation, ONE commit_replacing(retained additions, retired metadata),
 then the infallible output move. The production standalone path has no temps
-or retired backing (both0). The staged test retires a REAL previously admitted
+or retired backing (both 0). The staged test retires a REAL previously admitted
 frame owner, keeps its slots/source intact on refusal, and drops it only after
 successful replacement. Test-only temporary Vecs exercise the protocol; no
 production prospective-append/temporary-input construction is claimed here.
@@ -46,3 +46,38 @@ without transferring identity/eligibility; the one-copy rule cites ADR-0036;
 and the exact SUCCESS ledger assertion above is mandatory. A public integration
 fixture pins equal assembled text with distinct sources and different maps.
 No new equality/record API is introduced by that fixture.
+
+
+The test-only Enclosing uses opaque extra scalar controls solely to make its
+inline larger; they are not a phase-role inventory. PreparedFrames fixes the
+Output type through PhantomData, keeps its actual source borrow, and has no
+public mutable state. The production path reserves, prepares, checks and commits
+within one operation. A reservation borrow proves ordering, not a standalone
+record/budget certificate; no prepared table can be publicly adopted.
+
+## Implementation validation
+
+Five new enclosing-frame tests and one ledger-primitive test pass, including
+the mandatory exact success charge with REAL prior admitted metadata. Temporary
+spare capacity and region spare capacity each independently refuse while the
+old owner is still charged, then explicit relief/retry succeeds without residue.
+Preparation remains valid after the test-only temporary owners drop; the final
+receiving-source check precedes commit and finish. No production prospective
+append, immutable record identity or phase hand-off is claimed. Framing an
+extent does not supply R2a source-EOF or a time-seal proof.
+
+Sixteen compiled mutants were killed in separate full-library runs (220 tests,
+no name filter): standalone versus enclosing charge at preflight/commit;
+double/omitted header or slots; premature finish; ignored temporary peak;
+length versus actual spare capacity; skipped retirement; retaining reservation
+peak rather than retained additions; missing commit-source validation/count/
+capacity/excess guards; ignored source identity/full framing syntax. Source
+was restored before final checks. No integration mutation coverage is claimed.
+
+MSRV 1.85 workspace/all-features: 774 tests pass, including 220 library tests,
+five admitted-setup-frames integration tests and 16 doctests. Stable warning-
+denied Clippy/rustdoc, formatting, trace freshness, 453 relative links/11 anchors
+and git diff --check pass. No local i686 or allocation-counter run is claimed.
+The public source/framing/sequence/candidate suites remain unfiltered. No
+public export, manifest/lock, dependency, app, workflow, registry or library
+unsafe-policy change; no host-Q9 or final phase-witness claim.
