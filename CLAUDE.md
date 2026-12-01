@@ -944,6 +944,13 @@ lists remain separately charged, so this is not E3's atomic preparation path.
 Host provenance policy remains pending; first public B1c/E3 exposure requires
 the committed integration-crate counting allocator without weakening unsafe policy.
 
+Next review the proposed [atomic private core-input preparation](docs/research/2026-12-01-atomic-core-input-preparation-contract.md):
+source-derived list/piece counts, ONE reservation for temporary plus retained
+peak, existing check_actual before dropping temporary owners, then ONE retained
+commit_replacing. This is not implemented by #234's externally prepared-input
+path. E3a/E3b stay private storage; no host policy or real projection producer is
+selected. The first-public allocator gate and provenance-answer hold remain.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

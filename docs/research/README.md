@@ -296,3 +296,5 @@ dated record.
 - [Bound core evidence handoff](2026-12-01-bound-core-evidence-handoff.md): E1 source binding through commit and strict Some(header)/Some(offset) checks before core engine coupling.
 
 - [Generic core receipt transaction](2026-12-01-generic-core-receipt-transaction.md): one concrete-capacity transaction for supplied/core entries and prepaid witnesses; no public exposure.
+
+- [Atomic private core-input preparation](2026-12-01-atomic-core-input-preparation-contract.md): proposed allocation-free source count, single temporary/retained peak, source-bound private validation and temporary release before final retained commit; no public exposure or host policy.
