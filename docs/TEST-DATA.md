@@ -5597,6 +5597,20 @@ No record/rule/registry qualification or whole-host acceptance marker is added.
 | `public_operational_error_sources_and_metadata_are_preserved` | Data/pair/provenance/allocation causes remain typed Error sources with metadata Display, source-less consistency refusal has no fabricated cause; header-minus-one admission refuses, exact concrete inline budget succeeds, empty counter endpoints remain absent and Debug keeps the summary label. |
 | `concrete_public_inline_and_error_metadata_hold_on_both_widths` | Library unit test pins wrapper/inner inline equality, exact initial debit, ActualCapacity phase/limit/charged/None request/overflow preservation and retirement fields on native/i686; const equality assertion is compiled on every target. |
 
+Additional public mapping regressions after #241 review:
+
+| Test | Independent oracle |
+| --- | --- |
+| `public_loss_classes_distinguish_recovery_from_unconfirmed_size_and_locations` | Real seek-checked packets separately prove recovery-only (100 skipped bytes, WithinSoft) and Unconfirmed(ExactEof)-only (no recovery). Public text and pending summaries must report asymmetric loss counts (1,0)/(0,1), exact recovered byte amount and first/last original origins at offsets 100/0; zero-headroom OtherChannel observation stays 0/0 allocation. |
+| `public_receipt_intervals_only_expose_their_own_transition_witnesses` | Started, source-less unknown witness at pair 1, Joined, then a real stop witness at pair 2. Each public interval yields exactly its own witness with original observation, evidence, scope and named facets; only the first interval is closed; all retained receipts stay in capture order. |
+| `public_candidate_and_borrowed_views_are_send_and_sync` | Generic Send + Sync bounds statically pin CoreSetupCandidate and all five borrowed view types, without constructing private fields or adding an API hook. |
+
+The allocator-isolation self-test uses only AtomicU8 loads/stores and spin_loop
+inside measurement. Arc/thread creation happens before enabling the counter;
+the worker's Vec is still allocated during measurement and must not be counted.
+No Barrier/Mutex/Condvar lazy initialization on the measuring thread can be
+misidentified as candidate allocation (macOS #241 CI failure 46601585406).
+
 Compile-fail doctests on CoreSetupCandidate pin that views cannot outlive the
 owner and that a live pending summary excludes mutating observation. Library
 forbid(unsafe_code) is unchanged; only this tests/ crate implements GlobalAlloc.

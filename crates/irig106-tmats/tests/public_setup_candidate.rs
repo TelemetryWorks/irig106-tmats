@@ -623,17 +623,234 @@ fn allocation_oracle_observes_alloc_and_realloc_and_stays_thread_local() {
     let (_, empty) = measured(|| std::hint::black_box(42));
     assert_eq!(empty, (0, 0));
     // Concurrent allocations must not contaminate this synchronous-call oracle.
-    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
-    let other = barrier.clone();
+    // No Barrier/Mutex/Condvar in this region: their first use may allocate
+    // on the measuring thread on macOS, independently of the worker's Vec.
+    use std::sync::atomic::{AtomicU8, Ordering};
+    let handshake = std::sync::Arc::new(AtomicU8::new(0));
+    let other = handshake.clone();
     let worker = std::thread::spawn(move || {
-        other.wait();
+        while other.load(Ordering::Acquire) != 1 {
+            std::hint::spin_loop();
+        }
         std::hint::black_box(vec![42u8; 1024]);
-        other.wait();
+        other.store(2, Ordering::Release);
     });
     let (_, independent) = measured(|| {
-        barrier.wait();
-        barrier.wait();
+        handshake.store(1, Ordering::Release);
+        while handshake.load(Ordering::Acquire) != 2 {
+            std::hint::spin_loop();
+        }
     });
     worker.join().unwrap();
     assert_eq!(independent, (0, 0));
+}
+
+#[test]
+fn public_loss_classes_distinguish_recovery_from_unconfirmed_size_and_locations() {
+    use irig106_core::{Authorization, SourceStamp, StableSource, UnconfirmedReason};
+    use std::io::{Read, Seek, SeekFrom};
+    struct Stable(Cursor<Vec<u8>>);
+    impl Read for Stable {
+        fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
+            self.0.read(b)
+        }
+    }
+    impl Seek for Stable {
+        fn seek(&mut self, p: SeekFrom) -> std::io::Result<u64> {
+            self.0.seek(p)
+        }
+    }
+    impl StableSource for Stable {
+        fn source_stamp(&mut self) -> std::io::Result<SourceStamp> {
+            Ok(SourceStamp::new(self.0.get_ref().len() as u64, 1, 0))
+        }
+    }
+    // Asymmetric source facts are essential: (1,1) cannot detect swapped classes.
+    for (skipped, unconfirmed) in [(100usize, false), (0, true)] {
+        let text = if unconfirmed {
+            vec![b'X'; BLOCK_BYTES + 17]
+        } else {
+            b"A:b;".to_vec()
+        };
+        let mut bytes = vec![0x55; skipped];
+        bytes.extend(frame(7, 10, 1, &text));
+        let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+        let mut buf = PacketBuf::new(pool.clone()).unwrap();
+        let mut r = WholePacketReader::seek_checked(
+            Stable(Cursor::new(bytes)),
+            WholePolicy::new(),
+            pool.clone(),
+        )
+        .unwrap();
+        assert!(matches!(
+            r.next_packet_into(&mut buf, deadline()).unwrap(),
+            Some(WholeEvent::Packet)
+        ));
+        let p = CorePacketSource::new(&buf).unwrap();
+        let o = observation(p);
+        assert_eq!(p.info().offset, skipped as u64);
+        assert_eq!(p.info().recovered_bytes, skipped as u64);
+        if unconfirmed {
+            assert_eq!(
+                p.info().admission.authorization,
+                Authorization::Unconfirmed(UnconfirmedReason::ExactEof)
+            );
+        } else {
+            assert_eq!(p.info().admission.authorization, Authorization::WithinSoft);
+        }
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = CoreSetupCandidate::admit(7, &mut b).unwrap();
+        c.try_append_packet(p, o, scope(), &mut b).unwrap();
+        // Also exercise the pre-start public summary on a no-text OtherChannel route.
+        let mut other_budget = ManagedBudget::new(1 << 24);
+        let mut other = CoreSetupCandidate::admit(8, &mut other_budget).unwrap();
+        other_budget.try_set_limit(other_budget.charged()).unwrap();
+        let before = other_budget.charged();
+        let (e, a) = measured(|| {
+            let p = CorePacketSource::new(&buf).unwrap();
+            other.try_observe_packet(p, observation(p), &mut other_budget)
+        });
+        assert_eq!(a, (0, 0));
+        assert_eq!(e.unwrap().kind(), K::OtherChannel);
+        assert_eq!(other_budget.charged(), before);
+        for summary in [
+            c.text_summaries().next().unwrap().summary(),
+            other.pending_summary(),
+        ] {
+            assert_eq!(summary.recovered_bytes(), Some(skipped as u64));
+            for (class, expected) in [
+                (SetupLossClass::SkippedBeforePacket, u64::from(skipped > 0)),
+                (SetupLossClass::UnconfirmedSize, u64::from(unconfirmed)),
+            ] {
+                let count = summary.loss(class);
+                assert_eq!(count.count(), Some(expected));
+                let origin = (expected == 1).then_some(o.origin);
+                assert_eq!(count.first(), origin);
+                assert_eq!(count.last(), origin);
+                assert_eq!(
+                    count.first().and_then(|v| v.packet_offset),
+                    (expected == 1).then_some(skipped as u64)
+                );
+            }
+            assert_eq!(
+                summary.loss(SetupLossClass::UnreadableChannel).count(),
+                Some(0)
+            );
+            assert_eq!(
+                summary.loss(SetupLossClass::UnreadableSequence).count(),
+                Some(0)
+            );
+            assert!(!summary.sideband_unavailable());
+        }
+        buf.clear();
+        assert_eq!(buf.credits().pinned_capacity_bytes, 0);
+        drop(buf);
+        drop(r);
+        drop(pool);
+        let info = c.receipts().next().unwrap().packet_info().unwrap();
+        assert_eq!(
+            (info.offset, info.recovered_bytes),
+            (skipped as u64, skipped as u64)
+        );
+        assert_eq!(b.charged(), c.managed_bytes().unwrap());
+    }
+}
+
+#[test]
+fn public_receipt_intervals_only_expose_their_own_transition_witnesses() {
+    let (mut r, mut buf, pool) = reader(
+        [
+            frame(7, 10, 1, b"A:b;"),
+            frame(7, 11, 1, b"B:c;"),
+            frame(7, 12, 17, b""),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = CoreSetupCandidate::admit(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    c.try_append_packet(p, observation(p), scope(), &mut b)
+        .unwrap();
+    let original_unknown = unknown();
+    assert_eq!(
+        c.try_observe_without_packet_info(original_unknown, &mut b)
+            .unwrap()
+            .kind(),
+        K::Unavailable
+    );
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    assert_eq!(
+        c.try_append_packet(p, observation(p), scope(), &mut b)
+            .unwrap()
+            .kind(),
+        K::Joined
+    );
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let stop = observation(p);
+    assert_eq!(
+        c.try_observe_packet(p, stop, &mut b).unwrap().kind(),
+        K::Interrupted
+    );
+    buf.clear();
+    drop(buf);
+    drop(r);
+    drop(pool);
+    let views: Vec<_> = c.text_summaries().collect();
+    assert_eq!(views.len(), 2);
+    assert!(views[0].interval_closed());
+    assert!(!views[1].interval_closed());
+    let first: Vec<_> = views[0].witnesses().collect();
+    let second: Vec<_> = views[1].witnesses().collect();
+    assert_eq!(first.len(), 1);
+    assert_eq!(second.len(), 1);
+    assert_eq!(first[0].pair_count(), 1);
+    assert_eq!(second[0].pair_count(), 2);
+    assert_eq!(first[0].receipt().event().observation(), original_unknown);
+    assert_eq!(second[0].receipt().event().observation(), stop);
+    assert!(first[0].installs_first_unavailable());
+    assert!(!first[0].installs_first_stop());
+    assert!(!second[0].installs_first_unavailable());
+    assert!(second[0].installs_first_stop());
+    assert!(!first[0].installs_unavailable_barrier());
+    assert!(!second[0].installs_unavailable_barrier());
+    assert_eq!(first[0].receipt().packet_info().map(|i| i.offset), None);
+    assert_eq!(
+        second[0].receipt().packet_info().map(|i| i.offset),
+        Some(64)
+    );
+    assert_eq!(first[0].receipt().scope(), None);
+    assert_eq!(second[0].receipt().scope(), None);
+    assert_eq!(
+        c.receipts().map(|r| r.event().kind()).collect::<Vec<_>>(),
+        [K::Started, K::Unavailable, K::Joined, K::Interrupted]
+    );
+    assert_eq!(
+        views[0].summary().ordinary(C::UnknownChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[1].summary().ordinary(C::UnknownChannel).count(),
+        Some(0)
+    );
+    assert_eq!(b.charged(), c.managed_bytes().unwrap());
+}
+
+#[test]
+fn public_candidate_and_borrowed_views_are_send_and_sync() {
+    use irig106_tmats::{
+        SetupCandidateReceipt, SetupCandidateWitness, SetupSummary, SetupSummaryCounter,
+        SetupTextReceiptSummary,
+    };
+    fn both<T: Send + Sync>() {}
+    both::<CoreSetupCandidate>();
+    both::<SetupCandidateReceipt<'static>>();
+    both::<SetupCandidateWitness<'static>>();
+    both::<SetupSummary<'static>>();
+    both::<SetupSummaryCounter<'static>>();
+    both::<SetupTextReceiptSummary<'static>>();
 }

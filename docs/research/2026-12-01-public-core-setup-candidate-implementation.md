@@ -107,3 +107,37 @@ its local 0/0 result is narrower than future whole-host/release acceptance.
 No manifest, lockfile, dependency, workflow, CLI app, registry artifact or
 requirement-marker change. Library unsafe policy is unchanged. Existing cause
 Display/Error implementations only expose metadata and preserve typed chains.
+
+
+## #241 review delta: allocator self-test and public mapping oracles
+
+The production surface at `345c8515` was correct. CI 46601585406 failed only
+the macOS allocator-isolation self-test: first Barrier/Mutex/Condvar use allocated
+on the measuring thread, not through the candidate or the worker. The main
+5,128-call allocator gate passed there. The self-test now uses an AtomicU8
+release/acquire handshake and spin_loop in the measured region. Arc allocation
+and thread creation are outside measurement; the worker's Vec is still inside
+the measurement window and must not contaminate the current-thread count.
+Library unsafe policy and production source remain unchanged.
+
+The public loss oracle now separates recovery-only (100 skipped bytes and
+WithinSoft) from unconfirmed-size-only (ExactEof, zero recovery), using actual
+seek-checked packets. It checks counts (1,0)/(0,1), recovered bytes and located
+first/last origins through both public text and pre-start pending views.
+The old (0,0) public fixture could not distinguish swapped loss classes.
+The public interval oracle places one original unknown witness in pair 1 and
+one original stop witness in pair 2 across a Joined fragment. Each summary must
+yield only its own witness, with the first interval closed and second live.
+Static Send + Sync bounds pin the candidate and all borrowed public view types.
+The change intentionally leaves the production implementation untouched.
+
+Delta validation: MSRV 1.85 workspace/all-features passes **736 tests** (183
+library, eight public integration tests, 16 doctests). Stable Clippy across all
+targets/features, formatting, trace freshness, diff checks and 404 relative
+Markdown links/six anchors pass. P4 (swapped loss classes), P6 (prior-interval
+witness leakage) and sibling P6b (later-interval leakage) each compile and are
+killed by a separate full public-integration-target invocation without a name
+filter. Sources were restored before the full suite. No other mutant-suite
+coverage or local macOS run is claimed; exact-head macOS CI remains required.
+Production source, exports, manifests/lock, workflows and registry artifacts
+are byte-unchanged from `345c8515`.
