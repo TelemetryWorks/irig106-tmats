@@ -1,8 +1,9 @@
 # E2 core-receipt payload transaction: concrete private factoring
 
-Status: proposed concrete design after #231 APPROVE 7080efab, merged 864ded42.
-This PR changes docs and the requested E1 secondary-reading corruption fixtures
-only. No production implementation or public exposure. This is an independent
+Status: independently APPROVED as #232 at f78e0e3c, merged f38d3579.
+Original baseline: #231 APPROVE 7080efab, merged 864ded42.
+The original #232 PR changed docs and the requested E1 secondary-reading
+corruption fixtures only, with no production implementation or public exposure. This is an independent
 storage slice; it does not need or decide the pending host provenance answer.
 
 Authority: the [approved owned-evidence contract](2026-12-01-owned-core-evidence-contract.md),
@@ -127,7 +128,21 @@ the host; no summary/discard/archive policy is selected here.
 This is private storage coupling, not the complete packet adapter entrypoint.
 Every Packet payload must come from the actual receiving CorePacketSource. Its
 header channel/type/sequence and original packet offset must agree with the
-retained observation; reject a mismatched association, never repair it. Keep
+retained observation; reject a mismatched association, never repair it.
+Agreement is strict for a Packet payload: fields.channel, fields.data_type and
+fields.sequence must each be Some(the corresponding raw header value), and
+origin.packet_offset must be Some(info.offset), including Some(0) at offset
+zero. None is a mismatch for all four because a complete core header provides
+them. Do not fill, normalize or weaken missing observations. The other host
+origin keys remain explicitly supplied; no recording/input/ordinal is inferred.
+Preflight these header associations before preview/routing, including an event
+that might be returned unretained, with no capture/allocation or ledger effect.
+Recheck the association against the bound payload before enclosing commit.
+Only unknown scope/FRMT/RCCVER evidence can supply a same-channel unavailable
+barrier on this complete-header path; an unreadable header sequence belongs to
+an explicitly source-less observation, not a Packet payload with None sequence.
+raw_csdw and text_span still require the independent DATA-association checks
+below; header agreement alone does not establish them. Keep
 supplied recording/input/ordinal keys as supplied, not authenticated record IDs.
 Core metadata does not establish FRMT/RCCVER decoding, reviewed binding or phase.
 The existing supplied format/version/scope evidence stays explicitly supplied
@@ -201,10 +216,10 @@ kept on refusal. All registry rows remain inactive pending the owner's export
 and all freshness/interpretation/test gates. Review artifacts/hashes stay fixed.
 
 
-## This PR's executable scope
+## Original #232 executable scope
 
-Only the requested #231 corruption cases change: byte_sum, word_sum and reserved
-are now independently altered in the existing seam, in addition to stored.
+At #232, only the requested #231 corruption cases changed: byte_sum, word_sum and reserved
+were independently altered in the existing seam, in addition to stored.
 The matrix has 16 field corruptions plus the equal-content foreign source.
 Production before cfg(test), public exports, manifests/lock, workflows and
 registry/comparison artifacts remain unchanged. The concrete engine factoring
@@ -212,7 +227,7 @@ above requires review before its own tests-first implementation; this PR makes
 no claim that core receipts are already coupled or that a counter gate is met.
 
 
-## Validation
+## Original #232 validation
 
 MSRV 1.85 full library: **147/147 passed**. All four compiled partial-secondary
 mutants (stored only, omit byte sum, omit word sum, omit reserved) are killed;
@@ -224,3 +239,11 @@ Production before cfg(test) is byte-identical to main 864ded42; manifests,
 lock, workflows, public exports and registry artifacts are unchanged. No full
 workspace rerun, allocation counter, implemented receipt coupling or public
 exposure is claimed for this design/test-only slice.
+
+
+#232 independently APPROVED at f78e0e3c, merged f38d3579: CI 46571103211
+12/12 and CodeQL 46571100958 3/3. The reviewer re-killed stored-only,
+omitted-byte/word/reserved and presence-only secondary comparisons. The strict
+Some(header)/Some(offset) agreement clarification above is folded into the
+[first private bound handoff](2026-12-01-bound-core-evidence-handoff.md), before
+the generic engine implementation. No public allocator gate or host policy moves.

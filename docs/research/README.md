@@ -292,3 +292,5 @@ dated record.
 - [Private full core evidence capture](2026-12-01-private-core-evidence-capture.md): E1 fixed owned PacketInfo beneath an enclosing reservation; exact original-source association and no public exposure.
 
 - [Core receipt transaction concrete factoring](2026-12-01-core-receipt-transaction-contract.md): closed private payload modes, bound capture through commit, full peak and unavailable-sideband boundary.
+
+- [Bound core evidence handoff](2026-12-01-bound-core-evidence-handoff.md): E1 source binding through commit and strict Some(header)/Some(offset) checks before core engine coupling.

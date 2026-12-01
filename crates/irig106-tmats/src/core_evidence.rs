@@ -1,6 +1,6 @@
 //! Private E1 capture; enclosing core-receipt publication remains separate.
 
-use crate::{CorePacketSource, budget::BudgetReservation};
+use crate::{CorePacketSource, SetupPacketObservation, budget::BudgetReservation};
 use irig106_core::PacketInfo;
 use irig106_types::PacketFacts;
 use std::fmt;
@@ -18,6 +18,47 @@ struct BuiltCoreEvidence<'p> {
     source: &'p PacketInfo,
     info: PacketInfo,
 }
+/// Unadmitted evidence whose actual source remains borrowed until final handoff.
+pub(crate) struct BoundCoreEvidence<'p> {
+    source: &'p PacketInfo,
+    evidence: OwnedCoreEvidence,
+}
+/// Strict scalar header association only, not DATA/profile/record validation.
+/// Run before routing/preview; this requires no capture or ledger operation.
+pub(crate) fn validate_header_observation(
+    source: CorePacketSource<'_>,
+    observation: SetupPacketObservation,
+) -> Result<(), CoreEvidenceBuildError> {
+    let facts = source.packet_facts();
+    if observation.fields.channel != Some(facts.channel_id())
+        || observation.fields.data_type != Some(facts.data_type())
+        || observation.fields.sequence != Some(facts.sequence())
+        || observation.origin.packet_offset != Some(facts.byte_offset())
+    {
+        return Err(CoreEvidenceBuildError::InconsistentBuild);
+    }
+    Ok(())
+}
+impl BoundCoreEvidence<'_> {
+    /// Recheck the enclosing receiver and header association before its commit.
+    /// CSDW, text spans, pieces and interpreted fields remain separate checks.
+    pub(crate) fn validate_receiver(
+        &self,
+        receiver: CorePacketSource<'_>,
+        observation: SetupPacketObservation,
+    ) -> Result<(), CoreEvidenceBuildError> {
+        if !std::ptr::eq(self.source, receiver.info())
+            || !info_matches(&self.evidence.info, receiver.info())
+        {
+            return Err(CoreEvidenceBuildError::InconsistentBuild);
+        }
+        validate_header_observation(receiver, observation)
+    }
+    /// Infallible final move. The enclosing owner must commit before publishing.
+    pub(crate) fn into_owned(self) -> OwnedCoreEvidence {
+        self.evidence
+    }
+}
 /// The caller must reserve the full enclosing owner/peak and commit before
 /// publication. This real reservation borrow is not proof of a sufficient amount.
 /// No independent inline charge, standalone publication or source retention.
@@ -25,31 +66,49 @@ pub(crate) fn capture(
     source: CorePacketSource<'_>,
     reserved: &BudgetReservation<'_>,
 ) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError> {
-    capture_with(source, reserved, |info| BuiltCoreEvidence {
+    capture_bound(source, reserved).map(BoundCoreEvidence::into_owned)
+}
+pub(crate) fn capture_bound<'p>(
+    source: CorePacketSource<'p>,
+    reserved: &BudgetReservation<'_>,
+) -> Result<BoundCoreEvidence<'p>, CoreEvidenceBuildError> {
+    capture_bound_with(source, reserved, |info| BuiltCoreEvidence {
         source: info,
         info: info.clone(),
     })
 }
+#[cfg(test)]
 fn capture_with<'p>(
+    source: CorePacketSource<'p>,
+    reserved: &BudgetReservation<'_>,
+    build: impl FnOnce(&'p PacketInfo) -> BuiltCoreEvidence<'p>,
+) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError> {
+    capture_bound_with(source, reserved, build).map(BoundCoreEvidence::into_owned)
+}
+fn capture_bound_with<'p>(
     source: CorePacketSource<'p>,
     _reserved: &BudgetReservation<'_>,
     build: impl FnOnce(&'p PacketInfo) -> BuiltCoreEvidence<'p>,
-) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError> {
+) -> Result<BoundCoreEvidence<'p>, CoreEvidenceBuildError> {
     let expected = source.info();
     let built = build(expected);
     // Full field comparison for the exact audited pin; never Debug equality or
     // a partial reconstructed PacketInfo. Re-audit when changing the core pin.
-    if !std::ptr::eq(built.source, expected)
-        || built.info.offset != expected.offset
-        || built.info.header != expected.header
-        || built.info.ranges != expected.ranges
-        || built.info.secondary_integrity != expected.secondary_integrity
-        || built.info.recovered_bytes != expected.recovered_bytes
-        || built.info.admission != expected.admission
-    {
+    if !std::ptr::eq(built.source, expected) || !info_matches(&built.info, expected) {
         return Err(CoreEvidenceBuildError::InconsistentBuild);
     }
-    Ok(OwnedCoreEvidence { info: built.info })
+    Ok(BoundCoreEvidence {
+        source: built.source,
+        evidence: OwnedCoreEvidence { info: built.info },
+    })
+}
+fn info_matches(actual: &PacketInfo, expected: &PacketInfo) -> bool {
+    actual.offset == expected.offset
+        && actual.header == expected.header
+        && actual.ranges == expected.ranges
+        && actual.secondary_integrity == expected.secondary_integrity
+        && actual.recovered_bytes == expected.recovered_bytes
+        && actual.admission == expected.admission
 }
 impl OwnedCoreEvidence {
     pub(crate) fn info(&self) -> &PacketInfo {
@@ -319,6 +378,233 @@ mod tests {
         assert_eq!(b.charged(), 7);
         let retry = admit(&mut b, |reserved| capture(source, reserved)).unwrap();
         assert_info(retry.evidence.info(), source.info());
+    }
+    fn observation(source: CorePacketSource<'_>) -> crate::SetupPacketObservation {
+        let f = source.packet_facts();
+        crate::SetupPacketObservation {
+            origin: crate::SetupPacketOrigin {
+                recording: None,
+                input: Some(19),
+                packet_ordinal: None,
+                packet_offset: Some(f.byte_offset()),
+            },
+            fields: crate::SetupJoinFields {
+                channel: Some(f.channel_id()),
+                data_type: Some(f.data_type()),
+                sequence: Some(f.sequence()),
+                format: None,
+                rccver: None,
+            },
+            raw_csdw: None,
+            text_span: None,
+        }
+    }
+    #[test]
+    fn receiver_header_agreement_requires_each_some_at_zero_and_nonzero_offsets() {
+        let (mut r, mut buf, _) = reader(frame(Some(107), 1, true).repeat(2), true);
+        for ordinal in 0..2 {
+            r.next_packet_into(&mut buf, deadline()).unwrap();
+            let source = CorePacketSource::new(&buf).unwrap();
+            let correct = observation(source);
+            assert_eq!(correct.origin.packet_offset, Some(ordinal * 48));
+            assert_eq!(correct.fields.sequence, Some(255));
+            assert_eq!(correct.fields.data_type, Some(0x7d));
+            let mut b = ManagedBudget::new(1 << 20);
+            let reserved = b.reserve(size_of::<Enclosing>()).unwrap();
+            let bound = capture_bound(source, &reserved).unwrap();
+            assert_eq!(validate_header_observation(source, correct), Ok(()));
+            assert_eq!(bound.validate_receiver(source, correct), Ok(()));
+            // Absent host keys and unknown interpreted fields are not repaired.
+            assert_eq!(correct.origin.recording, None);
+            assert_eq!(correct.origin.packet_ordinal, None);
+            assert_eq!((correct.fields.format, correct.fields.rccver), (None, None));
+            let mut supplied = correct;
+            supplied.origin.recording = Some(99);
+            supplied.origin.input = None;
+            supplied.origin.packet_ordinal = Some(41);
+            supplied.fields.format = Some(false);
+            supplied.fields.rccver = Some(14);
+            // This is header association only; supplied profile/origin context
+            // is neither verified nor rewritten by owning core evidence.
+            assert_eq!(validate_header_observation(source, supplied), Ok(()));
+            assert_eq!(bound.validate_receiver(source, supplied), Ok(()));
+            for field in 0..4 {
+                for missing in [false, true] {
+                    let mut bad = correct;
+                    match field {
+                        0 => bad.fields.channel = if missing { None } else { Some(8) },
+                        1 => bad.fields.data_type = if missing { None } else { Some(0x7e) },
+                        2 => bad.fields.sequence = if missing { None } else { Some(0) },
+                        _ => {
+                            bad.origin.packet_offset = if missing {
+                                None
+                            } else {
+                                Some(1 + ordinal * 48)
+                            }
+                        }
+                    }
+                    let unchanged = bad;
+                    assert_eq!(
+                        validate_header_observation(source, bad),
+                        Err(CoreEvidenceBuildError::InconsistentBuild),
+                        "field={field} missing={missing}"
+                    );
+                    assert_eq!(
+                        bound.validate_receiver(source, bad),
+                        Err(CoreEvidenceBuildError::InconsistentBuild),
+                        "bound field={field} missing={missing}"
+                    );
+                    assert_eq!(bad, unchanged);
+                }
+            }
+            for field in 0..4 {
+                if field == 3 && ordinal == 0 {
+                    continue;
+                }
+                let mut bad = correct;
+                match field {
+                    0 => bad.fields.channel = Some(0),
+                    1 => bad.fields.data_type = Some(0),
+                    2 => bad.fields.sequence = Some(0),
+                    _ => bad.origin.packet_offset = Some(0),
+                }
+                assert_eq!(
+                    validate_header_observation(source, bad),
+                    Err(CoreEvidenceBuildError::InconsistentBuild)
+                );
+                assert_eq!(
+                    bound.validate_receiver(source, bad),
+                    Err(CoreEvidenceBuildError::InconsistentBuild)
+                );
+            }
+        }
+        // Zero is an observed raw value, never a substitute for None.
+        let mut bytes = frame(None, 0, false);
+        bytes[2..4].fill(0);
+        bytes[13] = 0;
+        bytes[15] = 0;
+        primary(&mut bytes);
+        let (mut zero_reader, mut zero_buf, _) = reader(bytes, true);
+        zero_reader
+            .next_packet_into(&mut zero_buf, deadline())
+            .unwrap();
+        let source = CorePacketSource::new(&zero_buf).unwrap();
+        let correct = observation(source);
+        assert_eq!(
+            (
+                correct.fields.channel,
+                correct.fields.data_type,
+                correct.fields.sequence,
+                correct.origin.packet_offset
+            ),
+            (Some(0), Some(0), Some(0), Some(0))
+        );
+        let mut b = ManagedBudget::new(1 << 20);
+        let reserved = b.reserve(size_of::<Enclosing>()).unwrap();
+        let bound = capture_bound(source, &reserved).unwrap();
+        assert_eq!(validate_header_observation(source, correct), Ok(()));
+        assert_eq!(bound.validate_receiver(source, correct), Ok(()));
+        for field in 0..4 {
+            let mut bad = correct;
+            match field {
+                0 => bad.fields.channel = None,
+                1 => bad.fields.data_type = None,
+                2 => bad.fields.sequence = None,
+                _ => bad.origin.packet_offset = None,
+            }
+            assert_eq!(
+                validate_header_observation(source, bad),
+                Err(CoreEvidenceBuildError::InconsistentBuild)
+            );
+            assert_eq!(
+                bound.validate_receiver(source, bad),
+                Err(CoreEvidenceBuildError::InconsistentBuild)
+            );
+        }
+    }
+    fn admit_bound(
+        budget: &mut ManagedBudget,
+        receiver: CorePacketSource<'_>,
+        actual: CorePacketSource<'_>,
+        observation: crate::SetupPacketObservation,
+        corrupt: bool,
+    ) -> Result<Enclosing, TestError> {
+        validate_header_observation(receiver, observation).map_err(TestError::Capture)?;
+        let reserved = budget
+            .reserve(size_of::<Enclosing>())
+            .map_err(TestError::Budget)?;
+        let mut bound = capture_bound(actual, &reserved).map_err(TestError::Capture)?;
+        if corrupt {
+            bound.evidence.info.recovered_bytes += 1;
+        }
+        bound
+            .validate_receiver(receiver, observation)
+            .map_err(TestError::Capture)?;
+        reserved
+            .commit(size_of::<Enclosing>())
+            .map_err(TestError::Budget)?;
+        Ok(Enclosing {
+            evidence: bound.into_owned(),
+            controls: [1, 2, 3, 4],
+        })
+    }
+    #[test]
+    fn bound_capture_revalidates_foreign_receiver_and_metadata_before_enclosing_publish() {
+        let mut b = ManagedBudget::new(1 << 20);
+        b.try_add(7).unwrap();
+        let owned = {
+            let bytes = frame(Some(107), 1, true);
+            let (mut r, mut buf, _) = reader(bytes.clone(), true);
+            let (mut foreign_r, mut foreign_buf, _) = reader(bytes, true);
+            r.next_packet_into(&mut buf, deadline()).unwrap();
+            foreign_r
+                .next_packet_into(&mut foreign_buf, deadline())
+                .unwrap();
+            let source = CorePacketSource::new(&buf).unwrap();
+            let foreign = CorePacketSource::new(&foreign_buf).unwrap();
+            assert_info(source.info(), foreign.info());
+            let correct = observation(source);
+            let prior = admit(&mut b, |reserved| capture(source, reserved)).unwrap();
+            let before = b.charged();
+            for (actual, corrupt) in [(foreign, false), (source, true)] {
+                assert!(matches!(
+                    admit_bound(&mut b, source, actual, correct, corrupt),
+                    Err(TestError::Capture(
+                        CoreEvidenceBuildError::InconsistentBuild
+                    ))
+                ));
+                assert_eq!(b.charged(), before);
+                assert_info(prior.evidence.info(), source.info());
+            }
+            let mut missing = correct;
+            missing.fields.channel = None;
+            b.try_set_limit(before).unwrap();
+            assert!(matches!(
+                admit_bound(&mut b, source, source, missing, false),
+                Err(TestError::Capture(
+                    CoreEvidenceBuildError::InconsistentBuild
+                ))
+            ));
+            assert!(matches!(
+                admit_bound(&mut b, source, source, correct, false),
+                Err(TestError::Budget(_))
+            ));
+            assert_eq!(b.charged(), before);
+            b.try_set_limit(1 << 20).unwrap();
+            let owned = admit_bound(&mut b, source, source, correct, false).unwrap();
+            buf.clear();
+            foreign_buf.clear();
+            assert_eq!(buf.credits().pinned_capacity_bytes, 0);
+            assert_eq!(foreign_buf.credits().pinned_capacity_bytes, 0);
+            owned
+        };
+        assert_eq!(owned.evidence.info().offset, 0);
+        assert_eq!(
+            owned.evidence.info().secondary_integrity.unwrap().stored,
+            107
+        );
+        assert_eq!(b.charged(), 7 + 2 * size_of::<Enclosing>());
+        assert_eq!(owned.controls, [1, 2, 3, 4]);
     }
     struct Stable(Cursor<Vec<u8>>);
     impl Read for Stable {

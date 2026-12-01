@@ -488,6 +488,15 @@ source-less observations or upgrade raw supplied profile/scope facts. The option
 secondary-reading corruption cases now cover all four readings independently.
 No host history policy or public exposure is added by this design/test slice;
 the first-public B1c/E3 integration-counter gate remains HARD.
+#232 was independently APPROVED at f78e0e3c and merged f38d3579. The
+[first source-bound handoff factoring](docs/research/2026-12-01-bound-core-evidence-handoff.md)
+now retains E1's actual source borrow for enclosing receiver revalidation and
+provides strict Some(header channel/type/sequence) and Some(info.offset)
+preflight, with None always mismatched. This header-only check does not prove
+CSDW/DATA geometry, supplied interpretation/binding or phase. Generic core
+receipt slots and their complete transaction remain next; no public exposure,
+host policy or record eligibility is added. The first-public allocator gate
+remains HARD and unfulfilled.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
