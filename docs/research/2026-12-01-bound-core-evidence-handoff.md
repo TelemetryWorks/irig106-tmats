@@ -25,8 +25,10 @@ scope/FRMT/RCCVER, never a missing header sequence supplied as None.
 BoundCoreEvidence.validate_receiver repeats actual source pointer identity,
 all E1 field comparisons and strict header observation agreement before commit.
 A foreign equal-content capture cannot pass because its values happen to match.
-The final into_owned move is infallible and drops the source borrow; the enclosing
-caller must invoke it only after the full transaction commit. The token proves
+The final into_owned move is infallible and drops the source borrow; the actual
+receipt handoff uses it after the full transaction commit. The existing E1
+capture remains a compatibility kernel returning an unadmitted value earlier;
+it makes no enclosing-receiver or receipt claim and publishes nothing. The token proves
 an enclosing reservation exists, not its sizing or a record's authority.
 
 Tests pin each None/wrong option independently at zero and nonzero offsets,
@@ -45,3 +47,26 @@ record/revision eligibility or usable N is introduced. The HARD first-public
 B1c/E3 committed untimed allocation-counter gate in tests/ is unchanged, without
 library policy weakening, a hidden hook or new dependency. Registry/checkpoint
 artifacts and dependency pins stay fixed.
+
+
+## Validation
+
+Tests/design first at `89eff168`; draft #233 opened before implementation
+follow-ups. MSRV 1.85 full workspace/all features: **692 passed**, including
+149 library tests. Stable Clippy (all targets/features) and rustdoc with warnings
+denied, formatting, trace freshness, whitespace and 370 relative Markdown file
+links pass. No local i686 run or allocation-counter claim.
+
+All **24 compiled mutants were killed**: accepting None, omitting each strict
+comparison, accepting zero as a wildcard or converting None to zero, resetting
+offsets, losing receiver identity/metadata/header recheck, partial secondary
+comparison, old capture identity, or corruption during the final move. Each run
+used the full library plus core_source/paired_spans/setup_stream integration
+targets, without positional name filters. Mutated source was restored.
+
+The real zero-valued header fixture pins Some(0) as present while None remains
+mismatched; nonzero headers/offsets reject a supplied zero wildcard. Public
+exports, manifests/lock, workflows, unsafe policy and registry/checkpoint
+artifacts remain unchanged. Actual core-receipt slots/transaction, DATA geometry
+and concrete producer paths are still next; this header/source prerequisite
+adds no public API or host policy and does not close their remaining gates.

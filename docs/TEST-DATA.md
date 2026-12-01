@@ -5463,3 +5463,19 @@ before the test enclosing commit and preserve the prior owner/ledger. Partial
 secondary equality by stored alone is no longer sufficient. This is a test-only
 source delta alongside the [next transaction design](research/2026-12-01-core-receipt-transaction-contract.md),
 not production receipt coupling or public allocator exposure.
+
+
+## Bound core handoff and strict header agreement
+
+[Design/validation](research/2026-12-01-bound-core-evidence-handoff.md).
+`receiver_header_agreement_requires_each_some_at_zero_and_nonzero_offsets`
+checks channel/type/sequence/offset None and wrong values individually, at 0/48,
+against both the source-only preflight and bound receiver recheck. Raw header
+codes are preserved; optional host keys and supplied format/version values may
+remain absent or present without repair or verification by this header check.
+`bound_capture_revalidates_foreign_receiver_and_metadata_before_enclosing_publish`
+uses an actual equal-content second packet and changed bound metadata; each
+refuses with ledger/prior owner intact. A larger enclosing test owner commits
+before into_owned; the successful owned value survives source clear and reader
+drop. No production generic receipt owner, CSDW/DATA association, public exposure
+or new requirement marker is claimed by these private tests.

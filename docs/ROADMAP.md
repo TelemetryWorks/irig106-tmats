@@ -1883,3 +1883,11 @@ observations. No parallel history commit, lost unknown-channel evidence or
 unsupported-source success. Implement/test both real private instantiations
 before claiming coupling; retain the separate E3 projection/temporary-peak,
 provenance-answer and first-public counting-allocator gates.
+
+
+Review the [bound E1 handoff](research/2026-12-01-bound-core-evidence-handoff.md)
+first, then continue the concrete closed-payload engine under one complete
+reservation. Keep strict header preflight before routing and recheck against
+bound evidence before commit, alongside independent DATA/piece validations.
+No header-only result qualifies a record or a complete receipt. Pending host
+history policy and the first-public B1c/E3 allocation counter remain gates.
