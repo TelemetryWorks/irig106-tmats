@@ -346,3 +346,5 @@ dated record.
 - [R2c finite phase roles](2026-12-01-phase-role-inventory.md): named 32-role witness inventory and concrete aggregate source/capture/publication contract, pending review before consuming transitions.
 
 - [Trust guide source audit](2026-12-01-trust-guide-source-audit.md): hash-pinned archived passages and byte-annotation references for the synthetic trust C guide.
+
+- [R2c phase transition kernel](2026-12-01-phase-transition-kernel.md): actual source/first-receipt binding, prepaid role storage, aggregate publication and private acceptance gates.

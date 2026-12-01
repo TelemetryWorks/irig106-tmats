@@ -46,7 +46,9 @@ impl<'p> CorePacketSource<'p> {
     }
     /// Crate-private original DATA traversal for association checks; no list/copy.
     pub(crate) fn data_spans(&self) -> impl Iterator<Item = &'p [u8]> {
-        self.packet.data_spans()
+        self.packet
+            .data_spans()
+            .inspect(|_| crate::work_counter::input(1))
     }
     /// Explicitly admit only a temporary borrowed DATA-reference list.
     ///

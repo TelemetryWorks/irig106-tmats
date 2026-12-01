@@ -2216,7 +2216,18 @@ in the #40 draft; neither the event nor a nearby 0x02 is guessed as an end.
 
 **Design**: approved (Joey, initial A and guarded mid-session extension, 2026-11-23) · **Review**: complete under ADR-0033; draft author: maintainer agent; initial owner sign-off: Joey, 2026-11-23, Option A, independent AI CONCURS on #40 at 93eb6e2; owner mid-session extension with premature-seal guard approved, 2026-11-23; independent AI recheck CONCURS on #41 at 79b94eb, resolving its prior narrow CONCERNS · **Origin**: owner question after #39 and owner extension after #40, 2026-11-23
 
-**Test**: `initial_first_time_seals_before_dispatch`, `initial_time_type_is_edition_specific`, `non_time_timestamps_do_not_close_setup`, `initial_marker_requires_start_order_and_trust`, `initial_time_does_not_repair_incomplete_setup`, `no_initial_time_uses_eof_or_provisional`, `initial_runs_and_later_documents_do_not_mix`, `mid_session_time_seals_srcc_update`, `mid_session_cut_update_is_incomplete`, `post_boundary_plus_one_is_continuous_but_split`, `all_non_format1_initial_packets_violate_order`, `session_starts_are_asserted_and_independent`, `untrusted_first_time_cannot_be_replaced`, `channel_zero_time_has_conformance_finding`, `semicolon_seal_continuation_is_finally_ambiguous`, `verified_sha_keeps_sealed_candidate_complete`, `srcc_eligibility_comes_from_first_fragment`, `premature_seal_signals_do_not_replace_verified_sha`, `continuation_sha_is_diagnostic_only` (planned; not yet written)
+**Test**: implemented private phase coverage is in
+[`mapped/phase/tests.rs`](../crates/irig106-tmats/src/setup_sequence/mapped/phase/tests.rs),
+including `initial_start_prefix_and_first_marker_are_independent_guards`,
+`first_proof_is_actual_ready_receipt_and_later_bits_never_repair_it`,
+`stream_authorized_initial_prefix_withholds_an_otherwise_trusted_first_seal`,
+`unavailable_prefix_binding_blocks_a_trusted_marker_reducer_preview` and
+`a_terminal_before_first_update_text_keeps_the_role_mask_empty`.
+The binding test checks a local reducer preview with real source/context
+readings; it does not add context replacement to the fixed-context bank.
+This is not completeness/governing, continuous-follower or public whole-host
+acceptance. The broader originally planned scenarios remain:
+`initial_first_time_seals_before_dispatch`, `initial_time_type_is_edition_specific`, `non_time_timestamps_do_not_close_setup`, `initial_marker_requires_start_order_and_trust`, `initial_time_does_not_repair_incomplete_setup`, `no_initial_time_uses_eof_or_provisional`, `initial_runs_and_later_documents_do_not_mix`, `mid_session_time_seals_srcc_update`, `mid_session_cut_update_is_incomplete`, `post_boundary_plus_one_is_continuous_but_split`, `all_non_format1_initial_packets_violate_order`, `session_starts_are_asserted_and_independent`, `untrusted_first_time_cannot_be_replaced`, `channel_zero_time_has_conformance_finding`, `semicolon_seal_continuation_is_finally_ambiguous`, `verified_sha_keeps_sealed_candidate_complete`, `srcc_eligibility_comes_from_first_fragment`, `premature_seal_signals_do_not_replace_verified_sha`, `continuation_sha_is_diagnostic_only` (planned; not yet written)
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-assembly-governing-development-analysis.md) (independent analysis APPROVE: [#99 at `98d0b8a`](https://github.com/TelemetryWorks/irig106-tmats/pull/99/commits/98d0b8a359ecce27fac79786559d70d47e930642); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)
 

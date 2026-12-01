@@ -2042,3 +2042,8 @@ The framed route retains its stricter paged per-append gate. No separate D2.
 Owner trust C resolves R2c Q1/Q2: [accepted ADR](adr/0042-phase-trust-c.md), [approval record](research/2026-12-01-owner-trust-c.md), and [executable synthetic guide](guide/time-seal-trust.md). Build source-bound trust readings and the required byte examples; review finite phase-role inventory and atomic source/storage design before consuming transitions. D1, actual-host allocation acceptance, registry export and later record gates remain.
 
 Review the [R2c closed role inventory and atomic protocol](research/2026-12-01-phase-role-inventory.md) before trust-consuming transitions: 32 first roles, source-bound first receipt, prepaid slots, zero-headroom marker updates and whole-target atomic capture/publication. Policy is accepted trust C; storage/source proof and actual allocation/work gates are not waived.
+
+
+Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-transition-kernel.md) after #259: bind first proof inside E3b, prepay all witness controls, and validate all targets before one publication. R2d host routing, first-public alloc/realloc acceptance and strict framed D1 remain hard gates.
+
+[R2c private implementation](research/2026-12-01-phase-transition-kernel.md) now supplies configured prepaid controls, first proof inside E3b and aggregate source-validated marker transitions. Review this kernel before R2d dynamic routing/actual-host coupling. The first-public whole-host alloc/realloc gate, role-31 producer association, strict framed D1, R3/R4/R5 and registry activation remain open.

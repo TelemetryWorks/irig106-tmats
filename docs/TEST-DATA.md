@@ -5773,3 +5773,7 @@ as-yet nonexistent core enum variant is not claimed as runtime coverage.
 `marker_checks_stay_independent_and_clock_channel_findings_do_not_veto` pin
 original association, unavailable fields, separate marker checks and findings.
 These are local readings, not complete phase-engine/host acceptance.
+
+## R2c private phase kernel
+
+`setup_sequence::mapped::phase::tests` uses real WholePacketReader/R2a observations and the actual E3b ready stage. It pins first-SRCC/initial guard distinctions, last-target rollback, explicit retry, bounded metadata and phase work, no-text floods and ownership after pool drop. The storage-only all-32-mask seam does not certify role-31 follower authority. See the [implementation record](research/2026-12-01-phase-transition-kernel.md) for scope and the still-mandatory first-public whole-host allocator/strict framed D1 gates.

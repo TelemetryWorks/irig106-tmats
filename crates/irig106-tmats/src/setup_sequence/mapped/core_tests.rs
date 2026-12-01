@@ -2341,3 +2341,29 @@ fn core_and_host_atomic_routes_share_linear_old_header_move_bounds() {
     run::<CorePayload>();
     run::<summary::HostPayload>();
 }
+
+#[test]
+fn staged_text_cannot_be_committed_to_an_equal_state_foreign_candidate() {
+    let (mut reader, mut buf, _pool) = reader(frame(0, 1, b"A:b;", false));
+    reader.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let mut budget = ManagedBudget::new(1 << 24);
+    let mut original = CoreMappedCandidate::admit_core(7, &mut budget).unwrap();
+    let mut foreign = CoreMappedCandidate::admit_core(7, &mut budget).unwrap();
+    let prior = snapshot(&original, &budget);
+    let other = snapshot(&foreign, &budget);
+    let (plan, temporary) = stage_plan(&original, packet);
+    let reserved = budget.reserve(plan.planned + temporary).unwrap();
+    let ready = stage_core_text(&original, packet, &reserved, 0).unwrap();
+    assert!(matches!(
+        foreign.commit_text(ready, reserved),
+        Err(AdmissionError::InconsistentBuild)
+    ));
+    assert!(snapshot(&original, &budget) == prior);
+    assert!(snapshot(&foreign, &budget) == other);
+    let reserved = budget.reserve(plan.planned + temporary).unwrap();
+    let ready = stage_core_text(&original, packet, &reserved, 0).unwrap();
+    original.commit_text(ready, reserved).unwrap();
+    assert_eq!(original.sequence.pairs().len(), 1);
+    assert_eq!(foreign.sequence.pairs().len(), 0);
+}

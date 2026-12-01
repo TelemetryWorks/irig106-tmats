@@ -135,6 +135,7 @@ fn read_setup_spans<'a>(
     let mut copied = 0;
     let mut prefix = [0; 4];
     for span in spans {
+        crate::work_counter::input(1);
         total = add_lengths(total, span.len())?;
         let n = (4 - copied).min(span.len());
         prefix[copied..copied + n].copy_from_slice(&span[..n]);

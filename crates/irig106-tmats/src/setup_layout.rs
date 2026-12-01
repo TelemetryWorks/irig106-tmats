@@ -289,6 +289,7 @@ impl<'a> SetupLayoutContext<'a> {
             .first()
             .ok_or(LayoutReadError::MissingContext)?;
         for (position, premise) in self.premises.iter().enumerate() {
+            crate::work_counter::input(1);
             if let LayoutRequest::Unsupported(raw) = premise.request {
                 return Err(LayoutReadError::Unsupported { position, raw });
             }
@@ -300,6 +301,7 @@ impl<'a> SetupLayoutContext<'a> {
             }
         };
         for (second, premise) in self.premises.iter().enumerate().skip(1) {
+            crate::work_counter::input(1);
             if let LayoutRequest::Supported(other) = premise.request {
                 if other != edition {
                     return Err(LayoutReadError::Conflicting { first: 0, second });

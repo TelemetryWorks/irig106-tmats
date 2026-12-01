@@ -302,6 +302,7 @@ fn validate(input: &[SetupProvenanceInput<'_>]) -> Result<Plan, SetupProvenanceA
         text_len: 0,
     };
     for (ordinal, fragment) in input.iter().enumerate() {
+        crate::work_counter::input(1);
         let overflow = || SetupProvenanceAdmissionError::LengthOverflow { fragment: ordinal };
         plan.pieces = plan
             .pieces
@@ -331,6 +332,7 @@ fn validate(input: &[SetupProvenanceInput<'_>]) -> Result<Plan, SetupProvenanceA
         };
         let mut piece_len = 0usize;
         for (piece_ordinal, piece) in fragment.pieces.iter().enumerate() {
+            crate::work_counter::input(1);
             if let Some(expected) = next {
                 if piece.packet_span.start() != expected {
                     return Err(SetupProvenanceAdmissionError::SourceGap {
@@ -371,6 +373,7 @@ fn build(
         .map_err(SetupProvenanceAdmissionError::Allocation)?;
     let mut cursor = 0usize;
     for (ordinal, input) in input.iter().enumerate() {
+        crate::work_counter::input(1);
         if fragments.len() == plan.fragments {
             return Err(SetupProvenanceAdmissionError::InconsistentBuild);
         }
@@ -378,6 +381,7 @@ fn build(
             .ok_or(SetupProvenanceAdmissionError::InconsistentBuild)?;
         let first_piece = pieces.len();
         for (local_ordinal, source) in input.pieces.iter().enumerate() {
+            crate::work_counter::input(1);
             if pieces.len() == plan.pieces {
                 return Err(SetupProvenanceAdmissionError::InconsistentBuild);
             }

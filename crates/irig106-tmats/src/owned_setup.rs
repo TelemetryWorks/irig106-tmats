@@ -125,6 +125,7 @@ fn copy_text(data: &Format1Data<'_>, request: usize) -> Result<Vec<u8>, TryReser
     // Format1Data checked the total length, and its immutable pieces total
     // text_len exactly. No extend can exceed the production reservation.
     for piece in data.text_spans() {
+        crate::work_counter::input(piece.len());
         text.extend_from_slice(piece);
     }
     Ok(text)

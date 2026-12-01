@@ -32,8 +32,11 @@ impl<'a> Format1Data<'a> {
     /// Empty spans are allowed. A CSDW crossing spans is supported without
     /// requiring a contiguous DATA buffer. No payload/span storage is allocated.
     pub fn new(spans: &'a [&'a [u8]]) -> Result<Self, Format1DataError> {
-        let data_len = checked_length(spans.iter().map(|span| span.len()))
-            .ok_or(Format1DataError::LengthOverflow)?;
+        let data_len = checked_length(spans.iter().map(|span| {
+            crate::work_counter::input(1);
+            span.len()
+        }))
+        .ok_or(Format1DataError::LengthOverflow)?;
         if data_len < 4 {
             return Err(Format1DataError::ShortData { len: data_len });
         }
@@ -42,6 +45,7 @@ impl<'a> Format1Data<'a> {
             .iter_mut()
             .zip(spans.iter().flat_map(|span| span.iter()))
         {
+            crate::work_counter::input(1);
             *target = *byte;
         }
         Ok(Self {
@@ -74,6 +78,7 @@ impl<'a> Format1Data<'a> {
     pub fn text_spans(&self) -> impl Iterator<Item = &'a [u8]> + '_ {
         let mut remaining_prefix = 4;
         self.spans.iter().filter_map(move |span| {
+            crate::work_counter::input(1);
             let skip = remaining_prefix.min(span.len());
             remaining_prefix -= skip;
             let text = span.get(skip..)?;

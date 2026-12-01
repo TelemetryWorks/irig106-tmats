@@ -34,6 +34,7 @@ impl InputCounts {
         let mut total = 0usize;
         let mut skip = 4usize;
         for s in packet.data_spans() {
+            crate::work_counter::input(1);
             data_spans = data_spans.checked_add(1).ok_or_else(overflow)?;
             total = total.checked_add(s.len()).ok_or_else(overflow)?;
             let n = skip.min(s.len());
@@ -59,6 +60,7 @@ impl InputCounts {
         let span = Span::new(start, text, bound).ok_or_else(fail)?;
         let mut prefix = [0; 4];
         for (out, byte) in prefix.iter_mut().zip(packet.data_spans().flatten().take(4)) {
+            crate::work_counter::input(1);
             *out = *byte;
         }
         if obs.raw_csdw != Some(prefix)
@@ -92,6 +94,7 @@ fn exact_buffer<T>(
     out.try_reserve_exact(count)
         .map_err(AdmissionError::Allocation)?;
     for value in values {
+        crate::work_counter::input(1);
         if out.len() == count || out.len() == out.capacity() {
             return Err(AdmissionError::InconsistentBuild);
         }
@@ -173,6 +176,37 @@ impl<E: PacketMode> MappedCandidate<E> {
         ) -> Result<TemporaryInputs<'p>, AdmissionError>,
         build_buffers: impl FnOnce(Plan) -> Result<Buffers<E>, AdmissionError>,
     ) -> Result<SetupStreamEvent, AdmissionError> {
+        self.append_core_staged(
+            packet,
+            obs,
+            scope,
+            budget,
+            build_inputs,
+            build_buffers,
+            |_, _, _| Ok(()),
+        )
+    }
+    // Closed internal staging point: only prepaid controls may publish after the
+    // text commit. Ready source/receipt validation precedes this callback.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn append_core_staged<'p>(
+        &mut self,
+        packet: CorePacketSource<'p>,
+        obs: SetupPacketObservation,
+        scope: SetupJoinScope,
+        budget: &mut ManagedBudget,
+        build_inputs: impl FnOnce(
+            CorePacketSource<'p>,
+            InputCounts,
+            &BudgetReservation<'_>,
+        ) -> Result<TemporaryInputs<'p>, AdmissionError>,
+        build_buffers: impl FnOnce(Plan) -> Result<Buffers<E>, AdmissionError>,
+        stage: impl FnOnce(
+            &Self,
+            &ValidatedText<'p, E>,
+            &BudgetReservation<'_>,
+        ) -> Result<(), AdmissionError>,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
         E::preflight(Some(packet), obs, false)?;
         let preview = self.state.preview_fragment(obs, scope);
         if !preview.appends_text() {
@@ -249,6 +283,7 @@ impl<E: PacketMode> MappedCandidate<E> {
             ready.check_peak(&reserved, actual)?;
             ready
         }; // Original DATA views and both temporary owners end BEFORE the commit.
+        stage(self, &ready, &reserved)?;
         self.commit_text(ready, reserved)
     }
 }
