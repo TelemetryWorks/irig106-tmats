@@ -554,3 +554,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-operand-summary.md`: #215 slice 3 design/tests, accounting and unchanged semantic integration gates.
 - `docs/research/2026-12-01-counter-usable-operand-contract.md`: proposed concrete record/source, registry/basis and effective-resolution construction order before record-gated counter use; dependency and refusal oracles, no activation.
 - `docs/research/2026-12-01-fragment-backed-framing-contract.md`: proposed #219 slice A source/storage contract for sequence-backed byte traversal, raw framing and managed metadata; preserves original buffers/maps without claiming record eligibility.
+
+- `docs/research/2026-12-01-sequence-text-source.md`: #220 A1 borrowed sequence-source traversal design, original-pointer/range/lifetime oracles and separate framing/record gates.

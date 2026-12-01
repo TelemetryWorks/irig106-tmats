@@ -1,6 +1,6 @@
 # Fragment-backed framing and source provenance
 
-Status: **proposed storage contract; independent review before code**.
+Status: **independently APPROVED as #220 at ce159faa, merged**.
 This is slice A of [#219's approved construction order](2026-12-01-counter-usable-operand-contract.md)
 (APPROVE at dc0afb99, merged), and the parser handoff in the
 [setup copy plan](2026-11-29-setup-text-copy-plan.md). It needs no active registry,
@@ -162,3 +162,14 @@ HTML, manifest and row hashes match comparison-hashes.json. Trace freshness and
 diff whitespace checks pass. No crate build or executable acceptance is claimed.
 The new source view has not been implemented. Requirement coverage remains
 28/487 without new markers. Registry artifacts and checkpoints are unchanged.
+
+Per setup-copy-plan step 4, slice A3 or a measurement follow-up must include
+required setup-text copying in timed traversal and report actual region-Vec
+bytes/allocation count separately from setup-text copying and other zero-copy
+payloads. No threshold or new measurement dependency is selected.
+
+Independent review: #220 APPROVE at ce159faafed52d2453c3356504a14a48cc77222a;
+CI 46543817475 succeeded 12/12, CodeQL 46543812029 succeeded 3/3. The measurement
+sentence above and the wrapped #219 status fold its two non-blocking nits.
+[A1 source traversal](2026-12-01-sequence-text-source.md) starts implementation;
+framing, metadata admission and record eligibility remain separate.
