@@ -11,6 +11,8 @@ license = "Apache-2.0"
 repository = "https://github.com/TelemetryWorks/irig106-tmats"
 
 [workspace.dependencies]
+irig106-core = "=0.3.0"
+irig106-types = { version = "=0.2.0", default-features = false }
 irig106-tmats = { path = "crates/irig106-tmats", version = "=0.1.0" }
 
 # Profiles apply to the whole workspace; they shape the `tmats` binary's

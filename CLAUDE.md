@@ -435,6 +435,17 @@ No standalone pair is published first. A localized unused-entrypoint allowance
 stages this functional kernel until B1c; no public API or eligibility is exposed.
 B1c must separately review exposure, error formatting and lifetime/inspection
 contracts. Record/phase/core/types/registry and timed-traversal gates remain.
+#227 was independently APPROVED at 45c5ca29 and merged as dca87c48.
+Coordinator 2026-12-01 confirms core 0.3.0 and types 0.2.0 publication; the
+[first published-core source adapter](docs/research/2026-12-01-core03-source-adapter.md)
+uses exact crates.io dependencies. `CorePacketSource` borrows the actual completed
+PacketBuf and its original PacketInfo; explicit temporary list admission reuses
+PairedDataSpans accounting. No DATA/coalescing/checksum implementation is added.
+Real-reader tests retain setup copies beyond a small pool's capacity while each
+packet clears all payload credits. This is the current-packet boundary proof,
+not full Q22/record completion: owned full-sideband/source association, B1c,
+phase/revision eligibility and timed-traversal measurement remain separate.
+Registry activation still waits for the owner's exported review and all gates.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

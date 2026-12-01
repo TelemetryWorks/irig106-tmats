@@ -575,3 +575,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `crates/irig106-tmats/src/setup_sequence/mapped.rs`: private B1b coupled state/sequence/receipt transaction kernel and atomic peak/source/capacity oracles; public exposure deferred.
 - `docs/research/2026-12-01-coupled-candidate-kernel.md`: B1b enclosing transaction design, post-build validation and separate B1c/record gates.
+
+Core adapter first slice: `src/core_source.rs` in the library binds the actual
+core PacketBuf DATA and PacketInfo; `tests/core_source.rs` checks the published
+reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-source-adapter.md).

@@ -283,3 +283,5 @@ dated record.
 - [Prepared mapped fragment kernel](2026-12-01-prepared-mapped-fragment.md): first #224 B1b factoring, actual borrowed DATA/input preparation and heap-only unadmitted copy/map build, reused by existing standalone admission; coupled growth transaction still pending.
 
 - [Coupled mapped-candidate transaction kernel](2026-12-01-coupled-candidate-kernel.md): #224 B1b private functional state/text/map/receipt owner with full peak reservation, load-bearing post-build validation, actual capacity and old-slot retirement; B1c exposure/record gates remain separate.
+
+- [Published core 0.3 current-packet source adapter](2026-12-01-core03-source-adapter.md): source/evidence association, charged temporary list and real pool reuse; no record qualification.

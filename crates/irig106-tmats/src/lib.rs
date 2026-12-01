@@ -21,6 +21,7 @@ mod ascii_indices;
 mod ascii_shape;
 mod budget;
 mod character;
+mod core_source;
 mod counter_candidates;
 mod counter_identity_index;
 mod counter_indices;
@@ -96,6 +97,7 @@ pub use budget::{BudgetEditError, BudgetExhausted, DEFAULT_MANAGED_CAPACITY, Man
 pub use character::{
     CharacterFieldKind, CharacterFinding, CharacterFindingKind, CharacterFindings,
 };
+pub use core_source::CorePacketSource;
 pub use counter_candidates::{CounterIndexCandidate, CounterIndexCandidates};
 pub use counter_identity_index::{
     AdmittedCounterIdentityIndex, CounterIdentityGroup, CounterIdentityWitness,

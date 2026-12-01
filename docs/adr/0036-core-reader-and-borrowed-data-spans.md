@@ -99,3 +99,17 @@ architecture/integration decisions, not new TMATS interpretation approvals.
 No report/rendered-output format is chosen. Concrete dependency version/API
 and lifetime signatures must be verified before implementation; no core
 source/API inspection or cross-repository issue filing is implied here.
+
+
+## Published integration baseline — coordinator 2026-12-01
+
+The coordinator reports core **0.3.0** published and verified (release run
+46429697794), with types **0.2.0** already published. The concrete TMATS adapter
+now selects those exact crates.io versions. The former core-0.2 publication hold
+above is historical; it is not a continuing blocker. Inspection of the published
+0.3 API confirms data-checksum verification is now enabled by default for whole
+packets, while an explicit disabled policy yields NotChecked. TMATS preserves
+every disposition without computing or upgrading it. See the
+[source-adapter contract](../research/2026-12-01-core03-source-adapter.md) for the
+first borrowed boundary and real-reader progress probes; no record-completeness
+or full adapter claim follows from publication or those probes alone.
