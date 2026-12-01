@@ -248,6 +248,27 @@ fn inline_state_is_charged_once_and_drop_requires_explicit_relief() {
             "SetupStream {{ channel: 0, fragment_count: 1, stopped: false, unavailable: false, managed_bytes: Some({expected}), .. }}"
         )
     );
+    let mut ordinary = observation(0, 1, 2);
+    ordinary.fields.data_type = Some(0x11);
+    let stop = stream.observe_intervening(ordinary);
+    assert_eq!(stop.kind(), SetupStreamEventKind::Interrupted);
+    assert_eq!(
+        format!("{stream:?}"),
+        format!(
+            "SetupStream {{ channel: 0, fragment_count: 1, stopped: true, unavailable: false, managed_bytes: Some({expected}), .. }}"
+        )
+    );
+    let mut unknown = observation(0, 2, 3);
+    unknown.fields.channel = None;
+    let finding = stream.observe_intervening(unknown);
+    assert_eq!(stream.first_stop(), Some(stop));
+    assert_eq!(stream.first_unavailable(), Some(finding));
+    assert_eq!(
+        format!("{stream:?}"),
+        format!(
+            "SetupStream {{ channel: 0, fragment_count: 1, stopped: true, unavailable: true, managed_bytes: Some({expected}), .. }}"
+        )
+    );
     drop(stream);
     assert_eq!(budget.charged(), expected);
     budget.try_release(expected).unwrap();

@@ -69,3 +69,14 @@ per-copy QM identity remain separate from governance, and other-channel
 provenance remains in the host's charged returned-event history. B1b's complete
 mapped/text/map/receipt transaction and B1c exposure remain future work; this
 refactor creates no receipts, authenticated record, closure or eligible N.
+
+
+Independent review: #225 APPROVE at 6a78e2ecb89a0c80eb7ed33b26604d455fe25761,
+now merged. CI 46553031258 passed 12/12 and CodeQL 46553026393 passed 3/3.
+Reviewer differential probes found base/head equal across returned events/errors,
+witnesses, retained text/capacities, ledger/inventory and Debug, including long
+wrap/recovery histories; supporting evidence, not committed tests. Of 21 reviewer
+mutants, 20 were killed and the pre-existing stopped-Debug-constant mutant
+survived. The next slice's exact stopped/unknown Debug assertions now pin that
+field without changing production SetupStream. B1b begins with
+[prepared mapped-fragment factoring](2026-12-01-prepared-mapped-fragment.md).

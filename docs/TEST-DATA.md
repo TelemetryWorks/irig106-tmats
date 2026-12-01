@@ -5331,3 +5331,21 @@ existing INT-011 and damaged A. No new standard interpretation or L3 marker.
 Existing setup_stream/setup_join/owned_setup_fragments tests retain their original
 roles, including full-wrap sticky barriers, all 256 successors, 42 failed/unknown
 pairs and all-or-nothing text accounting. No new mapped owner/history is exposed.
+
+
+## Private mapped-fragment preparation (first #224 B1b factoring)
+
+Authority/limits: [prepared kernel](research/2026-12-01-prepared-mapped-fragment.md).
+No new representation/profile, record gate or public builder is introduced.
+
+| Test | Oracle |
+| --- | --- |
+| `provenanced_setup::tests::prepared_heap_plan_and_owned_output_exclude_all_embedded_headers` | Literal text 4 + one map-fragment slot + two map-piece slots; no pair/header double charge. Exact raw prefix/text and both original piece/observation scalars survive; actual heap uses independent capacities and private build does not commit its surrounding reservation. |
+| `provenanced_setup::tests::preparation_keeps_prefix_priority_and_geometry_refusals_without_allocating` | Prefix mismatch wins over unavailable geometry as in the public path; source absence and extent mismatch keep original provenance causes; empty/multiple private inputs and mismatched data/input length refuse. |
+| `provenanced_setup::tests::equal_bytes_foreign_data_view_refuses_before_build_and_keeps_reservation_reversible` | Distinct current DATA objects over equal bytes, including empty text, cannot substitute at the prepared build seam; refused private build leaves reservation reversible. |
+| `provenanced_setup::tests::empty_prepared_pair_keeps_exactly_one_map_fragment_and_raw_prefix` | CSDW split across spans with no body: one original metadata fragment and empty text/pieces, raw prefix retained; plan heap excludes enclosing inline. |
+| `setup_stream::inline_state_is_charged_once_and_drop_requires_explicit_relief` stopped extension | Exact Debug with stopped:true before and after an unknown-channel finding, unavailable:false/true respectively; original witnesses and charge kept, then explicit release as before. |
+
+All existing #153 parts/capacity/refusal and public sequence/provenance ownership
+oracles remain. Coupled candidate allocation peaks and publication are not tested
+or claimed by this private factoring; they remain the next B1b implementation.
