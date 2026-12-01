@@ -5727,6 +5727,35 @@ bound. Near-limit page-peak refusal must preserve state without exact-growth
 fallback; relief/retry must succeed with the exact retained charge. The design
 model and framing-only counters cannot close D1.
 
+## D1 public geometric slot growth
+
+- `many_adoptions_have_total_linear_actual_header_moves`: 4,096 actual adoptions, production old-header moves < 2*N.
+- `many_mapped_appends_have_linear_actual_pair_and_receipt_moves`: 4,096 joined appends with independent pair/receipt move counters, followed by a 65,536 no-text receipt-event flood with stable slots and charge.
+
+[Growth/accounting and N5/N6 note](research/2026-12-01-public-setup-growth-repair.md).
+
+## R3b private paged single-insertion substrate
+
+[Concrete interface and remaining integration gate](research/2026-12-01-paged-slot-staging.md).
+
+| Test | Oracle |
+| --- | --- |
+| real_paged_insertions_are_bounded_across_multiple_radix_levels | 65,537 actual single insertions; each measured plan/prepare/validate/apply <= 32*LEVELS steps, old first-item pointer unchanged, ordered independent values and exact retained inventory; crosses 16/256/4096/65536 |
+| planned_and_actual_peaks_preserve_old_pages_and_retry_without_residue | Planned peak refusal, injected actual leaf spare capacity refusal, same old pages and charge, explicit relief/retry, exact inventory and no Drop refund |
+| equal_content_foreign_receiver_and_corrupt_page_shapes_refuse_before_commit | Foreign receiver and equal-content swap at same address refuse; empty/filled short page factory outputs refuse before commit |
+| checked_count_overflow_and_foreign_plan_refuse_without_large_allocation | usize count seam and corrupted plan refuse; actual fallible allocation error retained |
+
+This is a raw one-item store, not a multi-frame append or source proof. Atomic
+batch/shared E3b integration, framing/cache coupling and the receipt-only flood
+remain obligations of the WHOLE-append D1 gate; store counters do not close it.
+
+
+Paged #257 R1/R2 delta: `branch_boundary_preflight_and_actual_spare_cover_both_page_factories`
+pins independent branch-page planning, both panic factories before credit,
+actual branch spare-capacity refusal and retry. `noncopy_payload_stays_with_caller_through_every_refusal_then_moves_once`
+keeps the same payload pointer/Option through every refusal and moves only at
+apply. `stale_stage_with_unchanged_root_shape_refuses_before_apply` pins len
+validation after an interleaved same-root insertion. All remain storage-only.
 
 ## Owner trust C synthetic byte guide
 

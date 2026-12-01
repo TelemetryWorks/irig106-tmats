@@ -649,8 +649,16 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [R3b D1 bounded suffix design](research/2026-12-01-bounded-suffix-framing-contract.md): cached restart proof, proposed fixed-page storage, per-append work and transaction gates. `src/suffix_framing_design_tests.rs` is a cfg(test) design model only; no production source/append/page API.
 
+- [Public setup growth repair](research/2026-12-01-public-setup-growth-repair.md): D1 implementation/validation note for shared adoption/mapped geometric slot targets and actual old-header move counters.
+
+- [Paged-slot staging](research/2026-12-01-paged-slot-staging.md): concrete private radix storage interfaces, source/transaction boundary and implementation/counter evidence before framed integration.
+
+- `crates/irig106-tmats/src/paged_slots.rs` and `paged_slots/tests.rs`: private one-item radix storage staging, actual storage-work counters and failure/capacity tests; no framed assembly integration or public API.
+
 - `docs/adr/0042-phase-trust-c.md`, `docs/research/2026-12-01-owner-trust-c.md` and `docs/guide/time-seal-trust.md`: owner trust mapping/sign-off and test-generated synthetic Chapter 10 byte breakouts; no actual recording coverage claim.
 
 - `crates/irig106-tmats/src/phase_trust.rs` and `phase_trust/guide_examples.rs`: private source-bound trust C local readings, synthetic real-reader fixtures and whole-guide snapshot; no phase transition/record authority yet.
 
 - [R2c phase role inventory](research/2026-12-01-phase-role-inventory.md): concrete 32-role monotone witness/storage proposal, first-source binding, one-commit multi-owner marker protocol and allocation/work acceptance before transition implementation.
+
+- [Trust guide source audit](research/2026-12-01-trust-guide-source-audit.md): verified archived PDF hashes, printed/viewer pages and field/checksum citations.

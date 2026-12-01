@@ -11,7 +11,7 @@ Owner decision **2026-12-01 (owner local time)**; coordinator relay
 **2026-12-01 (UTC)**; **time zones not otherwise confirmed**. Under
 [ADR-0033](0033-owner-signoff-and-independent-ai-interpretation-review.md), the
 independent check is the reviewer's #250 view (Q1 C; Q2 as below), supplied
-directly to the coordinator, with no repository artifact. The accompanying
+directly to the coordinator and maintainer thread, with no repository artifact. The accompanying
 docs APPROVE was at #250 head `1a8d0752ab7eabb9e295321032f92a3c4136f725`;
 that hash identifies the docs head, not a published policy concurrence. It was input before
 the owner's answer, not a PR comment/review/commit. The coordinator initially
@@ -61,3 +61,22 @@ and integrity never makes text Incomplete. These mappings fill the trust
 scope gaps; all other signed phase/marker guards, cut/ambiguity precedence,
 source/profile binding and later record/governing rules stay in force. They
 supply no Complete, usable operand, registry activation or public caller flag.
+
+## Derived first-SRCC framing condition
+
+The first fragment's own framing dimension must support the positive SRCC
+proof, in addition to a literal SRCC=1 and satisfactory applicable DATA
+integrity. This is a **derived composition**, not an extra row separately
+quoted to the owner: INT-045 says an unreadable or untrusted first-fragment
+SRCC does not establish eligibility, and trust C supplies the phase-framing
+dimension for the packet carrying that bit. Therefore StreamOptIn on that
+setup packet withholds the proof even when DATA is Verified. A later trusted
+time packet cannot repair the missing first-fragment proof. The no-DATA-check
+row permits that integrity dimension only; it does not waive framing or any
+other guard.
+
+[Synthetic example 10](../guide/time-seal-trust.md#synthetic-example-10-the-first-setup-packet-also-needs-framing-support)
+exercises this composition with a real oversoft StreamOptIn setup packet,
+SRCC Present(true), Verified DATA and a separately supported time packet.
+All bytes/readings remain visible; withholding this proof is neither damage,
+quarantine nor text Incomplete.

@@ -1,840 +1,1563 @@
 # When a time packet can close setup text
 
-These are **synthetic, hand-built Chapter 10 examples**, not captured recordings. The byte fixtures generate this document and assert tmats' actual local trust readings. They are not claimed CLI output or complete record-producer demonstrations.
+## Overview
 
-A time boundary closes an extent of setup text. It does not prove that the text is complete, unique, governing or usable. A full seal still needs the labelled session/phase, original source inventory and every other signed guard. Integrity alone never makes admitted available text Incomplete. Nothing below deletes, repairs or relabels original bytes or findings.
+A time seal fixes where a candidate's setup text ends so later fragments cannot be joined backward into it. This guide explains when a time packet can supply that boundary. Structural completeness, governing adoption and usable field values are assessed separately.
 
-A setup packet carries text. Its four-byte control word (CSDW) includes SRCC, the setup-change bit, and FRMT, the text-format bit. A readable SRCC=1 can matter only on the first fragment and does not by itself establish a seal. Here FRMT=0 means ASCII. We explicitly tell tmats which packet-format edition applies; it is not guessed from a byte in the recording.
+All examples below are **synthetic and hand-built**, not captured recordings. Their byte fixtures run through the actual core reader and source-bound tmats trust views, then snapshot-check this entire guide. Results are local trust readings, not claimed CLI output or complete record-producer demonstrations.
 
-There are three different checks: the primary-header checksum protects the header (including data type and length); a secondary-header checksum protects only that second header; a DATA checksum protects the control word, body and filler, excluding both headers. That is why a failed DATA check cannot erase the readable header ordering fact, while it can stop tmats from relying on the first SRCC bit.
+### Cases at a glance
 
-The policy is [owner trust C / ADR-0042](../adr/0042-phase-trust-c.md). Physical byte/checksum citations: 106-24R1 Ch11 11.1 (little endian), primary-header fields in 11.2.1.1, secondary checksum 11.2.1.2 c, DATA checksum 11.2.1.4 p.11-11, setup CSDW 11.2.7.2 / Fig.11-34 pp.11-50–51, time Format1 11.2.3.2 / Fig.11-12/13/14 pp.11-22–24. See the [reviewed profile sources](../research/2026-12-01-representation-marker-guard-contract.md).
+Each outcome is conditional on the remaining source/session/phase guards. The first SRCC bit means the bit on the actual first fragment; a later fragment cannot repair it.
 
-The printed recomputed checksums are fixture-authoring calculations that explain the bytes. Production tmats consumes core's original evidence; it never recomputes a checksum to turn NotChecked into Verified. `Present(true)` means the physically defined bit was read as 1, not that the text passed validation.
+| Synthetic example | Situation | Setup SRCC proof | Following marker trust | Outcome |
+| --- | --- | --- | --- | --- |
+| 1. Ordinary small packets | Short setup and time packets | Supported locally | Supported locally | Local dimensions allow a boundary |
+| 2. A following header confirms a large packet's end | Large time packet + next header | Supported locally | Supported locally | Following header corroborates framing |
+| 3. The last packet ends at checked file EOF | Large final time packet + stable EOF | Supported locally | Supported locally | Checked exact EOF counts; label retained |
+| 4. Large streaming delivery does not establish a seal | Large time packet + streaming permission | Supported locally | Withheld | Bytes retained; no positive sealing support |
+| 5. Future size authorizations require review | Hypothetical future authorization | Supported locally | Current baseline supported; hypothetical future withheld | Unknown future kind needs review |
+| 6. Failed DATA leaves ordering visible but withholds SRCC | Short setup and time packets | Withheld | Supported locally | Header order stands; failed DATA blocks SRCC |
+| 7. Not checked is unavailable, not failed | Short setup and time packets | Withheld | Supported locally | Header order stands; NotChecked is unavailable |
+| 8. No DATA checksum was declared | Short setup and time packets | Supported locally | Supported locally | No DATA check declared; other guards still apply |
+| 9. A secondary-only failure does not cover the setup bit | Short setup and time packets | Supported locally | Supported locally | Secondary-only failure stays a separate finding |
+| 10. The first setup packet also needs framing support | Large setup on ordinary soft-limit path | Withheld | Supported locally | Verified DATA does not replace setup framing |
 
-Reading the dumps: offsets are decimal in the tables and hexadecimal at the left of dump lines. Ranges are inclusive. Sync is numeric 0xEB25, stored as 25 EB. All primary header sums shown are good; flipping a stored sum bit would fail core's header check and would not produce the same delivered packet. The failed DATA/secondary rows show bad stored values alongside their good recomputed values.
+### How to read the examples
 
-All scenarios use an explicit 106-24R1 layout premise, setup channel 0, and following time channel 7. Oversoft time packets have only ten DATA bytes but unusually large all-zero filler to reach 524,292 bytes: deliberately unusual synthetic stress fixtures, not examples of normal time-packet size or a conformance endorsement. The stable-source adapter excludes in-place mutation; unchanged stamps cannot detect arbitrary same-size concurrent writes.
+**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved project choices and derivations in [ADR-0042 trust C](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md). The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
 
-`true` below means only that named local dimension supports its proof. It is not a whole-phase seal, Complete or governing result. Failed and NotChecked stay distinct. Each example retains the original authorization, DATA state and secondary reading.
+We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 uses setup channel 7 and time channel 8 to exercise core's ordinary soft-limit path without a legacy allowance; this is reader-admission evidence, not a new channel-use rule.
 
-## 1. An ordinary small packet
+Offsets are decimal in tables and hexadecimal at the left of dump lines; ranges are inclusive. Structural fields are little-endian. The chosen native order of the synthetic time words is little-endian too; general packet DATA otherwise retains its native order (§11.1, p. 11-1). Long zero filler is compressed as an exact repetition count. The large time-packet examples intentionally exceed the printed 524,288-byte time-packet limit by four bytes, so they are policy stress cases, not conforming-size examples.
 
-WithinSoft supports the framing dimension. Good setup DATA also lets the first SRCC bit count.
+The printed recomputed checksums are fixture-authoring calculations. Production tmats uses core's evidence and never recalculates a checksum to turn NotChecked into Verified. All illustrated primary-header sums match; the failed rows show a bad stored checksum next to its correct arithmetic sum. The snippets are not complete compliant recordings; minimum setup attributes, configuration-change event context, physical clock lock and calendar validity are not certified here.
 
-**tmats local readings (asserted by the test):**
+### Glossary
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `WithinSoft`.
+| Term | Meaning in this guide |
+| --- | --- |
+| CSDW | Channel-Specific Data Word: control bytes at the start of a packet's DATA. |
+| SRCC | Setup Record Configuration Change: setup-CSDW bit 8. Positive update eligibility uses the actual first fragment. |
+| FRMT | Setup-CSDW bit 9: 0 for Chapter 9 ASCII, 1 for XML. It differs from the time packet's FMT field. |
+| RCCVER | Setup-CSDW bits 7–0: the release applying to following recorded data. It is separate from header Data Type Version and validation basis. |
+| Secondary header | Optional 12-byte header after the mandatory 24-byte primary header; contains time, reserved bytes and its own checksum. |
+| DATA checksum | Optional checksum over CSDW/body plus filler; it excludes both headers and itself. |
+| Header checksum | Mandatory 16-bit sum of primary-header words, excluding its own word. |
+| WithinSoft | Core delivered the packet within its ordinary size allowance. |
+| NextHeader | Core corroborated an oversized packet's declared end with a following structural header. |
+| Unconfirmed(ExactEof) | Core delivered the final packet at a stable, checked source end, without a following-header corroboration; the label stays visible. |
+| StreamOptIn | The caller permitted oversized streaming delivery; trust C withholds positive phase-framing support. |
+| NotChecked / Failed | NotChecked means verification was not performed; Failed means a declared check did not match. They remain distinct. |
+| Ordering fact | The readable header says Format1; this alone is not a clean initial-prefix proof. |
+| Phase | The initial-session or first-SRCC update context in which closure evidence is evaluated. |
+| Seal | A boundary fixing the candidate text extent; it is not completeness, governing adoption or field usability. |
+
+### Verified sources
+
+Citations beside each breakout were checked against archived IRIG 106-24R1 PDFs, not recalled from memory. Chapter 11 SHA-256 is `0f63792dcac39f6010df371ee0afc46a396017918f4155cba9ebab6c2d6d263e`; Chapter 9 SHA-256 is `dfc5ebfb3e6f02f58389126863d43a45d89c7e2d0533a1c690d9537531c740cb`. Printed pages differ from PDF page numbers; citation links target the PDF page. The [source audit](../research/2026-12-01-trust-guide-source-audit.md) records the inventory bindings and checked passages.
+
+## Synthetic example 1: Ordinary small packets
+
+A short setup packet is followed by a short time packet, and both declared DATA checksums match. The reader delivers both under its normal size allowance. The local trust checks support using the time packet as a boundary once the remaining phase requirements are met.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 36 bytes. Full primary header:
+File offset 44, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 61 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 36 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0761; recomputed 0x0761 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0761; recomputed 0x0761 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–78: **1 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 79: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 2. A following header confirms a large packet's end
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-NextHeader supports framing; the location of that following header stays in the evidence. The extra packet below is a structural corroboration, not setup text.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+### What tmats reports
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `NextHeader { offset: 524336 }`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `NextHeader { offset: 524336 }`.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** All local marker dimensions and the source's framing support are satisfied. The source-bound first-bit reading is supported too. Phase eligibility, exact extent closure and record qualification still require their respective producers.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 2: A following header confirms a large packet's end
+
+A deliberately oversized time packet is followed by another complete time packet. The next header corroborates the declared end of the large packet, which matters to the reader's size authorization. tmats accepts that corroboration for framing and retains its offset; the packet still exceeds the standard's printed time-packet size limit.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 524292 bytes. Full primary header:
+File offset 44, packet length 524292 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 04 00 08 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 49 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 524292 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0749; recomputed 0x0749 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 524292 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0749; recomputed 0x0749 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
-
-```text
-00000044: 11 00 00 00 00 00 00 00 00 00
-```
-
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
-
-Filler at 78–524334: **524257 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
-
-8-bit DATA checksum at 524335: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
-
-### Structural following-header corroboration only
-
-File offset 524336; 24 bytes. Full primary header:
+#### DATA hex
 
 ```text
-00080030: 25 EB 07 00 18 00 00 00 00 00 00 00 00 0C 00 02
-00080040: 00 00 00 00 00 00 44 F9
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 524336–524337 | Sync | 0xEB25 (25 EB on wire) |
-| 524338–524339 | Channel | 7 |
-| 524340–524343 | Packet length | 24 |
-| 524344–524347 | DATA length | 0 |
-| 524348–524348 | Header data-type revision | 0x00 |
-| 524349–524349 | Sequence | 12 |
-| 524350–524350 | Flags | 0x00; secondary false; DATA checksum absent |
-| 524351–524351 | Data type | 0x02 |
-| 524352–524357 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 524358–524359 | Primary header checksum | stored 0xF944; recomputed 0xF944 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-No DATA checksum is declared; no checksum-success is inferred.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-## 3. The last packet ends exactly at checked file EOF
+#### Trailer annotation
 
-Unconfirmed(ExactEof) supports framing, with that label kept. The reader checked the stable source's end; this is not an arbitrary truncated end.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–524334 | Filler | 524257 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524335–524335 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-**tmats local readings (asserted by the test):**
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `ExactEof`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `Unconfirmed(ExactEof)`.
+**Standard size limit:** [IRIG 106-24R1 Chapter 11, §11.2.1 c, Table 11-3, p. 11-4](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=12) lists a maximum of 524,288 bytes for a time packet. This 524,292-byte stress fixture exceeds that limit by four bytes. Its reader authorization and local trust result do not assert standards conformance; it is retained to explain the owner's boundary policy.
+
+### Additional time packet whose header corroborates the end
+
+File offset 524336, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
+
+```text
+00080030: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0C 01 11
+00080040: 00 00 00 00 00 00 61 08
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524336–524337 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524338–524339 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524340–524343 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524344–524347 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524348–524348 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524349–524349 | Sequence Number | 12 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524350–524350 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524350–524350 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524350–524350 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524350–524350 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524350–524350 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524351–524351 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524352–524357 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524358–524359 | Header Checksum | stored 0x0861; recomputed 0x0861 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
+
+#### DATA hex
+
+```text
+00080048: 11 00 00 00 00 00 00 00 01 00
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524360–524363 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 524360–524363 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 524360–524363 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 524360–524363 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524360–524363 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524360–524363 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524364–524365 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524366–524367 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524368–524369 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
+
+#### Trailer annotation
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524370–524370 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524371–524371 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
+
+### What tmats reports
+
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `NextHeader { offset: 524336 }` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `NextHeader { offset: 524336 }` |
+
+### Why
+
+**tmats policy:** NextHeader is an accepted phase-framing authorization. The corroborating header offset remains in the original evidence; it does not insert that packet into TMATS text.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 3: The last packet ends at checked file EOF
+
+The large time packet is the final packet in a stable, seek-checked source, and its declared end matches the checked file size. That supplies a known end without a following header. tmats accepts this framing evidence while keeping the Unconfirmed(ExactEof) label; this is a synthetic size-stress case, not a normal-size time packet.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 524292 bytes. Full primary header:
+File offset 44, packet length 524292 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 04 00 08 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 49 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 524292 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0749; recomputed 0x0749 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 524292 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0749; recomputed 0x0749 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–524334: **524257 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 524335: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 4. A caller allows a large streaming packet
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–524334 | Filler | 524257 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524335–524335 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-StreamOptIn keeps the delivered bytes but does not support sealing. This is a trust limitation, not a damaged-packet or malformed-input verdict.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+**Standard size limit:** [IRIG 106-24R1 Chapter 11, §11.2.1 c, Table 11-3, p. 11-4](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=12) lists a maximum of 524,288 bytes for a time packet. This 524,292-byte stress fixture exceeds that limit by four bytes. Its reader authorization and local trust result do not assert standards conformance; it is retained to explain the owner's boundary policy.
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithheldStreamOptIn`; marker local proof supported: `false`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `StreamOptIn`.
+### What tmats reports
+
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `ExactEof` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `Unconfirmed(ExactEof)` |
+
+### Why
+
+**tmats policy:** Trust C accepts the stable, seek-checked exact end while retaining Unconfirmed(ExactEof). Required phase/session and source-inventory proof is still separate.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 4: Large streaming delivery does not establish a seal
+
+The caller permits a large packet through the streaming reader, which does not perform the seek-checked corroboration used in the previous examples. Its checksum can still match. tmats keeps the bytes and StreamOptIn label but withholds framing support for a seal; it does not call the packet damaged.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 524292 bytes. Full primary header:
+File offset 44, packet length 524292 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 04 00 08 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 49 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 524292 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0749; recomputed 0x0749 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 524292 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0749; recomputed 0x0749 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–524334: **524257 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 524335: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 5. A future authorization needs review
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–524334 | Filler | 524257 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524335–524335 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-No current core 0.3.0 byte stream can produce a future Rust enum variant. These real-reader bytes demonstrate the ordinary baseline only. The production unknown-case fallback is separately exercised: UnavailableFuture does not support framing. No current packet or admission label is overwritten to simulate that future.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+**Standard size limit:** [IRIG 106-24R1 Chapter 11, §11.2.1 c, Table 11-3, p. 11-4](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=12) lists a maximum of 524,288 bytes for a time packet. This 524,292-byte stress fixture exceeds that limit by four bytes. Its reader authorization and local trust result do not assert standards conformance; it is retained to explain the owner's boundary policy.
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `WithinSoft`.
+### What tmats reports
 
-**Hypothetical future case, not a current-reader outcome:** production fallback = `UnavailableFuture`, supports framing = `false`. The normal bytes still reported WithinSoft above; the test does not fabricate a new PacketInfo or overwrite its label.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithheldStreamOptIn` |
+| Marker proof supported locally | `false` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `StreamOptIn` |
+
+### Why
+
+**tmats policy:** Explicit streaming permission allows delivery, but trust C withholds its use as positive phase-framing evidence. A matching DATA checksum does not supply the missing boundary corroboration.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 5: Future size authorizations require review
+
+A future core release could introduce another authorization kind. No bytes can make current core 0.3.0 emit a nonexistent enum variant, so the packets below show the ordinary baseline. The separately tested production fallback withholds an unknown future kind; no packet evidence is overwritten to manufacture that outcome.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 36 bytes. Full primary header:
+File offset 44, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 61 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 36 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0761; recomputed 0x0761 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0761; recomputed 0x0761 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–78: **1 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 79: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 6. Failed setup DATA: order stands, SRCC proof does not
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-The header still says Format1, so its ordering fact stands. The stored DATA checksum differs from the recomputed sum. The readable SRCC=1 is retained but cannot establish eligibility; the otherwise good following time packet cannot supply that missing first-fragment proof.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+### What tmats reports
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Failed`; first-bit proof supported: `false`.
-- Setup framing: `WithinSoft`; original DATA state: `Mismatch { width: 1, stored: 61, computed: 60 }`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `WithinSoft`.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+Hypothetical future qualification: the separately tested production fallback is `UnavailableFuture`, supports framing `false`. Current core reports WithinSoft for the actual baseline bytes above; no new variant or PacketInfo was fabricated.
+
+### Why
+
+**tmats policy:** A new authorization kind is withheld until reviewed. Current core cannot emit that future kind; the source-bound baseline and production fallback result are kept separate here.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 6: Failed DATA leaves ordering visible but withholds SRCC
+
+Only the setup packet's stored DATA checksum is intentionally wrong. Its checked primary header still identifies Format1, so the ordering fact remains visible. tmats retains the readable SRCC=1 and failed checksum, but does not use that bit to establish update eligibility; a good following time packet cannot repair the missing proof.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3D**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3D; recomputed 3C; mismatch | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 36 bytes. Full primary header:
+File offset 44, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 61 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 36 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0761; recomputed 0x0761 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0761; recomputed 0x0761 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–78: **1 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 79: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 7. Setup DATA was not checked
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-The reader was deliberately configured not to verify DATA. The result is NotChecked / Unavailable, not Failed. Header ordering still stands, but SRCC cannot establish eligibility. The following time packet declares no DATA checksum, so it has no unchecked applicable DATA check to obscure this example.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+### What tmats reports
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `NotChecked`; first-bit proof supported: `false`.
-- Setup framing: `WithinSoft`; original DATA state: `NotChecked`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `NotApplicable` / `NotApplicable`; original authorization: `WithinSoft`.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Failed` |
+| First-bit proof supported locally | `false` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Mismatch { width: 1, stored: 61, computed: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** DERIVED ordering fact: DATA excludes the primary header, so the readable Format1 type still counts for prefix ordering (INT-045/051/034). The failed DATA qualification withholds positive SRCC proof (trust C / INT-052), without deleting text or inventing Incomplete.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 7: Not checked is unavailable, not failed
+
+The fixture checksum is correct, but the reader is deliberately configured not to verify DATA. This matters because matching numbers in a teaching calculation are not reader verification. tmats reports NotChecked, keeps the Format1 ordering fact, and withholds SRCC eligibility as unavailable; the following time packet declares no DATA checksum to keep this example focused on the setup packet.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 01 01
 00000010: 00 00 00 00 00 00 6C F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66C; recomputed 0xF66C |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66C; recomputed 0xF66C | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–42: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 43: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–42 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 43–43 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 36 bytes. Full primary header:
+File offset 44, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 00 11
 0000003C: 00 00 00 00 00 00 60 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 36 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x00; secondary false; DATA checksum absent |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0760; recomputed 0x0760 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 00: no DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0760; recomputed 0x0760 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–79: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-No DATA checksum is declared; no checksum-success is inferred.
+#### Trailer annotation
 
-## 8. There is no setup DATA checksum
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–79 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| — | DATA checksum | Absent (zero checksum bytes); flags bits 1–0 are 00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g / 11.2.1.4, pp. 11-9 / 11-11](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 
-Absent means no DATA checksum was declared, not a successful verification. The literal SRCC bit can count. The following time packet is still checked independently.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+### What tmats reports
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `NotApplicable`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Absent`.
-- Setup secondary evidence: `None`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `WithinSoft`.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `NotChecked` |
+| First-bit proof supported locally | `false` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `NotChecked` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `NotApplicable` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** NotChecked is unavailable evidence, distinct from a failed check. tmats does not recompute the checksum to overrule core. Header ordering remains readable; the positive first-bit proof stays withheld.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 8: No DATA checksum was declared
+
+The setup header declares no DATA checksum. That is absence of an applicable check, not a successful verification and not an unchecked declared checksum. With the other local guards satisfied, tmats allows the readable first SRCC bit to count; the following time packet is checked independently.
 
 ### Setup packet
 
-File offset 0; 44 bytes. Full primary header:
+File offset 0, packet length 44 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 2C 00 00 00 11 00 00 00 09 0A 00 01
 00000010: 00 00 00 00 00 00 6B F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 44 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x00; secondary false; DATA checksum absent |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF66B; recomputed 0xF66B |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 44 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 00: no DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF66B; recomputed 0xF66B | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 24–40:
+#### DATA hex
 
 ```text
 00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000028: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 24–27 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 28–40 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 41–43: **3 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-No DATA checksum is declared; no checksum-success is inferred.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–43 | Filler | 3 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| — | DATA checksum | Absent (zero checksum bytes); flags bits 1–0 are 00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g / 11.2.1.4, pp. 11-9 / 11-11](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 44; 36 bytes. Full primary header:
+File offset 44, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 0000002C: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 01 11
 0000003C: 00 00 00 00 00 00 61 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 44–45 | Sync | 0xEB25 (25 EB on wire) |
-| 46–47 | Channel | 7 |
-| 48–51 | Packet length | 36 |
-| 52–55 | DATA length | 10 |
-| 56–56 | Header data-type revision | 0x06 |
-| 57–57 | Sequence | 11 |
-| 58–58 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 59–59 | Data type | 0x11 |
-| 60–65 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 66–67 | Primary header checksum | stored 0x0761; recomputed 0x0761 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 44–45 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 46–47 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 48–51 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 52–55 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 56–56 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 60–65 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 66–67 | Header Checksum | stored 0x0761; recomputed 0x0761 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 68–77:
+#### DATA hex
 
 ```text
-00000044: 11 00 00 00 00 00 00 00 00 00
+00000044: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 68–71 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 68–71 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 68–71 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 68–71 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 72–73 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 74–75 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 76–77 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 78–78: **1 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 79: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
 
-## 9. Only the setup secondary-header checksum fails
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
-The secondary checksum covers secondary-header bytes, not the setup CSDW. Its failed reading remains visible as a separate finding. The setup DATA checksum is good, so SRCC can count. No alternative secondary word checksum is selected.
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
-**tmats local readings (asserted by the test):**
+### What tmats reports
 
-- Setup header Format1 ordering fact: `true`.
-- Readable first SRCC: `Present(true)`; DATA trust: `Verified`; first-bit proof supported: `true`.
-- Setup framing: `WithinSoft`; original DATA state: `Verified { width: 1, value: 60 }`.
-- Setup secondary evidence: `Some(SecondaryIntegrity { stored: 107, byte_sum: 106, word_sum: 9796, reserved: 4660 })`.
-- Following time framing: `WithinSoft`; marker local proof supported: `true`.
-- Following time DATA/secondary checks: `Passed` / `NotApplicable`; original authorization: `WithinSoft`.
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `NotApplicable` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Absent` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** No declared DATA checksum means no applicable DATA check, rather than verification success. The literal bit may count when framing and the other phase guards are satisfied.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 9: A secondary-only failure does not cover the setup bit
+
+The setup packet has a secondary header whose checksum is intentionally wrong; its reserved bytes are zero and its DATA checksum is good. The two checks cover different bytes. tmats retains the secondary failure separately and still allows the first SRCC bit to count, because that bit is in the DATA CSDW rather than the secondary header.
 
 ### Setup packet
 
-File offset 0; 56 bytes. Full primary header:
+File offset 0, packet length 56 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000000: 25 EB 00 00 38 00 00 00 11 00 00 00 09 0A 81 01
 00000010: 00 00 00 00 00 00 F8 F6
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 0–1 | Sync | 0xEB25 (25 EB on wire) |
-| 2–3 | Channel | 0 |
-| 4–7 | Packet length | 56 |
-| 8–11 | DATA length | 17 |
-| 12–12 | Header data-type revision | 0x09 |
-| 13–13 | Sequence | 10 |
-| 14–14 | Flags | 0x81; secondary true; DATA checksum 8-bit |
-| 15–15 | Data type | 0x01 |
-| 16–21 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 22–23 | Primary header checksum | stored 0xF6F8; recomputed 0xF6F8 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 56 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x81 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 1: secondary header present | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF6F8; recomputed 0xF6F8 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-Secondary header (raw timestamp/reserved bytes, then checksum word):
+#### Secondary header hex
 
 ```text
-00000018: 01 02 03 04 05 06 07 08 34 12 6B 00
+00000018: 00 00 00 00 00 00 00 00 00 00 01 00
 ```
 
-Secondary checksum at 34–35: stored 0x006B (107), recomputed byte sum 0x006A (106). This FAILED reading is retained.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–31 | Secondary Time | 00 00 00 00 00 00 00 00; Chapter 4-format fixture value 0 | [IRIG 106-24R1 Chapter 11, §11.2.1.2 a, Figure 11-4, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
+| 32–33 | Reserved | 00 00; zero as required | [IRIG 106-24R1 Chapter 11, §11.2.1.2 b, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
+| 34–35 | Secondary Header Checksum | stored 0x0001; recomputed byte sum 0x0000; mismatch | [IRIG 106-24R1 Chapter 11, §11.2.1.2 c, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 36–52:
+**Standard says:** this checksum covers the secondary-header bytes, excluding its checksum word. The setup CSDW is outside that coverage. **tmats policy:** preserve core's selected failed reading and the alternative raw reading; do not choose a different checksum interpretation (ADR-0036 / core RDG-008).
+
+#### DATA hex
 
 ```text
 00000024: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
 00000034: 3B
 ```
 
-| File byte offsets (inclusive) | DATA part | Meaning |
-| --- | --- | --- |
-| 36–39 | CSDW | bits 31–10 reserved; bit 9 FRMT=0; bit 8 SRCC=1; bits 7–0 raw version 0E |
-| 40–52 | TMATS text | COMMENT:demo; |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 36–39 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 36–39 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 36–39 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 36–39 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 36–39 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 40–52 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
 
-Setup CSDW = 0E 01 00 00 (little-endian 0x0000010E): bit 8 SRCC=1, bit 9 FRMT=0 (ASCII); low byte 0E is retained literally. Text = `COMMENT:demo;`. The layout premise is explicit 106-24R1, not inferred from that byte.
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
 
-Filler at 53–54: **2 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+#### Trailer annotation
 
-8-bit DATA checksum at 55: stored **3C**, recomputed **3C**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 53–54 | Filler | 2 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 55–55 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
 ### Following time packet
 
-File offset 56; 36 bytes. Full primary header:
+File offset 56, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
 
 ```text
 00000038: 25 EB 07 00 24 00 00 00 0A 00 00 00 06 0B 01 11
 00000048: 00 00 00 00 00 00 61 07
 ```
 
-| File byte offsets (inclusive) | Field | Stored value |
-| --- | --- | --- |
-| 56–57 | Sync | 0xEB25 (25 EB on wire) |
-| 58–59 | Channel | 7 |
-| 60–63 | Packet length | 36 |
-| 64–67 | DATA length | 10 |
-| 68–68 | Header data-type revision | 0x06 |
-| 69–69 | Sequence | 11 |
-| 70–70 | Flags | 0x01; secondary false; DATA checksum 8-bit |
-| 71–71 | Data type | 0x11 |
-| 72–77 | Relative time counter | 00 00 00 00 00 00 (not a UTC claim) |
-| 78–79 | Primary header checksum | stored 0x0761; recomputed 0x0761 |
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 56–57 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 58–59 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 60–63 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 64–67 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 68–68 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 69–69 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 70–70 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 70–70 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 70–70 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 70–70 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 70–70 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 71–71 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 72–77 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 78–79 | Header Checksum | stored 0x0761; recomputed 0x0761 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
 
-DATA at 80–89:
+#### DATA hex
 
 ```text
-00000050: 11 00 00 00 00 00 00 00 00 00
+00000050: 11 00 00 00 00 00 00 00 01 00
 ```
 
-Time Format1 DATA: its own CSDW is 11 00 00 00, followed by six zero bytes in the supported day-format shape. These are not setup SRCC/FRMT bits. No calendar, UTC, clock-lock or time-value validity is claimed.
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 80–83 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 80–83 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 80–83 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 80–83 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 80–83 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 80–83 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 84–85 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 86–87 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 88–89 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
 
-Filler at 90–90: **1 copies of 00**, exactly (compressed hex notation). Every one of these bytes is included in a declared DATA checksum.
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
 
-8-bit DATA checksum at 91: stored **11**, recomputed **11**. It covers CSDW/body/filler, excluding both headers and the checksum itself.
+#### Trailer annotation
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 90–90 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 91–91 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
+
+### What tmats reports
+
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `true` |
+| Setup source framing | `WithinSoft` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `Some(SecondaryIntegrity { stored: 1, byte_sum: 0, word_sum: 0, reserved: 0 })` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** The failed secondary check does not cover the setup CSDW; the applicable DATA check passes. Preserve the separate secondary finding and allow this first-bit dimension, without changing any other phase rule.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
+
+## Synthetic example 10: The first setup packet also needs framing support
+
+This deliberately large setup packet uses channel 7, which takes core 0.3.0's ordinary soft-limit path with legacy setup allowance disabled. The reader delivers it under StreamOptIn, and DATA is Verified with SRCC=1 still readable. tmats nevertheless withholds the positive first-bit proof because its source framing is withheld; the following short time packet on channel 8 cannot replace that source proof.
+
+### Setup packet
+
+File offset 0, packet length 524292 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
+
+```text
+00000000: 25 EB 07 00 04 00 08 00 11 00 00 00 09 0A 01 01
+00000010: 00 00 00 00 00 00 53 F6
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 0–1 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 2–3 | Channel ID | 7 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 4–7 | Packet Length | 524292 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 8–11 | Data Length | 17 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 12–12 | Data Type Version | 0x09; listed current version for type 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 16–21 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 22–23 | Header Checksum | stored 0xF653; recomputed 0xF653 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
+
+#### DATA hex
+
+```text
+00000018: 0E 01 00 00 43 4F 4D 4D 45 4E 54 3A 64 65 6D 6F
+00000028: 3B
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 24–27 | Setup CSDW | 0E 01 00 00; little-endian word 0x0000010E | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 31–10 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 9: FRMT | 0 = Chapter 9 ASCII | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bit 8: SRCC | 1 = setup configuration changed | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34, p. 11-50](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 24–27 | CSDW bits 7–0: RCCVER | 0x0E = RCC 106-22; distinct from Data Type Version | [IRIG 106-24R1 Chapter 11, §11.2.7.2 a, Figure 11-34 p. 11-50; value list p. 11-51](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=58) |
+| 28–40 | TMATS text | COMMENT:demo; (ASCII teaching snippet) | [IRIG 106-24R1 Chapter 9, §9.4.2, p. 9-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=9) |
+
+The physical layout premise is explicitly 106-24R1. The printed RCCVER value describes compliance of following recorded data; it does not discover or select the layout premise or a validation basis. **tmats policy:** keep the literal version and separate its meaning/basis under INT-012/016/017 and ADR-0028.
+
+#### Trailer annotation
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 41–524290 | Filler | 524250 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524291–524291 | 8-bit DATA checksum | stored 3C; recomputed 3C; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
+
+### Following time packet
+
+File offset 524292, packet length 36 bytes.
+
+**Standard says:** the version-1 primary header is 24 bytes; its fixed field positions and little-endian structures are defined by [IRIG 106-24R1 Chapter 11, §11.2.1.1, Packet Header, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) and [IRIG 106-24R1 Chapter 11, §11.1, General byte orientation, p. 11-1; Table 11-2, p. 11-3](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=9).
+
+#### Primary header hex
+
+```text
+00080004: 25 EB 08 00 24 00 00 00 0A 00 00 00 06 0B 01 11
+00080014: 00 00 00 00 00 00 62 07
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524292–524293 | Packet Sync Pattern | 25 EB = 0xEB25 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 a, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524294–524295 | Channel ID | 8 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 b, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524296–524299 | Packet Length | 36 bytes, including headers/body/trailer | [IRIG 106-24R1 Chapter 11, §11.2.1.1 c, pp. 11-5–6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) |
+| 524300–524303 | Data Length | 10 bytes; excludes filler/checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 d, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524304–524304 | Data Type Version | 0x06; listed current version for type 0x11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 e, Table 11-4, p. 11-6](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524305–524305 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524306–524306 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524306–524306 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524306–524306 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524306–524306 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524306–524306 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524307–524307 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
+| 524308–524313 | Relative Time Counter | 00 00 00 00 00 00 (fixture counter value 0) | [IRIG 106-24R1 Chapter 11, §11.2.1.1 i, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
+| 524314–524315 | Header Checksum | stored 0x0762; recomputed 0x0762 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 j, p. 11-10](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=18) |
+
+#### DATA hex
+
+```text
+0008001C: 11 00 00 00 00 00 00 00 01 00
+```
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524316–524319 | Time CSDW | [11, 00, 00, 00]; word 0x00000011 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 524316–524319 | CSDW bits 31–16 | Reserved = 0 | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; field definitions pp. 11-24–25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=31) |
+| 524316–524319 | CSDW bits 15–12: ITS | 0000 = IRIG TCG freewheeling reading | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-12 p. 11-23; ITS definitions p. 11-24](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=32) |
+| 524316–524319 | CSDW bits 11–8: DATE | 0000; bit 9=0 day format, bit 8=0 non-leap-year indication; bits 11–10 reserved zero | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, Figure 11-13 and DATE definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524316–524319 | CSDW bits 7–4: FMT | 0x1 = IRIG-A | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, FMT definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524316–524319 | CSDW bits 3–0: SRC | 0x1 = External | [IRIG 106-24R1 Chapter 11, §11.2.3.2 a, SRC definitions, p. 11-25](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524320–524321 | Day-format word 1 | 00 00: TSn=0, Sn=0, Hmn=0, Tmn=0 (seconds / fractional seconds) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524322–524323 | Day-format word 2 | 00 00: THn=0, Hn=0, TMn=0, Mn=0 (hours / minutes) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+| 524324–524325 | Day-format word 3 | 01 00: HDn=0, TDn=0, Dn=1 (day 001) | [IRIG 106-24R1 Chapter 11, §11.2.3.2 b, Figure 11-13 p. 11-25; Table 11-16 p. 11-26](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=33) |
+
+The synthetic native word order is little-endian. These annotations describe the chosen bytes; tmats' trust view does not decode calendar/UTC values or establish clock lock. **tmats policy:** marker checks and clock availability remain separate under INT-045.
+
+#### Trailer annotation
+
+| File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
+| --- | --- | --- | --- |
+| 524326–524326 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524327–524327 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+
+**Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
+
+### What tmats reports
+
+| Local result | Reported reading |
+| --- | --- |
+| Per-packet Format1 header fact used for prefix ordering | `true` |
+| First setup SRCC | `Present(true)` |
+| Setup DATA trust | `Verified` |
+| First-bit proof supported locally | `false` |
+| Setup source framing | `WithheldStreamOptIn` |
+| Original setup DATA evidence | `Verified { width: 1, value: 60 }` |
+| Original setup secondary evidence | `None` |
+| Following time framing | `WithinSoft` |
+| Marker proof supported locally | `true` |
+| Marker DATA / secondary checks | `Passed` / `NotApplicable` |
+| Original marker authorization | `WithinSoft` |
+
+### Why
+
+**tmats policy:** DERIVED composition: INT-045 rejects an untrusted first SRCC proof, and trust C supplies the framing dimension. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards.
+
+Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
 
 ## Keeping this guide checked
 
-The fixture builder is `crates/irig106-tmats/src/phase_trust/guide_examples.rs`. Its snapshot test constructs every byte, runs the real core reader and source-bound tmats trust views, asserts the policy results, and compares this entire document. To regenerate deliberately: `TMATS_UPDATE_TRUST_GUIDE=1 cargo test -p irig106-tmats --lib generated_time_seal_guide`. Ordinary test runs only compare and fail on drift. The future-authorization case tests the actual production default helper, explicitly separate from the ordinary current-reader byte outcome. Dispatch of a nonexistent future core enum variant cannot be exercised at runtime with this pin; that is not claimed coverage. Phase transitions, witness storage, actual host allocation/work gates and record classification remain separate implementation/review steps.
+The fixture builder is `crates/irig106-tmats/src/phase_trust/guide_examples.rs`. Its snapshot test builds every byte, runs the actual core reader and source-bound tmats trust views, asserts the policy outcomes, and compares this complete document. Regenerate deliberately with `TMATS_UPDATE_TRUST_GUIDE=1 cargo test -p irig106-tmats --lib generated_time_seal_guide`; ordinary tests only compare and fail on drift. The future row tests the production fallback separately; dispatch of a nonexistent future core enum cannot be exercised at this pin. Phase transitions, witness storage, actual host allocation/work gates and record qualification remain separate implementation/review steps.

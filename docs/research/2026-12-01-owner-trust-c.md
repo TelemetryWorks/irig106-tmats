@@ -3,7 +3,7 @@
 Owner decision 2026-12-01 (owner local time); coordinator relay 2026-12-01
 (UTC); time zones not otherwise confirmed. Record author: maintainer agent.
 The independent reviewer's #250 view preceded the owner's answer and was
-sent directly to the coordinator, with no repository artifact. Its associated
+sent directly to the coordinator and maintainer thread, with no repository artifact. Its associated
 #250 docs APPROVE head was `1a8d0752ab7eabb9e295321032f92a3c4136f725`;
 that head is not an artifact of the separately relayed policy view. It recommended
 Q1 C and the Q2 mapping below. This is independent input, not a decision, PR
@@ -57,7 +57,7 @@ Marker support consumes all previously reviewed structural and applicable
 checksum dimensions plus trust C's admission mapping; clock/channel findings
 remain separate. Raw sideband is kept on the actual source, not filtered.
 
-The whole guide is regenerated from nine synthetic cases and fails snapshot
+The whole guide is regenerated from ten synthetic cases and fails snapshot
 comparison on drift. Supported current-core authorizations use actual
 WholePacketReader outcomes, including seek-checked stable EOF. A hypothetical
 future variant cannot be emitted by core 0.3.0; that row explicitly separates
@@ -70,7 +70,7 @@ still require their #250 construction review before trust-consuming transition
 implementation. Local supports_seal/supports_srcc results are not phase
 adoption, Complete, governing, registry activation or usable-N authority.
 
-## Validation
+## Initial validation before the main merge
 
 783 workspace/all-features tests pass on MSRV 1.85, including 229 library
 tests and 16 doctests. Focused tests/snapshot comparison pass again after
@@ -88,3 +88,28 @@ Source was restored before final checks. No integration-under-mutants or
 runtime dispatch of a nonexistent future Authorization variant is claimed.
 No phase-transition, allocation/work gate or usable-record acceptance follows
 from these local-view/guide tests.
+
+## Review revision: guide and explicit composition
+
+The first-fragment framing requirement is recorded explicitly as a derived
+composition in [ADR-0042](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition),
+not as wording separately shown to the owner. Example 10 asserts that a
+StreamOptIn first setup packet retains SRCC=1 and Verified DATA but cannot
+establish positive first-bit proof. The full guide now includes an overview,
+case table, glossary, per-example introductions, complete field/trailer
+annotations and adjacent hash-verified standard citations, separately labelled
+from project policy. The [source audit](2026-12-01-trust-guide-source-audit.md)
+records the checked PDF passages. Large time fixtures are labelled as deliberate
+size-limit stress cases, not conforming recordings. The secondary-only fixture
+has zero reserved bytes so its only illustrated defect is its checksum.
+
+### Revision validation after main merge
+
+796 workspace/all-features tests pass on MSRV 1.85 (242 library tests and
+16 doctests). The R5/P1 framing-conjunct mutant is killed by example 10.
+P10/P14 cached-projection mutants are killed by corruption-seam assertions
+while the real bound source remains valid. Each mutation was run separately
+against the unfiltered 242-test library target; source was restored afterwards.
+Formatting, warning-denied Clippy, trace freshness, relative links/anchors
+and whitespace checks pass. This is local evidence; full CI at the revised
+head is required separately, including macOS and i686.

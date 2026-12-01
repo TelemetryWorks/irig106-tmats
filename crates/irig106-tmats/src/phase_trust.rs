@@ -139,7 +139,8 @@ impl<'b, 'r, 'p, 'c> BoundSetupTrust<'b, 'r, 'p, 'c> {
         self.binding.fields().srcc()
     }
     /// INT-045/051/034 derivation: DATA never covers primary header type.
-    /// This is an ordering fact, not complete/trusted initial-prefix proof.
+    /// This per-packet fact is always true for a bound setup (binding rejects
+    /// other types); it is not complete/trusted initial-prefix proof.
     pub(crate) fn format1_ordering_fact(&self) -> bool {
         self.binding.raw().source().packet_facts().data_type() == 1
     }

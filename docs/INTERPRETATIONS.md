@@ -2103,7 +2103,11 @@ the framing dimension with labels kept; StreamOptIn and future unreviewed
 cases withhold it without damage/quarantine claims. A first-fragment SRCC 1
 needs satisfactory applicable DATA integrity: Failed withholds; NotChecked
 withholds as unavailable/not checked, not failed; absent checksum permits the
-literal bit. A secondary-only failure stays separate because that checksum
+literal bit in that dimension. The first fragment also needs its own supported
+framing dimension: this [derived composition](adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition)
+combines the existing untrusted-first-SRCC guard with trust C. StreamOptIn
+withholds the proof even with Verified DATA; a later marker cannot repair it.
+A secondary-only failure stays separate because that checksum
 does not cover the CSDW (106-24R1 11.2.1.2 c). DATA failure/NotChecked does not
 erase the readable header Format1 ordering fact: this is DERIVED from
 INT-045/051/034 and the primary-header exclusion in 11.2.1.4, not a new
