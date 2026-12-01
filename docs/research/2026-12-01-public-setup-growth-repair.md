@@ -66,3 +66,11 @@ check. No integration-under-mutants, local i686, timing or whole-host Q9 claim.
 Existing public allocator gates pass unchanged in the workspace run. The
 strictly bounded paged route and production whole-append framing counters
 remain unimplemented; D1 does not close here.
+
+#256 APPROVED at 806e805d10e5a855198e7ad9a7adbc1aaf69a77f and merged as
+b0aa872186110c12594968e8bdfe77a1df8a0db8. Follow-up nits are deferred to a
+later PR as directed: J9's injected count <= capacity < geometric target must
+refuse; extend the no-text flood with setup-typed unknown/other-channel and
+source-less variants; consider keeping Vec::append in release code while
+retaining actual move counters in tests. These are not implemented by the
+#257 main merge and do not reopen #256's approval.

@@ -255,3 +255,7 @@ pub use admitted_setup_frames::{AdmittedSetupFrames, SetupFramedItem, SetupFrame
 // Executable R3b D1 design oracle only; no source-bound append implementation.
 #[cfg(test)]
 mod suffix_framing_design_tests;
+
+// Concrete R3b storage interface; shared framed transaction integration follows review.
+#[cfg_attr(not(test), allow(dead_code))]
+mod paged_slots;
