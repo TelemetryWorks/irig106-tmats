@@ -561,3 +561,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-12-01-sequence-framing.md`: #220 A2 raw framing/marker traversal design and validation, separate from managed metadata and record qualification.
 
 - `crates/irig106-tmats/src/sequence_framing.rs`: fixed-state raw framing cursor over original sequence buffers, typed operational scan errors and private checked source/bounds tests; no record qualification.
+
+- `crates/irig106-tmats/tests/admitted_setup_frames.rs`: managed sequence metadata, original text/map identities, refusal/retry and bounded Debug oracles.
+- `docs/research/2026-12-01-admitted-setup-frames.md`: #220 A3 source-bound raw metadata admission design/tests and separate record/measurement gates.
