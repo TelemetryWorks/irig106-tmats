@@ -989,6 +989,13 @@ revision/framing and versioned assessments. No caller status/scope flag replaces
 these producers. Registry activation still waits on the owner's review export;
 unknown field cardinality cannot be promoted to NonAmbiguous in the meantime.
 
+#242's record construction order was APPROVED at 332af275 and merged 6d152731.
+The next [R1a raw source observation](docs/research/2026-12-01-source-bound-setup-observation.md)
+is private: actual header/offset, original four-byte prefix and exact text span,
+with format/RCCVER unavailable until R1b's supported-layout binding review.
+Core EditionPolicy is size policy, not that layout proof. No new phase/EOF,
+record eligibility, public API or registry activation follows from the raw view.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

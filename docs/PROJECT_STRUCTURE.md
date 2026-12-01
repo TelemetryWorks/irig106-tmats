@@ -616,3 +616,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Public candidate implementation](research/2026-12-01-public-core-setup-candidate-implementation.md): exact scope of first-public allocator acceptance and remaining record/host/release gates.
 
 - [Record producer construction contract](research/2026-12-01-record-producer-construction-contract.md): step-2 source/profile/phase, closure, immutable revision and assessment construction order; registry-dependent eligibility and governing gates remain explicit.
+
+- `crates/irig106-tmats/src/source_observation.rs`: private R1a source-bound actual-header/raw-prefix observations; no historical layout decoding, phase proof or public exposure.
+- [R1a source observation note](research/2026-12-01-source-bound-setup-observation.md): design/tests and remaining supported-layout/record/host gates.

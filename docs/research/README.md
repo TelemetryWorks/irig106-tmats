@@ -312,3 +312,5 @@ dated record.
 - [First public core candidate implementation](2026-12-01-public-core-setup-candidate-implementation.md): concrete opaque owner and borrowed views with the committed first-public counting-allocator test; record producers and whole-host acceptance remain separate.
 
 - [Record producer construction contract](2026-12-01-record-producer-construction-contract.md): source-derived profile/phase and closure evidence, immutable byte/assessment revisions, Q9/budget storage prerequisites and independent slices after #241; no registry activation or eligible N.
+
+- [R1a source-bound setup observation](2026-12-01-source-bound-setup-observation.md): private raw header/prefix construction from actual core source, without choosing a CSDW layout or qualifying records.

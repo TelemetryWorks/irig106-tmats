@@ -25,6 +25,7 @@ mod character;
 #[cfg_attr(not(test), allow(dead_code))]
 mod core_evidence;
 mod core_source;
+// Private raw source projection; layout/phase producer integration follows R1b.
 mod counter_candidates;
 mod counter_identity_index;
 mod counter_indices;
@@ -75,6 +76,8 @@ mod setup_provenance;
 mod setup_sequence;
 mod setup_stream;
 mod sorted_index_witnesses;
+#[cfg_attr(not(test), allow(dead_code))]
+mod source_observation;
 mod span;
 mod standalone_comments;
 
