@@ -1837,3 +1837,12 @@ phase/record/revision scope. Preserve complete core admission/ranges/integrity,
 without core owners, under the enclosing transaction before claiming full adapter
 completion. Keep B1c exposure, registry activation and timed traversal separately
 reviewed. Never replace core's reader/checksum policy or infer source disposition.
+
+
+Review [owned core evidence and receipt storage](research/2026-12-01-owned-core-evidence-contract.md)
+after the published source bridge: private full-info capture, complete enclosing
+receipt accounting, then separately reviewed concrete geometry/projection and
+real-pool integration. Do not compose published snapshots/list/candidate owners
+as an atomic append or turn retained core metadata into record/revision proof.
+Keep source association, field/binding producers, B1c, registry activation and
+measurement gates explicit; missing semantics follow ADR-0033.

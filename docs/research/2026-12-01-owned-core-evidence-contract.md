@@ -1,0 +1,187 @@
+# Owned core evidence coupled to mapped candidate receipts
+
+Status: proposed storage/association contract, after #228 APPROVE 22f4b3f7,
+merged fce81160. Documentation only; implementation follows independent review.
+The [published-core source bridge](2026-12-01-core03-source-adapter.md) binds
+current PacketBuf DATA and PacketInfo. The [B1b kernel](2026-12-01-coupled-candidate-kernel.md)
+commits supplied join observations, mapped text and receipts together. Neither
+retains the complete original core sideband after packet reuse. That is this
+contract's gap, not a reason to infer record/revision eligibility.
+
+Authority: [ADR-0036](../adr/0036-core-reader-and-borrowed-data-spans.md),
+[setup copy A](2026-11-29-setup-text-copy-plan.md), the
+[#224 mapped-candidate contract](2026-12-01-mapped-setup-candidate-contract.md),
+and signed INT-011/031/034/039/045/046/048/051/053. No new wire interpretation.
+Exact crates.io core 0.3.0 and types 0.2.0 remain the integration baseline.
+The [usable-operand construction order](2026-12-01-counter-usable-operand-contract.md)
+still requires actual producers, not supplied booleans or authority labels.
+
+## 1. What can be retained without a core credit
+
+Re-inspected the published core 0.3.0 sources in the Cargo registry:
+
+| Owned field | Published representation |
+| --- | --- |
+| PacketInfo.offset | u64 original frame offset |
+| PacketInfo.header | Header, owning only the original [u8; 24] |
+| PacketInfo.ranges | PacketRanges: three Range<u32> values plus DataChecksumState |
+| PacketInfo.secondary_integrity | Option<SecondaryIntegrity>, four u16 readings |
+| PacketInfo.recovered_bytes | u64, never silently converted to a cut |
+| PacketInfo.admission | AdmissionEvidence: scalar edition/limits/flags and Authorization enum |
+
+Sources: core `src/whole.rs`, `src/header.rs`, `src/integrity.rs` and
+`src/admission.rs` in the exact downloaded 0.3.0 crate. PacketInfo derives Clone;
+these fields have no Vec, String, Arc, lease, pool, packet owner or borrowed
+payload. Header, ranges, secondary readings and admission retain their original
+representations. Preserve the full PacketInfo using its clone implementation;
+do not reconstruct a smaller replacement that forgets an evidence field.
+PacketFacts is obtained from the retained info's existing method, not a second
+stored header-facts copy. No PacketBuf or CorePacketSource is retained.
+
+This audit is version-specific, not a promise that any future core clone is free
+of nested allocations or credits. Re-audit representation, Clone and all charge
+calculations before changing the pin. A future nested allocation requires a
+reviewed deep-capacity/peak design before it can enter this owner.
+
+PacketInfo has no recording identity, input ordinal or packet ordinal. Its byte
+offset does not establish a session/revision, even if two packets differ there.
+Existing SetupPacketOrigin's supplied host identifiers remain supplied evidence;
+no numeric ID, equal bytes, digest or PacketBuf address becomes a persistent
+record key. Addresses are usable only for temporary association checks while
+the source is borrowed, never as exported block labels or persistent identity.
+
+## 2. Private capture from the actual receiving source
+
+First implement a private fixed-size evidence value containing the complete
+owned PacketInfo. Its construction takes the actual CorePacketSource; no public
+from_parts, caller PacketInfo, adoption, deserialization, Default or authority
+constructor. The constructor is unadmitted and usable only beneath an already
+reserved enclosing operation. It does not publish a standalone snapshot first.
+
+Keep the actual borrowed PacketInfo reference through the private build seam.
+Before publication require pointer identity with receiving_source.info(), then
+check every known field of the owned clone against that same source: original
+header bytes, offset, full ranges/checksum state, secondary readings, recovery
+count and full admission evidence. PacketInfo itself lacks PartialEq; field-wise
+comparison must not degrade to Debug equality. Copying equal scalars alone cannot
+prove or disprove an unreported foreign source; the temporary source-bearing
+builder seam checks the association it actually carries. This is construction
+consistency, not packet authentication or a core trust override.
+
+The successful retained value has no source lifetime or block credit. It must
+survive clear/reuse/drop of the actual PacketBuf and reader. Debug prints bounded
+metadata, never DATA/text or host labels. Capture is not conditional on integrity:
+Absent, NotChecked, Verified, Mismatch, both failed secondary readings, reserved
+secondary evidence and unconfirmed/explicit admission all remain inspectable.
+INT-051 checksum failure alone never invents a cut or quarantines a packet.
+
+## 3. Inline evidence belongs in the same receipt transaction
+
+Extend the private mapped mechanism with an inline receipt payload appropriate
+to the concrete path: the existing supplied-evidence path retains its current
+receipt layout and accounting; the core-backed path retains a full owned core
+info per relevant receipt. A private parameterized receipt/owner is a possible
+factoring, not a public generic extension point. Review the concrete factoring
+before exposing B1c. Do not allocate a parallel history and commit it afterward,
+wrap a published host candidate in a claimed core-backed proof, or accept an
+independent list of snapshots as if it described the admitted bytes.
+
+Each core receipt must be produced by the same operation as its event and any
+mapped pair. Retain original supplied scope, before/after text extents and the
+optional contributing pair ordinal; preserve unknown findings after damaged-A
+recovery. Validate its complete association with the actual packet and pair,
+including a no-text receipt. An equal foreign core source or swapped receipt
+cannot pass merely because length, header or final state agrees.
+
+Receipt-slot size includes the evidence inline. Candidate enclosing size includes
+all fixed state and Vec headers once. Compute ONE additional reservation for
+new payload/map heap, replacement pair slots and replacement enlarged receipt
+slots while old slots remain live. Reconcile actual capacities, check the peak
+before retiring only replaced old slot backing, then perform only infallible
+moves/pushes/state installation. Existing spare receipt slots are already paid;
+using the last spare slot allocates nothing. No separately charged standalone
+snapshot inline is retired, because no standalone snapshot was published.
+Post-build pair validation remains load-bearing, per #226/#227.
+
+Any temporary span-reference list or source-piece descriptors used by the future
+concrete entrypoint must also be included in the full simultaneous peak before
+they allocate. #228's explicit standalone list admission is useful independently;
+calling it and then charging a candidate is not the all-or-nothing aggregate
+entrypoint. Design the count/build lifetimes and temporary-capacity retirement
+before composing them. No uncharged intermediate Vec, automatic coalescing or
+second text copy is permitted. This contract does not choose packet-to-map block
+labels: core's DATA iterator exposes borrowed spans, not stable block identities.
+Keep unavailable labels unavailable; do not invent labels from ordinal/address.
+
+On any failure restore the previous candidate, all text/map/slot pointers and
+capacities, receipts, join witnesses and ledger exactly. Release temporary core
+borrows before returning; no hidden retry input, stop, EOF or disposition.
+The caller still owns/reacquires refused input and explicitly retries after
+relief. Hold the aggregate ledger lock across the whole operation. Drop does
+not refund. Release the full final owner once; core's pool remains a separate
+accounting domain. Allocator overhead stays excluded uncertainty, not RSS.
+
+Known OtherChannel keeps the #224 behavior: return the original event without
+mutating the candidate or allocating a redundant per-channel receipt. Its full
+core information/provenance obligation remains with the host's charged returned event
+history. This contract does not authorize dropping that information.
+
+## 4. Stages and independent oracles
+
+| Stage | Required deliverable / test |
+| --- | --- |
+| E1 private capture | Full PacketInfo clone from actual CorePacketSource; all known fields compared independently. Both invalid secondary readings and every data-checksum disposition retained; no integrity filtering. Equal-bytes foreign source and a changed field refuse through the source-bearing seam. Output survives reader/packet drop, Send+Sync, bounded Debug, no core owners. No public unbudgeted retained snapshot. |
+| E2 enclosing receipt storage | Concrete private factoring preserves the old supplied-evidence path. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
+| E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Measure allocations separately if claimed. |
+
+Each stage needs tests/design first, independent review and the full relevant
+legacy suites as separate Cargo target invocations without positional name
+filters. A private parameterized kernel must instantiate both supplied and core
+paths in tests and actual code before claiming integration; unused generic
+scaffolding is not an implemented adapter. Explicitly distinguish private-seam
+mutants from production-reachable behavior.
+
+## 5. Producer and release gates remain separate
+
+No FRMT/RCCVER layout decoder, edition/profile selection or interpretation
+binding is created here. Header channel/type/sequence and original CSDW bytes
+are retained observations; the actual producer must establish their reviewed
+projection and applicability before using them for joining. Do not fill the
+missing producer with a caller "reviewed" string, a same_record flag or guessed
+None/true values and claim the resulting path is qualified. Raise any missing
+semantic composition under ADR-0033; source retention alone decides none.
+
+This contract never seals a phase, chooses a governing copy or creates record/
+revision identity. INT-034 completeness, INT-045 closure, INT-039/048 ambiguity,
+INT-046/053 copy/QM distinctions and the labelled INT-031 exception remain
+separate real-producer work. A cut, unknown origin, unconfirmed boundary or field
+multiplicity cannot be cured by checksum, equal N, semicolon or retained core
+metadata. It does not change the already reviewed INT-011/damaged-A join rules.
+
+Counter rewriting remains out of scope under owner-approved INT-066 A: any
+future recompute requires the uniquely identified, well-framed reviewed target,
+established applicability/scope/complete members, contiguous distinct 1..k,
+no compatible unassigned evidence and k accepted by the counter's cited range.
+Never distinct count despite gaps, highest index, renumbering, insertion or
+guessed opaque X/private counts. Unknown evidence, duplicate target, gaps or
+out-of-range result refuse while preserving the original. Replacement of a
+malformed old value is separate from validating the old counter.
+
+All registry rows remain inactive pending the owner's exported 733-card
+(731-row) comparison at HTML SHA-256
+`f9cd00854b27a7e85352cf6c91de382b63786dca759f56a1946389bafc2cda2c`,
+and the freshness, interpretation and executable-verification gates. No review
+artifact/hash changes, new dependency, requirement marker, CI rename, release
+or merge. Timed recording traversal and metadata/text allocation measurement
+remain setup-copy-plan step 4; no threshold or allocation-count claim here.
+
+
+## Validation boundary
+
+Documentation only. Library/CLI source, manifests/lock, workflows and registry
+artifacts are byte-unchanged from main fce81160. No build or mutation run is
+claimed for this contract; no executable surface changed. Trace freshness and
+whitespace checks pass; all 285 relative Markdown file links in changed files
+resolve. The representation audit above is based on the published pinned crate,
+not memory or a sibling checkout. Future implementation must run its own
+behavior, accounting, lifetime and mutation oracles before acceptance.
