@@ -573,7 +573,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 
 - `docs/research/2026-12-01-prepared-mapped-fragment.md`: first B1b private mapped-copy factoring, borrowed preparation/source association and heap-only accounting for future enclosing admission; no candidate exposure.
 
-- `crates/irig106-tmats/src/setup_sequence/mapped.rs`: private B1b coupled state/sequence/receipt transaction kernel and atomic peak/source/capacity oracles; public exposure deferred.
+- `crates/irig106-tmats/src/setup_sequence/mapped.rs`: private coupled state/sequence/receipt transaction, input-independent validated text staging and retained commit/apply; public exposure deferred.
 - `docs/research/2026-12-01-coupled-candidate-kernel.md`: B1b enclosing transaction design, post-build validation and separate B1c/record gates.
 
 Core adapter first slice: `src/core_source.rs` in the library binds the actual
@@ -596,3 +596,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/setup_sequence/mapped/payload.rs`: sealed supplied/core modes, reservation-bound capture, original DATA association and infallible post-commit handoff; no public extension point.
 
 - [Atomic private core-input preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md): proposed E3 storage lifecycle and independent acceptance oracles, with producer/host/public allocator gates retained.
+
+- [E3a private text transaction staging](research/2026-12-01-private-text-transaction-staging.md): shared count charging and source-bound validated output across temporary-input release, before one retained commit.

@@ -262,7 +262,7 @@ impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
         })
     }
     pub(crate) fn planned_heap_bytes(&self) -> Option<usize> {
-        heap_charge(self.plan.fragments, self.plan.pieces)
+        heap_bytes_for_counts(self.plan.fragments, self.plan.pieces)
     }
     // Caller must reserve the complete enclosing charge before calling build.
     pub(crate) fn build(self) -> Result<SetupProvenance, SetupProvenanceAdmissionError> {
@@ -280,16 +280,17 @@ impl<'input, 'pieces> PreparedProvenance<'input, 'pieces> {
 impl SetupProvenance {
     // Enclosing owners count the embedded map header in their own inline size.
     pub(crate) fn heap_bytes(&self) -> Option<usize> {
-        heap_charge(self.fragments.capacity(), self.pieces.capacity())
+        heap_bytes_for_counts(self.fragments.capacity(), self.pieces.capacity())
     }
 }
 fn span_end(span: Span) -> Option<usize> {
     span.start().checked_add(span.len())
 }
 fn charge(fragments: usize, pieces: usize) -> Option<usize> {
-    heap_charge(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
+    heap_bytes_for_counts(fragments, pieces)?.checked_add(size_of::<SetupProvenance>())
 }
-fn heap_charge(fragments: usize, pieces: usize) -> Option<usize> {
+// Arithmetic only: counts do not establish source geometry or admit storage.
+pub(crate) fn heap_bytes_for_counts(fragments: usize, pieces: usize) -> Option<usize> {
     fragments
         .checked_mul(size_of::<SetupProvenanceFragment>())?
         .checked_add(pieces.checked_mul(size_of::<SetupProvenancePiece>())?)
@@ -718,5 +719,31 @@ mod tests {
             ),
             Err(SetupProvenanceAdmissionError::InconsistentBuild)
         ));
+    }
+}
+
+#[cfg(test)]
+mod count_charge_tests {
+    use super::*;
+
+    #[test]
+    fn counted_heap_is_only_fragment_and_piece_backing_with_checked_arithmetic() {
+        for (fragments, pieces) in [(0, 0), (1, 0), (1, 2), (3, 7)] {
+            assert_eq!(
+                heap_bytes_for_counts(fragments, pieces),
+                Some(
+                    fragments * size_of::<SetupProvenanceFragment>()
+                        + pieces * size_of::<SetupProvenancePiece>()
+                )
+            );
+        }
+        assert!(heap_bytes_for_counts(usize::MAX, 0).is_none());
+        assert!(heap_bytes_for_counts(0, usize::MAX).is_none());
+        let fragments = usize::MAX / size_of::<SetupProvenanceFragment>();
+        let pieces = usize::MAX / size_of::<SetupProvenancePiece>();
+        assert!(heap_bytes_for_counts(fragments, 0).is_some());
+        assert!(heap_bytes_for_counts(0, pieces).is_some());
+        assert!(heap_bytes_for_counts(fragments, pieces).is_none());
+        println!("counted provenance pointer_bits={}", usize::BITS);
     }
 }

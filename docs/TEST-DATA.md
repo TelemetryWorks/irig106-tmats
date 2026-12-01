@@ -5505,3 +5505,22 @@ in these tests. Their preparation is not the future E3 atomic temporary-peak
 entrypoint. Private buffer/ledger/tripwire checks remain distinct from the HARD
 first-public B1c/E3 `tests/` alloc/realloc counter, without library unsafe-policy
 changes. No host summary, discard or archive policy is selected.
+
+
+## E3a private validated text staging
+
+No public exposure or new requirement marker. The future production E3b
+preparation path is not implemented by the manual in-crate stage driver.
+
+| Test | Independent oracle |
+| --- | --- |
+| `counted_heap_is_only_fragment_and_piece_backing_with_checked_arithmetic` | Zero/one/multiple count pairs equal independent sizeof inventory with no inline; each multiplication and combined addition overflow refuse without allocation, on native/i686. |
+| `staged_core_build_releases_temporary_views_before_one_retained_commit` | Real multiblock packet, two manually built temporary Vecs under one reservation; validated result outlives every input/view while candidate remains unpublished; temporary-peak addition overflow is typed; final charge is retained inventory only, and source reuse/drop leaves owned body/evidence intact. |
+| `staged_temporary_actual_peak_refuses_before_retirement_and_retries_exactly` | Forced spare capacities in temporary buffers exceed a planned-peak budget despite a fitting retained owner; exact candidate/ledger rollback, explicit relief/retry, no temporary residue in final charge. |
+| `staged_commit_rechecks_original_core_receiver_after_input_views_are_gone` | Equal-content foreign receiving packet substituted after validation/temporary release refuses before commit, with exact prior owner/ledger. |
+
+All existing supplied/core mapped source, scope, slot, actual-capacity,
+post-build pair and witness tests continue through the shared production path.
+Private buffer/ledger/shape/tripwire tests remain distinct from the HARD
+first-public B1c/E3 integration alloc/realloc counter. No library unsafe-policy
+change or host provenance policy is introduced.

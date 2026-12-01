@@ -1876,15 +1876,17 @@ committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
-Review the [atomic private core-input preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md)
-before E3a shared private factoring and E3b actual-source temporary construction.
-Include the entire temporary/retained simultaneous peak in one reservation;
-validate original DATA/pieces before dropping temporary owners, then commit only
-the retained charge with old-slot retirement. Preserve both existing modes and
-strict bound-source/header checks, without introducing a public intermediate
-owner or a second copy. Keep supplied format/version/scope unqualified and do
-not turn operational refusal into a packet event. Public B1c/E3 needs its own
-review and committed integration-crate alloc/realloc counter, without library
-unsafe-policy changes. Complete host provenance and any summary/discard/archive
-policy still require the pending owner answer; these private storage slices do
-not claim either real projection or record qualification.
+After [E3a private staging](research/2026-12-01-private-text-transaction-staging.md),
+implement E3b actual-source input construction under the approved
+[atomic preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md).
+Count and reserve the full temporary plus retained peak before allocation;
+validate source inputs and check actual simultaneous capacity before releasing
+temporaries, then commit retained bytes once. The staged output must not borrow
+those temporary views. Preserve both existing modes and the final bound-source
+recheck. E3a's manual test driver is not a production packet-preparation path.
+Keep supplied format/version/scope unqualified and do not turn operational
+refusal into a packet event. Public B1c/E3 needs independent review and the
+committed integration-crate allocator counter, without library unsafe-policy
+changes. Complete host provenance and any summary/discard/archive policy still
+require the pending owner answer. Real projections, record and phase/revision
+qualification remain separate producer work.

@@ -916,3 +916,209 @@ fn two_span_core_piece_boundaries_and_exact_count_are_source_bound() {
     assert_eq!(c.sequence.pairs().len(), 1);
     assert_eq!(c.entries().count(), 1);
 }
+
+// Test-only temporary owner. This manually drives the new staging seams;
+// it is not the future production E3b input-preparation entrypoint.
+struct StageInputs<'p> {
+    spans: Vec<&'p [u8]>,
+    pieces: Vec<SetupSourcePiece>,
+}
+fn stage_plan(c: &CoreMappedCandidate, packet: CorePacketSource<'_>) -> (Plan, usize) {
+    let d = packet.data_spans().count();
+    let mut skip = 4;
+    let p = packet
+        .data_spans()
+        .filter(|s| {
+            let n = skip.min(s.len());
+            skip -= n;
+            s.len() > n
+        })
+        .count();
+    let text = packet.packet_facts().data_length() as usize - 4;
+    let heap = crate::setup_provenance::heap_bytes_for_counts(1, p).unwrap() + text;
+    let plan = plan::<CorePayload>(
+        c.sequence.pairs.len(),
+        c.sequence.pairs.capacity(),
+        c.receipts.len(),
+        c.receipts.capacity(),
+        c.sequence.text_len,
+        Some(text),
+        Some(heap),
+    )
+    .unwrap();
+    let temporary =
+        size_of::<StageInputs<'_>>() + d * size_of::<&[u8]>() + p * size_of::<SetupSourcePiece>();
+    (plan, temporary)
+}
+fn stage_core_text<'p>(
+    c: &CoreMappedCandidate,
+    packet: CorePacketSource<'p>,
+    reserved: &BudgetReservation<'_>,
+    spare: usize,
+) -> Result<ValidatedText<'p, CorePayload>, AdmissionError> {
+    let (p, _) = stage_plan(c, packet);
+    let mut inputs = StageInputs {
+        spans: Vec::new(),
+        pieces: Vec::new(),
+    };
+    inputs
+        .spans
+        .try_reserve_exact(packet.data_spans().count() + spare)
+        .map_err(AdmissionError::Allocation)?;
+    inputs.spans.extend(packet.data_spans());
+    let data = Format1Data::new(&inputs.spans).unwrap();
+    inputs
+        .pieces
+        .try_reserve_exact(data.text_spans().count() + spare)
+        .map_err(AdmissionError::Allocation)?;
+    let mut offset = packet.info().ranges.data.start as usize + 4;
+    for s in data.text_spans() {
+        inputs.pieces.push(SetupSourcePiece {
+            packet_span: Span::new(
+                offset,
+                s.len(),
+                packet.packet_facts().packet_length() as usize,
+            )
+            .unwrap(),
+            block: None,
+        });
+        offset += s.len();
+    }
+    let observation = observation(packet);
+    let input = [SetupProvenanceInput {
+        observation,
+        text_len: data.text_len(),
+        pieces: &inputs.pieces,
+    }];
+    let prepared = PreparedSetupFragment::new(&data, &input).unwrap();
+    // The actual preparation agrees with the independently counted heap shape.
+    let counted = crate::setup_provenance::heap_bytes_for_counts(1, inputs.pieces.len()).unwrap()
+        + data.text_len();
+    assert_eq!(prepared.planned_heap_bytes(), Some(counted));
+    let op = Transition {
+        preview: c.state.preview_fragment(observation, scope()),
+        scope: Some(scope()),
+        source: Some(Source {
+            data: &data,
+            pieces: &inputs.pieces,
+        }),
+        heap: Some(counted),
+        packet: Some(packet),
+    };
+    let pending = CorePayload::capture(Some(packet), reserved)?;
+    let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
+    let built = built_for(p, Some(pair), Some(&data))?;
+    let ready = c.validate_text_build(op, p, pending, built, reserved)?;
+    let temporary = size_of::<StageInputs<'_>>()
+        + inputs.spans.capacity() * size_of::<&[u8]>()
+        + inputs.pieces.capacity() * size_of::<SetupSourcePiece>();
+    ready.check_peak(reserved, temporary)?;
+    // Returning proves ready borrows neither inputs, data nor input descriptors.
+    Ok(ready)
+}
+
+#[test]
+fn staged_core_build_releases_temporary_views_before_one_retained_commit() {
+    let (mut r, mut buf, pool) = reader(frame(10, 1, &vec![b'x'; BLOCK_BYTES + 17], true));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let before = b.charged();
+    let (plan, temporary) = stage_plan(&c, packet);
+    let reserved = b.reserve(plan.planned + temporary).unwrap();
+    let ready = stage_core_text(&c, packet, &reserved, 8).unwrap();
+    assert_eq!(c.sequence.pairs().len(), 0);
+    assert_eq!(c.entries().count(), 0);
+    assert!(c.state.first().is_none());
+    assert_eq!(reserved.before_state().1, before);
+    assert!(matches!(
+        ready.check_peak(&reserved, usize::MAX),
+        Err(AdmissionError::BudgetExhausted {
+            phase: AdmissionPhase::ActualCapacity,
+            overflowed: true,
+            ..
+        })
+    ));
+    let actual = ready.actual;
+    assert_eq!(
+        c.commit_text(ready, reserved).unwrap().kind(),
+        SetupStreamEventKind::Started
+    );
+    assert_eq!(b.charged(), before + actual - plan.retired);
+    assert_eq!(b.charged(), inventory(&c));
+    buf.clear();
+    drop(buf);
+    drop(r);
+    drop(pool);
+    assert_eq!(
+        c.sequence.pairs()[0].fragment().text_bytes().len(),
+        BLOCK_BYTES + 17
+    );
+    assert!(
+        matches!(&c.entries().next().unwrap().payload, CorePayload::Packet(info) if info.packet_facts().sequence() == 10)
+    );
+}
+
+#[test]
+fn staged_temporary_actual_peak_refuses_before_retirement_and_retries_exactly() {
+    let (mut r, mut buf, _) =
+        reader([frame(10, 1, b"A:b;", false), frame(11, 1, b"C:d;", false)].concat());
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    append_current(&mut c, &buf, &mut b, scope());
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let (plan, temporary) = stage_plan(&c, packet);
+    assert!(plan.retired > 0);
+    b.try_set_limit(b.charged() + plan.planned + temporary)
+        .unwrap();
+    let before = snapshot(&c, &b);
+    let result = (|| {
+        let reserved = b.reserve(plan.planned + temporary).unwrap();
+        let ready = stage_core_text(&c, packet, &reserved, 1)?;
+        c.commit_text(ready, reserved)
+    })();
+    assert!(matches!(
+        result,
+        Err(AdmissionError::BudgetExhausted {
+            phase: AdmissionPhase::ActualCapacity,
+            overflowed: false,
+            ..
+        })
+    ));
+    assert!(snapshot(&c, &b) == before);
+    b.try_set_limit(1 << 24).unwrap();
+    let reserved = b.reserve(plan.planned + temporary).unwrap();
+    let ready = stage_core_text(&c, packet, &reserved, 1).unwrap();
+    c.commit_text(ready, reserved).unwrap();
+    assert_eq!(b.charged(), inventory(&c));
+    assert_eq!(c.entries().count(), 2);
+}
+
+#[test]
+fn staged_commit_rechecks_original_core_receiver_after_input_views_are_gone() {
+    let bytes = frame(10, 1, b"A:b;", false);
+    let (mut r, mut buf, _) = reader(bytes.clone());
+    let (mut other_r, mut other_buf, _) = reader(bytes);
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    other_r
+        .next_packet_into(&mut other_buf, deadline())
+        .unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let foreign = CorePacketSource::new(&other_buf).unwrap();
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let before = snapshot(&c, &b);
+    let (plan, temporary) = stage_plan(&c, packet);
+    let reserved = b.reserve(plan.planned + temporary).unwrap();
+    let mut ready = stage_core_text(&c, packet, &reserved, 0).unwrap();
+    ready.packet = Some(foreign);
+    assert!(matches!(
+        c.commit_text(ready, reserved),
+        Err(AdmissionError::InconsistentBuild)
+    ));
+    assert!(snapshot(&c, &b) == before);
+}
