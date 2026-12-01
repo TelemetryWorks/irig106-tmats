@@ -996,6 +996,13 @@ with format/RCCVER unavailable until R1b's supported-layout binding review.
 Core EditionPolicy is size policy, not that layout proof. No new phase/EOF,
 record eligibility, public API or registry activation follows from the raw view.
 
+#243 R1a was APPROVED at d8837a2e and merged 5ddd8424. Review the concrete
+[R1b layout-binding contract](docs/research/2026-12-01-setup-layout-binding-contract.md)
+before field decoding. Exact supported layout is an explicit provenance-bearing
+interpretation context, never inferred from core size policy or a version byte.
+Preserve NotDefined versus false/zero and retain source/context binding; raw
+field values are not join, phase, rules-basis or record eligibility authority.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,
