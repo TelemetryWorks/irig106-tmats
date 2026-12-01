@@ -25,9 +25,9 @@ Each outcome is conditional on the remaining source/session/phase guards. The fi
 
 ### How to read the examples
 
-**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved project choices and derivations in [ADR-0042 trust C](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md). The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
+**Standard says** labels describe bytes and requirements printed in the standard. **tmats policy** labels identify owner-approved choices (the [ADR-0042 trust C tables](../adr/0042-phase-trust-c.md), approved under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md)) and derivations recorded in ADR-0042 (examples 6 and 10). The first-SRCC framing composition in example 10 is a coordinator-ruled derivation, not a separate row shown to the owner. The examples keep all original bytes, qualifications and findings; integrity alone never makes text Incomplete (INT-034/051).
 
-We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 uses setup channel 7 and time channel 8 to exercise core's ordinary soft-limit path without a legacy allowance; this is reader-admission evidence, not a new channel-use rule.
+We explicitly supply a 106-24R1 packet-layout premise. RCCVER describes the compliance release of following recorded data; it does not discover that premise or select a validation basis. Most examples use setup channel 0 and time channel 7. Example 10 deliberately uses non-conforming setup placement on channel 7, with time on channel 8, to exercise core's ordinary soft-limit path without a legacy allowance. A conforming 106-17+ setup on channel 0 uses core's setup allowance; this stress case is not an ordinary conforming recording. The channel-use standard reference appears beside that example's bytes.
 
 Offsets are decimal in tables and hexadecimal at the left of dump lines; ranges are inclusive. Structural fields are little-endian. The chosen native order of the synthetic time words is little-endian too; general packet DATA otherwise retains its native order (§11.1, p. 11-1). Long zero filler is compressed as an exact repetition count. The large time-packet examples intentionally exceed the printed 524,288-byte time-packet limit by four bytes, so they are policy stress cases, not conforming-size examples.
 
@@ -84,7 +84,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -141,7 +141,7 @@ File offset 44, packet length 36 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -172,7 +172,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 78–78 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -226,7 +226,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -283,7 +283,7 @@ File offset 44, packet length 524292 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -344,7 +344,7 @@ File offset 524336, packet length 36 bytes.
 | 524349–524349 | Sequence Number | 12 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524350–524350 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524350–524350 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 524350–524350 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524350–524350 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524350–524350 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 524350–524350 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 524351–524351 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -375,7 +375,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 524370–524370 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524370–524370 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 524371–524371 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -429,7 +429,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -486,7 +486,7 @@ File offset 44, packet length 524292 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -573,7 +573,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -630,7 +630,7 @@ File offset 44, packet length 524292 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -717,7 +717,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -774,7 +774,7 @@ File offset 44, packet length 36 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -805,7 +805,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 78–78 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -861,7 +861,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -918,7 +918,7 @@ File offset 44, packet length 36 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -949,7 +949,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 78–78 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -1003,7 +1003,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1060,7 +1060,7 @@ File offset 44, packet length 36 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 00: no DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1145,7 +1145,7 @@ File offset 0, packet length 44 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x00 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 00: no DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1202,7 +1202,7 @@ File offset 44, packet length 36 bytes.
 | 57–57 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 58–58 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 58–58 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 58–58 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 59–59 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1233,7 +1233,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 78–78 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 78–78 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 79–79 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -1287,7 +1287,7 @@ File offset 0, packet length 56 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x81 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 1: secondary header present | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1358,7 +1358,7 @@ File offset 56, packet length 36 bytes.
 | 69–69 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 70–70 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 70–70 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 70–70 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 70–70 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 70–70 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 70–70 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 71–71 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1389,7 +1389,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 90–90 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 90–90 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 91–91 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -1418,7 +1418,7 @@ Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 p
 
 ## Synthetic example 10: The first setup packet also needs framing support
 
-This deliberately large setup packet uses channel 7, which takes core 0.3.0's ordinary soft-limit path with legacy setup allowance disabled. The reader delivers it under StreamOptIn, and DATA is Verified with SRCC=1 still readable. tmats nevertheless withholds the positive first-bit proof because its source framing is withheld; the following short time packet on channel 8 cannot replace that source proof.
+This deliberately non-conforming reader-admission stress case puts a 106-24R1 setup packet on channel 7. That placement takes core 0.3.0's ordinary soft-limit path with legacy setup allowance disabled; it is not normal conforming setup placement. The reader delivers it under StreamOptIn, and DATA is Verified with SRCC=1 still readable. tmats nevertheless withholds the positive first-bit proof because its source framing is withheld; the following short time packet on channel 8 cannot replace that source proof.
 
 ### Setup packet
 
@@ -1443,7 +1443,7 @@ File offset 0, packet length 524292 bytes.
 | 13–13 | Sequence Number | 10 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 14–14 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 14–14 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 14–14 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 15–15 | Data Type | 0x01: Computer-Generated Data Format 1 / Setup Record | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1477,6 +1477,8 @@ The physical layout premise is explicitly 106-24R1. The printed RCCVER value des
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
 
+**Standard says:** [IRIG 106-24R1 Chapter 11, §11.2.1.1 b(2), Reserved Channel ID, p. 11-5](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=13) reserves channel 0 for Format 1 setup / Format 4 streaming configuration records as of 106-17. This example deliberately places its 106-24R1 setup packet on channel 7 and is a **non-conforming reader-admission stress case**, not normal setup placement. A conforming 106-17+ setup on channel 0 uses core's setup allowance. This StreamOptIn first-setup row therefore concerns legacy/non-conforming placement or a policy where that allowance does not apply; it is not the normal conforming channel-0 path.
+
 ### Following time packet
 
 File offset 524292, packet length 36 bytes.
@@ -1500,7 +1502,7 @@ File offset 524292, packet length 36 bytes.
 | 524305–524305 | Sequence Number | 11 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 f, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524306–524306 | Packet Flags | 0x01 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524306–524306 | Flags bit 7 | 0: secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
-| 524306–524306 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: primary RTC source; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
+| 524306–524306 | Flags bits 6 / 5 / 4 | 0 / 0 / 0: IPTS time source 0 = Packet header 48-bit RTC; no RTC-sync or overflow flag asserted | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, pp. 11-8–9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=16) |
 | 524306–524306 | Flags bits 3–2 | 00: Chapter 4 secondary-time selector; inactive when secondary header absent | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 524306–524306 | Flags bits 1–0 | 01: 8-bit DATA checksum | [IRIG 106-24R1 Chapter 11, §11.2.1.1 g, p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=17) |
 | 524307–524307 | Data Type | 0x11: Time Data Format 1 | [IRIG 106-24R1 Chapter 11, §11.2.1.1 h, Table 11-4, p. 11-6; field text p. 11-9](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=14) |
@@ -1531,7 +1533,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 | File byte offsets (inclusive) | Field | Bytes or meaning | Standard reference |
 | --- | --- | --- | --- |
-| 524326–524326 | Filler | 1 copies of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
+| 524326–524326 | Filler | 1 copy of 00, exactly (compressed hex notation) | [IRIG 106-24R1 Chapter 11, §11.2.1.4 a, filler purpose p. 11-11; permitted values p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 | 524327–524327 | 8-bit DATA checksum | stored 12; recomputed 12; match | [IRIG 106-24R1 Chapter 11, §11.2.1.4 / 11.2.1.4 b, coverage p. 11-11; 8-bit field p. 11-12](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19) |
 
 **Standard says:** a declared DATA checksum includes CSDW/body and filler, excluding the primary header, optional secondary header and checksum itself. A secondary checksum has separate coverage.
@@ -1554,7 +1556,7 @@ The synthetic native word order is little-endian. These annotations describe the
 
 ### Why
 
-**tmats policy:** DERIVED composition: INT-045 rejects an untrusted first SRCC proof, and trust C supplies the framing dimension. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards.
+**tmats policy:** DERIVED composition; not separately shown to the owner. The coordinator ruled that Q1's framing dimension applies to any packet used in the phase proof. Together with INT-045's untrusted-first-SRCC guard, this supplies the framing requirement on the bit's source. Verified DATA does not replace source-framing support. The DATA-absent row also remains subject to all other guards.
 
 Project references: [ADR-0042 trust C](../adr/0042-phase-trust-c.md), [INT-045 phase/marker guards](../INTERPRETATIONS.md#int-045), [INT-034 source/integrity distinction](../INTERPRETATIONS.md#int-034), [INT-051 integrity findings](../INTERPRETATIONS.md#int-051), and [INT-052 SRCC evidence](../INTERPRETATIONS.md#int-052). The source-framing requirement for the first bit is the [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition). These are project trust decisions; the standard's byte layouts and checksum coverage do not themselves select this composition.
 
