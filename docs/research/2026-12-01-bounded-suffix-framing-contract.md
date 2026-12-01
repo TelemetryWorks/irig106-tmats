@@ -129,7 +129,8 @@ code and executable release acceptance; it is not deferred past release.
 This remains one D1 work gate, not a separate D2.
 
 For the framed route, use the same bounded-height, fixed-capacity page
-principle for the ordered fragment/pair owners and text-receipt entries.
+principle for the ordered fragment/pair owners and ALL receipt entries (text, empty-text and
+receipt-only).
 Include pending summaries, full witnesses and every enclosing control in
 charging. Each new pair still owns its single text copy and immutable map;
 old text/map owners are moved only as bounded node/root controls, never
@@ -251,7 +252,7 @@ Before D1 closes, the real private source-bound implementation must run the
 same adversaries with counters IN the WHOLE aggregate append path: scanning,
 pair/receipt/map storage growth, planning, validation and publication, not only
 frame-page manipulation. Include every frame/pair/receipt directory's leaf
-and root growth, long suffix, many tiny terminated fragments, many empty text
+and root growth, long suffix, many tiny terminated fragments, a receipt-only/no-text flood, many empty text
 fragments, many old pairs/maps/receipts, large old prefixes and no-text routes.
 Count all passes, page/node visits, old/new header/descriptor copies/moves and
 old-byte reads; assert the WHOLE-transaction bound in section 3 per append,
@@ -315,3 +316,6 @@ this section selects checked geometric growth for those existing flat stores,
 with charged slack, total-linear move tests and no near-limit exact fallback.
 The stricter paged framed-route proposal is unchanged. This is a release
 acceptance obligation, not a claim that either repair is implemented.
+
+N5 headroom cost and N6 receipt-only coverage are carried into the
+[public growth implementation note](2026-12-01-public-setup-growth-repair.md).

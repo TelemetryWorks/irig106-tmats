@@ -2303,3 +2303,41 @@ fn host_every_unretained_no_text_event_has_exactly_one_routing_counter() {
     assert_eq!(view.witnesses().count(), 2); // Barrier, then stop. Repeats are counts only.
     assert_eq!(b.charged(), inventory(&c));
 }
+
+#[test]
+fn core_and_host_atomic_routes_share_linear_old_header_move_bounds() {
+    fn run<E: PacketMode>() {
+        let mut wire = Vec::new();
+        for n in 0..1024 {
+            wire.extend(frame(
+                n as u8,
+                1,
+                if n % 2 == 0 { b"" } else { b"x" },
+                false,
+            ));
+        }
+        let (mut r, mut packet, pool) = reader(wire);
+        let mut b = ManagedBudget::new(1 << 26);
+        let mut c = MappedCandidate::<E>::admit_typed(7, &mut b).unwrap();
+        super::super::SLOT_MOVES.with(|m| m.set([0; 3]));
+        for n in 1..=1024 {
+            assert!(matches!(
+                r.next_packet_into(&mut packet, deadline()).unwrap(),
+                Some(WholeEvent::Packet)
+            ));
+            let source = CorePacketSource::new(&packet).unwrap();
+            let obs = observation(source);
+            c.append_core_packet(source, obs, scope(), &mut b).unwrap();
+            let moved = super::super::SLOT_MOVES.with(|m| m.get());
+            assert!(moved[SlotStore::MappedPair as usize] < 2 * n);
+            assert!(moved[SlotStore::MappedReceipt as usize] < 2 * n);
+            packet.clear();
+        }
+        assert_eq!(b.charged(), inventory(&c));
+        assert_eq!(packet.credits().pinned_capacity_bytes, 0);
+        drop((packet, r, pool));
+        assert_eq!(c.sequence.pairs().len(), 1024);
+    }
+    run::<CorePayload>();
+    run::<summary::HostPayload>();
+}

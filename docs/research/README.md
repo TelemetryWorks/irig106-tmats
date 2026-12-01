@@ -336,3 +336,5 @@ dated record.
 - [R3b prospective append framing](2026-12-01-prospective-frame-append-contract.md): preflight before copy, actual owned-input validation, sealed framing-policy design and exact replacement peaks; includes F1's single validation of an immutable borrowed source.
 
 - [R3b D1 bounded suffix design](2026-12-01-bounded-suffix-framing-contract.md): cached restart rather than old-suffix replay, bounded-page proposal, executable design model and mandatory production work-counter gate.
+
+- [D1 public slot-growth repair](2026-12-01-public-setup-growth-repair.md): checked geometric growth, actual header-move counters and near-limit atomic refusal; framed paging remains separate.
