@@ -5265,7 +5265,7 @@ Raw synthetic bytes only; no new standard field meanings or requirement marker.
 
 | Test | Oracle |
 | --- | --- |
-| `setup_text_ranges::source_cursor_and_ranges_keep_offsets_addresses_and_every_partition` | All 512 partitions with empty pairs: literal bytes/absolute offsets, independent original-owner pointer list and all 66 ranges; fused traversal, original sequence reference and unchanged inventory/charge. |
+| `setup_text_ranges::source_cursor_and_ranges_keep_offsets_addresses_and_every_partition` | All 512 partitions × four empty-separator layouts (none/all/alternating/inverse): literal bytes/absolute offsets, independent original-owner pointer list and all 66 ranges; fused traversal, original sequence reference and unchanged inventory/charge. |
 | `setup_text_ranges::source_identity_bounds_and_equal_consecutive_buffers_stay_distinct` | Distinct empty owners retain actual references; adjacent equal nonempty buffers keep separate pointers, empty pairs remain in the source; invalid spans return original descriptor/actual length, not clamped success. |
 | `setup_text_ranges::source_and_cursor_debug_are_fixed_size_and_do_not_consume_bytes` | Exact source/cursor Debug before and after next; compact/pretty 256-byte sink on 1 MiB FF, replayable bytes and unchanged ledger/owner capacity. |
 | `OwnedSetupSequence::text_source` doctests | Temporary control may yield a sequence-borrowed cursor; dropping original owner or mutating via adoption while cursor is live fails to compile. |

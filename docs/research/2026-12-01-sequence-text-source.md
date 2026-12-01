@@ -63,3 +63,22 @@ view controls, while the compiler excludes mutation or dropping the owner.
 Packet mappings/empty pair ordinals are unchanged. A1 establishes raw source
 origin and forward access only; A2/A3, real record production and semantic
 counter migration remain separate, with all owner review gates intact.
+
+
+## #221 review seam fixture correction
+
+Reviewer requested a test-only correction at 670fb1ee: the original partition
+fixture placed an empty pair at every seam, so it did not exercise directly
+adjacent nonempty buffers. The corrected oracle runs all 512 partitions under
+four empty-insertion layouts (none, all, alternating and inverse alternating),
+2,048 layouts total, with the same exact offset/pointer and 66-range checks.
+The repeated-buffer case is now [ab, ab, empty, ab], with distinct original
+pointers checked between pairs 0/1 and 1/3. Production remains unchanged.
+
+Delta validation: MSRV 1.85 setup_text_ranges passes 5/5. A compiled M5-style
+mutation dropping the first byte only at directly adjacent nonempty seams is
+killed by both corrected fixtures; production restored byte-identical to
+670fb1ee. Formatting, diff whitespace and trace freshness pass. No production,
+marker, workflow or registry artifact changes. The optional allocation-counter
+fixture is not added; the reviewer's independent zero-allocation probe is
+supporting evidence, not a new test claimed in this tree.
