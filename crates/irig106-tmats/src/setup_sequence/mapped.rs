@@ -704,6 +704,35 @@ mod tests {
         }
     }
     #[test]
+    fn last_prepaid_slot_is_used_without_replacing_either_buffer() {
+        for append in [true, false] {
+            let (mut c, mut b) = seeded(2, 2);
+            assert_eq!(c.sequence.pairs.len(), 1);
+            assert_eq!(c.receipts.len(), 1);
+            assert_eq!(c.sequence.pairs.capacity(), 2);
+            assert_eq!(c.receipts.capacity(), 2);
+            let pairs = (c.sequence.pairs.as_ptr(), c.sequence.pairs.capacity());
+            let receipts = (c.receipts.as_ptr(), c.receipts.capacity());
+            if append {
+                c.append(observation(11), scope(), &data(), &pieces(), &mut b)
+                    .unwrap();
+            } else {
+                let mut unknown = observation(77);
+                unknown.fields.channel = None;
+                c.observe(unknown, &mut b).unwrap();
+            }
+            assert_eq!(c.receipts.len(), 2);
+            assert_eq!(c.sequence.pairs.len(), if append { 2 } else { 1 });
+            assert_eq!(
+                (c.sequence.pairs.as_ptr(), c.sequence.pairs.capacity()),
+                pairs
+            );
+            assert_eq!((c.receipts.as_ptr(), c.receipts.capacity()), receipts);
+            assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    }
+    #[test]
     fn planned_and_actual_growth_peaks_are_checked_before_old_slot_retirement() {
         let (mut c, mut b) = seeded(1, 1);
         let d = data();
@@ -1211,6 +1240,7 @@ mod tests {
         assert_eq!(c.sequence.pairs().len(), 2);
         assert_eq!(c.receipts.last().unwrap().pair_ordinal, None);
         assert_eq!(c.receipts.last().unwrap().event.observation(), bad);
+        assert_eq!(c.receipts.last().unwrap().scope, Some(scope()));
         assert_eq!(c.managed_bytes(), Some(inventory(&c)));
         assert_eq!(b.charged(), inventory(&c));
     }
