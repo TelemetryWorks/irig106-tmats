@@ -319,3 +319,130 @@ fn terminal_rejects_changed_position_or_a_later_packet_without_erasing_cause() {
     assert!(matches!(s.permit_retry(), Err(IngressError::NotRefused)));
     assert_eq!(s, before);
 }
+
+#[test]
+fn real_terminal_errors_keep_nonempty_recovery_through_summary_and_fused_calls() {
+    for skipped in [1, 7, 40] {
+        let bytes = [vec![0; skipped], frame()[..28].to_vec()].concat();
+        let (mut r, mut b) = reader(bytes, u32::MAX);
+        let mut s = state();
+        let result = r.next_packet_into(&mut b, deadline());
+        let error = result.as_ref().unwrap_err();
+        let recovery = error.recovery.expect("actual skipped-byte recovery");
+        assert_eq!(recovery.start_offset, 0);
+        assert_eq!(recovery.scanned_bytes, skipped as u64);
+        let ErrorKind::NoCompletePacket {
+            tail: Some(tail), ..
+        } = &error.reason
+        else {
+            panic!("{error:?}")
+        };
+        assert_eq!(tail.kind, TailKind::TruncatedPacket);
+        assert_eq!((tail.offset, tail.bytes), (skipped as u64, 28));
+        let Observation::Terminal {
+            evidence: Terminal::Error(summary),
+            original: Some(original),
+        } = s.observe(&r, &b, &result).unwrap()
+        else {
+            panic!("terminal error")
+        };
+        assert!(std::ptr::eq(original, error));
+        assert_eq!(summary.recovery, Some(recovery));
+        assert_eq!(summary.recovery, error.recovery);
+        assert_eq!(summary.class, ErrorClass::NoCompletePacket(Some(*tail)));
+        let before = s;
+        let result = r.next_packet_into(&mut b, deadline());
+        assert!(
+            matches!(s.observe(&r, &b, &result).unwrap(), Observation::Fused(Terminal::Error(x)) if x == summary)
+        );
+        assert_eq!(s, before);
+    }
+    // Unsynchronized EOF before any frame also carries actual recovery evidence.
+    let (mut r, mut b) = reader(vec![0; 40], u32::MAX);
+    let result = r.next_packet_into(&mut b, deadline());
+    let error = result.as_ref().unwrap_err();
+    let recovery = error.recovery.expect("unsynchronized recovery");
+    assert_eq!(recovery.start_offset, 0);
+    assert!(recovery.scanned_bytes > 0);
+    let mut s = state();
+    let Observation::Terminal {
+        evidence: Terminal::Error(summary),
+        ..
+    } = s.observe(&r, &b, &result).unwrap()
+    else {
+        panic!("terminal error")
+    };
+    assert_eq!(summary.recovery, error.recovery);
+    assert_eq!(summary.recovery, Some(recovery));
+}
+
+#[test]
+fn stale_or_foreign_results_cannot_bypass_fused_refused_header_or_error_position_guards() {
+    // T4: an old Err at the same terminal position is not a fused None.
+    let (mut empty, mut eb) = reader(vec![], u32::MAX);
+    let old_error = empty.next_packet_into(&mut eb, deadline());
+    let mut s = state();
+    s.observe(&empty, &eb, &old_error).unwrap();
+    let before = s;
+    assert!(matches!(
+        s.observe(&empty, &eb, &old_error),
+        Err(IngressError::InconsistentSource)
+    ));
+    assert_eq!(s, before);
+
+    // T15: actual error from a different reader has a different consumed position.
+    let (mut partial, mut pb) = reader(vec![0x25, 0xeb, 0], u32::MAX);
+    let foreign_error = partial.next_packet_into(&mut pb, deadline());
+    assert_ne!(
+        foreign_error.as_ref().unwrap_err().position,
+        empty.position()
+    );
+    let mut s = state();
+    let before = s;
+    assert!(matches!(
+        s.observe(&empty, &eb, &foreign_error),
+        Err(IngressError::InconsistentSource)
+    ));
+    assert_eq!(s, before);
+
+    // T10: a supplied None cannot hide the reader's actual refused header.
+    let (mut refused, mut rb) = reader(frame(), 28);
+    let refusal = refused.next_packet_into(&mut rb, deadline());
+    assert!(refusal.is_err());
+    assert!(refused.refused_header().is_some());
+    let mut s = state();
+    let before = s;
+    assert!(matches!(
+        s.observe(&refused, &rb, &Ok(None)),
+        Err(IngressError::InconsistentSource)
+    ));
+    assert_eq!(s, before);
+
+    // T22: another reader's genuine zero-DATA non-setup packet ends at exactly
+    // the refused reader's position (24), isolating the refused-header guard.
+    let mut header_only = frame();
+    header_only.truncate(24);
+    header_only[4..8].copy_from_slice(&24u32.to_le_bytes());
+    header_only[8..12].copy_from_slice(&0u32.to_le_bytes());
+    header_only[15] = 2;
+    let sum = header_only[..22].chunks_exact(2).fold(0u16, |s, w| {
+        s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
+    });
+    header_only[22..24].copy_from_slice(&sum.to_le_bytes());
+    let (mut other, mut ob) = reader(header_only, u32::MAX);
+    let packet = other.next_packet_into(&mut ob, deadline());
+    assert!(matches!(packet, Ok(Some(WholeEvent::Packet))));
+    assert_eq!(other.position(), refused.position());
+    assert_eq!(other.position(), 24);
+    let before = s;
+    assert!(matches!(
+        s.observe(&refused, &ob, &packet),
+        Err(IngressError::InconsistentSource)
+    ));
+    assert_eq!(s, before);
+    // Positive control: the same packet is accepted against its actual reader.
+    assert!(matches!(
+        s.observe(&other, &ob, &packet).unwrap(),
+        Observation::Packet(_)
+    ));
+}

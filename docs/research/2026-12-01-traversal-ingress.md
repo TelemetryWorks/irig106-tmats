@@ -89,3 +89,28 @@ links/anchors and whitespace checks pass. No allocation count or complete-host
 Q9 measurement is claimed for this private component; public candidate gates
 remain unchanged. No public export, dependency, manifest/lock, workflow or
 registry artifact change. The library retains forbid(unsafe_code).
+
+
+## #247 review delta: possible-loss recovery and diagnostic guards
+
+The reviewer requested a test for a real Error carrying nonempty Recovery.
+Junk prefixes of 1/7/40 bytes followed by an actual truncated packet now pin
+start_offset/scanned_bytes, the original error reference, tail geometry,
+summary.recovery == error.recovery == Some(recovery), and unchanged recovery
+through fused calls. Unsynchronized EOF with 40 junk bytes also pins nonempty
+recovery. No synthetic Recovery or Error is constructed.
+
+A second real-reader fixture pins the optional misuse guards independently:
+a stale Err at the same terminal position is not fused; a foreign error's
+consumed position must agree; a supplied None cannot hide a refused header;
+and a genuine header-only non-setup packet from another reader cannot hide a
+refused header even when both consumed positions equal 24. Each refusal preserves
+all ingress scalars. The packet is accepted against its actual reader as a
+positive control. This does not replace the future real-connector proof.
+
+All five reviewer mutants T19/T4/T10/T15/T22 were compiled and killed in
+separate full-library runs (206 tests, no name filter). Production source was
+restored; the delta changes only tests and this note. Initial-head CI
+46620087740 was cancelled on macOS before runner assignment, with 11/12 jobs
+passing; this is runner capacity, not an executable test failure. Green macOS
+CI remains required before merge. No finer retained error-class policy is added.
