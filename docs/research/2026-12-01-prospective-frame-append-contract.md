@@ -101,6 +101,10 @@ prohibited before public reachability. Merely restarting at the suffix is
 insufficient for a long unterminated suffix; retain its validated continuation
 state and scan only new bytes. The proposed paged store avoids prefix copies;
 its concrete ownership/transaction and work-counter acceptance remain gates.
+D1 covers the WHOLE framed append path, including pair/receipt/map growth and
+old-header moves. Existing exact-by-one slot growth cannot remain on this
+route; frame-only counters cannot close D1. Fixed-page growth and near-limit
+atomic refusal are specified in that follow-up; no exact-growth fallback.
 
 For zero incoming text length, the byte extent and descriptors are unchanged:
 Span stores only start/len, no source extent. Keep empty pair/map/receipt

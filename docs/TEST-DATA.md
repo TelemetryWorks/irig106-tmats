@@ -5720,5 +5720,9 @@ No production scan/page work bound or host Q9 acceptance is claimed here.
 | equal_content_foreign_label_is_rejected_before_an_oversized_capacity_peak | Actual receiver versus equal-content foreign Built label with spare slots: InconsistentBuild before capacity refusal, no finish/ledger/source change |
 
 Implementation must repeat the adversaries with counters in actual source,
-scanner and page paths, including old-pair traversal, metadata copying, leaf/
-root growth and every validation pass. The design model cannot close D1.
+WHOLE aggregate transaction, including pair/receipt/map growth, old-pair
+traversal, metadata/header copying, all stores' leaf/root growth and every
+validation pass. Exact-by-one pair/receipt-growth mutants must fail the work
+bound. Near-limit page-peak refusal must preserve state without exact-growth
+fallback; relief/retry must succeed with the exact retained charge. The design
+model and framing-only counters cannot close D1.

@@ -1,4 +1,4 @@
-# R3b D1: suffix continuation and bounded frame-store work
+# R3b D1: bounded whole framed-append transaction
 
 Status: proposed replacement for the whole-table append baseline in
 [the R3b contract](2026-12-01-prospective-frame-append-contract.md).
@@ -7,6 +7,8 @@ Status: proposed replacement for the whole-table append baseline in
 coordinator made it a HARD gate before R3b public reachability. This PR reviews
 the replacement algorithm and a test-only executable framing model. It does
 not implement the source-bound append transaction or discharge that gate.
+D1 covers the WHOLE framed append transaction, including pair/receipt/map
+storage; a framing-only counter cannot close it.
 
 No owner Q1/Q2 selection, phase transition, final witness inventory, public
 API, registry activation or new interpretation is supplied. Literal framing
@@ -67,9 +69,12 @@ fallback. Later read-only explicit whole scans remain available to callers.
 Factor the per-byte framing mechanics with A2; do not create another production
 scanner. For each pass byte visits equal incoming text length, independent of
 old text length, old suffix length, old pair count and completed frame count.
-INT-037 leading-marker inspection is separate, bounded by four original bytes;
-cache its prefix as needed without revisiting an old fragment chain. A marker
-split across first fragments remains recognised; framing remains raw.
+INT-037 leading-marker inspection is separate, bounded by four original bytes.
+The cached prefix (at most four bytes plus its length) is part of the SAME
+validated per-owner cache, paid as fixed enclosing control. Only original
+incoming bytes may extend it while text_len < 4. Once text_len >= 4 it is
+frozen; no old fragment-chain traversal or prefix substitution is permitted.
+A marker split across first fragments remains recognised; framing remains raw.
 
 ## 3. Proposed bounded storage: no complete prefix replacement
 
@@ -111,8 +116,56 @@ of m + (t+1)*L, including planning, every scan, directory visits, node installs
 and descriptor moves. There is no old-text/old-frame-count term. Specify and
 pin concrete coefficients with the implementation; allocator/internal OS cost
 is outside a deterministic work-unit count and is not a time guarantee.
-The existing pair/receipt/map assembler is not certified worst-case bounded
-by this framing design; report its growth work separately rather than hide it.
+### Whole-transaction requirement: pair/receipt/map storage
+
+The existing mapped assembler and OwnedSetupSequence grow pair and receipt
+Vecs exactly to the next count. Their O(n) old-header moves at each growth
+make many tiny appends quadratic even if all framing work is bounded. This
+pre-existing behaviour is NOT permitted in the future framed append route.
+Reporting it separately cannot satisfy or bypass D1. Existing public unframed
+APIs are not retroactively certified by this design or silently changed here.
+
+For the framed route, use the same bounded-height, fixed-capacity page
+principle for the ordered fragment/pair owners and text-receipt entries.
+Include pending summaries, full witnesses and every enclosing control in
+charging. Each new pair still owns its single text copy and immutable map;
+old text/map owners are moved only as bounded node/root controls, never
+recopied or enumerated to rebuild a flat collection. Any aggregate map index,
+slot directory or bookkeeping collection must obey the same bound. Building
+and validating a NEW pair's pieces is allowed, sized by actual incoming
+spans/pieces; rewalking all OLD maps/pairs/receipts is not.
+
+The concrete sealed owner/source abstraction needs review before integration:
+the current flat OwnedSetupSequence cannot serve as a growing parallel
+mirror of the pages. Do not retain both paged and exact-growth flat copies,
+flatten pages for append validation, or fork the join/text-copy algorithm.
+If sharing the existing transaction requires a storage abstraction, review
+its source identity, layout, read access, charging and infallible publication
+proof first. No public signature/semver change or arbitrary adoption follows
+from this proposal. Until that review and implementation, framed producer
+integration/public reachability stays blocked.
+
+Let d count actual incoming span/piece/entry descriptors visited or built.
+The WHOLE transaction must have a tested per-append bound by fixed multiples
+of m + d + (t+1)*L, independent of old fragment, receipt, map, frame and byte
+counts. The +1 covers a text pair/receipt even for an empty text fragment.
+Count all source passes, slot planning, allocations' requested slot counts,
+old/new header and descriptor moves/copies, directory traversal, source/map
+validation, summary work and publication, including setup of temporary lists.
+Concrete coefficients and units must be pinned by the implementation. This
+extends the framing-only bound above; it is not an amortized assertion.
+
+No geometric or exact-growth fallback is authorised for these framed-route
+stores, including near the managed limit. At a page/root boundary reserve
+the full planned simultaneous peak under memory A before allocation; planned
+peak refusal preserves the complete owner/ledger and allocates nothing.
+Reconcile actual capacities while private temporaries live, refusing any
+excess actual peak before commit or old state mutation, with exact rollback. Caller relief and retry
+are explicit. Do not use remaining headroom to grow a flat Vec by one, rebuild
+all old slots into smaller buffers, repeatedly compact the prefix, or silently
+drop input to make progress. A different growth strategy, including a tested
+amortized alternative, requires its own reviewed bound and near-limit policy
+before it can replace this strict per-append design.
 
 ## 4. Aggregate atomicity and accounting
 
@@ -146,22 +199,35 @@ not a counting allocator, not an L3 performance claim and not storage coverage:
 its ordinary Vec of results is deliberately only a test report.
 
 Before D1 closes, the real private source-bound implementation must run the
-same adversaries with counters IN its scanning and page manipulation paths,
-including root/leaf growth, long suffix, empty fragments, many old pairs, large
-old prefixes and zero-byte/no-text routes. Count all passes, page/node visits,
-metadata copies/moves and old-byte reads; assert the bound in section 3 per
-append, not just aggregate/amortized work. Inject full rescan/prefix-copy
-mutants and require failures. Test exact equivalence to the independent
+same adversaries with counters IN the WHOLE aggregate append path: scanning,
+pair/receipt/map storage growth, planning, validation and publication, not only
+frame-page manipulation. Include every frame/pair/receipt directory's leaf
+and root growth, long suffix, many tiny terminated fragments, many empty text
+fragments, many old pairs/maps/receipts, large old prefixes and no-text routes.
+Count all passes, page/node visits, old/new header/descriptor copies/moves and
+old-byte reads; assert the WHOLE-transaction bound in section 3 per append,
+not just framing work or aggregate/amortized work. At a fixed new input size,
+increasing the old inventory must not increase work beyond that bound. Inject
+full rescan, frame-prefix-copy, exact-by-one pair growth and exact-by-one receipt
+growth mutants and require counter failures, not just eventual budget refusal.
+
+Also test page/root boundaries under near-limit budgets for ALL stores: exact
+snapshot on refusal, no exact-growth fallback, no allocation before preflight
+refusal, then explicit relief/retry with exact retained ledger. Include enough
+successful appends to cross multiple pair/receipt/frame page and root levels;
+short runs that stop at the first budget refusal cannot certify bounded work. Test exact equivalence to the independent
 whole-source oracle and original pointers/maps, including high bytes and every
 CSDW/delimiter split. The test-only model cannot stand in for this obligation.
 
-Public R3b reachability is prohibited until the design AND the production
-adversarial work-counter tests are independently reviewed and merged. Host
+Public R3b reachability is prohibited until the WHOLE-transaction design AND
+production adversarial work-counter tests (including pair/receipt/map storage)
+are independently reviewed and merged. Frame-only/model acceptance cannot
+close D1 while the same transaction retains quadratic slot growth. Host
 Q9 still needs its tests/-crate alloc/realloc gate; non-setup routes must not
 reach this setup framing work. Q1/Q2, R2c/R2d and R3c remain separate gates.
 EOF/phase/QM/governing/rule eligibility do not follow from a bounded scanner.
 
-## Validation of this design PR
+## Validation at 51b3cc47 (before the docs-only R1/N4 delta)
 
 MSRV 1.85 workspace/all-features: 779 tests pass, including 225 library tests,
 five admitted-frame integration tests and 16 doctests. Stable formatting,
@@ -176,3 +242,19 @@ discard the cached colon at every boundary, choose the last colon). These
 model kills are not production scan/storage mutation coverage. The source
 was restored before the full workspace check. No integration-under-mutants
 coverage or production D1 acceptance is claimed.
+
+
+## Review delta: whole-transaction D1 and fixed marker cache
+
+The independent review at 51b3cc4704070bb2fd5a02485f752835c86ebef2 requested
+changes on R1: scanner/page counters alone missed the existing quadratic
+pair/receipt Vec growth. This delta extends the SAME HARD D1 gate to the
+whole framed transaction, proposes bounded pages for those stores, prohibits
+near-limit exact-growth fallback, and requires actual pair/receipt/map move
+counters and adversarial/near-limit fixtures before public reachability.
+It does not claim that the existing public unframed APIs have changed or
+that this gate has passed. N4 fixes the ownership, payment and freeze rule
+of the at-most-four-byte marker-prefix cache. Only Markdown changes in this
+delta; Rust, tests, exports, manifests, lock, workflows and registry are
+unchanged. Relative links/anchors and diff whitespace are rechecked; no new
+Rust test run or production work-bound result is claimed.

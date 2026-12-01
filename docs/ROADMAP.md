@@ -2027,6 +2027,8 @@ mandatory. No R2c trust/witness or R3c record hand-off is authorised here.
 [R3b D1 bounded suffix continuation](research/2026-12-01-bounded-suffix-framing-contract.md)
 supersedes the whole-table replacement proposal. Review cached suffix state,
 new-byte-only scans and bounded radix-page growth before implementation. D1
-blocks public reachability until REAL source-bound scan/storage work counters
-and adversarial tiny-fragment tests pass independent review and merge. A
+blocks public reachability until REAL whole-transaction work counters
+(including pair/receipt/map growth and moves) and adversarial tiny-fragment
+tests pass independent review and merge. Exact-by-one fallback at the managed
+limit is forbidden; page-peak refusal preserves state for explicit retry. A
 test-only model is not that gate. No trust or final witness policy follows.
