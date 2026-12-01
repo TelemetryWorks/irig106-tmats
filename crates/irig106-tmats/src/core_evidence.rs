@@ -1,0 +1,477 @@
+//! Private E1 capture; enclosing core-receipt publication remains separate.
+
+use crate::{CorePacketSource, budget::BudgetReservation};
+use irig106_core::PacketInfo;
+use irig106_types::PacketFacts;
+use std::fmt;
+
+/// Unadmitted inline value, moved into the enclosing charged owner before publish.
+/// Pinned core 0.3.0 contains no nested heap, core owner or source lifetime here.
+pub(crate) struct OwnedCoreEvidence {
+    info: PacketInfo,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum CoreEvidenceBuildError {
+    InconsistentBuild,
+}
+struct BuiltCoreEvidence<'p> {
+    source: &'p PacketInfo,
+    info: PacketInfo,
+}
+/// The caller must reserve the full enclosing owner/peak and commit before
+/// publication. This real reservation borrow is not proof of a sufficient amount.
+/// No independent inline charge, standalone publication or source retention.
+pub(crate) fn capture(
+    source: CorePacketSource<'_>,
+    reserved: &BudgetReservation<'_>,
+) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError> {
+    capture_with(source, reserved, |info| BuiltCoreEvidence {
+        source: info,
+        info: info.clone(),
+    })
+}
+fn capture_with<'p>(
+    source: CorePacketSource<'p>,
+    _reserved: &BudgetReservation<'_>,
+    build: impl FnOnce(&'p PacketInfo) -> BuiltCoreEvidence<'p>,
+) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError> {
+    let expected = source.info();
+    let built = build(expected);
+    // Full field comparison for the exact audited pin; never Debug equality or
+    // a partial reconstructed PacketInfo. Re-audit when changing the core pin.
+    if !std::ptr::eq(built.source, expected)
+        || built.info.offset != expected.offset
+        || built.info.header != expected.header
+        || built.info.ranges != expected.ranges
+        || built.info.secondary_integrity != expected.secondary_integrity
+        || built.info.recovered_bytes != expected.recovered_bytes
+        || built.info.admission != expected.admission
+    {
+        return Err(CoreEvidenceBuildError::InconsistentBuild);
+    }
+    Ok(OwnedCoreEvidence { info: built.info })
+}
+impl OwnedCoreEvidence {
+    pub(crate) fn info(&self) -> &PacketInfo {
+        &self.info
+    }
+    pub(crate) fn packet_facts(&self) -> PacketFacts {
+        self.info.packet_facts()
+    }
+}
+impl fmt::Debug for OwnedCoreEvidence {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OwnedCoreEvidence")
+            .field("offset", &self.info.offset)
+            .field("packet_length", &self.info.header.packet_length())
+            .field("data_length", &self.info.header.data_length())
+            .finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{BudgetExhausted, CorePacketSource, ManagedBudget};
+    use irig106_core::{
+        Authorization, BLOCK_BYTES, BlockPool, DataChecksumState, Header, PacketBuf, SourceStamp,
+        StableSource, UnconfirmedReason, WholeEvent, WholePacketReader, WholePolicy,
+    };
+    use std::{
+        io::{self, Cursor, Read, Seek, SeekFrom},
+        mem::size_of,
+        time::{Duration, Instant},
+    };
+
+    fn deadline() -> Instant {
+        Instant::now() + Duration::from_secs(5)
+    }
+    fn primary(b: &mut [u8]) {
+        let sum = b[..22].chunks_exact(2).fold(0u16, |s, w| {
+            s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
+        });
+        b[22..24].copy_from_slice(&sum.to_le_bytes());
+    }
+    // Test inputs per the existing core-source fixture/header sources; not a reader.
+    fn frame(secondary: Option<u16>, width: usize, corrupt: bool) -> Vec<u8> {
+        let h = if secondary.is_some() { 36 } else { 24 };
+        let len = (h + 8 + width + 3) & !3;
+        let mut b = vec![0xa5; len];
+        b[..24].fill(0);
+        b[..2].copy_from_slice(&[0x25, 0xeb]);
+        b[2..4].copy_from_slice(&7u16.to_le_bytes());
+        b[4..8].copy_from_slice(&(len as u32).to_le_bytes());
+        b[8..12].copy_from_slice(&8u32.to_le_bytes());
+        b[12] = 0xfe;
+        b[13] = 255;
+        b[14] = if secondary.is_some() { 0x80 } else { 0 }
+            | match width {
+                0 => 0,
+                1 => 1,
+                2 => 2,
+                _ => 3,
+            };
+        b[15] = 0x7d; // Preserve raw codes; capture does not route or infer an edition.
+        b[16..22].copy_from_slice(&[1, 2, 3, 4, 5, 6]);
+        if let Some(stored) = secondary {
+            b[24..34].copy_from_slice(&[1, 2, 3, 4, 5, 6, 7, 8, 0x34, 0x12]);
+            b[34..36].copy_from_slice(&stored.to_le_bytes());
+        }
+        b[h..h + 8].copy_from_slice(b"\x0e\0\0\0A:b;");
+        if width != 0 {
+            let sum = b[h..len - width]
+                .iter()
+                .enumerate()
+                .fold(0u64, |s, (i, &x)| s + (u64::from(x) << (8 * (i % width))));
+            b[len - width..].copy_from_slice(&(sum as u32).to_le_bytes()[..width]);
+            b[len - width] ^= u8::from(corrupt);
+        }
+        primary(&mut b);
+        b
+    }
+    fn reader(
+        bytes: Vec<u8>,
+        verify: bool,
+    ) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, BlockPool) {
+        let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+        let buf = PacketBuf::new(pool.clone()).unwrap();
+        let policy = WholePolicy::new()
+            .with_stream_opt_in(true)
+            .with_data_checksum_verification(verify);
+        (
+            WholePacketReader::stream(Cursor::new(bytes), policy, pool.clone()).unwrap(),
+            buf,
+            pool,
+        )
+    }
+    #[derive(Debug)]
+    struct Enclosing {
+        evidence: OwnedCoreEvidence,
+        controls: [u64; 4],
+    }
+    #[derive(Debug)]
+    enum TestError {
+        Budget(BudgetExhausted),
+        Capture(CoreEvidenceBuildError),
+    }
+    fn admit(
+        budget: &mut ManagedBudget,
+        build: impl FnOnce(
+            &crate::budget::BudgetReservation<'_>,
+        ) -> Result<OwnedCoreEvidence, CoreEvidenceBuildError>,
+    ) -> Result<Enclosing, TestError> {
+        let reserved = budget
+            .reserve(size_of::<Enclosing>())
+            .map_err(TestError::Budget)?;
+        let evidence = build(&reserved).map_err(TestError::Capture)?;
+        reserved
+            .commit(size_of::<Enclosing>())
+            .map_err(TestError::Budget)?;
+        Ok(Enclosing {
+            evidence,
+            controls: [1, 2, 3, 4],
+        })
+    }
+    fn assert_info(actual: &irig106_core::PacketInfo, expected: &irig106_core::PacketInfo) {
+        assert_eq!(actual.offset, expected.offset);
+        assert_eq!(actual.header.as_bytes(), expected.header.as_bytes());
+        assert_eq!(actual.ranges, expected.ranges);
+        assert_eq!(actual.secondary_integrity, expected.secondary_integrity);
+        assert_eq!(actual.recovered_bytes, expected.recovered_bytes);
+        assert_eq!(actual.admission, expected.admission);
+        assert_eq!(actual.packet_facts(), expected.packet_facts());
+    }
+    #[test]
+    fn complete_capture_preserves_raw_fields_and_every_integrity_reading() {
+        for secondary in [None, Some(106), Some(0x2644), Some(107)] {
+            for width in [0, 1, 2, 4] {
+                for verify in [false, true] {
+                    for corrupt in [false, true] {
+                        let bytes = frame(secondary, width, corrupt);
+                        let (mut r, mut buf, _) = reader(bytes.repeat(2), verify);
+                        let mut b = ManagedBudget::new(1 << 20);
+                        for ordinal in 0..2 {
+                            assert!(matches!(
+                                r.next_packet_into(&mut buf, deadline()).unwrap(),
+                                Some(WholeEvent::Packet)
+                            ));
+                            let source = CorePacketSource::new(&buf).unwrap();
+                            let expected = source.info().clone();
+                            {
+                                let owned =
+                                    admit(&mut b, |reserved| capture(source, reserved)).unwrap();
+                                assert_info(owned.evidence.info(), &expected);
+                                assert_eq!(owned.evidence.packet_facts(), source.packet_facts());
+                                assert_eq!(expected.offset, ordinal * bytes.len() as u64);
+                                assert_eq!(owned.controls, [1, 2, 3, 4]);
+                                assert_eq!(owned.evidence.info().header.data_type(), 0x7d);
+                                assert_eq!(owned.evidence.info().header.data_type_version(), 0xfe);
+                                if let Some(stored) = secondary {
+                                    let s = owned.evidence.info().secondary_integrity.unwrap();
+                                    assert_eq!(
+                                        (s.stored, s.byte_sum, s.word_sum, s.reserved),
+                                        (stored, 106, 0x2644, 0x1234)
+                                    );
+                                    assert_eq!(s.byte_valid(), stored == 106);
+                                    assert_eq!(s.word_valid(), stored == 0x2644);
+                                }
+                                match (
+                                    width,
+                                    verify,
+                                    corrupt,
+                                    owned.evidence.info().ranges.data_checksum,
+                                ) {
+                                    (0, _, _, DataChecksumState::Absent)
+                                    | (_, false, _, DataChecksumState::NotChecked)
+                                    | (_, true, false, DataChecksumState::Verified { .. })
+                                    | (_, true, true, DataChecksumState::Mismatch { .. }) => (),
+                                    other => panic!("changed checksum state: {other:?}"),
+                                }
+                                assert_eq!(b.charged(), size_of::<Enclosing>());
+                                buf.clear();
+                                assert_info(owned.evidence.info(), &expected);
+                            }
+                            assert_eq!(b.charged(), size_of::<Enclosing>());
+                            b.try_release(size_of::<Enclosing>()).unwrap();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn enclosing_charge_precedes_capture_and_each_source_or_field_mismatch_rolls_back() {
+        let bytes = frame(Some(106), 1, false);
+        let (mut r, mut buf, _) = reader(bytes.clone(), true);
+        let (mut foreign_r, mut foreign_buf, _) = reader(bytes.clone(), true);
+        r.next_packet_into(&mut buf, deadline()).unwrap();
+        foreign_r
+            .next_packet_into(&mut foreign_buf, deadline())
+            .unwrap();
+        let source = CorePacketSource::new(&buf).unwrap();
+        let foreign = CorePacketSource::new(&foreign_buf).unwrap();
+        assert_info(source.info(), foreign.info());
+        let mut b = ManagedBudget::new(7 + size_of::<Enclosing>() - 1);
+        b.try_add(7).unwrap();
+        let error = admit(&mut b, |_| panic!("capture before full enclosing charge")).unwrap_err();
+        assert!(matches!(error,TestError::Budget(e) if e.requested()==size_of::<Enclosing>()));
+        assert_eq!(b.charged(), 7);
+        b.try_set_limit(1 << 20).unwrap();
+        {
+            let prior = admit(&mut b, |reserved| capture(source, reserved)).unwrap();
+            let before = b.charged();
+            let mut alternate = bytes;
+            alternate[13] = 7;
+            primary(&mut alternate);
+            let header = Header::parse(&alternate).unwrap();
+            for kind in 0..14 {
+                let error = admit(&mut b, |reserved| {
+                    capture_with(source, reserved, |actual| {
+                        let mut info = if kind == 13 {
+                            foreign.info().clone()
+                        } else {
+                            actual.clone()
+                        };
+                        match kind {
+                            0 => info.offset += 1,
+                            1 => info.header = header,
+                            2 => info.ranges.data.end += 1,
+                            3 => info.ranges.filler.start += 1,
+                            4 => info.ranges.checksum.end += 1,
+                            5 => info.ranges.data_checksum = DataChecksumState::Absent,
+                            6 => info.secondary_integrity.as_mut().unwrap().stored ^= 1,
+                            7 => info.recovered_bytes += 1,
+                            8 => info.admission.edition = irig106_core::EditionPolicy::Unknown(42),
+                            9 => {
+                                info.admission.authorization =
+                                    Authorization::Unconfirmed(UnconfirmedReason::ExactEof)
+                            }
+                            10 => info.admission.soft_limit += 1,
+                            11 => info.admission.over_soft = !info.admission.over_soft,
+                            12 => {
+                                info.admission.legacy_setup_any_channel =
+                                    !info.admission.legacy_setup_any_channel
+                            }
+                            _ => (),
+                        }
+                        BuiltCoreEvidence {
+                            source: if kind == 13 { foreign.info() } else { actual },
+                            info,
+                        }
+                    })
+                })
+                .unwrap_err();
+                assert!(
+                    matches!(
+                        error,
+                        TestError::Capture(CoreEvidenceBuildError::InconsistentBuild)
+                    ),
+                    "kind={kind}"
+                );
+                assert_eq!(b.charged(), before);
+                assert_info(prior.evidence.info(), source.info());
+            }
+        }
+        b.try_release(size_of::<Enclosing>()).unwrap();
+        assert_eq!(b.charged(), 7);
+        let retry = admit(&mut b, |reserved| capture(source, reserved)).unwrap();
+        assert_info(retry.evidence.info(), source.info());
+    }
+    struct Stable(Cursor<Vec<u8>>);
+    impl Read for Stable {
+        fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
+            self.0.read(b)
+        }
+    }
+    impl Seek for Stable {
+        fn seek(&mut self, p: SeekFrom) -> io::Result<u64> {
+            self.0.seek(p)
+        }
+    }
+    impl StableSource for Stable {
+        fn source_stamp(&mut self) -> io::Result<SourceStamp> {
+            Ok(SourceStamp::new(self.0.get_ref().len() as u64, 1, 0))
+        }
+    }
+    #[test]
+    fn actual_admission_authorization_recovery_and_offsets_survive_capture() {
+        let mut large = frame(None, 0, false);
+        large.resize(BLOCK_BYTES + 4, 0xa5);
+        large[4..8].copy_from_slice(&((BLOCK_BYTES + 4) as u32).to_le_bytes());
+        primary(&mut large);
+        let (mut stream, mut buf, _) = reader(large.clone(), true);
+        stream.next_packet_into(&mut buf, deadline()).unwrap();
+        let mut b = ManagedBudget::new(1 << 20);
+        let owned = admit(&mut b, |reserved| {
+            capture(CorePacketSource::new(&buf).unwrap(), reserved)
+        })
+        .unwrap();
+        assert_eq!(
+            owned.evidence.info().admission.authorization,
+            Authorization::StreamOptIn
+        );
+        // Preserve non-default host admission policy as evidence, not a TMATS
+        // interpretation or a reason to reject/cure the retained metadata.
+        let mut legacy = frame(None, 0, false);
+        legacy[15] = 1;
+        primary(&mut legacy);
+        let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+        let mut legacy_buf = PacketBuf::new(pool.clone()).unwrap();
+        let policy = WholePolicy::new()
+            .with_edition(irig106_core::EditionPolicy::Unknown(42))
+            .with_legacy_setup_any_channel(true);
+        let mut legacy_reader =
+            WholePacketReader::stream(Cursor::new(legacy), policy, pool).unwrap();
+        legacy_reader
+            .next_packet_into(&mut legacy_buf, deadline())
+            .unwrap();
+        let legacy_source = CorePacketSource::new(&legacy_buf).unwrap();
+        let legacy_owned = admit(&mut b, |reserved| capture(legacy_source, reserved)).unwrap();
+        assert_info(legacy_owned.evidence.info(), legacy_source.info());
+        assert_eq!(
+            legacy_owned.evidence.info().admission.edition,
+            irig106_core::EditionPolicy::Unknown(42)
+        );
+        assert!(
+            legacy_owned
+                .evidence
+                .info()
+                .admission
+                .legacy_setup_any_channel
+        );
+        assert_eq!(
+            legacy_owned.evidence.info().admission.authorization,
+            Authorization::WithinSoft
+        );
+        for final_frame in [false, true] {
+            let mut input = vec![0x55; 100];
+            input.extend(&large);
+            if !final_frame {
+                input.extend(frame(None, 0, false));
+            }
+            let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+            let mut buf = PacketBuf::new(pool.clone()).unwrap();
+            let mut r = WholePacketReader::seek_checked(
+                Stable(Cursor::new(input)),
+                WholePolicy::new(),
+                pool,
+            )
+            .unwrap();
+            r.next_packet_into(&mut buf, deadline()).unwrap();
+            let expected = buf.info().unwrap().clone();
+            let owned = admit(&mut b, |reserved| {
+                capture(CorePacketSource::new(&buf).unwrap(), reserved)
+            })
+            .unwrap();
+            assert_info(owned.evidence.info(), &expected);
+            assert_eq!((expected.offset, expected.recovered_bytes), (100, 100));
+            if final_frame {
+                assert_eq!(
+                    owned.evidence.info().admission.authorization,
+                    Authorization::Unconfirmed(UnconfirmedReason::ExactEof)
+                );
+            } else {
+                assert!(
+                    matches!(owned.evidence.info().admission.authorization,Authorization::NextHeader{offset,..} if offset==100+large.len() as u64)
+                );
+            }
+        }
+    }
+    struct Group {
+        items: [Option<OwnedCoreEvidence>; 8],
+    }
+    fn retained_group(b: &mut ManagedBudget) -> Group {
+        let reserved = b.reserve(size_of::<Group>()).unwrap();
+        let (mut r, mut buf, pool) = reader(frame(Some(107), 1, true).repeat(8), true);
+        let mut group = Group {
+            items: std::array::from_fn(|_| None),
+        };
+        for slot in &mut group.items {
+            r.next_packet_into(&mut buf, deadline()).unwrap();
+            *slot = Some(capture(CorePacketSource::new(&buf).unwrap(), &reserved).unwrap());
+            buf.clear();
+            assert_eq!(buf.credits().pinned_capacity_bytes, 0);
+            assert_eq!(pool.stats().unwrap().general_bytes, 0);
+            assert_eq!(pool.stats().unwrap().coalesced_bytes, 0);
+        }
+        drop(buf);
+        drop(r);
+        drop(pool);
+        reserved.commit(size_of::<Group>()).unwrap();
+        group
+    }
+    #[test]
+    fn fixed_enclosing_group_survives_all_core_owners_and_has_bounded_debug() {
+        fn assert_owned<T: Send + Sync + 'static>() {}
+        assert_owned::<OwnedCoreEvidence>();
+        assert_eq!(
+            size_of::<OwnedCoreEvidence>(),
+            size_of::<irig106_core::PacketInfo>()
+        );
+        let mut b = ManagedBudget::new(1 << 20);
+        {
+            let group = retained_group(&mut b);
+            assert_eq!(b.charged(), size_of::<Group>());
+            for (i, slot) in group.items.iter().enumerate() {
+                let evidence = slot.as_ref().unwrap();
+                assert_eq!(evidence.info().offset, (i * 48) as u64);
+                assert_eq!(
+                    format!("{evidence:?}"),
+                    format!(
+                        "OwnedCoreEvidence {{ offset: {}, packet_length: 48, data_length: 8, .. }}",
+                        i * 48
+                    )
+                );
+                assert!(format!("{evidence:#?}").len() < 160);
+                assert_eq!(evidence.info().secondary_integrity.unwrap().stored, 107);
+                assert!(matches!(
+                    evidence.info().ranges.data_checksum,
+                    DataChecksumState::Mismatch { .. }
+                ));
+            }
+        }
+        assert_eq!(b.charged(), size_of::<Group>());
+        b.try_release(size_of::<Group>()).unwrap();
+        assert_eq!(b.charged(), 0);
+    }
+}

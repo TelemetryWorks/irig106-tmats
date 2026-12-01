@@ -1865,3 +1865,12 @@ events. Whole-host provenance policy and allocation-counter acceptance remain
 separate. Proceed to reviewed owned core capture/association only after those
 storage and source/peak prerequisites; do not treat private candidate boundedness
 as B1c, core-backed integration or a decision on the pending owner history policy.
+
+
+Review [private E1 capture](research/2026-12-01-private-core-evidence-capture.md)
+before coupling its full owned core info into the mapped receipt transaction.
+No standalone snapshot publication or constructor may bypass the actual source,
+full enclosing reservation/commit and receipt association. Keep pending host
+provenance policy separate. First public B1c/E3 exposure still requires the
+committed untimed alloc/realloc integration test, with library unsafe policy
+unchanged; private capture tests do not discharge that gate.

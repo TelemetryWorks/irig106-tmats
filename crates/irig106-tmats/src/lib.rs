@@ -21,6 +21,9 @@ mod ascii_indices;
 mod ascii_shape;
 mod budget;
 mod character;
+// Private E1 capture is staged until enclosing core-receipt integration.
+#[cfg_attr(not(test), allow(dead_code))]
+mod core_evidence;
 mod core_source;
 mod counter_candidates;
 mod counter_identity_index;

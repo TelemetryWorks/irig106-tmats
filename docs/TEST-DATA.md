@@ -5433,3 +5433,24 @@ unknown/barrier/stop fixture tests the three reachable facet transitions.
 The private E2 buffer oracle is explicitly not an allocation counter. A committed
 untimed alloc/realloc test in a separate tests/ integration crate is a HARD gate
 at first publicly reachable B1c/E3, preserving the library unsafe-code prohibition.
+
+
+## E1 private core evidence capture
+
+[Design and validation](research/2026-12-01-private-core-evidence-capture.md).
+Real pinned-core readers supply all PacketInfo values. A test-only enclosing
+owner reserves its full inline size before capture and commits before returning;
+this is not a public retained snapshot API or production receipt integration.
+
+| Unit test | Oracle |
+|---|---|
+| complete_capture_preserves_raw_fields_and_every_integrity_reading | 128 captures over secondary absent/byte-valid/word-valid/neither-valid, checksum widths 0/1/2/4, verification on/off and corrupt/valid checksums; every field/raw header/facts unchanged at zero and nonzero offsets, clear/release/reuse |
+| enclosing_charge_precedes_capture_and_each_source_or_field_mismatch_rolls_back | Short full-enclosing budget panics if builder runs; 13 field corruptions plus equal-bytes foreign source refuse, ledger and prior owner intact, release and explicit retry |
+| actual_admission_authorization_recovery_and_offsets_survive_capture | WithinSoft, StreamOptIn, seek NextHeader and ExactEof from real core, 100 recovered bytes, non-default edition/legacy policy preserved as evidence |
+| fixed_enclosing_group_survives_all_core_owners_and_has_bounded_debug | Eight prepaid fixed captures after packet clear and reader/pool drop, zero core payload credits, Send+Sync+'static, exact inline inventory and bounded exact Debug at nonzero offsets |
+
+No PacketFacts duplication, payload copy, block owner or caller-created PacketInfo
+literal. Capture validates the actual reference carried by the private seam;
+scalar equality is not authentication. No public API, allocator-counter claim,
+core-backed candidate/record producer or new requirement marker is added. The
+first-public B1c/E3 counter gate and pending host policy are unchanged.

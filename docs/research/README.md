@@ -288,3 +288,5 @@ dated record.
 
 - [E2 bounded candidate witnesses](2026-12-01-bounded-candidate-witnesses.md): text-only dynamic receipts and three prepaid no-text transition slots, independent of pending host history policy.
 - [Owned core evidence coupled to mapped candidate receipts](2026-12-01-owned-core-evidence-contract.md): private full-sideband capture, enlarged receipt peak, source-bearing validation and staged adapter gates.
+
+- [Private full core evidence capture](2026-12-01-private-core-evidence-capture.md): E1 fixed owned PacketInfo beneath an enclosing reservation; exact original-source association and no public exposure.
