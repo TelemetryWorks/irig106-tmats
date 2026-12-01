@@ -673,6 +673,60 @@ mod tests {
         assert_eq!(c.state.first_unavailable().unwrap().observation(), unknown);
     }
     #[test]
+    fn stop_then_unknown_labels_only_the_facet_each_event_installs() {
+        let (mut c, mut b) = seeded(1, 1);
+        let charge = b.charged();
+        b.try_set_limit(charge).unwrap();
+        let mut stop = observation(11);
+        stop.fields.data_type = Some(17);
+        assert_eq!(
+            c.observe(stop, &mut b).unwrap().kind(),
+            SetupStreamEventKind::Interrupted
+        );
+        let mut unknown = observation(12);
+        unknown.fields.channel = None;
+        assert_eq!(
+            c.observe(unknown, &mut b).unwrap().kind(),
+            SetupStreamEventKind::Unavailable
+        );
+        assert_eq!(
+            c.witnesses
+                .iter()
+                .flatten()
+                .map(|w| w.changed)
+                .collect::<Vec<_>>(),
+            [[true, false, false], [false, true, false]]
+        );
+        // A known stop dominates unknown guards (#150); this cannot install
+        // the same-channel unavailable barrier after that stop.
+        let mut unreadable = observation(13);
+        unreadable.fields.sequence = None;
+        let event = c
+            .append(unreadable, scope(), &data(), &pieces(), &mut b)
+            .unwrap();
+        assert_eq!(event.kind(), SetupStreamEventKind::NotJoinable);
+        assert_eq!(event.observation(), unreadable);
+        assert_eq!(
+            event
+                .check()
+                .unwrap()
+                .predicates()
+                .no_same_channel_intervener,
+            Some(false)
+        );
+        assert!(!c.state.unavailable_join());
+        assert!(c.witnesses[2].is_none());
+        assert_eq!(
+            c.receipts()
+                .map(|r| r.event.observation())
+                .collect::<Vec<_>>(),
+            [observation(10), stop, unknown]
+        );
+        assert_eq!(c.state.first_stop().unwrap().observation(), stop);
+        assert_eq!(c.state.first_unavailable().unwrap().observation(), unknown);
+        assert_eq!(b.charged(), charge);
+    }
+    #[test]
     fn one_unavailable_event_keeps_both_new_facets_in_one_fixed_slot() {
         let (mut c, mut b) = seeded(1, 1);
         let charge = b.charged();

@@ -5423,3 +5423,13 @@ last-spare-slot and inventory tests remain and now include fixed witness values
 in snapshots. Full-budget text append still refuses atomically; a prepaid
 no-text witness succeeds without growing or debiting the owner. No host
 provenance policy or core sideband association is implemented by these tests.
+
+
+#230 review delta: `stop_then_unknown_labels_only_the_facet_each_event_installs`
+pins first-stop versus still-stopped labels, retained receipt order and the
+original returned NotJoinable event for a later unreadable same-channel append.
+Known-stop precedence prevents a new barrier after the stop; the existing
+unknown/barrier/stop fixture tests the three reachable facet transitions.
+The private E2 buffer oracle is explicitly not an allocation counter. A committed
+untimed alloc/realloc test in a separate tests/ integration crate is a HARD gate
+at first publicly reachable B1c/E3, preserving the library unsafe-code prohibition.

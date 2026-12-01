@@ -180,16 +180,35 @@ preserve retained admission order, including empty text pairs; do not infer it
 from optional packet IDs, byte extents or source offsets. Any failure before
 publication leaves witness slots, state and prior owner/ledger unchanged.
 
-E2's executable Q9 oracle must warm initialization separately, then count every
-observation in a sustained run of N same-channel non-setup packets after a
-known stop, asserting **zero alloc and realloc calls, zero ledger growth**, fixed
-receipt capacity/pointers and unchanged sticky witnesses. Also cover pre-start
-repeats, OtherChannel, the first stop, first unknown and later same-channel
-barrier (all fixed storage), interleaving and sequence wraps. Count allocations
-with an untimed allocator probe; inventory/ledger equality is not an allocation
-counter. The standalone and mounted host tests must include dispatch, event
-handling, pool/refill and bookkeeping per Q9, not just the preview function.
-Retained setup text and original map pointers remain intact during the run.
+E2's committed private-kernel oracle uses buffer/ledger snapshots and a
+panicking heap-builder tripwire. Count every observation in a sustained run of
+N same-channel non-setup packets after a known stop, with zero ledger growth,
+fixed receipt capacity/pointers and unchanged sticky witnesses. Cover pre-start
+repeats, OtherChannel, first transitions, interleaving and wraps. The barrier
+must also be tested before a stop: after a known stop, #150's false-over-unknown
+precedence prevents a new same-channel unavailable barrier. Retained setup text
+and original map pointers remain intact throughout. Inventory/ledger equality
+and a builder tripwire are not an alloc/realloc counter.
+
+The kernel is pub(crate), reachable only by library unit tests, where the
+library's forbid(unsafe_code) prevents a GlobalAlloc implementation. Tests in
+`tests/` are separate integration crates and can use a counting allocator
+without changing library policy, but cannot yet reach this private kernel.
+E2 therefore commits the buffer/ledger/tripwire oracle; it adds no weaker safety
+policy, hidden public test hook or new dev-dependency just for instrumentation.
+
+**HARD gate at the first publicly reachable B1c/E3 slice:** add a committed
+untimed alloc/realloc counter in a `tests/` integration crate, after separately
+identified initialization/warm-up, and assert zero calls across all no-text
+paths including first transitions and sustained traffic. No library safety-policy
+change is required or authorized. Public reachability may not be accepted without
+that test. Complete standalone/mounted Q9 host acceptance additionally includes
+dispatch, event handling, pool/refill and bookkeeping, not just this kernel.
+
+The #230 independent reviewer measured zero alloc/realloc calls over 976,603
+no-text calls (576,600 randomized plus 400,003 sustained/transition calls) in a
+disposable in-crate probe. That is supporting E2 evidence, not a committed test
+or L3-PERF-009 acceptance claim. The committed counter gate above remains open.
 
 ### Host provenance: ADR-0033 owner question, pending
 
@@ -222,7 +241,7 @@ INT behavior or requirement acceptance marker is assigned to this open question.
 | Stage | Required deliverable / test |
 | --- | --- |
 | E1 private capture | Full PacketInfo clone from actual CorePacketSource; all known fields compared independently. Both invalid secondary readings and every data-checksum disposition retained; no integrity filtering. Equal-bytes foreign source and a changed field refuse through the source-bearing seam. Output survives reader/packet drop, Send+Sync, bounded Debug, no core owners. No public unbudgeted retained snapshot. |
-| E2 enclosing receipt storage | Adjust #227 to section 4 for both supplied/core paths; preserve event/state semantics, not unbounded history. Three prepaid no-text slots, text-only dynamic receipts, original scopes and retained order. Count N post-stop/pre-start non-setup events with zero alloc/realloc and ledger growth; test first-stop/unknown/barrier too. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
+| E2 enclosing receipt storage | Adjust #227 to section 4 for both supplied/core paths; preserve event/state semantics, not unbounded history. Three prepaid no-text slots, text-only dynamic receipts, original scopes and retained order. Committed private-kernel buffer/ledger/tripwire oracle over N post-stop/pre-start events and first transitions; zero ledger growth. Untimed alloc/realloc counter is a HARD gate at first publicly reachable B1c/E3 in tests/ without changing lib forbid(unsafe_code), per section 4. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
 | E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Complete standalone/mounted Q9 allocation tests include host history and bookkeeping; host summary/archive policy requires the owner relay and independent check from section 4. |
 
 Each stage needs tests/design first, independent review and the full relevant
