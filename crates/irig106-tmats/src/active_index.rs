@@ -265,6 +265,10 @@ impl ActiveIndex {
             .get_counted(key.slot, w)
             .is_some_and(|s| s.owner == Some(key.owner))
     }
+    /// Storage-only staging; this operation performs no ledger debit or commit.
+    /// The enclosing deactivation must validate all targets and wrap publication
+    /// in the ONE zero-byte reserve/commit required by the owner/index contract
+    /// section 3, before calling `Batch::apply`.
     pub(crate) fn batch<'a>(
         &'a mut self,
         w: &'a mut Work,

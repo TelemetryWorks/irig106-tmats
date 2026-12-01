@@ -5803,3 +5803,11 @@ These are component storage tests; the owner payload store, pre-text
 inheritance, source-coupled admission, semantic retirement/summary recipients,
 whole-host allocator and strict framed D1 gates remain open. See the
 [production/oracle record](research/2026-12-01-active-index-production-oracle.md).
+
+
+The active-index follow-up fixtures `corrupt_live_chains_refuse_before_selection_or_any_scratch_write`,
+`iteration_rejects_owner_order_inversion_even_with_valid_links` and
+`free_head_self_cycle_refuses_before_page_preparation` deliberately corrupt
+private cfg(test) state. They pin early refusal before scratch/selection,
+owner-order checking/fusing and free-cycle refusal without creating an input
+or public corruption path. See the [production/oracle follow-up](research/2026-12-01-active-index-production-oracle.md#follow-up-defensive-corruption-guards-and-recipient-policy-stop).
