@@ -458,9 +458,13 @@ review; none supplies record/revision eligibility or activates registry rows.
 receipt history before B1c/E3: text receipts grow only for contributions; at most
 three state-transition witnesses use fully prepaid fixed inline slots. Ordinary
 non-setup events return without candidate allocation, including first barrier
-transitions and sustained post-stop traffic. Full host provenance summary/archive
-policy is PENDING OWNER under ADR-0033 (see the contract's explicit question);
-returning events is not itself a recorded history or whole-host Q9 acceptance.
+transitions and sustained post-stop traffic. Host provenance policy is now owner [provenance C](docs/adr/0041-bounded-host-provenance-summaries.md),
+2026-11-30, coordinator-relayed with #229 concurrence under ADR-0033. Use a
+bounded labelled summary attached to setup text receipts and paid by setup
+processing: full three witnesses, fixed per-class counts/first-last byte offsets,
+possible-loss evidence counted/located separately. Return original events before
+reuse. No lossless export now, and never label the summary complete per-packet
+provenance. Implementation/Q9 acceptance remains separate from this decision.
 
 The [independent E2 bounded-witness correction](docs/research/2026-12-01-bounded-candidate-witnesses.md)
 now changes only the private supplied-evidence candidate: text receipts remain
@@ -477,8 +481,9 @@ live. It checks original source association and every known field before
 returning an unadmitted inline value; the enclosing caller still owes the full
 charge and commit. No public snapshot, additional packet owner or standalone
 admission is added. The staged private module is tested but not yet coupled to
-core-backed candidate receipts. Host policy stays pending; HARD alloc/realloc
-integration testing at the first public B1c/E3 exposure is unchanged.
+core-backed candidate receipts at that slice. Host policy now follows
+[provenance C](docs/adr/0041-bounded-host-provenance-summaries.md); HARD
+alloc/realloc integration testing at first public B1c/E3 exposure is unchanged.
 #231 was independently APPROVED at 7080efab and merged 864ded42. The
 [next concrete core-receipt design](docs/research/2026-12-01-core-receipt-transaction-contract.md)
 reviews private payload/slot factoring and a source-bound E1 handoff through
@@ -941,8 +946,9 @@ validate/actual-capacity commit. Core text binds original DATA slices/pieces and
 raw prefix, and pending PacketInfo stays source-bound until commit. Supplied
 layout is unchanged; three enlarged fixed witnesses are prepaid. External input
 lists remain separately charged, so this is not E3's atomic preparation path.
-Host provenance policy remains pending; first public B1c/E3 exposure requires
-the committed integration-crate counting allocator without weakening unsafe policy.
+Host policy follows [provenance C](docs/adr/0041-bounded-host-provenance-summaries.md).
+First public B1c/E3 exposure requires the committed integration-crate counting
+allocator without weakening unsafe policy.
 
 The approved [atomic private core-input preparation contract](docs/research/2026-12-01-atomic-core-input-preparation-contract.md)
 has [E3a shared staging](docs/research/2026-12-01-private-text-transaction-staging.md)
@@ -951,9 +957,10 @@ The private core operation counts source spans/pieces, reserves the complete
 temporary/retained peak, builds inputs under that token, validates through E3a,
 checks actual capacity while inputs live, drops them and commits retained bytes
 once. Original header/prefix/range association is strict; observation format,
-version and scope remain supplied/unqualified. No complete host provenance,
-projection/record producer or public candidate API is added. The first-public
-integration allocator counter and owner provenance-answer holds remain.
+version and scope remain supplied/unqualified. No host summary implementation,
+projection/record producer or public candidate API is added. Provenance C is
+accepted; summary implementation/verification and the first-public integration
+allocator counter remain required.
 
 ## Conventions worth preserving
 

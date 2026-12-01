@@ -4,6 +4,10 @@ Status: independently APPROVED as #229 at 679a0748, merged 267786e5.
 The E2 allocator-gate amendment was independently APPROVED as #230 at c72c9a35,
 merged 5f02a124. Original baseline: #228 APPROVE 22f4b3f7, merged fce81160.
 Storage/association contract; implementation remains separately reviewed.
+The host-policy question below is now answered by owner **provenance C**,
+2026-11-30, relayed 2026-12-01: [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md).
+Historical pending-answer wording records the earlier hold; it does not reopen
+the accepted decision or certify a summary implementation.
 The [published-core source bridge](2026-12-01-core03-source-adapter.md) binds
 current PacketBuf DATA and PacketInfo. The [B1b kernel](2026-12-01-coupled-candidate-kernel.md)
 commits supplied join observations, mapped text and receipts together. Neither
@@ -212,31 +216,32 @@ no-text calls (576,600 randomized plus 400,003 sustained/transition calls) in a
 disposable in-crate probe. That is supporting E2 evidence, not a committed test
 or L3-PERF-009 acceptance claim. The committed counter gate above remains open.
 
-### Host provenance: ADR-0033 owner question, pending
+### Host provenance: ADR-0033 owner question, answered
 
-INT-011 says other-channel packets are recorded as provenance/information;
-#224 places returned-event history with the host. Returning an unretained event
-with its original borrowed core evidence before packet reuse preserves access,
-but by itself does not satisfy that recording obligation or prove host Q9.
-No unbounded host Vec, deferred formatting queue or automatic archive is allowed
-to hide the same per-packet allocation outside the candidate measurement.
+Original #229 question: whether INT-011's provenance obligation requires a
+lossless per-event history or can use bounded labelled summary evidence without
+per-packet allocation. The coordinator relays owner **provenance C**, dated
+2026-11-30, with the #229 reviewer's concurrence as the independent check under
+ADR-0033. [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) and the
+[approval record](2026-12-01-owner-provenance-c.md) retain the decision and scope.
 
-**Owner question (ADR-0033; not answered by this PR):** may the host satisfy this
-provenance obligation with bounded transition witnesses plus explicitly labelled
-counts/source intervals for unretained observations, or is a lossless per-event
-record required (for example an initialized, allocation-free streaming sink)?
-The signed texts do not select a lossy summary, report format, archive mode or
-an opt-in exemption from Q9. Do not assume counts are sufficient, silently drop
-returned evidence, choose a winner among events, or relabel normal host history
-as rendering to exempt its allocations. Any proposed opt-in full archive needs
-its own explicitly approved accounting/scope, not an exemption invented here.
+The accepted summary retains the three transition witnesses in full and
+fixed-size labelled per-class counts (other channel, unknown channel,
+pre-start/post-stop repeats), with first/last original byte offsets. These
+attach to each setup text receipt and are paid for by setup processing. Label
+it a summary, never complete per-packet provenance. Count and locate possible
+loss separately: skipped bytes before a packet, unconfirmed size admission,
+and unreadable channel or sequence fields never disappear into ordinary counts.
+Every event still returns with original evidence before packet reuse.
 
-Record the owner's relayed answer and independent concurrence under ADR-0033
-before implementing a summary/discard/archive policy or claiming complete E3
-host provenance/Q9 acceptance. E1 capture and E2's bounded candidate storage can
-proceed independently: they return all events and establish the candidate's
-allocation property while the full host history policy remains gated. No new
-INT behavior or requirement acceptance marker is assigned to this open question.
+No lossless per-event exporter is built now. A future caller-supplied,
+allocation-free writer requires separately approved opt-in scope. No unbounded
+Vec, deferred formatting queue or archive exemption is selected. The fixed
+storage/zero-per-packet-allocation implementation follows E3b review; its own
+accounting, source/receipt association and Q9 tests remain required. First
+public exposure still carries the HARD tests/-crate allocation counter and
+whole-host Q9 includes dispatch, event handling, pool/refill and bookkeeping.
+Returning events alone is not the implemented bounded summary.
 
 ## 5. Stages and independent oracles
 
@@ -244,7 +249,7 @@ INT behavior or requirement acceptance marker is assigned to this open question.
 | --- | --- |
 | E1 private capture | Full PacketInfo clone from actual CorePacketSource; all known fields compared independently. Both invalid secondary readings and every data-checksum disposition retained; no integrity filtering. Equal-bytes foreign source and a changed field refuse through the source-bearing seam. Output survives reader/packet drop, Send+Sync, bounded Debug, no core owners. No public unbudgeted retained snapshot. |
 | E2 enclosing receipt storage | Adjust #227 to section 4 for both supplied/core paths; preserve event/state semantics, not unbounded history. Three prepaid no-text slots, text-only dynamic receipts, original scopes and retained order. Committed private-kernel buffer/ledger/tripwire oracle over N post-stop/pre-start events and first transitions; zero ledger growth. Untimed alloc/realloc counter is a HARD gate at first publicly reachable B1c/E3 in tests/ without changing lib forbid(unsafe_code), per section 4. One full enclosing charge; payload/map/each slot component independently needed before any builder. Last spare slot unchanged; mixed growth; actual spare capacities; old/new overlap; field/source/association corruption; allocation failure; native/i686 integer-only overflow; exact rollback and explicit retry. |
-| E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Complete standalone/mounted Q9 allocation tests include host history and bookkeeping; host summary/archive policy requires the owner relay and independent check from section 4. |
+| E3 actual adapter entrypoint | Review source-piece geometry, original packet offsets, temporary-list peak and original observation projections before implementation. All fields must come from their real producers; no from_parts/projection mismatch or caller success receipt. Many retained core-backed candidates outlive a small core pool with zero retained credits. Complete standalone/mounted Q9 allocation tests include host history and bookkeeping; host summary policy is provenance C in section 4; implementation/Q9 acceptance remains separate. |
 
 Each stage needs tests/design first, independent review and the full relevant
 legacy suites as separate Cargo target invocations without positional name
