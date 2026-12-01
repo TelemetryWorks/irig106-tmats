@@ -245,6 +245,20 @@ loss separately: skipped bytes before a packet, unconfirmed size admission,
 and unreadable channel or sequence fields never disappear into ordinary counts.
 Every event still returns with original evidence before packet reuse.
 
+The owner's option A, carried into C, says “For everything else it keeps
+labelled counts and file-offset ranges.” Accordingly, ordinary accounting is
+exhaustive for unretained returned events: after other-channel, unknown-channel,
+pre-start and unchanged post-stop classes, a fixed labelled `OtherUnchanged`
+counter covers any remaining state-unchanged no-text event. This is a direct
+reading of “everything else”, not a new TMATS interpretation or joining verdict.
+For example, repeated same-channel sequence 11 packets after an unknown-phase
+barrier following admitted sequence 10 must be counted even before a stop.
+Each unretained returned event increments exactly one ordinary counter, with
+first/last original origins and the same checked-overflow/unavailable-count
+behavior. Possible-loss counts remain a separate dimension; the three full
+transition witnesses remain retained. All counters are fixed inline storage
+paid for by setup processing, with no per-event allocation or ledger growth.
+
 No lossless per-event exporter is built now. A future pre-initialised,
 caller-supplied allocation-free writer requires separately approved opt-in with
 its own accounting and scope; it is not the default. No unbounded Vec, deferred
