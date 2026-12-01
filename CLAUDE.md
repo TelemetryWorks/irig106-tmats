@@ -446,6 +446,22 @@ packet clears all payload credits. This is the current-packet boundary proof,
 not full Q22/record completion: owned full-sideband/source association, B1c,
 phase/revision eligibility and timed-traversal measurement remain separate.
 Registry activation still waits for the owner's exported review and all gates.
+#228 was independently APPROVED at 22f4b3f7 and merged as fce81160.
+Next is the [owned-core evidence storage contract](docs/research/2026-12-01-owned-core-evidence-contract.md):
+review full published PacketInfo capture and its association with enlarged inline
+receipts beneath one complete candidate reservation. Preserve supplied-path
+accounting and load-bearing post-build pair checks. No public unbudgeted snapshot,
+parallel history commit, invented block ID or guessed interpretation binding.
+Private capture, enclosing storage and actual adapter projections need separate
+review; none supplies record/revision eligibility or activates registry rows.
+#229's Q9 correction requires E2 to replace #227's unbounded non-appending
+receipt history before B1c/E3: text receipts grow only for contributions; at most
+three state-transition witnesses use fully prepaid fixed inline slots. Ordinary
+non-setup events return without candidate allocation, including first barrier
+transitions and sustained post-stop traffic. Full host provenance summary/archive
+policy is PENDING OWNER under ADR-0033 (see the contract's explicit question);
+returning events is not itself a recorded history or whole-host Q9 acceptance.
+
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

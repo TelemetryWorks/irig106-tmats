@@ -90,3 +90,18 @@ its default stream size policy. Test-host explicit stream opt-in supplies the
 required authorization; production adapter code never changes reader policy.
 No allocation-count/throughput claim is inferred from capacity or pool checks.
 Registry/comparison artifacts, requirement markers and workflows are unchanged.
+
+
+## Independent review and next contract
+
+#228 independently APPROVED at 22f4b3f7 and merged fce81160. CI 46562283426
+passed 12/12, CodeQL 46562279548 passed 3/3. The test-only delta pins a stored
+secondary checksum matching neither reading and different frame/DATA span
+counts. Reviewer C2/C8 and the rechecked data-checksum Mismatch filter mutant
+are killed; production/dependency pins are unchanged. The reviewer's separate
+400-packet allocation/pool probe is supporting evidence, not a committed
+allocation-counter test or full Q22 marker.
+
+Next: review the [owned-core evidence contract](2026-12-01-owned-core-evidence-contract.md)
+before retaining the complete sideband in the coupled candidate. Publication,
+borrowing and byte copying alone do not supply that association or record scope.

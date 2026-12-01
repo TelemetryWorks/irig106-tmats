@@ -285,3 +285,5 @@ dated record.
 - [Coupled mapped-candidate transaction kernel](2026-12-01-coupled-candidate-kernel.md): #224 B1b private functional state/text/map/receipt owner with full peak reservation, load-bearing post-build validation, actual capacity and old-slot retirement; B1c exposure/record gates remain separate.
 
 - [Published core 0.3 current-packet source adapter](2026-12-01-core03-source-adapter.md): source/evidence association, charged temporary list and real pool reuse; no record qualification.
+
+- [Owned core evidence coupled to mapped candidate receipts](2026-12-01-owned-core-evidence-contract.md): private full-sideband capture, enlarged receipt peak, source-bearing validation and staged adapter gates.
