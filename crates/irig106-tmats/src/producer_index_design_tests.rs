@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct Coordinate {
-    slot: usize,
-    owner: usize,
+pub(crate) struct Coordinate {
+    pub(crate) slot: usize,
+    pub(crate) owner: usize,
 }
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct Slot {
@@ -15,17 +15,60 @@ struct Slot {
     free_next: Option<usize>,
     staged: Option<bool>,
 }
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
-struct Model {
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct Model {
     slots: Vec<Slot>,
     head: Option<usize>,
     tail: Option<usize>,
     free: Option<usize>,
     live: usize,
     next_owner: usize,
+    maximum: usize,
+}
+impl Default for Model {
+    fn default() -> Self {
+        Self::with_limit(usize::MAX)
+    }
 }
 impl Model {
-    fn append(&mut self) -> Coordinate {
+    pub(crate) fn with_limit(maximum: usize) -> Self {
+        Self {
+            slots: Vec::new(),
+            head: None,
+            tail: None,
+            free: None,
+            live: 0,
+            next_owner: 0,
+            maximum,
+        }
+    }
+    pub(crate) fn slot_count(&self) -> usize {
+        self.slots.len()
+    }
+    pub(crate) fn has_free(&self) -> bool {
+        self.free.is_some()
+    }
+    pub(crate) fn active(&self) -> Vec<Coordinate> {
+        self.live_slots()
+            .into_iter()
+            .map(|slot| Coordinate {
+                slot,
+                owner: self.slots[slot].owner.unwrap(),
+            })
+            .collect()
+    }
+    pub(crate) fn plan_append(&self) -> Result<Coordinate, ()> {
+        self.next_owner.checked_add(1).ok_or(())?;
+        if self.free.is_none() && self.slots.len() == self.maximum {
+            return Err(());
+        }
+        Ok(Coordinate {
+            slot: self.free.unwrap_or(self.slots.len()),
+            owner: self.next_owner,
+        })
+    }
+    pub(crate) fn try_append(&mut self) -> Result<Coordinate, ()> {
+        let planned = self.plan_append()?;
         let owner = self.next_owner;
         self.next_owner = self.next_owner.checked_add(1).unwrap();
         let slot = if let Some(i) = self.free {
@@ -48,7 +91,12 @@ impl Model {
         }
         self.tail = Some(slot);
         self.live += 1;
-        Coordinate { slot, owner }
+        let actual = Coordinate { slot, owner };
+        assert_eq!(actual, planned);
+        Ok(actual)
+    }
+    pub(crate) fn append(&mut self) -> Coordinate {
+        self.try_append().unwrap()
     }
     // Physical coordinates only, not a record/source identity check.
     fn current(&self, key: Coordinate) -> bool {
@@ -67,7 +115,10 @@ impl Model {
         }
         out
     }
-    fn batch(&mut self, mut select: impl FnMut(usize) -> Result<bool, ()>) -> Result<(), ()> {
+    pub(crate) fn batch(
+        &mut self,
+        mut select: impl FnMut(usize) -> Result<bool, ()>,
+    ) -> Result<(), ()> {
         let live = self.live_slots();
         for &i in &live {
             match select(self.slots[i].owner.unwrap()) {
@@ -118,7 +169,7 @@ impl Model {
         self.live = survivors;
         Ok(())
     }
-    fn assert_partition(&self, expected: &BTreeSet<usize>) {
+    pub(crate) fn assert_partition(&self, expected: &BTreeSet<usize>) {
         let live = self.live_slots();
         let mut seen = BTreeSet::new();
         let mut owners = Vec::new();
@@ -158,6 +209,7 @@ enum Action {
     RemoveEven,
     RemoveAll,
     FailLast,
+    RefuseAppend,
 }
 fn run_trace(trace: &[Action]) {
     let mut model = Model::default();
@@ -166,7 +218,16 @@ fn run_trace(trace: &[Action]) {
     for action in trace {
         match action {
             Action::Append => {
+                let old_slots = model.slot_count();
+                let free = model.has_free();
                 assert_eq!(model.append().owner, next);
+                if free {
+                    assert_eq!(
+                        model.slot_count(),
+                        old_slots,
+                        "free slots must be reused first"
+                    );
+                }
                 expected.insert(next);
                 next += 1;
             }
@@ -181,6 +242,13 @@ fn run_trace(trace: &[Action]) {
             Action::RemoveAll => {
                 model.batch(|_| Ok(true)).unwrap();
                 expected.clear();
+            }
+            Action::RefuseAppend => {
+                let before = model.clone();
+                let planned = model.plan_append().unwrap();
+                assert_eq!(planned.owner, next);
+                // Refusal after the choice, BEFORE admission/publication.
+                assert_eq!(model, before);
             }
             Action::FailLast => {
                 let before = model.clone();
@@ -211,6 +279,7 @@ fn logical_index_exhaustive_short_traces_preserve_partition_order_and_rollback()
             Action::RemoveEven,
             Action::RemoveAll,
             Action::FailLast,
+            Action::RefuseAppend,
         ] {
             trace.push(action);
             visit(trace, remaining - 1);
@@ -258,4 +327,45 @@ fn last_target_failure_clears_every_staged_action_without_changing_links_or_free
     model.assert_partition(&BTreeSet::from([2, 4]));
     model.append();
     model.assert_partition(&BTreeSet::from([2, 4, 5]));
+}
+
+#[test]
+fn every_subset_and_full_capacity_preserve_reuse_and_failed_admission_snapshots() {
+    for count in 0..=8 {
+        let mut base = Model::with_limit(count);
+        for _ in 0..count {
+            base.append();
+        }
+        let before = base.clone();
+        assert!(base.plan_append().is_err());
+        assert_eq!(base, before);
+        assert!(base.try_append().is_err());
+        assert_eq!(base, before);
+        let live = base.active();
+        for mask in 0..(1usize << count) {
+            let mut model = base.clone();
+            let selected: BTreeSet<_> = live
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| mask & (1 << i) != 0)
+                .map(|(_, c)| c.owner)
+                .collect();
+            model.batch(|n| Ok(selected.contains(&n))).unwrap();
+            let mut expected: BTreeSet<_> = (0..count).filter(|n| !selected.contains(n)).collect();
+            model.assert_partition(&expected);
+            let before = model.clone();
+            let planned = model.plan_append();
+            assert_eq!(model, before);
+            if mask == 0 {
+                assert!(planned.is_err());
+            } else {
+                assert!(planned.is_ok());
+                let old_slots = model.slot_count();
+                let coordinate = model.append();
+                assert_eq!(model.slot_count(), old_slots);
+                expected.insert(coordinate.owner);
+                model.assert_partition(&expected);
+            }
+        }
+    }
 }

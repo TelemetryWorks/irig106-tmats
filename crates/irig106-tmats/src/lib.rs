@@ -271,3 +271,7 @@ mod producer_delivery;
 // Logical design model only; not a producer or production work/allocator oracle.
 #[cfg(test)]
 mod producer_index_design_tests;
+
+// Private storage only; P inheritance/source/recipient integration remain gated.
+#[cfg_attr(not(test), allow(dead_code))]
+mod active_index;

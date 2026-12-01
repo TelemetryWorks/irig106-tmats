@@ -5789,3 +5789,17 @@ causes/fused evidence, prepaid control inventories/no refund and source-to-
 reduction work under no-text floods. The fixed-context bank remains private;
 these are not whole-host allocation or dynamic routing acceptance. See the
 [delivery scope record](research/2026-12-01-producer-delivery-scope.md).
+
+## R2d-b1 active-index production oracle
+
+`active_index::tests` compares actual paged storage with the independent
+`producer_index_design_tests` model over short traces, refused append plans,
+logical maxima and every small removal subset. It checks free-first reuse,
+stale coordinates/receivers, full preflight before factories, actual branch
+slack, short/nonempty/allocation-failed pages, error/unwind scratch cleanup,
+retained-ledger equality and no automatic refund. Counted production walks
+cross four radix levels and repeated reuse with growing coordinate history.
+These are component storage tests; the owner payload store, pre-text
+inheritance, source-coupled admission, semantic retirement/summary recipients,
+whole-host allocator and strict framed D1 gates remain open. See the
+[production/oracle record](research/2026-12-01-active-index-production-oracle.md).

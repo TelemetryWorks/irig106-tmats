@@ -9,11 +9,11 @@ fn node_inventory<T>(node: &Node<T>) -> usize {
         }
     }
 }
-fn inventory<T>(s: &PagedSlots<T>) -> usize {
+pub(crate) fn inventory<T>(s: &PagedSlots<T>) -> usize {
     size_of::<PagedSlots<T>>() + s.root.as_ref().map(node_inventory).unwrap_or(0)
 }
 // Independent boundary arithmetic, not counts() or plan_append().
-fn expected_plan<T>(old_len: usize) -> usize {
+pub(crate) fn expected_plan<T>(old_len: usize) -> usize {
     let leaf = usize::from(old_len % 16 == 0);
     let mut branches = 0usize;
     let mut period = 256usize;

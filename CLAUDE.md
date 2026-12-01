@@ -1182,3 +1182,10 @@ before dynamic storage integration. Its cfg(test) model checks list/order/
 rollback logic only, not production paged work or source proof. Physical
 retirement is not permission to stop provenance or late-continuity updates;
 recipient/lifecycle composition stays a separate integration gate.
+
+#263's owner/index design/model was APPROVED at c267ad5a and merged 85b053fe.
+The [active-index production/oracle slice](docs/research/2026-12-01-active-index-production-oracle.md)
+implements private paged membership mechanics, with extended N1–N4 oracles.
+It has no source/retirement authority. The named pre-text inheritance gate,
+owner payload/source coupling and summary/follower recipients must be reviewed
+before replacing the configured bank; public allocator and strict D1 stay hard.
