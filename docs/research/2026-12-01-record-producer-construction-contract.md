@@ -1,6 +1,7 @@
 # Source-derived record/revision producer: construction order and gates
 
-Status: proposed contract after #241 APPROVE at `b8c2ad6e`, merged `4f909473`.
+Status: independently APPROVED as #242 at `332af275`, merged `6d152731`,
+after #241 merged `4f909473`.
 This is roadmap step 2, contract first. Public CoreSetupCandidate and its
 first-public allocator gate are implemented; their supplied format/version/scope
 facts are not an assembled-record producer. This document proposes construction
@@ -173,7 +174,7 @@ INT-029 comparisons remain findings-only against the INT-053 target, preserving
 SRCC claim tables and raw differences; comment/date-only A needs reviewed field
 semantics, not generic case/order folding. INT-032 reports actual ungoverned
 packet ranges and permits only an explicit labelled per-query caller description,
-never remembered carry-forward. Under owner Q17, the ASCII/XML mixture finding
+never remembered carry-forward. Under [owner Q17](../L3-REQ.md#session-formatf7-evidence-acceptance-family-2-batch-38), the ASCII/XML mixture finding
 uses Complete records only; non-Complete FRMT stays qualified evidence, not a
 silently omitted reading or successful ASCII interpretation.
 
@@ -291,3 +292,15 @@ requirement ID, dependency, workflow or registry artifact is changed by this
 contract. Standalone-text input/closure requires its own honest source path,
 not fabricated packet history; full 0.1 read/write/checksum/CLI/time-view and
 release obligations are unchanged.
+
+
+## First R-slice boundary
+
+[R1a](2026-12-01-source-bound-setup-observation.md) implements only source-bound
+actual header/raw-prefix/bounds observations. Core's current EditionPolicy
+records admission-size policy and does not establish an exact historical CSDW
+layout. R1b separately reviews that binding and layout-dependent field decoding;
+R1a cannot guess modern flags or use RCCVER/G\106/header codes to bootstrap it.
+The #242 non-blocking INT-028(c)/(d), INT-029/032 and Q17 clarifications are
+folded above before R2/later consumption. INT-033 field-level WFP defaults
+remain outside this source/record work. Registry rows stay inactive.

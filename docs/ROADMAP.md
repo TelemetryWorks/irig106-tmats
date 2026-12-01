@@ -1916,3 +1916,12 @@ concrete channel/framing/snapshot storage and whole-host Q9 path before code.
 Keep registry-dependent field assessment unavailable until step 3's owner export
 and existing activation gates pass; source/structural work can proceed without
 inventing NonAmbiguous, governing adoption or usable N.
+
+
+Review [R1a source-bound raw observations](research/2026-12-01-source-bound-setup-observation.md)
+before supported-layout binding/decoding in R1b. Keep core admission-size policy,
+header-version, setup version and G\106 distinct; raw prefix availability is not
+FRMT/SRCC/version authority. Then review the concrete R1b producer contract and
+R2 traversal/EOF/marker/bounded-storage inputs. The first R-slice also carries
+INT-028(c)/(d), INT-029/032 and Q17 completeness constraints into later use;
+registry activation still waits on the owner export.

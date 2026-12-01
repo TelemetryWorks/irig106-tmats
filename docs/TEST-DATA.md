@@ -5617,3 +5617,23 @@ forbid(unsafe_code) is unchanged; only this tests/ crate implements GlobalAlloc.
 Private kernel tests and public targets run without cargo test-name filters.
 The public allocator gate does not certify a future host dispatcher or replace
 copy-plan step-4 timed measurements. All registry rows remain inactive.
+
+
+## Private R1a source-bound raw setup observations
+
+The approved #242 construction order is implemented only through original
+headers/raw prefix/bounds here. No layout, phase, EOF or eligible-record claim.
+
+| Test | Independent oracle |
+| --- | --- |
+| `actual_header_raw_prefix_and_labels_never_select_a_layout` | Real two-packet streams across five arbitrary raw prefix words, five header-version values and secondary-header presence. Header fields, offsets, optional labels and exact text bounds come from source; ordinal 10000 never becomes sequence 255. Modern-looking/reserved words and core Unknown(42) admission never supply FRMT/RCCVER. Original PacketInfo/invalid secondary readings and source pointers stay original; metadata Debug excludes text. |
+| `zero_and_distinct_header_fields_and_host_labels_are_not_constants` | Actual header channel/sequence pairs (0,0), (8,1), (65535,255), together with host label values u64::MAX/input7/ordinal0, pin per-field projection independently of the common fixture defaults; Some(0) is readable, never absence. |
+| `checksum_mismatch_and_not_checked_remain_available_without_quarantine` | An actual declared one-byte checksum is corrupted, then read with verification enabled/disabled: core Mismatch and NotChecked remain original available sideband, not projection refusal; exact text excludes filler/checksum. |
+| `empty_short_and_non_setup_data_have_exact_distinct_outcomes` | Actual types 0/1/2/17/255 with DATA lengths 0..4. Only type1 requires a prefix; 0..3 yield precise ShortData despite frame padding, exactly four gives the exact empty text span; other types remain header-only. Optional caller labels stay None, actual offset zero stays Some(0). |
+| `raw_prefix_reader_crosses_all_seams_without_decoding_or_coalescing` | All 128 partitions of a literal eight-byte prefix/text fixture times four optional empty-buffer layouts, including directly adjacent buffers. Exact prefix and packet-relative text Span are literal; mismatched source length, too-small actual packet bound and usize overflow refuse. Pure extraction seam is not claimed as source authentication. |
+| `equal_content_foreign_receiver_and_corrupted_observations_refuse` | Equal observations from two actual equal-byte packets do not make the source ptr-identical. Foreign receiver and separately corrupted channel/sequence/format/offset/prefix/text bounds refuse; fresh real receiver and original source facts remain intact. |
+| `two_span_source_projection_borrows_original_packet_and_touches_no_ledger` | Actual two-span core DATA with secondary header and an arbitrary raw word; exact full text span, original info/ranges, unchanged full pool-stat snapshot and a full ledger. No DATA reference list, text copy, debit or persistent core owner. No allocation-counter claim for this private test. |
+
+These private tests run in the ordinary native/i686 library target. The public
+candidate allocator gate stays unchanged; R1b's actual layout binding and the
+future whole-host projection/dispatch/refill/bookkeeping gate remain separate.

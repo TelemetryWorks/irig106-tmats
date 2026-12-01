@@ -74,3 +74,38 @@ phase storage. CorePacketSource::new(None), core's admission policy or this raw
 projection cannot replace those dependencies. Registry activation still waits
 on the owner's export. Signed-rule completeness clarifications are folded into
 #242's contract; no new interpretation is selected by this slice.
+
+
+## Implementation and validation
+
+Tests/design first at `9b519a6f`; draft #243 opened before implementation.
+The production kernel has no allocation, Vec/list, body copy, ledger call or
+profile switch. A source borrow and private scalar observation are the only
+product. validate_receiver freshly projects the actual receiver after checking
+PacketInfo pointer identity. Optional source labels are not authenticated keys.
+The private core source's existing public signatures/exports stay unchanged.
+
+Seven source-observation library tests pass, including genuine zero/distinct
+header fields and labels, all 512 prefix partition/empty-buffer layouts, eight
+independent observation corruptions and a real declared data-checksum mismatch
+read with verification enabled/disabled. Source integrity stays Mismatch or
+NotChecked exactly as supplied; no quarantine or text/filler expansion occurs.
+The unchanged core-pool snapshot check uses metadata Debug because PoolStats
+does not implement PartialEq. That is not an allocation measurement.
+
+MSRV 1.85 workspace/all-features: **743 tests passed**, including **190 library
+tests** and **16 doctests**; old/new targets run without positional name filters.
+Stable all-target/all-feature Clippy, warning-denied rustdoc, formatting, trace
+freshness, diff checks and 429 relative Markdown links/20 anchors pass. No local
+i686 or whole-host allocation/performance claim is made; ordinary CI compiles
+and runs the new library seams on i686.
+
+Eleven compiled mutants were killed in separate full-library runs: removed
+receiver identity/fresh comparison, offset or ordinal from sequence, wrong data
+type route, reversed raw prefix, text including prefix, invented format/version,
+ignored span total, and checksum-Mismatch filtering. The first ten runs used
+the 189-test library baseline; the checksum-filter run used the 190-test baseline.
+Sources were restored before the full workspace/Clippy/doc checks. No integration
+mutant coverage is claimed for those commands. Library unsafe policy, public
+exports, manifests/lock, runtime dependencies, workflows and registry artifacts
+are unchanged. R1b's layout-binding contract and whole-host Q9 remain separate.
