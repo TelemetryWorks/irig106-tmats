@@ -56,6 +56,9 @@ combined mask. A later event installing a different role gets its own witness.
 Byte equality never deduplicates distinct events. At most 32 witnesses can
 exist: every new witness consumes at least one previously unset role.
 No generic 'first bad packet' stands in for these independent dimensions.
+All 32 bits of the u32 are occupied. Adding a role requires a reviewed mask
+and storage-layout change, updated slot/payment proofs and executable gates;
+it is not a silent extension of this inventory.
 
 | Bit | Named role | Evidence/trigger |
 | --- | --- | --- |
@@ -84,7 +87,7 @@ No generic 'first bad packet' stands in for these independent dimensions.
 | 22 | FirstSrccDataFailed | First receipt's DATA failure with readable SRCC retained |
 | 23 | FirstSrccDataNotChecked | First receipt's not-checked/unavailable DATA qualification |
 | 24 | FirstSrccDataUnsupportedFuture | First receipt's unsupported checksum qualification |
-| 25 | FirstSrccFramingWithheld | First source lacks the trust C framing support; raw bit remains |
+| 25 | FirstSrccFramingWithheld | First source lacks trust C framing support; raw bit remains; [explicit derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition), tested by guide example 10 |
 | 26 | InitialStartUnavailable | Explicit start assertion absent/unavailable; absence is a control fact, not evidence that bytes were lost |
 | 27 | BindingConflict | First actual conflicting binding premises, retaining their distinction from missing premises |
 | 28 | RecoveryBeforePacket | Actual recovered/skipped-byte evidence, separately located; no automatic run cut |
@@ -112,6 +115,19 @@ and `[Option<PhaseWitness>; 32]`. Slots are prepaid inline. A witness contains
 its new-role mask, original source order/origin, all applicable fixed raw guard
 readings, and a CLOSED payload: actual owned E1 PacketInfo, checked first/text
 receipt link, or actual bounded R2a ingress summary with no PacketInfo.
+The prepaid witness-array cost per owner is exactly
+`32 * size_of::<Option<PhaseWitness>>()`, in addition to the role mask,
+coordinates and other enclosing controls; it is not 32 mask bits alone.
+The largest closed payload includes owned core PacketInfo, so control storage
+can dominate a tiny record. Concrete native/i686 byte
+counts and inventory assertions are required in the implementation review;
+this design does not invent a size for an as-yet undefined Rust witness.
+Archived sealed owners keep all 32 prepaid slots and their full charge.
+There is no seal-time compaction or refund; any later compaction would need
+its own fallible-before-commit peak/accounting review. Repeated small records
+may reach ordinary BudgetExhausted from controls alone, with explicit retry
+and no malformed-input implication.
+
 Only source-bearing private factories construct these alternatives. No Clone,
 Default/from_parts or public construction of witnesses/phase owners.
 
@@ -139,6 +155,18 @@ from initialization/setup processing, never because an ordinary time packet
 arrived. Retain first-contributing-fragment order without assigning governance.
 
 ## 4. Non-setup update and multi-owner atomicity
+
+Let A be the explicitly admitted capacity of the host's prepaid active-owner
+index, fixed during initialization/setup processing. Simultaneously active
+owners cannot exceed A; attempting to add another owner requires an ordinary
+setup-time admission before publication, never allocation on a marker.
+A marker may visit at most A indexed active owners and a fixed number of
+32-role passes per owner, plus current-packet spans/profile premises. This
+is O(A * 32), not a channel-count-independent constant. A counts initial and
+update owners separately; no unproved one-owner-per-channel assumption is
+used. Implementation must report/limit A, count routing visits against that
+admitted bound and test a full index. Archived owners are excluded. This is
+a resource bound, not a rule dropping candidates or selecting governance.
 
 Preview all affected phase owners allocation-free in actual source order.
 Compute every new-role mask, available fixed slot and boundary/source relation
