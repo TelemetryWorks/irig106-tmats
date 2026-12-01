@@ -30,9 +30,11 @@ The exact core 0.3.0 admission.rs types retain:
 WithinSoft; NextHeader{offset}; StreamOptIn; and Unconfirmed(ExactEof).
 Unconfirmed(ExactEof) means a delivered final frame whose declared end equals
 the stable, checked source EOF, without following-header corroboration. Under
-core's StableSource contract, whole.rs checks the source stamp for unchanged
-identity/size/revision before and after body delivery; this is not an undelivered
-body or an arbitrary uncorroborated end. This factual admission gloss does not
+core's adapter-asserted StableSource contract, implementors exclude in-place
+mutation; unchanged stamps cannot prove absence of undetectable same-size
+concurrent writes. Within that contract, whole.rs checks the source stamp for
+unchanged identity/size/revision before and after body delivery; this is not an
+undelivered body or an arbitrary uncorroborated end. This factual admission gloss does not
 select Q1's pending phase-trust mapping. StreamOptIn explicitly authorizes
 oversoft non-seekable input; neither status proves payload authenticity.
 These are size-admission code spaces, not physical-edition selectors.
