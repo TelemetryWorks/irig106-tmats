@@ -304,3 +304,5 @@ dated record.
 - [E3b private atomic core-input implementation](2026-12-01-atomic-core-input-implementation.md): actual source-derived temporary inputs within one simultaneous peak, checked while live, then one retained commit; no public/producer/host-policy acceptance.
 
 - [Owner provenance C approval record](2026-12-01-owner-provenance-c.md): owner decision dated 2026-11-30, coordinator-relayed with #229 concurrence; bounded labelled summaries, separate possible-loss evidence and unchanged event return, with implementation/allocator gates retained.
+
+- [Private host provenance C summary](2026-12-01-host-provenance-summary.md): fixed counters attached to setup text intervals, separate possible-loss locations and original full-witness views, paid under existing concrete admission; public allocator and whole-host verification remain separate.

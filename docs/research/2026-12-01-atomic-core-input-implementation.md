@@ -78,3 +78,16 @@ inventory equality pin the aggregate lifetime. Private buffer/ledger/tripwire
 checks are not the HARD first-public integration allocation counter, and not
 whole-host Q9 acceptance. No new requirement marker, dependency/lock/workflow,
 public export, unsafe policy, review artifact/hash or registry activation.
+
+
+## Independent review and host summary follow-up
+
+#237 independently APPROVED at `9ef3a91f18a9367ce0bcf919cfb88a12ee6a2aa3`,
+merged `ef030dcd`. Exact-head CI 46583968482 passed 12/12 and CodeQL
+46583963274 passed 3/3. The reviewer confirmed actual-source/temporary/retained
+lifecycle and re-killed the in-validation piece-geometry mutant. Owner
+[provenance C](../adr/0041-bounded-host-provenance-summaries.md) is now recorded
+by #238 APPROVE `a17f741a`, merged `a9f7f8a9`: CI 46587367016 12/12,
+CodeQL 46587361288 3/3. The next [private host summary](2026-12-01-host-provenance-summary.md)
+uses this same atomic core path and retains the separate first-public allocator,
+whole-host and producer gates. No prior pending-answer text reopens that policy.

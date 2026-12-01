@@ -27,6 +27,10 @@ retain full history, re-reading packets from the recording and a possible
 later opt-in lossless export. The owner did not change the answer. The stated
 uncertainty is retained as part of the sign-off.
 
+Attachment/payment and export accounting/scope/pre-initialisation come from
+the independent conditional concurrence and refine option C; they were not
+separately quoted to the owner and grant no extra permission.
+
 The host satisfies INT-011 provenance with a bounded summary: the three
 transition witnesses in full, plus fixed-size labelled per-class counts for
 other channel, unknown channel and pre-start/post-stop repeats, with first and

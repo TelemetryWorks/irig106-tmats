@@ -137,12 +137,12 @@ impl<'p> TemporaryInputs<'p> {
         temporary_charge(self.spans.capacity(), self.pieces.capacity())
     }
 }
-type Buffers = (Vec<ProvenancedSetupFragment>, Vec<Entry<CorePayload>>);
-pub(super) fn default_buffers(p: Plan) -> Result<Buffers, AdmissionError> {
-    let built = built_for::<CorePayload>(p, None, None)?;
+type Buffers<E> = (Vec<ProvenancedSetupFragment>, Vec<Entry<E>>);
+pub(super) fn default_buffers<E: Mode>(p: Plan) -> Result<Buffers<E>, AdmissionError> {
+    let built = built_for::<E>(p, None, None)?;
     Ok((built.pairs, built.receipts))
 }
-impl MappedCandidate<CorePayload> {
+impl<E: PacketMode> MappedCandidate<E> {
     /// Supplied observation remains unqualified; only physical inputs are derived.
     pub(crate) fn append_core_packet(
         &mut self,
@@ -171,9 +171,9 @@ impl MappedCandidate<CorePayload> {
             InputCounts,
             &BudgetReservation<'_>,
         ) -> Result<TemporaryInputs<'p>, AdmissionError>,
-        build_buffers: impl FnOnce(Plan) -> Result<Buffers, AdmissionError>,
+        build_buffers: impl FnOnce(Plan) -> Result<Buffers<E>, AdmissionError>,
     ) -> Result<SetupStreamEvent, AdmissionError> {
-        CorePayload::preflight(Some(packet), obs, false)?;
+        E::preflight(Some(packet), obs, false)?;
         let preview = self.state.preview_fragment(obs, scope);
         if !preview.appends_text() {
             return self.finish(
@@ -190,7 +190,7 @@ impl MappedCandidate<CorePayload> {
         }
         let before = (budget.limit(), budget.charged());
         let counts = InputCounts::count(packet, obs, before)?;
-        let planned = plan::<CorePayload>(
+        let planned = plan::<E>(
             self.sequence.pairs.len(),
             self.sequence.pairs.capacity(),
             self.receipts.len(),
@@ -223,7 +223,7 @@ impl MappedCandidate<CorePayload> {
             if prepared.planned_heap_bytes() != counts.heap() {
                 return Err(AdmissionError::InconsistentBuild);
             }
-            let pending = CorePayload::capture(Some(packet), &reserved)?;
+            let pending = E::capture(Some(packet), &reserved)?;
             let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
             let (pairs, receipts) = build_buffers(planned)?;
             let output = Built {

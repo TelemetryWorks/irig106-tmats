@@ -1878,16 +1878,14 @@ committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
-After [E3b private core-input construction](research/2026-12-01-atomic-core-input-implementation.md),
-implement the host summary under owner [provenance C](adr/0041-bounded-host-provenance-summaries.md):
-fixed storage, full three witnesses, labelled counts/first-last original offsets,
-separate possible-loss counts/locations and unchanged original-event return.
-Attach summaries to setup text receipts and pay them through setup processing;
-never label them complete per-packet provenance. No lossless per-event export
-is built now. First public B1c/E3 exposure needs independent review and the
-committed tests/-crate alloc/realloc counter, with initialization/setup allocation
-identified separately, all first no-text transitions and sustained mixed traffic
-counted, and no library unsafe-policy change. Whole-host Q9 additionally covers
-dispatch, event handling, pool/refill and bookkeeping. Real projections,
-record/phase/revision, cut/completeness, governing and usable-counter production
-remain separate reviewed work; retained PacketInfo does not qualify them.
+Review the [private host provenance C implementation](research/2026-12-01-host-provenance-summary.md),
+then complete the concrete public candidate surface and actual projection/host
+producer review. No summary is complete per-packet provenance, and no lossless
+export is built. Preserve the first public B1c/E3 HARD committed tests/-crate
+allocation counter: identify setup/initialization separately, count first
+no-text transitions and sustained mixed traffic, and keep library unsafe policy
+unchanged. Whole-host Q9 additionally includes dispatch, event handling,
+pool/refill and bookkeeping; private counter/ledger tests do not certify it.
+Retained source facts do not qualify supplied format/version/scope or construct
+record/phase/revision identity, completeness, governance or usable N. Registry
+activation and source/review gates remain independent.

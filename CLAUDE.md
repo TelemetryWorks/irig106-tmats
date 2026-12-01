@@ -959,10 +959,15 @@ The private core operation counts source spans/pieces, reserves the complete
 temporary/retained peak, builds inputs under that token, validates through E3a,
 checks actual capacity while inputs live, drops them and commits retained bytes
 once. Original header/prefix/range association is strict; observation format,
-version and scope remain supplied/unqualified. No host summary implementation,
-projection/record producer or public candidate API is added. Provenance C is
-accepted; summary implementation/verification and the first-public integration
-allocator counter remain required.
+version and scope remain supplied/unqualified. The private [host provenance C summary](docs/research/2026-12-01-host-provenance-summary.md)
+adds a closed host mode with fixed counters and receipt-associated views of the
+three full witnesses. Pre-start counts move only on first successful text;
+current receipt counts update without allocation until another text commit.
+Possible-loss counters stay separate, original event/evidence handoff is
+unchanged, and no lossless history is built. Existing supplied/core modes keep
+zero-sized summary state and their previous layouts. No real projection/record
+producer or public candidate API is added. The HARD first-public integration
+allocator counter and whole-host Q9 verification remain required.
 
 ## Conventions worth preserving
 

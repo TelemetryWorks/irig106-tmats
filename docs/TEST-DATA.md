@@ -5547,3 +5547,37 @@ Shared legacy pair/copy/map failure and source/witness tests remain required.
 Private buffer/ledger/tripwire tests do not replace the HARD first-public B1c/E3
 integration allocator counter or whole-host Q9. Host provenance policy remains
 pending; returning all events alone does not establish complete host history.
+
+
+## Private host provenance C summaries
+
+ADR-0041 supplies the policy; no public exposure or acceptance marker is added.
+Setup receipt intervals are labelled summaries, not complete per-packet history.
+Routing and possible-loss counters are independent, never an additive packet
+total. Missing offsets remain unavailable; counters describe observed facts,
+not proof of no physical loss. The new host mode runs real private operations;
+old supplied/core layouts and behaviors remain unchanged.
+
+| Test | Independent oracle |
+| --- | --- |
+| `host_summary_is_paid_before_admission_and_both_legacy_layouts_stay_fixed` | Independent old-core entry/witness/owner shadow and existing supplied shadow pin layout; a host-inline-minus-one budget refuses before publication, exact host header charge succeeds; native/i686 size seam. |
+| `host_summary_intervals_keep_prestart_empty_pairs_full_witnesses_and_original_events` | Pre-start count moves once into the first text receipt; unknown-before-empty-join, hidden barrier and stop retain original full witnesses on physical pair ordinals; all first facets and 4096 post-stop repeats at zero headroom, unchanged buffers/charge, original returned events, separate unreadable-channel loss. |
+| `fixed_counter_preserves_unavailable_and_zero_endpoints_and_never_wraps` | Original endpoint origins distinguish absent offset from Some(0), preserve first/last order, and checked event/byte overflow reports unavailable with explicit flag and metadata Debug, never wrapping or saturated-as-exact. |
+| `unreadable_channel_and_sequence_are_independent_and_some_zero_is_readable` | Four availability combinations pin each loss counter to its own field, with Some(0) readable and original zero-offset origins retained; no fabricated core-only loss facts. |
+| `routing_and_possible_loss_are_separate_without_inventing_missing_core_facts` | Other, unknown and pre-start routing classes; unreadable channel/sequence counted and located separately; absent sideband remains flagged rather than inventing unconfirmed-size/recovery facts. |
+| `host_refusal_preserves_pending_and_attached_summaries_then_retries_once` | Failed first text keeps pre-start state; late slot failure keeps previous body/maps, source payloads and attached summary exact; explicit retry closes only the prior interval, starts the next without replaying counts, reconciles retained inventory once; explicit release only. |
+| `host_recovery_and_unconfirmed_size_are_separate_located_source_facts` | Real seek-checked recovery at original offset 100 with 100 recovered bytes and Unconfirmed(ExactEof), on both text and unretained other-channel paths; independent loss counters/byte amount/locations, full original sideband, no ledger growth for no-text, source release. |
+| `host_other_channel_counts_keep_original_zero_offsets_and_no_text_builder_at_full_budget` | Real other-channel packets before/after text with first original offset zero, 1024 repeated observations at full budget and builder tripwires, stable body/entry pointers, exact endpoints, no invented loss from checksum/secondary failure, bounded labelled Debug without source body; invalid header refuses before summary change. |
+| `host_every_unretained_no_text_event_has_exactly_one_routing_counter` | Real sequence 10,11,11,11,11,12 with unknown phase installs a barrier then returns three unchanged Unavailable events before the stop; each increments only the fixed OtherUnchanged counter, with exact original first/last origins, two full witnesses and no ledger growth at zero headroom. Pre-start/unknown observations also each increment exactly one ordinary class. |
+| `every_unchanged_no_text_or_other_event_selects_one_accounting_class` | Independent state/channel/type/sequence/format/scope cross-product across intervening and fragment preview routes; every unchanged no-text or OtherChannel event increments exactly one of the five fixed ordinary counters with original endpoints. |
+| `host_entry_summary_capacity_is_reserved_before_any_text_builder` | A budget fitting the old core entry but missing the host summary portion refuses before temporary/retained builders; full concrete slot charge and independent retained inventory agree. |
+
+The ordinary/possible-loss dimensions can describe the same observation, but
+loss evidence is always separately exposed; neither is summed into a unique
+packet count. Receipt interval closure only means a later text commit, not
+INT-045 phase closure. Current intervals remain live after a stop and on empty
+text. Fixed witness summaries are unused/empty; the original full event/scope/
+core payload stays in its prepaid slot and is borrowed by the receipt view.
+The private pointer/ledger/tripwire oracle is not the HARD first-public
+integration-crate allocation counter. No unsafe policy change, new dependency,
+per-packet exporter or record-use claim.

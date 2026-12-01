@@ -134,10 +134,10 @@ fn append_current(
     b.try_release(charge).unwrap();
     event
 }
-fn inventory(c: &CoreMappedCandidate) -> usize {
-    size_of::<CoreMappedCandidate>()
+fn inventory<E: Mode>(c: &MappedCandidate<E>) -> usize {
+    size_of::<MappedCandidate<E>>()
         + c.sequence.pair_capacity() * size_of::<ProvenancedSetupFragment>()
-        + c.receipts.capacity() * size_of::<Entry<CorePayload>>()
+        + c.receipts.capacity() * size_of::<Entry<E>>()
         + c.sequence
             .pairs()
             .iter()
@@ -1590,5 +1590,716 @@ fn atomic_core_inputs_have_no_two_span_limit_and_keep_old_body_maps_on_growth() 
     assert_eq!(c.sequence.pairs()[0].fragment().text_bytes(), text);
     assert_eq!(c.entries().count(), 2);
     assert_eq!(c.sequence.pairs()[1].provenance().pieces().len(), 0);
+    assert_eq!(b.charged(), inventory(&c));
+}
+
+#[test]
+fn host_summary_is_paid_before_admission_and_both_legacy_layouts_stay_fixed() {
+    use super::summary::{HostCandidate, HostPayload};
+    #[allow(dead_code)]
+    struct OldCoreEntry {
+        receipt: Receipt,
+        payload: CorePayload,
+    }
+    #[allow(dead_code)]
+    struct OldCoreWitness {
+        entry: OldCoreEntry,
+        pair_count: usize,
+        changed: [bool; 3],
+    }
+    #[allow(dead_code)]
+    struct OldCoreCandidate {
+        state: JoinState,
+        sequence: OwnedSetupSequence,
+        receipts: Vec<OldCoreEntry>,
+        witnesses: [Option<OldCoreWitness>; 3],
+    }
+    assert_eq!(size_of::<Entry<CorePayload>>(), size_of::<OldCoreEntry>());
+    assert_eq!(
+        size_of::<CoreMappedCandidate>(),
+        size_of::<OldCoreCandidate>()
+    );
+    assert!(size_of::<HostCandidate>() > size_of::<CoreMappedCandidate>());
+    assert!(size_of::<Entry<HostPayload>>() > size_of::<Entry<CorePayload>>());
+    let mut b = ManagedBudget::new(size_of::<HostCandidate>() - 1);
+    assert!(HostCandidate::admit_host(7, &mut b).is_err());
+    assert_eq!(b.charged(), 0);
+    b.try_set_limit(size_of::<HostCandidate>()).unwrap();
+    let c = HostCandidate::admit_host(7, &mut b).unwrap();
+    assert_eq!(c.managed_bytes(), Some(size_of::<HostCandidate>()));
+    assert_eq!(b.charged(), size_of::<HostCandidate>());
+    assert_eq!(c.text_summaries().count(), 0);
+    println!(
+        "host summary pointer_bits={} inline={}",
+        usize::BITS,
+        size_of::<HostCandidate>()
+    );
+}
+
+#[test]
+fn host_summary_intervals_keep_prestart_empty_pairs_full_witnesses_and_original_events() {
+    use super::summary::{HostCandidate, LossClass as L, OrdinaryClass as O};
+    let (mut r, mut buf, _) = reader(
+        [
+            frame(9, 17, b"before", false),
+            frame(10, 1, b"A:b;", true),
+            frame(11, 1, b"", false),
+            frame(12, 1, b"C:d;", false),
+            frame(13, 17, b"stop", false),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let first = c.observe_packet(source, obs, &mut b).unwrap();
+    assert_eq!(first.observation(), obs);
+    assert_eq!(c.pending_summary.ordinary(O::PreStart).count(), Some(1));
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    c.append_core_packet(source, obs, scope(), &mut b).unwrap();
+    b.try_set_limit(b.charged()).unwrap();
+    let mut unknown = obs;
+    unknown.fields.channel = None;
+    unknown.origin.packet_offset = Some(0);
+    c.observe_without_packet_info(unknown, &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    b.try_set_limit(1 << 24).unwrap();
+    c.append_core_packet(source, obs, scope(), &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    b.try_set_limit(b.charged()).unwrap();
+    let unavailable = SetupJoinScope {
+        same_reviewed_binding: None,
+        ..scope()
+    };
+    c.append_core_packet(source, obs, unavailable, &mut b)
+        .unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let stop = c.observe_packet(source, obs, &mut b).unwrap();
+    assert_eq!(stop.observation(), obs);
+    let charge = b.charged();
+    b.try_set_limit(charge).unwrap();
+    let pointers = (
+        c.sequence.pairs.as_ptr(),
+        c.sequence.pairs.capacity(),
+        c.receipts.as_ptr(),
+        c.receipts.capacity(),
+    );
+    for _ in 0..4096 {
+        assert_eq!(c.observe_packet(source, obs, &mut b).unwrap(), stop);
+    }
+    assert_eq!(b.charged(), charge);
+    assert_eq!(
+        pointers,
+        (
+            c.sequence.pairs.as_ptr(),
+            c.sequence.pairs.capacity(),
+            c.receipts.as_ptr(),
+            c.receipts.capacity()
+        )
+    );
+    let views: Vec<_> = c.text_summaries().collect();
+    assert_eq!(views.len(), 2);
+    assert_eq!(views[0].receipt().pair_ordinal, Some(0));
+    assert_eq!(views[1].receipt().pair_ordinal, Some(1));
+    assert_eq!(views[0].summary().ordinary(O::PreStart).count(), Some(1));
+    assert_eq!(views[1].summary().ordinary(O::PreStart).count(), Some(0));
+    assert_eq!(
+        views[0].summary().ordinary(O::UnknownChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[0].summary().loss(L::UnreadableChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[0]
+            .summary()
+            .loss(L::UnreadableChannel)
+            .first()
+            .unwrap()
+            .packet_offset,
+        Some(0)
+    );
+    assert_eq!(views[1].summary().ordinary(O::PostStop).count(), Some(4096));
+    assert_eq!(views[0].witnesses().count(), 1);
+    assert_eq!(views[1].witnesses().count(), 2);
+    assert_eq!(
+        views[0]
+            .witnesses()
+            .next()
+            .unwrap()
+            .receipt
+            .event
+            .observation(),
+        unknown
+    );
+    assert!(matches!(
+        &views[0].witnesses().next().unwrap().receipt.payload.0,
+        CorePayload::NoPacketInfo
+    ));
+    assert_eq!(views[1].witnesses().last().unwrap().receipt.event, stop);
+    assert!(
+        views
+            .iter()
+            .all(|v| v.label().contains("summary") && v.label().contains("not complete"))
+    );
+    assert_eq!(c.pending_summary.ordinary(O::PreStart).count(), Some(0));
+}
+
+#[derive(PartialEq, Eq)]
+struct HostSnapshot {
+    original: Snapshot,
+    pending: summary::Summary,
+    summaries: Vec<summary::Summary>,
+}
+fn host_snapshot(c: &summary::HostCandidate, b: &ManagedBudget) -> HostSnapshot {
+    HostSnapshot {
+        original: Snapshot {
+            charge: b.charged(),
+            state: c.state,
+            text_len: c.sequence.text_len(),
+            pair_buffer: (
+                c.sequence.pairs.as_ptr() as usize,
+                c.sequence.pairs.capacity(),
+            ),
+            entry_buffer: (c.receipts.as_ptr() as usize, c.receipts.capacity()),
+            pairs: c
+                .sequence
+                .pairs()
+                .iter()
+                .map(|p| PairSnapshot {
+                    text: p.fragment().text_bytes().to_vec(),
+                    text_ptr: p.fragment().text_bytes().as_ptr() as usize,
+                    text_cap: p.fragment().storage_inventory().text_capacity(),
+                    fragments: p.provenance().fragments().to_vec(),
+                    fragment_ptr: p.provenance().fragments().as_ptr() as usize,
+                    fragment_cap: p.provenance().fragment_capacity(),
+                    pieces: p.provenance().pieces().to_vec(),
+                    piece_ptr: p.provenance().pieces().as_ptr() as usize,
+                    piece_cap: p.provenance().piece_capacity(),
+                })
+                .collect(),
+            entries: c
+                .entries()
+                .map(|e| (e.receipt, e.payload.info().map(|p| info_snapshot(p.info()))))
+                .collect(),
+            witnesses: c
+                .witnesses
+                .iter()
+                .flatten()
+                .map(|w| (w.pair_count, w.changed))
+                .collect(),
+        },
+        pending: c.pending_summary,
+        summaries: c.entries().map(|e| e.summary).collect(),
+    }
+}
+
+#[test]
+fn host_refusal_preserves_pending_and_attached_summaries_then_retries_once() {
+    use super::summary::{HostCandidate, HostPayload, OrdinaryClass as O};
+    let (mut r, mut buf, _) = reader(
+        [
+            frame(9, 17, b"pre", false),
+            frame(10, 1, b"A:b;", false),
+            frame(11, 1, b"", true),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    c.observe_packet(p, observation(p), &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let o = observation(p);
+    b.try_set_limit(b.charged()).unwrap();
+    let before = host_snapshot(&c, &b);
+    assert!(matches!(
+        c.append_core_packet(p, o, scope(), &mut b),
+        Err(AdmissionError::BudgetExhausted {
+            phase: AdmissionPhase::Preflight,
+            ..
+        })
+    ));
+    assert!(host_snapshot(&c, &b) == before);
+    b.try_set_limit(1 << 24).unwrap();
+    c.append_core_packet(p, o, scope(), &mut b).unwrap();
+    assert_eq!(
+        c.text_summaries()
+            .next()
+            .unwrap()
+            .summary()
+            .ordinary(O::PreStart)
+            .count(),
+        Some(1)
+    );
+    let mut unknown = o;
+    unknown.fields.channel = None;
+    unknown.fields.sequence = None;
+    unknown.origin.packet_offset = None;
+    c.observe_without_packet_info(unknown, &mut b).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let o = observation(p);
+    let before = host_snapshot(&c, &b);
+    let result = c.append_core_with(
+        p,
+        o,
+        scope(),
+        &mut b,
+        inputs::TemporaryInputs::build,
+        |_p| {
+            let mut v: Vec<Entry<HostPayload>> = Vec::new();
+            Err(AdmissionError::Allocation(
+                v.try_reserve_exact(usize::MAX).unwrap_err(),
+            ))
+        },
+    );
+    assert!(matches!(result, Err(AdmissionError::Allocation(_))));
+    assert!(host_snapshot(&c, &b) == before);
+    c.append_core_packet(p, o, scope(), &mut b).unwrap();
+    let views: Vec<_> = c.text_summaries().collect();
+    assert!(views[0].interval_closed());
+    assert!(!views[1].interval_closed());
+    assert_eq!(
+        views[0].summary().ordinary(O::UnknownChannel).count(),
+        Some(1)
+    );
+    assert_eq!(
+        views[1].summary().ordinary(O::UnknownChannel).count(),
+        Some(0)
+    );
+    assert_eq!(b.charged(), inventory(&c));
+    drop(views);
+    let charge = c.managed_bytes().unwrap();
+    drop(c);
+    assert_eq!(b.charged(), charge);
+    b.try_release(charge).unwrap();
+    assert_eq!(b.charged(), 0);
+}
+
+#[test]
+fn host_recovery_and_unconfirmed_size_are_separate_located_source_facts() {
+    use super::summary::{HostCandidate, LossClass as L, OrdinaryClass as O};
+    use irig106_core::{SourceStamp, StableSource, WholePolicy};
+    use std::io::{Read, Seek, SeekFrom};
+    struct Stable(Cursor<Vec<u8>>);
+    impl Read for Stable {
+        fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
+            self.0.read(b)
+        }
+    }
+    impl Seek for Stable {
+        fn seek(&mut self, p: SeekFrom) -> std::io::Result<u64> {
+            self.0.seek(p)
+        }
+    }
+    impl StableSource for Stable {
+        fn source_stamp(&mut self) -> std::io::Result<SourceStamp> {
+            Ok(SourceStamp::new(self.0.get_ref().len() as u64, 1, 0))
+        }
+    }
+    let mut bytes = vec![0x55; 100];
+    bytes.extend(frame(10, 1, &vec![b'x'; BLOCK_BYTES + 17], true));
+    let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+    let mut buf = PacketBuf::new(pool.clone()).unwrap();
+    let mut r = WholePacketReader::seek_checked(
+        Stable(Cursor::new(bytes)),
+        WholePolicy::new(),
+        pool.clone(),
+    )
+    .unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    assert_eq!((p.info().offset, p.info().recovered_bytes), (100, 100));
+    assert!(matches!(
+        p.info().admission.authorization,
+        irig106_core::Authorization::Unconfirmed(_)
+    ));
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    let o = observation(p);
+    let mut other_budget = ManagedBudget::new(size_of::<HostCandidate>());
+    let mut other = HostCandidate::admit_host(8, &mut other_budget).unwrap();
+    let other_charge = other_budget.charged();
+    assert_eq!(
+        other
+            .observe_packet(p, o, &mut other_budget)
+            .unwrap()
+            .observation(),
+        o
+    );
+    assert_eq!(other_budget.charged(), other_charge);
+    assert_eq!(
+        other.pending_summary.loss(L::SkippedBeforePacket).count(),
+        Some(1)
+    );
+    assert_eq!(
+        other.pending_summary.loss(L::UnconfirmedSize).count(),
+        Some(1)
+    );
+    assert_eq!(
+        other.pending_summary.ordinary(O::OtherChannel).count(),
+        Some(1)
+    );
+    assert_eq!(other.pending_summary.recovered_bytes(), Some(100));
+    assert!(!other.pending_summary.sideband_unavailable());
+
+    assert_eq!(
+        c.append_core_packet(p, o, scope(), &mut b)
+            .unwrap()
+            .observation(),
+        o
+    );
+    let view = c.text_summaries().next().unwrap();
+    assert_eq!(view.summary().recovered_bytes(), Some(100));
+    for class in [L::SkippedBeforePacket, L::UnconfirmedSize] {
+        assert_eq!(view.summary().loss(class).count(), Some(1));
+        assert_eq!(
+            view.summary().loss(class).first().unwrap().packet_offset,
+            Some(100)
+        );
+        assert_eq!(
+            view.summary().loss(class).last().unwrap().packet_offset,
+            Some(100)
+        );
+    }
+    assert_eq!(view.summary().ordinary(O::OtherChannel).count(), Some(0));
+    assert_eq!(view.summary().loss(L::UnreadableChannel).count(), Some(0));
+    assert_eq!(view.summary().loss(L::UnreadableSequence).count(), Some(0));
+    assert!(!view.summary().sideband_unavailable());
+    assert!(matches!(
+        c.receipts[0]
+            .payload
+            .info()
+            .unwrap()
+            .info()
+            .admission
+            .authorization,
+        irig106_core::Authorization::Unconfirmed(_)
+    ));
+    buf.clear();
+    assert_eq!(buf.credits().pinned_capacity_bytes, 0);
+    drop(buf);
+    drop(r);
+    drop(pool);
+    assert_eq!(
+        c.text_summaries()
+            .next()
+            .unwrap()
+            .summary()
+            .recovered_bytes(),
+        Some(100)
+    );
+    assert_eq!(b.charged(), inventory(&c));
+}
+
+#[test]
+fn host_other_channel_counts_keep_original_zero_offsets_and_no_text_builder_at_full_budget() {
+    use super::summary::{HostCandidate, LossClass as L, OrdinaryClass as O};
+    fn other(seq: u8) -> Vec<u8> {
+        let mut bytes = frame(seq, 17, b"OTHER", true);
+        bytes[2..4].copy_from_slice(&8u16.to_le_bytes());
+        let sum = bytes[..22].chunks_exact(2).fold(0u16, |s, w| {
+            s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
+        });
+        bytes[22..24].copy_from_slice(&sum.to_le_bytes());
+        bytes
+    }
+    let (mut r, mut buf, _) = reader(
+        [
+            other(9),
+            frame(10, 1, b"SECRET_HOST_BODY", false),
+            other(11),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let o = observation(p);
+    b.try_set_limit(b.charged()).unwrap();
+    let e = c
+        .append_core_with(
+            p,
+            o,
+            scope(),
+            &mut b,
+            |_, _, _| panic!("other channel prepared inputs"),
+            |_| panic!("other channel grew slots"),
+        )
+        .unwrap();
+    assert_eq!(e.kind(), SetupStreamEventKind::OtherChannel);
+    assert_eq!(e.observation(), o);
+    assert_eq!(
+        c.pending_summary
+            .ordinary(O::OtherChannel)
+            .first()
+            .unwrap()
+            .packet_offset,
+        Some(0)
+    );
+    b.try_set_limit(1 << 24).unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    c.append_core_packet(p, observation(p), scope(), &mut b)
+        .unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let o = observation(p);
+    b.try_set_limit(b.charged()).unwrap();
+    let charge = b.charged();
+    let ptrs = (
+        c.sequence.pairs.as_ptr(),
+        c.receipts.as_ptr(),
+        c.sequence.pairs()[0].fragment().text_bytes().as_ptr(),
+    );
+    for _ in 0..1024 {
+        assert_eq!(
+            c.append_core_with(
+                p,
+                o,
+                scope(),
+                &mut b,
+                |_, _, _| panic!("other channel built inputs"),
+                |_| panic!("other channel built slots")
+            )
+            .unwrap()
+            .observation(),
+            o
+        );
+    }
+    let view = c.text_summaries().next().unwrap();
+    assert_eq!(view.summary().ordinary(O::OtherChannel).count(), Some(1025));
+    assert_eq!(
+        view.summary()
+            .ordinary(O::OtherChannel)
+            .first()
+            .unwrap()
+            .packet_offset,
+        Some(0)
+    );
+    assert_eq!(
+        view.summary().ordinary(O::OtherChannel).last(),
+        Some(o.origin)
+    );
+    for class in [
+        L::SkippedBeforePacket,
+        L::UnconfirmedSize,
+        L::UnreadableChannel,
+        L::UnreadableSequence,
+    ] {
+        assert_eq!(view.summary().loss(class).count(), Some(0));
+    }
+    assert!(!view.summary().sideband_unavailable());
+    assert_eq!(view.witnesses().count(), 0);
+    let debug = format!("{view:?}");
+    assert!(debug.contains("not complete per-packet"));
+    assert!(debug.contains("pair_count: 1"));
+    assert!(debug.contains("witness_count: 0"));
+    assert!(!debug.contains("SECRET_HOST_BODY"));
+    assert!(debug.len() < 6000);
+    assert_eq!(b.charged(), charge);
+    assert_eq!(
+        ptrs,
+        (
+            c.sequence.pairs.as_ptr(),
+            c.receipts.as_ptr(),
+            c.sequence.pairs()[0].fragment().text_bytes().as_ptr()
+        )
+    );
+    let mut bad = o;
+    bad.fields.sequence = None;
+    let before = host_snapshot(&c, &b);
+    assert!(c.observe_packet(p, bad, &mut b).is_err());
+    assert!(host_snapshot(&c, &b) == before);
+}
+
+#[test]
+fn host_entry_summary_capacity_is_reserved_before_any_text_builder() {
+    use super::summary::{HostCandidate, HostPayload};
+    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", false));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let p = CorePacketSource::new(&buf).unwrap();
+    let o = observation(p);
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    let counts = inputs::InputCounts::count(p, o, (b.limit(), b.charged())).unwrap();
+    let plan = plan::<HostPayload>(0, 0, 0, 0, 0, Some(4), counts.heap()).unwrap();
+    let full = plan.planned + counts.temporary().unwrap();
+    let summary_extra = size_of::<Entry<HostPayload>>() - size_of::<Entry<CorePayload>>();
+    assert!(summary_extra > 0);
+    b.try_set_limit(b.charged() + full - summary_extra).unwrap();
+    let before = host_snapshot(&c, &b);
+    assert!(
+        matches!(c.append_core_with(p,o,scope(),&mut b,|_,_,_|panic!("uncharged host entry summary"),|_|panic!("uncharged host slots")),
+        Err(AdmissionError::BudgetExhausted {phase:AdmissionPhase::Preflight,requested:Some(n),..}) if n==full)
+    );
+    assert!(host_snapshot(&c, &b) == before);
+    b.try_set_limit(1 << 24).unwrap();
+    c.append_core_packet(p, o, scope(), &mut b).unwrap();
+    assert_eq!(b.charged(), inventory(&c));
+}
+
+#[test]
+fn host_every_unretained_no_text_event_has_exactly_one_routing_counter() {
+    use super::summary::{HostCandidate, OrdinaryClass as O};
+    const CLASSES: [O; 5] = [
+        O::OtherChannel,
+        O::UnknownChannel,
+        O::PreStart,
+        O::PostStop,
+        O::OtherUnchanged,
+    ];
+    fn active(c: &HostCandidate) -> &summary::Summary {
+        c.receipts
+            .last()
+            .map(|e| &e.summary)
+            .unwrap_or(&c.pending_summary)
+    }
+    // The unknown phase installs the barrier at the first 11; later 11s are
+    // still +1 from LAST ADMITTED 10 and leave the existing barrier unchanged.
+    let bytes = [
+        frame(10, 1, b"A:b;", false),
+        frame(11, 1, b"B:c;", true),
+        frame(11, 1, b"B:c;", false),
+        frame(11, 1, b"B:c;", true),
+        frame(11, 1, b"B:c;", false),
+        frame(12, 1, b"D:e;", false),
+    ]
+    .concat();
+    let (mut r, mut buf, _) = reader(bytes);
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    let mut unretained = 0;
+    let mut fallback_origins = Vec::new();
+    // Include pre-start and unknown-channel state-unchanged observations.
+    for (channel, sequence, offset) in [(Some(7), Some(8), Some(0)), (None, None, None)] {
+        let o = SetupPacketObservation {
+            origin: crate::SetupPacketOrigin {
+                recording: Some(1),
+                input: Some(2),
+                packet_ordinal: Some(0),
+                packet_offset: offset,
+            },
+            fields: crate::SetupJoinFields {
+                channel,
+                data_type: Some(17),
+                sequence,
+                format: None,
+                rccver: None,
+            },
+            raw_csdw: None,
+            text_span: None,
+        };
+        let before = c.state;
+        let previous = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let e = c.observe_without_packet_info(o, &mut b).unwrap();
+        assert_eq!(e.observation(), o);
+        assert!(c.state == before);
+        let current = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let deltas: Vec<_> = current
+            .into_iter()
+            .zip(previous)
+            .map(|(a, b)| a.checked_sub(b).unwrap())
+            .collect();
+        assert_eq!(deltas.iter().sum::<u64>(), 1);
+        assert_eq!(deltas.iter().filter(|&&n| n == 1).count(), 1);
+        unretained += 1;
+    }
+    for ordinal in 0..6 {
+        r.next_packet_into(&mut buf, deadline()).unwrap();
+        let p = CorePacketSource::new(&buf).unwrap();
+        let o = observation(p);
+        let before = c.state;
+        let previous = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let witnesses = c.witnesses.iter().flatten().count();
+        let charge = b.charged();
+        if ordinal > 0 {
+            b.try_set_limit(charge).unwrap();
+        }
+        let phase = if ordinal == 0 {
+            scope()
+        } else {
+            SetupJoinScope {
+                same_candidate_phase: None,
+                ..scope()
+            }
+        };
+        let e = c.append_core_packet(p, o, phase, &mut b).unwrap();
+        assert_eq!(e.observation(), o);
+        let no_text = !matches!(
+            e.kind(),
+            SetupStreamEventKind::Started | SetupStreamEventKind::Joined
+        );
+        let unchanged = c.state == before;
+        if (no_text && unchanged) || e.kind() == SetupStreamEventKind::OtherChannel {
+            assert_eq!(c.witnesses.iter().flatten().count(), witnesses);
+            assert_eq!(b.charged(), charge);
+            let current = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+            let deltas: Vec<_> = current
+                .into_iter()
+                .zip(previous)
+                .map(|(a, b)| a.checked_sub(b).unwrap())
+                .collect();
+            assert_eq!(
+                deltas.iter().sum::<u64>(),
+                1,
+                "ordinal={ordinal}, event={e:?}"
+            );
+            assert_eq!(deltas.iter().filter(|&&n| n == 1).count(), 1);
+            unretained += 1;
+        }
+        match ordinal {
+            0 => assert_eq!(e.kind(), SetupStreamEventKind::Started),
+            1 => {
+                assert_eq!(e.kind(), SetupStreamEventKind::Unavailable);
+                assert!(!unchanged);
+            }
+            2..=4 => {
+                assert_eq!(e.kind(), SetupStreamEventKind::Unavailable);
+                assert!(unchanged);
+                assert_eq!(
+                    active(&c).ordinary(O::OtherUnchanged).count(),
+                    Some((ordinal - 1) as u64)
+                );
+                fallback_origins.push(o.origin);
+            }
+            _ => {
+                assert_eq!(e.kind(), SetupStreamEventKind::NotJoinable);
+                assert!(!unchanged);
+            }
+        }
+        buf.clear();
+    }
+    assert_eq!(unretained, 5);
+    let view = c.text_summaries().next().unwrap();
+    let fallback = view.summary().ordinary(O::OtherUnchanged);
+    assert_eq!(fallback.count(), Some(3));
+    assert_eq!(fallback.first(), fallback_origins.first().copied());
+    assert_eq!(fallback.last(), fallback_origins.last().copied());
+    assert_ne!(fallback.first(), fallback.last());
+    assert_eq!(view.witnesses().count(), 2); // Barrier, then stop. Repeats are counts only.
     assert_eq!(b.charged(), inventory(&c));
 }

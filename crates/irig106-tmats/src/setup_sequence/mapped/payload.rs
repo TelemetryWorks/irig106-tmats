@@ -1,5 +1,5 @@
 //! Closed private modes, never a caller extension point or authority grade.
-use super::{AdmissionError, Source};
+use super::{AdmissionError, JoinState, SetupStreamEvent, Source};
 use crate::core_evidence::{
     BoundCoreEvidence, OwnedCoreEvidence, capture_bound, validate_header_observation,
 };
@@ -17,8 +17,19 @@ mod sealed {
     pub trait Sealed {}
     impl Sealed for () {}
     impl Sealed for super::CorePayload {}
+    impl Sealed for super::super::summary::HostPayload {}
 }
 pub(crate) trait Mode: sealed::Sealed + Sized {
+    type Summary: Copy + std::fmt::Debug + Eq;
+    fn empty_summary() -> Self::Summary;
+    fn record_summary(
+        _: &mut Self::Summary,
+        _: JoinState,
+        _: JoinState,
+        _: SetupStreamEvent,
+        _: Option<CorePacketSource<'_>>,
+    ) {
+    }
     type Pending<'p>;
     fn preflight(
         packet: Option<CorePacketSource<'_>>,
@@ -43,6 +54,8 @@ pub(crate) trait Mode: sealed::Sealed + Sized {
     fn finish(pending: Self::Pending<'_>) -> Self;
 }
 impl Mode for () {
+    type Summary = ();
+    fn empty_summary() {}
     type Pending<'p> = ();
     fn preflight(
         packet: Option<CorePacketSource<'_>>,
@@ -79,6 +92,8 @@ impl Mode for () {
     fn finish(_: ()) {}
 }
 impl Mode for CorePayload {
+    type Summary = ();
+    fn empty_summary() {}
     type Pending<'p> = PendingCore<'p>;
     fn preflight(
         packet: Option<CorePacketSource<'_>>,
@@ -195,3 +210,8 @@ fn check_core_text(
     }
     Ok(())
 }
+
+// Closed packet-capable modes; supplied () cannot take the actual-core route.
+pub(crate) trait PacketMode: Mode {}
+impl PacketMode for CorePayload {}
+impl PacketMode for super::summary::HostPayload {}
