@@ -231,6 +231,21 @@ impl ProvenancedSetupFragment {
     }
 }
 
+impl fmt::Display for ProvenancedSetupAdmissionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "setup pair admission refused: {self:?}")
+    }
+}
+impl std::error::Error for ProvenancedSetupAdmissionError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Provenance(e) => Some(e),
+            Self::PayloadAllocation(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -970,10 +970,15 @@ producer or public candidate API is added. The HARD first-public integration
 allocator counter and whole-host Q9 verification remain required.
 
 The next [concrete public core candidate surface](docs/research/2026-12-01-public-core-setup-candidate-contract.md)
-is under design review after #239 merged 04b5de65. The implementation PR is
-first public B1c/E3 exposure and must include the committed tests/-crate counting
-allocator with no library safety-policy change. Keep the generic engine private;
-public candidate storage does not qualify supplied scope or construct records.
+was approved as #240 at 1b88221f and merged 32ee1baa. The
+[implementation](docs/research/2026-12-01-public-core-setup-candidate-implementation.md)
+is first public B1c/E3 candidate exposure and includes the committed tests/-crate
+counting allocator, source construction and observation building measured, with
+no library safety-policy change. CoreSetupCandidate keeps the generic engine
+private; new class/error enums are non-exhaustive and fallible mutators use try_.
+Public PacketInfo means a core-pin change is a tmats API change. Candidate
+storage does not qualify supplied scope or construct records; whole-host Q9,
+real projections, record/rule production and release acceptance remain separate.
 
 ## Conventions worth preserving
 

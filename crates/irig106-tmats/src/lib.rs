@@ -190,6 +190,11 @@ pub use setup_provenance::{
     SetupProvenanceFragment, SetupProvenanceInput, SetupProvenancePiece, SetupProvenanceRangeError,
     SetupSourcePiece,
 };
+pub use setup_sequence::mapped::public::{
+    CoreSetupCandidate, SetupCandidateAdmissionError, SetupCandidateReceipt, SetupCandidateWitness,
+    SetupLossClass, SetupSummary, SetupSummaryClass, SetupSummaryCounter, SetupTextReceiptSummary,
+};
+
 pub use setup_sequence::{
     OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError,
     SetupSequenceMappedRanges, SetupTextBytes, SetupTextRangeError, SetupTextRanges,

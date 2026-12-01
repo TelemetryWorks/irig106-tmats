@@ -96,6 +96,13 @@ impl std::fmt::Debug for Format1Data<'_> {
     }
 }
 
+impl std::fmt::Display for Format1DataError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Format-1 DATA refused: {self:?}")
+    }
+}
+impl std::error::Error for Format1DataError {}
+
 #[cfg(test)]
 mod tests {
     use super::checked_length;

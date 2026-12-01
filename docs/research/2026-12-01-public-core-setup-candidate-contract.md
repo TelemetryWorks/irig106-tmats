@@ -1,8 +1,9 @@
 # First public core-backed setup candidate: API and allocator acceptance
 
-Status: proposed concrete surface review after #239 APPROVE at `d1be399e`,
-merged `04b5de65`. This PR is documentation only. The implementation described
-below is the **first public B1c/E3 candidate exposure** and cannot be accepted
+Status: concrete surface independently APPROVED as #240 at `1b88221f`,
+merged `32ee1baa`, after #239 merged `04b5de65`. The contract PR was
+documentation only. Its [implementation](2026-12-01-public-core-setup-candidate-implementation.md)
+is the **first public B1c/E3 candidate exposure** and cannot be accepted
 without its committed integration-crate allocation counter. No new
 interpretation, active registry row or record-eligibility authority is proposed.
 

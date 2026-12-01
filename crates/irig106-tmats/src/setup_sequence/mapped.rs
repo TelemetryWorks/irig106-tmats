@@ -14,6 +14,7 @@ mod inputs;
 mod payload;
 pub(crate) use payload::CorePayload;
 use payload::{Mode, PacketMode};
+pub(crate) mod public;
 mod summary;
 pub(crate) type CoreMappedCandidate = MappedCandidate<CorePayload>;
 
