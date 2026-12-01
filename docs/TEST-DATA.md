@@ -5726,3 +5726,10 @@ validation pass. Exact-by-one pair/receipt-growth mutants must fail the work
 bound. Near-limit page-peak refusal must preserve state without exact-growth
 fallback; relief/retry must succeed with the exact retained charge. The design
 model and framing-only counters cannot close D1.
+
+## D1 public geometric slot growth
+
+- `many_adoptions_have_total_linear_actual_header_moves`: 4,096 actual adoptions, production old-header moves < 2*N.
+- `many_mapped_appends_have_linear_actual_pair_and_receipt_moves`: 4,096 joined appends with independent pair/receipt move counters, followed by a 65,536 no-text receipt-event flood with stable slots and charge.
+
+[Growth/accounting and N5/N6 note](research/2026-12-01-public-setup-growth-repair.md).

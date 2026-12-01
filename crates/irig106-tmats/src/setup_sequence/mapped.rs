@@ -1,5 +1,5 @@
 //! Closed private supplied/core receipt transaction; no public assembly claim.
-use super::OwnedSetupSequence;
+use super::{OwnedSetupSequence, SlotStore, move_slots};
 use crate::budget::{BudgetReplacementError, BudgetReservation};
 use crate::provenanced_setup::{PreparedSetupFragment, validate_pair};
 use crate::setup_stream::{JoinPreview, JoinState};
@@ -605,11 +605,19 @@ impl<E: Mode> MappedCandidate<E> {
     fn apply_text(&mut self, mut ready: ValidatedText<'_, E>) -> SetupStreamEvent {
         let p = ready.plan;
         if p.pair_slots.is_some() {
-            ready.pairs.append(&mut self.sequence.pairs);
+            move_slots(
+                &mut ready.pairs,
+                &mut self.sequence.pairs,
+                SlotStore::MappedPair,
+            );
             self.sequence.pairs = ready.pairs;
         }
         if p.receipt_slots.is_some() {
-            ready.receipts.append(&mut self.receipts);
+            move_slots(
+                &mut ready.receipts,
+                &mut self.receipts,
+                SlotStore::MappedReceipt,
+            );
             self.receipts = ready.receipts;
         }
         self.sequence.pairs.push(ready.pair);
@@ -791,6 +799,35 @@ mod tests {
             state: c.state,
             witnesses: c.witnesses,
         }
+    }
+    #[test]
+    fn many_mapped_appends_have_linear_actual_pair_and_receipt_moves() {
+        let mut b = ManagedBudget::new(1 << 26);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let d = data();
+        let pieces = pieces();
+        super::super::SLOT_MOVES.with(|m| m.set([0; 3]));
+        for n in 1..=4096 {
+            c.append(observation(n as u8), scope(), &d, &pieces, &mut b)
+                .unwrap();
+            let counts = super::super::SLOT_MOVES.with(|m| m.get());
+            assert!(counts[SlotStore::MappedPair as usize] < 2 * n);
+            assert!(counts[SlotStore::MappedReceipt as usize] < 2 * n);
+        }
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+        assert_eq!(b.charged(), inventory(&c));
+        let before = snapshot(&c, &b);
+        let moves = super::super::SLOT_MOVES.with(|m| m.get());
+        for n in 0..65536 {
+            let mut obs = observation(n as u8);
+            obs.fields.data_type = Some(2);
+            c.observe(obs, &mut b).unwrap();
+        }
+        assert_eq!(super::super::SLOT_MOVES.with(|m| m.get()), moves);
+        assert_eq!(c.receipts.len(), before.receipts.len());
+        assert_eq!(c.sequence.pair_capacity(), before.pair_cap);
+        assert_eq!(c.receipts.capacity(), before.receipt_cap);
+        assert_eq!(b.charged(), before.charge);
     }
     #[test]
     fn repeated_non_setup_events_use_prepaid_witnesses_without_heap_construction() {

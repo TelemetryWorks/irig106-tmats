@@ -27,6 +27,29 @@ pub struct OwnedSetupSequence {
     pairs: Vec<ProvenancedSetupFragment>,
     text_len: usize,
 }
+// Shared old-header move path: no payload/map copy, no allocation after commit.
+#[derive(Clone, Copy)]
+pub(super) enum SlotStore {
+    Adoption,
+    MappedPair,
+    MappedReceipt,
+}
+#[cfg(test)]
+thread_local! {
+    static SLOT_MOVES: std::cell::Cell<[usize; 3]> = const { std::cell::Cell::new([0; 3]) };
+}
+fn move_slots<T>(target: &mut Vec<T>, source: &mut Vec<T>, _store: SlotStore) {
+    debug_assert!(target.capacity() - target.len() >= source.len());
+    for value in source.drain(..) {
+        #[cfg(test)]
+        SLOT_MOVES.with(|moves| {
+            let mut counts = moves.get();
+            counts[_store as usize] += 1;
+            moves.set(counts);
+        });
+        target.push(value);
+    }
+}
 impl OwnedSetupSequence {
     pub fn admit_empty(budget: &mut ManagedBudget) -> Result<Self, SetupSequenceAdoptionError> {
         budget
@@ -233,7 +256,7 @@ impl OwnedSetupSequence {
             .take()
             .expect("source remains present under exclusive borrow");
         if grow {
-            slots.append(&mut self.pairs);
+            move_slots(&mut slots, &mut self.pairs, SlotStore::Adoption);
             slots.push(owned);
             self.pairs = slots;
         } else {
@@ -575,6 +598,19 @@ mod tests {
             budget,
         )
         .unwrap()
+    }
+    #[test]
+    fn many_adoptions_have_total_linear_actual_header_moves() {
+        let mut budget = ManagedBudget::new(1 << 26);
+        let mut sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+        SLOT_MOVES.with(|m| m.set([0; 3]));
+        for n in 1..=4096 {
+            let mut incoming = Some(source(&mut budget));
+            sequence.try_adopt(&mut incoming, &mut budget).unwrap();
+            let moved = SLOT_MOVES.with(|m| m.get()[SlotStore::Adoption as usize]);
+            assert!(moved < 2 * n, "{moved} old headers moved by append {n}");
+        }
+        assert_eq!(sequence.managed_bytes(), Some(budget.charged()));
     }
     #[test]
     fn preflight_overflow_allocation_and_short_private_buffer_preserve_source() {
