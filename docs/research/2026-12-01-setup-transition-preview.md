@@ -6,8 +6,8 @@ APPROVE d7f55be6, merged; INT-011 and signed damaged A, 106-24R1 Ch11
 packet/phase interpretation, source authentication or record eligibility.
 
 Extract Copy JoinState and JoinPreview within setup_stream, crate-private only.
-Keep first/last/first-stop/first-unknown and same-channel unavailable flag in
-that state. Preview consumes a Copy scalar state and original observation/scope,
+Keep the explicit channel, first/last/first-stop/first-unknown and same-channel
+unavailable flag in that state. Preview consumes a Copy scalar state and original observation/scope,
 produces a prospective state plus original event/check, and allocates nothing.
 The unchanged SetupStream release path uses it, retaining its own existing
 text owner. No public exports, constructor/from_parts, receipt or mapped owner
@@ -31,3 +31,41 @@ public non-appending paths ignore irrelevant damaged DATA even with no budget
 headroom; all three first-admission refusal causes preserve empty witnesses and
 permit explicit retry. Existing 42 false/unknown join pairs, 256 successor table,
 all setup_stream cases, text accounting and source-owner suites remain in force.
+
+## Validation
+
+Tests/design first at 1aed915b. New public stream fixtures passed against the
+original production implementation (16/16 setup_stream). The private unit red
+run failed only on the absent JoinState helper. The private spelling now binds
+the explicit channel at construction, so previews cannot accidentally receive
+a different owner channel; this adds no public API or new channel inference.
+
+MSRV 1.85 full workspace/all-features: 656 passed, including 122 library units,
+16 setup_stream tests and all existing doctests. Stable workspace Clippy all
+targets/features and rustdoc with warnings denied pass. Fmt, trace freshness,
+338 relative Markdown file links and diff whitespace pass. No new marker;
+coverage remains 28/487. No library export, registry/comparison/checkpoint,
+manifest/dependency, workflow or required job-name change.
+
+Eighteen compiled mutants killed with full lib plus setup_stream, setup_join
+and owned_setup_fragments integration targets, --no-fail-fast and NO name filter.
+They installed state before DATA validation, omitted successful/non-appending/
+observer state installation, stopped other channels, lost same-channel barriers,
+made unknown channel permanently blocking, compared continuity from the first
+fragment, broke wrap, lost known stops or unknown evidence readings, overwrote
+first/stop/unknown witnesses, failed to advance last, started non-setup packets,
+recorded pre-start barriers or appended Unavailable. Sources restored. Existing
+256-successor/42-guard/full-wrap oracles remain unchanged and passing.
+
+A temporary native layout probe comparing the old scalar layout to the new
+stream found 552 bytes for both; it was removed before the full suite. This is
+supporting native evidence, not a public ABI/size promise or local i686 claim.
+Managed inventory still uses the actual enclosing type size and actual text/
+slot capacities; existing bounded lib CI retains its pointer-width charge seam.
+No text allocation/copy or ledger policy was added by previewing scalar state.
+
+Both #224 documentation nits are folded in its contract: INT-039/046/053 and
+per-copy QM identity remain separate from governance, and other-channel
+provenance remains in the host's charged returned-event history. B1b's complete
+mapped/text/map/receipt transaction and B1c exposure remain future work; this
+refactor creates no receipts, authenticated record, closure or eligible N.

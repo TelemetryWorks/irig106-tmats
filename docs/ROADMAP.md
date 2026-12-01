@@ -1805,3 +1805,11 @@ a pair before history/slot admission. Preserve existing paths and supplied-
 evidence limits. Actual source/admission/profile/closure/record classification
 and registry review remain separate producer gates; candidate history alone
 never makes Complete, active definitions or a usable counter operand.
+
+After [B1a's shared private transition preview](research/2026-12-01-setup-transition-preview.md),
+implement B1b under the reviewed coupled-candidate contract: one full mapped-
+text/map/pair-slot/receipt-slot peak reservation, actual-capacity reconciliation
+and atomic state/source/history publication. Keep existing standalone APIs and
+their refusal/ownership tests. B1c candidate exposure follows only after complete
+private accounting/build/association checks; no two-public-transaction append,
+second payload copy, phase classifier or host-fact eligibility shortcut.

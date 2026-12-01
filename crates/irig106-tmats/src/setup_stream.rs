@@ -72,88 +72,63 @@ pub enum SetupStreamAdmissionError {
     TextLengthMismatch { reported: usize, actual: usize },
 }
 
-/// A single explicit channel/candidate, not an automatic dispatcher or registry.
-///
-/// INT-011 / 106-24R1 Ch11 section 11.2.7.2 p. 11-50 and section 11.2.1.1 f
-/// p. 11-8: other channels never stop joining; a known same-channel intervening
-/// packet stops it even if a later counter wraps to +1. INT-045/049 phase and
-/// profile boundaries remain explicit host assertions, not a new closure engine.
-///
-/// One caller-shared aggregate ledger covers inline state and embedded fragment
-/// storage. All source witnesses are finite owned scalars. No core owner or
-/// borrow survives a copy. No per-fragment provenance HISTORY, full PacketInfo,
-/// source-range map, EOF/phase finalization or snapshot/error journal exists yet.
-/// The host must retain returned observations where history is required; no L3
-/// assembler-complete claim follows. Allocator overhead is uncertainty, not RSS.
-/// Drop does not refund; release managed_bytes only after actual owner release.
-/// Hold one external aggregate-ledger lock for the whole admission transaction.
-pub struct SetupStream {
+// Prospective scalar transitions only. Host facts are not authenticated here.
+// Private fields prevent attaching a fabricated joined history to a source.
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) struct JoinState {
     channel: u16,
-    fragments: OwnedSetupFragments,
     first: Option<SetupPacketObservation>,
     last: Option<SetupPacketObservation>,
     first_stop: Option<SetupStreamEvent>,
     first_unavailable: Option<SetupStreamEvent>,
     unavailable_join: bool,
 }
-impl SetupStream {
-    /// Charge ALL inline control/witness slots before publishing an empty stream.
-    pub fn admit(
-        channel: u16,
-        budget: &mut ManagedBudget,
-    ) -> Result<Self, SetupStreamAdmissionError> {
-        budget
-            .try_add(size_of::<Self>())
-            .map_err(SetupStreamAdmissionError::BudgetExhausted)?;
-        Ok(Self {
+#[derive(Clone, Copy)]
+pub(crate) struct JoinPreview {
+    state: JoinState,
+    event: SetupStreamEvent,
+}
+impl JoinPreview {
+    pub(crate) fn state(self) -> JoinState {
+        self.state
+    }
+    pub(crate) fn event(self) -> SetupStreamEvent {
+        self.event
+    }
+    pub(crate) fn appends_text(self) -> bool {
+        matches!(
+            self.event.kind,
+            SetupStreamEventKind::Started | SetupStreamEventKind::Joined
+        )
+    }
+}
+impl JoinState {
+    pub(crate) fn new(channel: u16) -> Self {
+        Self {
             channel,
-            fragments: OwnedSetupFragments::empty_embedded(),
             first: None,
             last: None,
             first_stop: None,
             first_unavailable: None,
             unavailable_join: false,
-        })
+        }
     }
-    pub fn channel(&self) -> u16 {
+    pub(crate) fn channel(self) -> u16 {
         self.channel
     }
-    pub fn first_fragment(&self) -> Option<SetupPacketObservation> {
+    pub(crate) fn first(self) -> Option<SetupPacketObservation> {
         self.first
     }
-    pub fn last_fragment(&self) -> Option<SetupPacketObservation> {
+    pub(crate) fn last(self) -> Option<SetupPacketObservation> {
         self.last
     }
-    pub fn first_stop(&self) -> Option<SetupStreamEvent> {
+    pub(crate) fn first_stop(self) -> Option<SetupStreamEvent> {
         self.first_stop
     }
-    /// Earliest retained unavailable observation, even after sequence recovery.
-    /// This is finding evidence, not a current permanent-uncertainty verdict.
-    pub fn first_unavailable(&self) -> Option<SetupStreamEvent> {
+    pub(crate) fn first_unavailable(self) -> Option<SetupStreamEvent> {
         self.first_unavailable
     }
-    pub fn fragments(&self) -> &[OwnedSetupFragment] {
-        self.fragments.fragments()
-    }
-    pub fn fragment_capacity(&self) -> usize {
-        self.fragments.fragment_capacity()
-    }
-    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
-        self.fragments.text_spans()
-    }
-    pub fn managed_bytes(&self) -> Option<usize> {
-        // Embedded collection inline bytes are already covered by Self.
-        self.fragments
-            .managed_bytes()?
-            .checked_sub(size_of::<OwnedSetupFragments>())?
-            .checked_add(size_of::<Self>())
-    }
-    /// Observe a packet consumed outside this candidate's setup-fragment path.
-    /// Host routing/classification is the contract, not re-derived from headers.
-    /// No allocation/copy occurs. Unknown channel remains reported evidence.
-    /// Owner damaged A: exact next sequence +1 can prove continuity; a known
-    /// first stop can never be erased by that proof or by uncertainty.
-    pub fn observe_intervening(&mut self, incoming: SetupPacketObservation) -> SetupStreamEvent {
+    pub(crate) fn preview_intervening(self, incoming: SetupPacketObservation) -> JoinPreview {
         let kind = match incoming.fields.channel {
             Some(channel) if channel != self.channel => SetupStreamEventKind::OtherChannel,
             None => SetupStreamEventKind::Unavailable,
@@ -166,22 +141,13 @@ impl SetupStream {
             check: None,
         })
     }
-    /// Admit only after all joining checks. A copy/allocation/budget or reported
-    /// prefix/length inconsistency leaves text AND scalar state unchanged. No
-    /// refusal is buffered, marked EOF or turned into a run termination; retry
-    /// requires source still available/reacquired. Other/nonjoining observations
-    /// are returned without copying their text or automatically starting a run.
-    /// Original origin association is the host's responsibility: comparing the
-    /// optional raw prefix/length is not authentication of a packet/file identity.
-    pub fn try_append_fragment(
-        &mut self,
+    pub(crate) fn preview_fragment(
+        mut self,
         incoming: SetupPacketObservation,
         scope: SetupJoinScope,
-        data: &Format1Data<'_>,
-        budget: &mut ManagedBudget,
-    ) -> Result<SetupStreamEvent, SetupStreamAdmissionError> {
+    ) -> JoinPreview {
         if incoming.fields.channel != Some(self.channel) {
-            return Ok(self.observe_intervening(incoming));
+            return self.preview_intervening(incoming);
         }
         let check = self.last.map(|last| {
             let sequence_continuous = matches!(
@@ -222,11 +188,137 @@ impl SetupStream {
             observation: incoming,
             check,
         };
-        if !matches!(
+
+        if matches!(
             kind,
             SetupStreamEventKind::Started | SetupStreamEventKind::Joined
         ) {
-            return Ok(self.record_event(event));
+            if self.first.is_none() {
+                self.first = Some(incoming);
+            }
+            self.last = Some(incoming);
+            JoinPreview { state: self, event }
+        } else {
+            self.record_event(event)
+        }
+    }
+    fn record_event(mut self, event: SetupStreamEvent) -> JoinPreview {
+        // Before a first admitted fragment there is no joining interval to break.
+        if self.last.is_some() {
+            match event.kind {
+                SetupStreamEventKind::Interrupted | SetupStreamEventKind::NotJoinable => {
+                    self.first_stop.get_or_insert(event);
+                }
+                SetupStreamEventKind::Unavailable => {
+                    // Damaged A resolves unknown CHANNEL evidence only. An
+                    // unavailable same-channel field/scope remains a barrier.
+                    if event.observation.fields.channel == Some(self.channel) {
+                        self.unavailable_join = true;
+                    }
+                    self.first_unavailable.get_or_insert(event);
+                }
+                _ => {}
+            }
+        }
+        JoinPreview { state: self, event }
+    }
+}
+
+/// A single explicit channel/candidate, not an automatic dispatcher or registry.
+///
+/// INT-011 / 106-24R1 Ch11 section 11.2.7.2 p. 11-50 and section 11.2.1.1 f
+/// p. 11-8: other channels never stop joining; a known same-channel intervening
+/// packet stops it even if a later counter wraps to +1. INT-045/049 phase and
+/// profile boundaries remain explicit host assertions, not a new closure engine.
+///
+/// One caller-shared aggregate ledger covers inline state and embedded fragment
+/// storage. All source witnesses are finite owned scalars. No core owner or
+/// borrow survives a copy. No per-fragment provenance HISTORY, full PacketInfo,
+/// source-range map, EOF/phase finalization or snapshot/error journal exists yet.
+/// The host must retain returned observations where history is required; no L3
+/// assembler-complete claim follows. Allocator overhead is uncertainty, not RSS.
+/// Drop does not refund; release managed_bytes only after actual owner release.
+/// Hold one external aggregate-ledger lock for the whole admission transaction.
+pub struct SetupStream {
+    fragments: OwnedSetupFragments,
+    state: JoinState,
+}
+impl SetupStream {
+    /// Charge ALL inline control/witness slots before publishing an empty stream.
+    pub fn admit(
+        channel: u16,
+        budget: &mut ManagedBudget,
+    ) -> Result<Self, SetupStreamAdmissionError> {
+        budget
+            .try_add(size_of::<Self>())
+            .map_err(SetupStreamAdmissionError::BudgetExhausted)?;
+        Ok(Self {
+            fragments: OwnedSetupFragments::empty_embedded(),
+            state: JoinState::new(channel),
+        })
+    }
+    pub fn channel(&self) -> u16 {
+        self.state.channel()
+    }
+    pub fn first_fragment(&self) -> Option<SetupPacketObservation> {
+        self.state.first()
+    }
+    pub fn last_fragment(&self) -> Option<SetupPacketObservation> {
+        self.state.last()
+    }
+    pub fn first_stop(&self) -> Option<SetupStreamEvent> {
+        self.state.first_stop()
+    }
+    /// Earliest retained unavailable observation, even after sequence recovery.
+    /// This is finding evidence, not a current permanent-uncertainty verdict.
+    pub fn first_unavailable(&self) -> Option<SetupStreamEvent> {
+        self.state.first_unavailable()
+    }
+    pub fn fragments(&self) -> &[OwnedSetupFragment] {
+        self.fragments.fragments()
+    }
+    pub fn fragment_capacity(&self) -> usize {
+        self.fragments.fragment_capacity()
+    }
+    pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
+        self.fragments.text_spans()
+    }
+    pub fn managed_bytes(&self) -> Option<usize> {
+        // Embedded collection inline bytes are already covered by Self.
+        self.fragments
+            .managed_bytes()?
+            .checked_sub(size_of::<OwnedSetupFragments>())?
+            .checked_add(size_of::<Self>())
+    }
+    /// Observe a packet consumed outside this candidate's setup-fragment path.
+    /// Host routing/classification is the contract, not re-derived from headers.
+    /// No allocation/copy occurs. Unknown channel remains reported evidence.
+    /// Owner damaged A: exact next sequence +1 can prove continuity; a known
+    /// first stop can never be erased by that proof or by uncertainty.
+    pub fn observe_intervening(&mut self, incoming: SetupPacketObservation) -> SetupStreamEvent {
+        let preview = self.state.preview_intervening(incoming);
+        self.state = preview.state();
+        preview.event()
+    }
+    /// Admit only after all joining checks. A copy/allocation/budget or reported
+    /// prefix/length inconsistency leaves text AND scalar state unchanged. No
+    /// refusal is buffered, marked EOF or turned into a run termination; retry
+    /// requires source still available/reacquired. Other/nonjoining observations
+    /// are returned without copying their text or automatically starting a run.
+    /// Original origin association is the host's responsibility: comparing the
+    /// optional raw prefix/length is not authentication of a packet/file identity.
+    pub fn try_append_fragment(
+        &mut self,
+        incoming: SetupPacketObservation,
+        scope: SetupJoinScope,
+        data: &Format1Data<'_>,
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, SetupStreamAdmissionError> {
+        let preview = self.state.preview_fragment(incoming, scope);
+        let event = preview.event();
+        if !preview.appends_text() {
+            self.state = preview.state();
+            return Ok(event);
         }
         if let Some(reported) = incoming.raw_csdw {
             let actual = data.csdw_bytes();
@@ -247,40 +339,17 @@ impl SetupStream {
             .try_append(data, budget)
             .map_err(SetupStreamAdmissionError::Fragment)?;
         // No fallible operation remains after the reviewed text transaction commits.
-        if self.first.is_none() {
-            self.first = Some(incoming);
-        }
-        self.last = Some(incoming);
+        self.state = preview.state();
         Ok(event)
-    }
-    fn record_event(&mut self, event: SetupStreamEvent) -> SetupStreamEvent {
-        // Before a first admitted fragment there is no joining interval to break.
-        if self.last.is_some() {
-            match event.kind {
-                SetupStreamEventKind::Interrupted | SetupStreamEventKind::NotJoinable => {
-                    self.first_stop.get_or_insert(event);
-                }
-                SetupStreamEventKind::Unavailable => {
-                    // Damaged A resolves unknown CHANNEL evidence only. An
-                    // unavailable same-channel field/scope remains a barrier.
-                    if event.observation.fields.channel == Some(self.channel) {
-                        self.unavailable_join = true;
-                    }
-                    self.first_unavailable.get_or_insert(event);
-                }
-                _ => {}
-            }
-        }
-        event
     }
 }
 impl fmt::Debug for SetupStream {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SetupStream")
-            .field("channel", &self.channel)
+            .field("channel", &self.state.channel())
             .field("fragment_count", &self.fragments.fragments().len())
-            .field("stopped", &self.first_stop.is_some())
-            .field("unavailable", &self.first_unavailable.is_some())
+            .field("stopped", &self.state.first_stop().is_some())
+            .field("unavailable", &self.state.first_unavailable().is_some())
             .field("managed_bytes", &self.managed_bytes())
             .finish_non_exhaustive()
     }
@@ -338,10 +407,10 @@ mod preview_tests {
         }
     }
     fn two_fragments() -> JoinState {
-        JoinState::new()
-            .preview_fragment(7, observation(10, 1), scope())
+        JoinState::new(7)
+            .preview_fragment(observation(10, 1), scope())
             .state()
-            .preview_fragment(7, observation(11, 2), scope())
+            .preview_fragment(observation(11, 2), scope())
             .state()
     }
     #[test]
@@ -365,7 +434,6 @@ mod preview_tests {
                                         rccver,
                                     };
                                     let preview = state.preview_fragment(
-                                        7,
                                         incoming,
                                         SetupJoinScope {
                                             same_reviewed_binding: binding,
@@ -439,7 +507,7 @@ mod preview_tests {
         let state = two_fragments();
         let mut unknown = observation(44, 3);
         unknown.fields.channel = None;
-        let uncertain = state.preview_intervening(7, unknown);
+        let uncertain = state.preview_intervening(unknown);
         assert_eq!(uncertain.event().kind(), SetupStreamEventKind::Unavailable);
         assert!(state.first_unavailable().is_none());
         let tainted = uncertain.state();
@@ -450,7 +518,7 @@ mod preview_tests {
         ] {
             let mut incoming = observation(12, 4);
             incoming.fields.sequence = sequence;
-            let next = tainted.preview_fragment(7, incoming, scope());
+            let next = tainted.preview_fragment(incoming, scope());
             assert_eq!(next.event().kind(), expected);
             assert_eq!(
                 next.event()
@@ -464,32 +532,30 @@ mod preview_tests {
         }
         let mut unreadable = observation(12, 4);
         unreadable.fields.sequence = None;
-        let blocked = tainted.preview_fragment(7, unreadable, scope()).state();
-        let next = blocked.preview_fragment(7, observation(12, 5), scope());
+        let blocked = tainted.preview_fragment(unreadable, scope()).state();
+        let next = blocked.preview_fragment(observation(12, 5), scope());
         assert_eq!(next.event().kind(), SetupStreamEventKind::Unavailable);
         let mut invalid = observation(12, 6);
         invalid.fields.format = Some(true);
-        let stop = blocked.preview_fragment(7, invalid, scope());
+        let stop = blocked.preview_fragment(invalid, scope());
         assert_eq!(stop.event().kind(), SetupStreamEventKind::NotJoinable);
-        let later = stop
-            .state()
-            .preview_fragment(7, observation(12, 7), scope());
+        let later = stop.state().preview_fragment(observation(12, 7), scope());
         assert_eq!(later.event().kind(), SetupStreamEventKind::NotJoinable);
         assert_eq!(later.state().first_stop(), Some(stop.event()));
         assert_eq!(later.state().first_unavailable(), Some(uncertain.event()));
     }
     #[test]
     fn prestart_observation_and_first_fragment_preview_do_not_fabricate_old_evidence() {
-        let state = JoinState::new();
+        let state = JoinState::new(7);
         for channel in [Some(7), Some(8), None] {
             let mut incoming = observation(10, 1);
             incoming.fields.channel = channel;
-            let preview = state.preview_intervening(7, incoming);
+            let preview = state.preview_intervening(incoming);
             assert!(!preview.appends_text());
             assert!(preview.state() == state);
         }
         let incoming = observation(10, 1);
-        let preview = state.preview_fragment(7, incoming, scope());
+        let preview = state.preview_fragment(incoming, scope());
         assert_eq!(preview.event().kind(), SetupStreamEventKind::Started);
         assert!(preview.appends_text());
         assert!(state.first().is_none());
@@ -497,5 +563,22 @@ mod preview_tests {
         assert_eq!(preview.state().last(), Some(incoming));
         assert!(preview.state().first_stop().is_none());
         assert!(preview.state().first_unavailable().is_none());
+        // Starting has no previous fragment to compare. Preserve the old
+        // type-0x01 rule without inventing source/profile availability guards.
+        let mut unknown = incoming;
+        unknown.fields.sequence = None;
+        unknown.fields.format = None;
+        unknown.fields.rccver = None;
+        let start = state.preview_fragment(
+            unknown,
+            SetupJoinScope {
+                same_reviewed_binding: None,
+                same_candidate_phase: None,
+            },
+        );
+        assert_eq!(start.event().kind(), SetupStreamEventKind::Started);
+        assert!(start.event().check().is_none());
+        assert_eq!(start.state().first(), Some(unknown));
+        assert_eq!(start.state().last(), Some(unknown));
     }
 }

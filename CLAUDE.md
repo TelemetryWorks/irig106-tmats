@@ -408,6 +408,15 @@ copy through SetupStream, retroactive caller-supplied history or two-public-
 transaction append. This is supplied-evidence candidate construction, not an
 authenticated record/revision; actual core/types/phase and registry gates remain.
 Review this contract before implementing the new path.
+#224 was independently APPROVED at d7f55be6 and merged. Its
+[B1a transition preview](docs/research/2026-12-01-setup-transition-preview.md)
+is now used by the existing SetupStream: private channel-bound Copy state and
+prospective event/state only, no source owner or public proof constructor.
+Non-appending events preserve their old immediate state update; Started/Joined
+install state only after unchanged prefix/length checks and atomic text admission.
+Legacy events, witnesses, damaged-A semantics and managed inventory remain.
+Continue with B1b's complete peak-accounting kernel before any mapped candidate
+exposure; B1a does not add receipts, phase closure or record eligibility.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
