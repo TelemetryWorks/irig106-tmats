@@ -1169,3 +1169,9 @@ retry reuses the same pending delivery. Dynamic routing, aggregate new-owner
 admission, follower association and actual host sequencing need their own
 source/storage review. No public EOF/trusted token or hidden I/O callback.
 Whole-host allocator and strict framed D1 gates remain hard.
+
+#261's R2d coupling contract was APPROVED at 2554d38f and merged ec15b956.
+[R2d-a delivery scope](docs/research/2026-12-01-producer-delivery-scope.md)
+implements only the private borrowing/retry boundary: no library I/O, public
+surface, dynamic routing or host allocator acceptance. No unaccepted delivery
+may be silently re-observed or bypassed by another read in the same scope.

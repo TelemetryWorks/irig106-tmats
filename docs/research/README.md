@@ -350,3 +350,5 @@ dated record.
 - [R2c phase transition kernel](2026-12-01-phase-transition-kernel.md): actual source/first-receipt binding, prepaid role storage, aggregate publication and private acceptance gates.
 
 - [R2d producer coupling](2026-12-01-record-producer-coupling-contract.md): actual delivery lifetime, explicit retry without double ingress, aggregate dynamic-owner admission and still-open host/follower gates.
+
+- [R2d-a borrowed delivery scope](2026-12-01-producer-delivery-scope.md): concrete source/result lifetimes and one-ingress/multiple-admission-attempt protocol before dynamic producer integration.
