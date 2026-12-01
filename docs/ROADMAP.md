@@ -2078,3 +2078,9 @@ activation/retirement scratch before dynamic integration. The test model is
 logical design evidence only. Retiring an owner still needs a reviewed summary
 and late-continuity recipient; no marker allocation, archive walk or implicit
 interval closure. Production source/peak/work and public allocator gates remain.
+
+Review [active-index production/oracle storage](research/2026-12-01-active-index-production-oracle.md)
+against the extended independent model. Then review the owner payload store and
+source-coupled all-target admission; pre-text inheritance and semantic summary/
+follower recipients remain named gates before actual producer integration.
+Do not infer whole-host allocator or strict framed D1 acceptance from this index.

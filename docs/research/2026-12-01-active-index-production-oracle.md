@@ -61,3 +61,57 @@ not inferred. Model mutation checks are separate from production mutations.
 No first-public whole-host allocator, strict framed whole-append D1, ownership/
 source handoff, classification or release acceptance follows from this slice.
 #241's public items, dependencies and forbid(unsafe_code) remain unchanged.
+
+## Implemented storage interface
+
+`active_index` is a private, unqualified membership store over PagedSlots<Slot>.
+Activation plans/prepares without consuming an incoming owner, validates the
+actual receiver/root/links, checks retained-plus-ready peak and publishes only
+after the caller's commit. The helper's standalone init driver admits complete
+index plus prepaid batch-control bytes; enclosing integration must count those
+controls once in its own admission. A reservation token proves ordering, not
+that the caller budgeted a sufficient amount.
+
+A batch owns an exclusive index/work borrow, stages every live action and clears
+scratch on error, explicit abort or unwind. It performs no reservation itself;
+the enclosing caller validates all targets and supplies its single zero-byte
+commit before apply. Rebuild preserves the original next link before mutation.
+Read views are fused and borrow the index; yielded numeric coordinates remain
+physical bookkeeping, never qualified record/source handles.
+
+Paged lookup now has counted read AND mutable paths. Raw identity snapshots
+include root allocation/shape and counts even when activation reuses a free
+slot and needs no page. Test-only page factories inject short/nonempty/slack
+and allocation failures without exposing a public API or allocator-test hook.
+The configured maximum M is a private resource ceiling, distinct from admitted
+logical slots A and physical page slack. Full M refuses before a factory; no
+public 0.1 limit/default or malformed-input rule is selected.
+
+The independent model now asserts free-first reuse on EVERY trace append,
+models refused append plans, checks all small subset selections and explicit
+maximum refusal. Production comparison runs short traces at both bounded and
+unbounded maxima, every subset through eight live entries, four radix levels
+and repeated one-slot reuse with growing retired coordinate history. This
+history test does not pretend to own the not-yet-implemented archive payload
+store. The named pre-text inheritance integration gate above remains open.
+
+## Local evidence
+
+857 MSRV workspace/all-features tests pass: 303 library tests, including ten
+real-index tests and four extended model tests, plus 16 doctests. Formatting,
+strict Clippy/rustdoc, trace/retransmission and relative-link checks pass.
+Native layout on this 64-bit build: index 128 bytes, Slot 72, prepaid Batch
+32, activation Prepared 880. The same compiled tests print/check actual i686
+layout; no 32-bit number is inferred. Independent inventory walks actual page
+capacities outside counted work; staged controls do not remain in the ledger.
+
+Twenty compiled PRODUCTION mutations are killed in separate unfiltered
+303-test library runs: ignore free reuse, stale-coordinate alias, missing
+cleanup, ignore maximum, omit batch/ready/page charges, lose root identity,
+fail/wrap owner count, preserve stale survivor links, lose free links, walk
+retired coordinate history, lose selected/live counts, ignore selections,
+under-count cleanup/mutable page walks and charge planned instead of actual
+capacity. A separate coherent MODEL mutation ignoring free slots is killed
+by N1's new per-trace reuse assertion. All source was restored after each run.
+No integration-under-mutants, whole-host allocator or strict framed D1
+acceptance is claimed; pre-text inheritance and source/recipient gates stay open.

@@ -21,10 +21,10 @@ impl std::fmt::Display for Error {
 #[derive(Default)]
 pub(crate) struct Work {
     #[cfg(test)]
-    steps: usize,
+    pub(crate) steps: usize,
 }
 impl Work {
-    fn step(&mut self) {
+    pub(crate) fn step(&mut self) {
         #[cfg(test)]
         {
             self.steps += 1;
@@ -41,7 +41,7 @@ pub(crate) struct PagedSlots<T> {
     height: usize,
     heap: usize,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Plan {
     old_len: usize,
     leaf: bool,
@@ -53,7 +53,7 @@ impl Plan {
         self.planned
     }
 }
-type RootId = Option<(bool, *const (), usize, usize)>;
+pub(crate) type RootId = Option<(bool, *const (), usize, usize)>;
 fn root_id<T>(root: &Option<Node<T>>) -> RootId {
     root.as_ref().map(|node| match node {
         Node::Leaf(v) => (false, v.as_ptr().cast(), v.len(), v.capacity()),
@@ -193,7 +193,56 @@ impl<T> PagedSlots<T> {
         ready.validate_receiver(self, w)?;
         Ok(ready)
     }
+    pub(crate) fn identity(&self) -> (RootId, usize, usize, usize) {
+        (root_id(&self.root), self.len, self.height, self.heap)
+    }
+    #[cfg(test)]
+    pub(crate) fn prepare_with_capacities_for_test(
+        &self,
+        plan: Plan,
+        reservation: &BudgetReservation<'_>,
+        w: &mut Work,
+        leaf: usize,
+        branch: usize,
+    ) -> Result<Prepared<T>, Error> {
+        self.prepare_with(plan, reservation, w, |_| empty(leaf), |_| empty(branch))
+    }
+    #[cfg(test)]
+    pub(crate) fn prepare_nonempty_for_test(
+        &self,
+        plan: Plan,
+        reservation: &BudgetReservation<'_>,
+        w: &mut Work,
+        leaf: bool,
+    ) -> Result<Prepared<T>, Error>
+    where
+        T: Default,
+    {
+        self.prepare_with(
+            plan,
+            reservation,
+            w,
+            |n| {
+                let mut v = empty(n)?;
+                if leaf {
+                    v.push(T::default());
+                }
+                Ok(v)
+            },
+            |n| {
+                let mut v = empty(n)?;
+                if !leaf {
+                    v.push(Node::Leaf(Vec::new()));
+                }
+                Ok(v)
+            },
+        )
+    }
     pub(crate) fn get(&self, index: usize) -> Option<&T> {
+        self.get_counted(index, &mut Work::default())
+    }
+    pub(crate) fn get_counted(&self, index: usize, w: &mut Work) -> Option<&T> {
+        w.step();
         if index >= self.len {
             return None;
         }
@@ -201,11 +250,33 @@ impl<T> PagedSlots<T> {
         let mut height = self.height;
         let mut index = index;
         loop {
+            w.step();
             match node {
                 Node::Leaf(v) => return v.get(index),
                 Node::Branch(v) => {
                     let span = capacity(height.checked_sub(1)?)?;
                     node = v.get(index / span)?;
+                    index %= span;
+                    height -= 1;
+                }
+            }
+        }
+    }
+    pub(crate) fn get_mut_counted(&mut self, index: usize, w: &mut Work) -> Option<&mut T> {
+        w.step();
+        if index >= self.len {
+            return None;
+        }
+        let mut node = self.root.as_mut()?;
+        let mut height = self.height;
+        let mut index = index;
+        loop {
+            w.step();
+            match node {
+                Node::Leaf(v) => return v.get_mut(index),
+                Node::Branch(v) => {
+                    let span = capacity(height.checked_sub(1)?)?;
+                    node = v.get_mut(index / span)?;
                     index %= span;
                     height -= 1;
                 }
@@ -347,4 +418,4 @@ fn insert<T>(
     }
 }
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
