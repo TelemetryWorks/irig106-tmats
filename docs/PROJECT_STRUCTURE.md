@@ -675,3 +675,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [R2d-b1 owner/index contract](research/2026-12-01-producer-owner-index-contract.md): paged ownership, linked live/free slots, aggregate activation and batch scratch/rollback before producer integration.
 - `crates/irig106-tmats/src/producer_index_design_tests.rs`: cfg(test)-only logical live/free/order/rollback model; no production storage, source, allocator or D1 acceptance.
+
+- [Active-index production/oracle slice](research/2026-12-01-active-index-production-oracle.md): private paged-index comparison and N1–N4 oracles; names the unimplemented pre-text inheritance gate.

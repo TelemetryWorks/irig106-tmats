@@ -354,3 +354,5 @@ dated record.
 - [R2d-a borrowed delivery scope](2026-12-01-producer-delivery-scope.md): concrete source/result lifetimes and one-ingress/multiple-admission-attempt protocol before dynamic producer integration.
 
 - [R2d-b1 owner/active-index transactions](2026-12-01-producer-owner-index-contract.md): concrete paged/control protocol and logical design model, with semantic retirement and source-coupling gates kept separate.
+
+- [Active-index production/oracle comparison](2026-12-01-active-index-production-oracle.md): bounded private storage, independent model fold-ins and named pre-text inheritance integration gate.
