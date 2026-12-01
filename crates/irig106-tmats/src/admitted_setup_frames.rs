@@ -316,7 +316,12 @@ impl<'s, Output> PreparedFrames<'s, Output> {
         retired: usize,
         finish: impl FnOnce(AdmittedSetupFrames<'s>) -> Output,
     ) -> Result<Output, SetupFramesAdmissionError> {
-        validate(receiver, &self.built)?;
+        // Full syntax/count/source validation already ran in prepare. The
+        // shared source loan and private immutable ready state exclude changes;
+        // only the caller's receiving object can differ at this boundary.
+        if !std::ptr::eq(receiver, self.built.sequence) {
+            return Err(SetupFramesAdmissionError::InconsistentBuild);
+        }
         let retained_additions = charge_for::<Output>(self.built.regions.capacity())
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reservation.before_state()))?;
         reservation

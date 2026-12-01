@@ -644,3 +644,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/admitted_setup_frames/enclosing_tests.rs`: enclosing-header preflight, real prior-metadata replacement with temporary/spare peaks, exact retained ledger, refusal/finish/source and release/retry checks.
 - [R3a enclosing frame admission](research/2026-12-01-enclosing-frame-admission.md): private generic preparation/commit design, budget-argument clarification and unchanged public/phase scope.
+
+- [R3b prospective frame append contract](research/2026-12-01-prospective-frame-append-contract.md): concrete borrowed/private source views, shared scanner and framed-mode transaction/peak prerequisites; F1's immutable-source validation-cost fix is explicitly separate.
