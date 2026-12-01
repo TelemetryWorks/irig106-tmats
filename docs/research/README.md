@@ -352,3 +352,5 @@ dated record.
 - [R2d producer coupling](2026-12-01-record-producer-coupling-contract.md): actual delivery lifetime, explicit retry without double ingress, aggregate dynamic-owner admission and still-open host/follower gates.
 
 - [R2d-a borrowed delivery scope](2026-12-01-producer-delivery-scope.md): concrete source/result lifetimes and one-ingress/multiple-admission-attempt protocol before dynamic producer integration.
+
+- [R2d-b1 owner/active-index transactions](2026-12-01-producer-owner-index-contract.md): concrete paged/control protocol and logical design model, with semantic retirement and source-coupling gates kept separate.

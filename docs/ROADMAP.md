@@ -2071,3 +2071,10 @@ Implement [R2d-a's private borrowed delivery scope](research/2026-12-01-producer
 under the reviewed coupling contract. Keep delivery and acceptance cursors
 separate across explicit retries; actual host/API, dynamic source/owner routing,
 role-31 association, whole-host allocator and strict framed D1 remain gates.
+
+Review [R2d-b1 paged owner/index transactions](research/2026-12-01-producer-owner-index-contract.md)
+after R2d-a: linked live/free slots, stable insertion order and aggregate
+activation/retirement scratch before dynamic integration. The test model is
+logical design evidence only. Retiring an owner still needs a reviewed summary
+and late-continuity recipient; no marker allocation, archive walk or implicit
+interval closure. Production source/peak/work and public allocator gates remain.

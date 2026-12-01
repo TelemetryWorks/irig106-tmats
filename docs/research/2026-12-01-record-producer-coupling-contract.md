@@ -226,3 +226,12 @@ R3b/c immutable framing, R4 structural completeness, R5 versioned/follower
 assessment, registry activation and the full 0.1 consumer/release checklist
 remain open. No L-requirement marker, standard code meaning, registry artifact,
 public surface or source policy is changed by this contract.
+
+## Concrete owner/index review
+
+After the merged R2d-a delivery scope, review
+[R2d-b1's paged owner and active-index transaction design](2026-12-01-producer-owner-index-contract.md).
+Its logical test model is not production storage or source/allocator/D1
+acceptance. Source-coupled admission and the still-required summary/follower
+recipient mapping remain integration gates; a storage removal is not a seal
+or authority to stop provenance updates.

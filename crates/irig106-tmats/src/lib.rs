@@ -267,3 +267,7 @@ mod phase_trust;
 // Private borrowed delivery fence; actual dynamic host follows R2d-b/c.
 #[cfg_attr(not(test), allow(dead_code))]
 mod producer_delivery;
+
+// Logical design model only; not a producer or production work/allocator oracle.
+#[cfg(test)]
+mod producer_index_design_tests;
