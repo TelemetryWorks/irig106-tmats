@@ -62,3 +62,54 @@ Keep forbid(unsafe_code), dependencies and #241's public items unchanged.
 Dynamic source membership/index admission, unresolved membership retention,
 role 31 and archive/immutable handoff remain R2d-b/c and R3 gates. Strict framed
 whole-append D1 remains open; no unframed counter claims to discharge it.
+
+## Implemented interface and limits
+
+ReadAccess lends the same reader/buffer and labels Next versus ExplicitCoreRetry.
+It performs no clear/read/drain itself. Pending stores the original borrowed
+Result and a single successful or failed ingress projection. Its reduction
+methods call the existing bank directly and release every operation reservation
+before returning. Successful packet methods expose only that packet's returned
+event slots; pending/error/terminal guards never relabel the previous packet's
+slots as a new result. Original terminal/error evidence remains borrowed.
+
+The scope borrows rather than owns the configured bank, reader and buffer;
+those owners remain separately accounted. Its own admission charges fixed
+scope, ReadAccess and Pending control capacity once, including the prepaid
+operation controls even when idle. It does not recharge the bank, core pool,
+caller Result or context backing. Complete real-host domain accounting remains
+part of enclosing integration, not a claim made by this component. Source
+lifecycle still must prohibit an abandoned delivery from being presented as
+uninterrupted continuation by constructing a new scope. Matching scalar labels
+or reader positions are not authentication; the private loan fence alone is
+not that actual connector proof. No public API or host acceptance is inferred.
+
+## Local evidence
+
+All 842 MSRV workspace/all-features tests pass, including 288 library tests
+(10 new delivery tests) and 16 doctests. Formatting, strict Clippy/rustdoc,
+trace freshness and relative links pass. The configured bank/public candidate
+suites remain unchanged; no public item, dependency, workflow, registry or
+unsafe policy changes. Native control layout is scope 168 + ReadAccess 24 +
+Pending 184 = 376 bytes on this 64-bit build. Tests independently sum the actual
+control types and print native/i686 sizes; a 32-bit size is not guessed.
+
+Twenty-six compiled mutation variants are killed in separate unfiltered
+288-test library invocations: omit pending/access payment; wrong read-kind;
+bypass stage/reuse/reprojection gates; skip successful acceptance; accept
+twice; re-observe ingress during tmats retry; mix packet/terminal/core refusal;
+skip explicit core permission; return stale event slots; erase projection
+failure or labels; disable real work visits; saturate size arithmetic; and
+automatically release an unaccepted/failed delivery. The final injected
+old-text walk is also caught by the growing-inventory work bound. Source was
+restored after every run. No integration-under-mutants or allocator acceptance
+is claimed. The pool fixture was then strengthened without production changes:
+three large fragments retain six blocks of text using a four-block core pool,
+then text/evidence survive scope, reader and pool drop, with explicit refunds
+only after release. The final full-suite result above includes that fixture.
+
+This is R2d-a only. It provides a private borrowing/protocol boundary and
+configured-bank fixtures, not dynamic setup routing, a public record host or
+authentication of arbitrary caller I/O. Actual lifecycle/index/new-owner
+admission and role-31/archive handoff remain R2d-b/c; whole-host alloc/realloc
+and strict framed whole-append D1 gates remain hard.
