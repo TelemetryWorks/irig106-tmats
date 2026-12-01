@@ -326,3 +326,5 @@ dated record.
 - [R2b representation and marker guard contract](2026-12-01-representation-marker-guard-contract.md): concrete wire-equality/absence projection and exact-profile time-type/body/structural-integrity readings, with separate channel-use findings and phase/host gates.
 
 - [R2b record-input guard producers](2026-12-01-record-input-guard-producers.md): private source-bound wire operands and separate time-profile/revision/shape/checksum/clock/channel readings, retaining original core evidence and context; no closure authority.
+
+- [R2c phase trust and coordinator questions](2026-12-01-phase-trust-composition-contract.md): separates settled marker/phase guards from unselected size-admission and setup-CSDW-integrity mappings; trust transitions and final witness inventory remain gated.

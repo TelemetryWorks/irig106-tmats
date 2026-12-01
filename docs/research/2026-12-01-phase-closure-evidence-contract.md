@@ -213,3 +213,11 @@ The next concrete [R2b representation/marker guard contract](2026-12-01-represen
 provides exact-edition source rows, literal join-operand projection and individual
 profile/geometry/core-checksum/clock/channel readings. Review it before producer
 code; individual readings do not waive actual source/prefix or phase authority.
+
+
+R2b #249 APPROVE 4e4db262 is merged 6917924e. Next review
+[R2c's trust-composition contract and ADR-0033 questions](2026-12-01-phase-trust-composition-contract.md)
+before composing guard readings into phase transitions. Local checksum/support
+rules are settled; the proposed admission/CSDW trust mappings are explicitly
+unselected. No documentation approval supplies owner sign-off or completes the
+finite witness inventory and atomic multi-owner storage review.

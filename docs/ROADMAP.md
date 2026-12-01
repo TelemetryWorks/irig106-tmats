@@ -1980,3 +1980,14 @@ No composite trust or phase adoption. R2c still needs source/prefix consumption
 and bounded prepaid phase controls. Keep unsupported revisions/shapes distinct
 from checksum trust failures; later relaxation needs cited review. Registry
 activation waits on the owner's export; whole-host allocator acceptance remains.
+
+
+#249 APPROVED 4e4db262, merged 6917924e. Review the
+[R2c phase-trust readiness contract](research/2026-12-01-phase-trust-composition-contract.md)
+and relay its narrowly scoped ADR-0033 questions: delivered size-authorization
+qualifiers and positive setup-CSDW/phase trust under integrity findings. No
+mapping selected. Signed local marker checks, phase ordering and no-quarantine
+constraints stay in force; source/phase trust is not Complete/governance.
+R2c trust-consuming transitions and final witness accounting are gated on
+resolution plus the concrete finite-role/atomic-storage review. Diagnostic
+R2a/R2b work stays available. Registry activation still waits on the export.

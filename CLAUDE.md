@@ -1043,6 +1043,14 @@ fallback or unknown-to-success upgrade. Unsupported profile/revision/shape is
 separate from failed/unavailable checksums. No public surface, phase mutation,
 composite trusted flag, registry activation or whole-host-Q9 claim follows.
 
+#249 R2b was APPROVED at 4e4db262 and merged 6917924e. The next
+[R2c phase-trust contract](docs/research/2026-12-01-phase-trust-composition-contract.md)
+separates signed local marker/phase rules from pending size-admission and
+CSDW-integrity scope questions for the coordinator under ADR-0033. No option
+is selected; docs approval is not owner sign-off. Trust-consuming transitions
+and the final phase witness inventory wait on that resolution and storage
+review. Raw bytes/joining, classification and governance remain separate.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,
