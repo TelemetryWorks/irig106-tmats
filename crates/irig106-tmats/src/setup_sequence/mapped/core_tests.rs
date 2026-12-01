@@ -1122,3 +1122,233 @@ fn staged_commit_rechecks_original_core_receiver_after_input_views_are_gone() {
     ));
     assert!(snapshot(&c, &b) == before);
 }
+
+#[test]
+fn atomic_core_inputs_match_prepared_path_and_retain_only_final_inventory() {
+    for text in [vec![], b"A:b;".to_vec(), vec![b'x'; BLOCK_BYTES + 17]] {
+        for secondary in [false, true] {
+            let bytes = [
+                frame(10, 1, &text, secondary),
+                frame(11, 1, b"", false),
+                frame(12, 1, b"C:d;", true),
+                frame(13, 17, b"event", false),
+            ]
+            .concat();
+            let (mut r, mut buf, pool) = reader(bytes);
+            let mut a = ManagedBudget::new(1 << 24);
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut atomic = CoreMappedCandidate::admit_core(7, &mut a).unwrap();
+            let mut prepared = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+            for ordinal in 0..4 {
+                r.next_packet_into(&mut buf, deadline()).unwrap();
+                let packet = CorePacketSource::new(&buf).unwrap();
+                let obs = observation(packet);
+                let s = if ordinal == 2 {
+                    SetupJoinScope {
+                        same_reviewed_binding: None,
+                        ..scope()
+                    }
+                } else {
+                    scope()
+                };
+                let expected = if ordinal == 3 {
+                    prepared.observe_packet(packet, obs, &mut b).unwrap()
+                } else {
+                    append_current(&mut prepared, &buf, &mut b, s)
+                };
+                let actual = if ordinal == 3 {
+                    atomic.observe_packet(packet, obs, &mut a).unwrap()
+                } else {
+                    atomic.append_core_packet(packet, obs, s, &mut a).unwrap()
+                };
+                assert_eq!(actual, expected);
+                if ordinal == 0 {
+                    let mut unknown = obs;
+                    unknown.fields.channel = None;
+                    unknown.origin.packet_offset = None;
+                    assert_eq!(
+                        atomic.observe_without_packet_info(unknown, &mut a).unwrap(),
+                        prepared
+                            .observe_without_packet_info(unknown, &mut b)
+                            .unwrap()
+                    );
+                }
+                assert_eq!(atomic.state, prepared.state);
+                for (x, y) in atomic.entries().zip(prepared.entries()) {
+                    assert_eq!(x.receipt, y.receipt);
+                    match (&x.payload, &y.payload) {
+                        (CorePayload::Packet(x), CorePayload::Packet(y)) => {
+                            assert!(info_snapshot(x.info()) == info_snapshot(y.info()))
+                        }
+                        (CorePayload::NoPacketInfo, CorePayload::NoPacketInfo) => (),
+                        _ => panic!("payload availability changed"),
+                    }
+                }
+                assert_eq!(atomic.entries().count(), prepared.entries().count());
+                for (x, y) in atomic
+                    .sequence
+                    .pairs()
+                    .iter()
+                    .zip(prepared.sequence.pairs())
+                {
+                    assert_eq!(x.fragment().text_bytes(), y.fragment().text_bytes());
+                    assert_eq!(x.provenance().fragments(), y.provenance().fragments());
+                    assert_eq!(x.provenance().pieces(), y.provenance().pieces());
+                }
+                assert_eq!(a.charged(), inventory(&atomic));
+                assert_eq!(b.charged(), inventory(&prepared));
+                assert_eq!(a.charged(), b.charged());
+                buf.clear();
+                assert_eq!(pool.stats().pinned_capacity_bytes, 0);
+            }
+            drop(buf);
+            drop(r);
+            drop(pool);
+            assert_eq!(atomic.entries().count(), prepared.entries().count());
+            assert_eq!(a.charged(), inventory(&atomic));
+        }
+    }
+}
+
+#[test]
+fn atomic_inputs_require_every_peak_component_before_temporary_builders() {
+    use super::inputs::{InputCounts, TemporaryInputs};
+    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", true));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(packet);
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let counts = InputCounts::count(packet, obs, (b.limit(), b.charged())).unwrap();
+    let p = plan::<CorePayload>(0, 0, 0, 0, 0, Some(4), counts.heap()).unwrap();
+    let temporary = counts.temporary().unwrap();
+    let total = p.planned + temporary;
+    for component in [
+        size_of::<TemporaryInputs<'_>>(),
+        size_of::<&[u8]>(),
+        size_of::<SetupSourcePiece>(),
+        4,
+        crate::setup_provenance::heap_bytes_for_counts(1, 1).unwrap(),
+        size_of::<ProvenancedSetupFragment>(),
+        size_of::<Entry<CorePayload>>(),
+    ] {
+        b.try_set_limit(b.charged() + total - component).unwrap();
+        let before = snapshot(&c, &b);
+        assert!(matches!(c.append_core_with(packet, obs, scope(), &mut b,
+            |_, _, _| panic!("temporary build before complete peak"),
+            |_| panic!("retained slots before complete peak")),
+            Err(AdmissionError::BudgetExhausted { phase: AdmissionPhase::Preflight, requested: Some(n), .. }) if n == total));
+        assert!(snapshot(&c, &b) == before);
+    }
+}
+
+#[test]
+fn atomic_in_validation_geometry_rejects_contiguous_wrong_split_and_foreign_text() {
+    use super::inputs::TemporaryInputs;
+    let bytes = frame(10, 1, &vec![b'x'; BLOCK_BYTES + 17], false);
+    let (mut r, mut buf, _) = reader(bytes.clone());
+    let (mut other_r, mut other_buf, _) = reader(bytes);
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    other_r
+        .next_packet_into(&mut other_buf, deadline())
+        .unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let foreign = CorePacketSource::new(&other_buf).unwrap();
+    let obs = observation(packet);
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    for kind in 0..4 {
+        let before = snapshot(&c, &b);
+        let result = c.append_core_with(
+            packet,
+            obs,
+            scope(),
+            &mut b,
+            |packet, counts, reserved| {
+                let mut inputs = TemporaryInputs::build(
+                    if kind == 1 { foreign } else { packet },
+                    counts,
+                    reserved,
+                )?;
+                assert_eq!(inputs.pieces.len(), 2);
+                if kind == 0 {
+                    let x = inputs.pieces[0].packet_span;
+                    let y = inputs.pieces[1].packet_span;
+                    let bound = packet.packet_facts().packet_length() as usize;
+                    inputs.pieces[0].packet_span =
+                        Span::new(x.start(), x.len() + 1, bound).unwrap();
+                    inputs.pieces[1].packet_span =
+                        Span::new(y.start() + 1, y.len() - 1, bound).unwrap();
+                    // Geometry is contiguous with the correct total/count. Only
+                    // in-validation association to ORIGINAL span boundaries rejects.
+                }
+                if kind == 2 {
+                    inputs.pieces.pop();
+                }
+                if kind == 3 {
+                    let end = packet.info().ranges.data.end as usize;
+                    inputs.pieces.push(SetupSourcePiece {
+                        packet_span: Span::new(
+                            end,
+                            0,
+                            packet.packet_facts().packet_length() as usize,
+                        )
+                        .unwrap(),
+                        block: None,
+                    });
+                }
+                Ok(inputs)
+            },
+            inputs::default_buffers,
+        );
+        assert!(
+            matches!(result, Err(AdmissionError::InconsistentBuild)),
+            "kind={kind}: {result:?}"
+        );
+        assert!(snapshot(&c, &b) == before);
+    }
+    assert_eq!(
+        c.append_core_packet(packet, obs, scope(), &mut b)
+            .unwrap()
+            .kind(),
+        SetupStreamEventKind::Started
+    );
+}
+
+#[test]
+fn atomic_nontext_routing_never_prepares_inputs_even_at_zero_headroom() {
+    let (mut r, mut buf, _) =
+        reader([frame(10, 1, b"A:b;", false), frame(11, 17, b"event", true)].concat());
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let mut prestart = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let mut other = CoreMappedCandidate::admit_core(8, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    c.append_core_packet(source, observation(source), scope(), &mut b)
+        .unwrap();
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(packet);
+    b.try_set_limit(b.charged()).unwrap();
+    let charge = b.charged();
+    for candidate in [&mut c, &mut prestart, &mut other] {
+        for _ in 0..1024 {
+            candidate
+                .append_core_with(
+                    packet,
+                    obs,
+                    scope(),
+                    &mut b,
+                    |_, _, _| panic!("no-text route built temporary inputs"),
+                    |_| panic!("no-text route built retained slots"),
+                )
+                .unwrap();
+        }
+    }
+    assert_eq!(b.charged(), charge);
+    assert_eq!(c.witnesses.iter().flatten().count(), 1);
+    assert_eq!(prestart.entries().count(), 0);
+    assert_eq!(other.entries().count(), 0);
+}
