@@ -114,3 +114,17 @@ restored; the delta changes only tests and this note. Initial-head CI
 46620087740 was cancelled on macOS before runner assignment, with 11/12 jobs
 passing; this is runner capacity, not an executable test failure. Green macOS
 CI remains required before merge. No finer retained error-class policy is added.
+
+
+## Independent review and R2b
+
+#247 was independently APPROVED at `4848fd2d0288c071e7e61d41ec0aca4518f170de`,
+merged `7cd63fe02385a44635412c70f2e49428f18b1d66`. Exact-head CI 46623137431
+passed 12/12 including macOS; CodeQL 46623124836 passed 3/3. The reviewer
+re-killed T19/T4/T10/T15/T22 in separate unfiltered target invocations; T13
+remains equivalent under core's positioned-refusal invariant. No open items.
+The optional finer error-class suggestion remains optional, not a new policy.
+
+Next review the [R2b representation/marker guard contract](2026-12-01-representation-marker-guard-contract.md)
+before deriving join operands or marker readings. The actual source/prefix
+connector and phase consumption still remain independent gates.

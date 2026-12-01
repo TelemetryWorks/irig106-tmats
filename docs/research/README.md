@@ -322,3 +322,5 @@ dated record.
 - [R2 traversal, phase and closure evidence](2026-12-01-phase-closure-evidence-contract.md): concrete ingress/terminal-cause protocol, separately sourced marker/representation guards, bounded storage and host-coupling acceptance after R1b.
 
 - [R2a actual-reader traversal ingress](2026-12-01-traversal-ingress.md): private fixed-state result adapter, original errors and bounded terminal causes, explicit retry and checked ordinals; no record closure or host proof.
+
+- [R2b representation and marker guard contract](2026-12-01-representation-marker-guard-contract.md): concrete wire-equality/absence projection and exact-profile time-type/body/structural-integrity readings, with separate channel-use findings and phase/host gates.

@@ -1026,6 +1026,15 @@ authenticate a host's call sequence. No closure classification/source-end
 consumption is enabled until the real connector review. R2b carries channel-use
 conformance separately; R5 carries the reviewed sealed-text G\SHA exception.
 
+#247 R2a was APPROVED at 4848fd2d and merged 7cd63fe0 (CI 12/12 including
+macOS, CodeQL 3/3). Next review the concrete
+[R2b representation/marker guard contract](docs/research/2026-12-01-representation-marker-guard-contract.md):
+source-bound literal join operands, exact-edition time-type/body citations,
+core-selected checksum qualifications and separate channel-use findings.
+No raw reserved version becomes a known edition, undefined FRMT is not false,
+and no guard view alone grants trusted closure. Source/prefix consumption,
+phase storage, public surface and whole-host acceptance remain separate.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

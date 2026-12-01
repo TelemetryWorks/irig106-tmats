@@ -207,3 +207,9 @@ finding for channel0 time packets in 106-17+, without changing their format.
 R5 must include the G\SHA-on-sealed-text-alone exception, with reviewed
 unambiguous verification required to keep an otherwise Complete sealed
 candidate Complete. Neither changes source-end evidence or permits rejoining.
+
+
+The next concrete [R2b representation/marker guard contract](2026-12-01-representation-marker-guard-contract.md)
+provides exact-edition source rows, literal join-operand projection and individual
+profile/geometry/core-checksum/clock/channel readings. Review it before producer
+code; individual readings do not waive actual source/prefix or phase authority.
