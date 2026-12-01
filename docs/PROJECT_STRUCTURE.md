@@ -572,3 +572,6 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-12-01-setup-transition-preview.md`: #224 B1a private pure join-state factoring, existing-stream transaction integration and independent state/event oracles; no new record or mapped owner.
 
 - `docs/research/2026-12-01-prepared-mapped-fragment.md`: first B1b private mapped-copy factoring, borrowed preparation/source association and heap-only accounting for future enclosing admission; no candidate exposure.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped.rs`: private B1b coupled state/sequence/receipt transaction kernel and atomic peak/source/capacity oracles; public exposure deferred.
+- `docs/research/2026-12-01-coupled-candidate-kernel.md`: B1b enclosing transaction design, post-build validation and separate B1c/record gates.
