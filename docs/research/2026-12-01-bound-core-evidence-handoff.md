@@ -70,3 +70,10 @@ exports, manifests/lock, workflows, unsafe policy and registry/checkpoint
 artifacts remain unchanged. Actual core-receipt slots/transaction, DATA geometry
 and concrete producer paths are still next; this header/source prerequisite
 adds no public API or host policy and does not close their remaining gates.
+
+
+Coordinator/reviewer record: #233 APPROVE at `2a141017`, merged `a9cd4e12`.
+Exact-head CI 46574018227 passed 12/12 and CodeQL 46574013036 passed 3/3;
+the independent reviewer killed all 16 reported mutants. The next private
+[generic transaction](2026-12-01-generic-core-receipt-transaction.md) retains
+these strict Some(header)/Some(offset) and source-identity checks.

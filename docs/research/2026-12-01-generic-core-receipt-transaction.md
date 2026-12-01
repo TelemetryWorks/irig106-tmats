@@ -38,3 +38,39 @@ No real error producer, E3 temporary-peak construction, binding/record producer
 or complete host provenance is introduced. The pending owner answer gates host
 summary/discard/archive policy, not this private storage. The HARD first-public
 B1c/E3 committed tests/-crate alloc/realloc counter and unsafe policy remain.
+
+
+## Validation and remaining gates
+
+Tests/design first at `b6fcfdac`; draft #234 opened before implementation
+follow-ups. MSRV 1.85 workspace/all-features: **701 passed**, including **158
+library tests**, all legacy integration targets and 14 doctests. Stable Clippy
+(all targets/features) and rustdoc with warnings denied, formatting, trace
+freshness and whitespace checks pass. No local i686 run is claimed; the inline
+and arithmetic seams remain in the ordinary library tests for that CI target.
+
+Nine compiled mutants were killed by separate full-library runs, without a
+positional test-name filter: using supplied layout for planned, actual or
+reported receipt capacities; using supplied enclosing inline; omitting bound
+receiver validation; accepting equal foreign text pointers; permitting absent
+available raw prefix; accepting NoPacketInfo for an actual packet; and accepting
+invented block labels. Sources were restored. The workspace run separately
+executes the unchanged legacy targets; integration targets were not claimed as
+part of those mutant runs.
+
+The no-retention tripwire covers actual core pre-start, OtherChannel and
+post-stop events before capture or heap build. First transition capture remains
+under reserve(0), with payload source validation before the infallible witness
+move. Full snapshots cover state, scalar receipts, all audited PacketInfo
+fields, owned pointers/capacities and the ledger around refusal. Late allocation
+failure drops an already built pair and temporary slots. Actual spare-capacity
+refusal tests the simultaneous peak before old entry-slot retirement, then an
+explicit successful retry without recopying earlier bodies.
+
+These are private buffer/ledger/tripwire tests, **not an alloc/realloc counter**
+and not an L3-PERF-009 claim. The HARD first-public B1c/E3 integration counter
+remains required, as does whole-host dispatch/pool/refill/bookkeeping validation.
+The future atomic E3 temporary span/piece peak, real source-less event producer,
+record/phase/revision qualification and pending host provenance answer remain
+separate. Registry/checkpoint artifacts, exports, dependency pins, workflows,
+requirement markers and the library unsafe policy are unchanged.

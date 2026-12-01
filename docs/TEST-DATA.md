@@ -5479,3 +5479,29 @@ refuses with ledger/prior owner intact. A larger enclosing test owner commits
 before into_owned; the successful owned value survives source clear and reader
 drop. No production generic receipt owner, CSDW/DATA association, public exposure
 or new requirement marker is claimed by these private tests.
+
+
+## Closed generic core receipt transaction (#234)
+
+Private `setup_sequence::mapped::core_tests` exercises both concrete modes,
+with real core 0.3.0 readers. No public API, requirement marker or committed
+allocation-counter claim. Supplied observations retain their existing rules;
+core association restrictions do not define TMATS Invalid.
+
+| Test | Oracle |
+| --- | --- |
+| `supplied_layout_and_concrete_core_inline_are_independently_charged` | Independent legacy shadow pins supplied layout/alignment; concrete core inline refuses a supplied-only budget before publication, including i686 seams. |
+| `real_core_entries_keep_payload_order_owned_buffers_and_all_three_witnesses` | Original packet offsets/checksum and failed secondary readings survive across multiblock text, unknown source-less event, joined text, hidden barrier and stop; owned text/map pointers stay fixed; pool/reader drop leaves owned evidence intact. |
+| `full_budget_no_text_returns_every_event_with_stable_concrete_core_storage` | First stop and 4096 repeated same-channel packets at zero headroom retain only prepaid state transitions, with stable buffers/charge; bad header association refuses even before routing. |
+| `every_core_peak_component_refuses_before_capture_or_heap_builder` | Removing text/map/pair/enlarged-entry/payload charge refuses before panicking capture/build; checked overflow has no large allocation. |
+| `core_actual_peak_refusal_retry_and_last_prepaid_slots_preserve_payloads` | Spare actual capacities require full simultaneous peak before slot retirement; exact rollback, explicit retry, independent inventory and unchanged last-spare pointers. |
+| `substituted_payloads_capture_failure_and_late_allocation_failure_are_atomic` | Equal-content foreign capture, missing/unexpected payload, capture error, late receipt allocation failure and foreign Format1Data object preserve prior owner/state/ledger exactly. |
+| `core_data_association_refuses_foreign_bytes_spans_prefix_bounds_and_labels` | Equal bytes at foreign pointers, wrong/missing raw prefix, wrong/missing nonempty text bounds, labeled/shifted/missing pieces refuse without repair. |
+| `unretained_core_events_never_reach_capture_or_heap_build` | Pre-start, OtherChannel and post-stop repeated real-core events at zero headroom return their original events before panicking capture/build seams; full snapshots remain unchanged. |
+| `empty_core_pairs_keep_some_payload_and_none_or_exact_empty_text_span` | Empty pairs across sequence wrap keep actual packet payloads, explicit source-less witness and capture order; empty text permits absent or exact empty observation span. |
+
+Inputs (span list and piece descriptors) are separately charged external owners
+in these tests. Their preparation is not the future E3 atomic temporary-peak
+entrypoint. Private buffer/ledger/tripwire checks remain distinct from the HARD
+first-public B1c/E3 `tests/` alloc/realloc counter, without library unsafe-policy
+changes. No host summary, discard or archive policy is selected.

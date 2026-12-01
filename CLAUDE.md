@@ -935,6 +935,15 @@ Documents from the prototype (`docs/REQUIREMENTS.md`,
 not the redesign. They are replaced during the design phase; do not treat them
 as specifications.
 
+The private [generic receipt transaction](docs/research/2026-12-01-generic-core-receipt-transaction.md)
+now couples supplied `()` and closed core payloads in the same reserve/build/
+validate/actual-capacity commit. Core text binds original DATA slices/pieces and
+raw prefix, and pending PacketInfo stays source-bound until commit. Supplied
+layout is unchanged; three enlarged fixed witnesses are prepaid. External input
+lists remain separately charged, so this is not E3's atomic preparation path.
+Host provenance policy remains pending; first public B1c/E3 exposure requires
+the committed integration-crate counting allocator without weakening unsafe policy.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

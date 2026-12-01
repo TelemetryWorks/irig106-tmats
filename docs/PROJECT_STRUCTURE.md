@@ -592,3 +592,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/core_tests.rs`: real core payload/layout/no-text/coupling oracles.
 - [Generic core receipt transaction](research/2026-12-01-generic-core-receipt-transaction.md): closed private engine implementation and remaining public/host gates.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/payload.rs`: sealed supplied/core modes, reservation-bound capture, original DATA association and infallible post-commit handoff; no public extension point.

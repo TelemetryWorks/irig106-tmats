@@ -342,3 +342,510 @@ fn full_budget_no_text_returns_every_event_with_stable_concrete_core_storage() {
     assert_eq!(b.charged(), charge);
     assert_eq!(c.entries().count(), 2);
 }
+
+#[derive(PartialEq, Eq)]
+struct InfoSnapshot {
+    offset: u64,
+    header: [u8; 24],
+    ranges: irig106_core::PacketRanges,
+    secondary: Option<irig106_core::SecondaryIntegrity>,
+    recovered: u64,
+    admission: irig106_core::AdmissionEvidence,
+}
+fn info_snapshot(info: &irig106_core::PacketInfo) -> InfoSnapshot {
+    InfoSnapshot {
+        offset: info.offset,
+        header: *info.header.as_bytes(),
+        ranges: info.ranges.clone(),
+        secondary: info.secondary_integrity,
+        recovered: info.recovered_bytes,
+        admission: info.admission,
+    }
+}
+#[derive(PartialEq, Eq)]
+struct PairSnapshot {
+    text: Vec<u8>,
+    text_ptr: usize,
+    text_cap: usize,
+    fragments: Vec<crate::SetupProvenanceFragment>,
+    fragment_ptr: usize,
+    fragment_cap: usize,
+    pieces: Vec<crate::SetupProvenancePiece>,
+    piece_ptr: usize,
+    piece_cap: usize,
+}
+#[derive(PartialEq, Eq)]
+struct Snapshot {
+    charge: usize,
+    state: JoinState,
+    text_len: usize,
+    pair_buffer: (usize, usize),
+    entry_buffer: (usize, usize),
+    pairs: Vec<PairSnapshot>,
+    entries: Vec<(Receipt, Option<InfoSnapshot>)>,
+    witnesses: Vec<(usize, [bool; 3])>,
+}
+fn snapshot(c: &CoreMappedCandidate, b: &ManagedBudget) -> Snapshot {
+    Snapshot {
+        charge: b.charged(),
+        state: c.state,
+        text_len: c.sequence.text_len(),
+        pair_buffer: (
+            c.sequence.pairs.as_ptr() as usize,
+            c.sequence.pairs.capacity(),
+        ),
+        entry_buffer: (c.receipts.as_ptr() as usize, c.receipts.capacity()),
+        pairs: c
+            .sequence
+            .pairs()
+            .iter()
+            .map(|p| PairSnapshot {
+                text: p.fragment().text_bytes().to_vec(),
+                text_ptr: p.fragment().text_bytes().as_ptr() as usize,
+                text_cap: p.fragment().storage_inventory().text_capacity(),
+                fragments: p.provenance().fragments().to_vec(),
+                fragment_ptr: p.provenance().fragments().as_ptr() as usize,
+                fragment_cap: p.provenance().fragment_capacity(),
+                pieces: p.provenance().pieces().to_vec(),
+                piece_ptr: p.provenance().pieces().as_ptr() as usize,
+                piece_cap: p.provenance().piece_capacity(),
+            })
+            .collect(),
+        entries: c
+            .entries()
+            .map(|e| {
+                (
+                    e.receipt,
+                    match &e.payload {
+                        CorePayload::Packet(p) => Some(info_snapshot(p.info())),
+                        CorePayload::NoPacketInfo => None,
+                    },
+                )
+            })
+            .collect(),
+        witnesses: c
+            .witnesses
+            .iter()
+            .flatten()
+            .map(|w| (w.pair_count, w.changed))
+            .collect(),
+    }
+}
+#[test]
+fn every_core_peak_component_refuses_before_capture_or_heap_builder() {
+    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", true));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let list = source.admit_data_spans(&mut b).unwrap();
+    b.try_add(size_of::<[SetupSourcePiece; 2]>()).unwrap();
+    let data = list.format1_data().unwrap();
+    let (p, n) = pieces(source, &data);
+    let input = [SetupProvenanceInput {
+        observation: obs,
+        text_len: data.text_len(),
+        pieces: &p[..n],
+    }];
+    let prepared = PreparedSetupFragment::new(&data, &input).unwrap();
+    let heap = prepared.planned_heap_bytes().unwrap();
+    let op = Transition {
+        preview: c.state.preview_fragment(obs, scope()),
+        scope: Some(scope()),
+        source: Some(Source {
+            data: &data,
+            pieces: &p[..n],
+        }),
+        heap: Some(heap),
+        packet: Some(source),
+    };
+    let total = heap + size_of::<ProvenancedSetupFragment>() + size_of::<Entry<CorePayload>>();
+    let before = snapshot(&c, &b);
+    for omitted in [
+        data.text_len(),
+        heap - data.text_len(),
+        size_of::<ProvenancedSetupFragment>(),
+        size_of::<Entry<CorePayload>>(),
+        size_of::<CorePayload>(),
+    ] {
+        b.try_set_limit(b.charged() + total - omitted).unwrap();
+        let error = c
+            .transact(
+                op,
+                &mut b,
+                |_| panic!("capture before complete concrete peak"),
+                |_| panic!("heap before complete concrete peak"),
+            )
+            .unwrap_err();
+        assert!(
+            matches!(error,AdmissionError::BudgetExhausted{phase:AdmissionPhase::Preflight,requested:Some(n),..} if n==total)
+        );
+        assert!(snapshot(&c, &b) == before);
+    }
+    assert!(bytes::<Entry<CorePayload>>(usize::MAX).is_none());
+    assert!(plan::<CorePayload>(0, 0, 0, 0, 0, Some(0), Some(usize::MAX)).is_none());
+    assert!(plan::<CorePayload>(usize::MAX, usize::MAX, 0, 0, 0, Some(0), Some(0)).is_none());
+}
+#[test]
+fn core_actual_peak_refusal_retry_and_last_prepaid_slots_preserve_payloads() {
+    let (mut r, mut buf, _) = reader(
+        [
+            frame(10, 1, b"A:b;", false),
+            frame(11, 1, b"C:d;", true),
+            frame(12, 1, b"E:f;", false),
+        ]
+        .concat(),
+    );
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    append_current(&mut c, &buf, &mut b, scope());
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let list = source.admit_data_spans(&mut b).unwrap();
+    let input_charge = list.metadata_bytes() + size_of::<[SetupSourcePiece; 2]>();
+    b.try_add(size_of::<[SetupSourcePiece; 2]>()).unwrap();
+    let data = list.format1_data().unwrap();
+    let (p, n) = pieces(source, &data);
+    let input = [SetupProvenanceInput {
+        observation: obs,
+        text_len: data.text_len(),
+        pieces: &p[..n],
+    }];
+    let heap = PreparedSetupFragment::new(&data, &input)
+        .unwrap()
+        .planned_heap_bytes();
+    let op = Transition {
+        preview: c.state.preview_fragment(obs, scope()),
+        scope: Some(scope()),
+        source: Some(Source {
+            data: &data,
+            pieces: &p[..n],
+        }),
+        heap,
+        packet: Some(source),
+    };
+    let planned = plan::<CorePayload>(1, 1, 1, 1, 4, Some(4), heap).unwrap();
+    let before = snapshot(&c, &b);
+    let actual = std::cell::Cell::new(0);
+    let build = |plan: Plan| {
+        let pair = PreparedSetupFragment::new(&data, &input)
+            .unwrap()
+            .build(&data)
+            .unwrap();
+        let output = Built {
+            source: Some(&data),
+            pair: Some(pair),
+            pairs: slots(plan.pair_slots.map(|n| n + 1))?,
+            receipts: slots(plan.receipt_slots.map(|n| n + 1))?,
+        };
+        actual.set(
+            output.pair.as_ref().unwrap().heap_bytes().unwrap()
+                + output.pairs.capacity() * size_of::<ProvenancedSetupFragment>()
+                + output.receipts.capacity() * size_of::<Entry<CorePayload>>(),
+        );
+        Ok(output)
+    };
+    b.try_set_limit(b.charged() + planned.planned).unwrap();
+    assert!(
+        matches!(c.finish(op,&mut b,build),Err(AdmissionError::BudgetExhausted{phase:AdmissionPhase::ActualCapacity,requested:Some(n),..}) if n==actual.get())
+    );
+    assert!(snapshot(&c, &b) == before);
+    assert_eq!(b.limit(), before.charge + actual.get() - planned.retired); // Final size fits, peak does not.
+    b.try_set_limit(before.charge + actual.get()).unwrap();
+    c.finish(op, &mut b, build).unwrap();
+    assert_eq!(b.charged(), before.charge + actual.get() - planned.retired);
+    assert_eq!(b.charged(), inventory(&c) + input_charge);
+    assert_eq!(
+        c.sequence.pairs[0].fragment().text_bytes().as_ptr() as usize,
+        before.pairs[0].text_ptr
+    );
+    drop(list);
+    b.try_release(input_charge).unwrap();
+    b.try_set_limit(1 << 20).unwrap();
+    let buffers = (
+        c.sequence.pairs.as_ptr(),
+        c.sequence.pairs.capacity(),
+        c.receipts.as_ptr(),
+        c.receipts.capacity(),
+    );
+    assert_eq!((c.sequence.pairs.capacity(), c.receipts.capacity()), (3, 3));
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    append_current(&mut c, &buf, &mut b, scope());
+    assert_eq!(
+        (
+            c.sequence.pairs.as_ptr(),
+            c.sequence.pairs.capacity(),
+            c.receipts.as_ptr(),
+            c.receipts.capacity()
+        ),
+        buffers
+    );
+    assert_eq!(
+        c.entries()
+            .map(|e| match &e.payload {
+                CorePayload::Packet(p) => p.packet_facts().sequence(),
+                CorePayload::NoPacketInfo => 0,
+            })
+            .collect::<Vec<_>>(),
+        [10, 11, 12]
+    );
+    assert_eq!(b.charged(), inventory(&c));
+}
+#[test]
+fn substituted_payloads_capture_failure_and_late_allocation_failure_are_atomic() {
+    let bytes = [frame(10, 1, b"A:b;", false), frame(11, 1, b"C:d;", true)].concat();
+    let (mut r, mut buf, _) = reader(bytes.clone());
+    let (mut foreign_reader, mut foreign_buf, _) = reader(bytes);
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    append_current(&mut c, &buf, &mut b, scope());
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    foreign_reader
+        .next_packet_into(&mut foreign_buf, deadline())
+        .unwrap();
+    foreign_reader
+        .next_packet_into(&mut foreign_buf, deadline())
+        .unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let foreign = CorePacketSource::new(&foreign_buf).unwrap();
+    assert!(info_snapshot(source.info()) == info_snapshot(foreign.info()));
+    let obs = observation(source);
+    let list = source.admit_data_spans(&mut b).unwrap();
+    b.try_add(size_of::<[SetupSourcePiece; 2]>()).unwrap();
+    let data = list.format1_data().unwrap();
+    let (p, n) = pieces(source, &data);
+    let input = [SetupProvenanceInput {
+        observation: obs,
+        text_len: data.text_len(),
+        pieces: &p[..n],
+    }];
+    let op = Transition {
+        preview: c.state.preview_fragment(obs, scope()),
+        scope: Some(scope()),
+        source: Some(Source {
+            data: &data,
+            pieces: &p[..n],
+        }),
+        heap: PreparedSetupFragment::new(&data, &input)
+            .unwrap()
+            .planned_heap_bytes(),
+        packet: Some(source),
+    };
+    let before = snapshot(&c, &b);
+    for kind in 0..5 {
+        let foreign_view = list.format1_data().unwrap();
+        let result = c.transact(
+            op,
+            &mut b,
+            |reserved| match kind {
+                0 => <CorePayload as Mode>::capture(Some(foreign), reserved),
+                1 => Ok(payload::PendingCore::NoPacketInfo),
+                2 => Err(AdmissionError::InconsistentBuild),
+                _ => <CorePayload as Mode>::capture(Some(source), reserved),
+            },
+            |plan| {
+                let pair = PreparedSetupFragment::new(&data, &input)
+                    .unwrap()
+                    .build(&data)
+                    .unwrap();
+                if kind == 3 {
+                    let _pair_slots: Vec<ProvenancedSetupFragment> = slots(plan.pair_slots)?;
+                    let error = Vec::<Entry<CorePayload>>::new()
+                        .try_reserve_exact(usize::MAX)
+                        .unwrap_err();
+                    return Err(AdmissionError::Allocation(error));
+                }
+                built_for(
+                    plan,
+                    Some(pair),
+                    Some(if kind == 4 { &foreign_view } else { &data }),
+                )
+            },
+        );
+        assert!(result.is_err(), "kind={kind}");
+        assert!(snapshot(&c, &b) == before);
+    }
+    let mut unknown = obs;
+    unknown.fields.channel = None;
+    unknown.origin.packet_offset = None;
+    let no_source = Transition {
+        preview: c.state.preview_intervening(unknown),
+        scope: None,
+        source: None,
+        heap: Some(0),
+        packet: None,
+    };
+    assert!(
+        c.transact(
+            no_source,
+            &mut b,
+            |reserved| <CorePayload as Mode>::capture(Some(source), reserved),
+            |_| panic!("no-text heap")
+        )
+        .is_err()
+    );
+    assert!(snapshot(&c, &b) == before);
+    let missing_packet = Transition { packet: None, ..op };
+    assert!(
+        c.transact(
+            missing_packet,
+            &mut b,
+            |_| panic!("source-less text capture"),
+            |_| panic!("source-less text heap")
+        )
+        .is_err()
+    );
+    assert!(snapshot(&c, &b) == before);
+}
+#[test]
+fn core_data_association_refuses_foreign_bytes_spans_prefix_bounds_and_labels() {
+    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", true));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let source = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(source);
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let list = source.admit_data_spans(&mut b).unwrap();
+    b.try_add(size_of::<[SetupSourcePiece; 2]>()).unwrap();
+    let data = list.format1_data().unwrap();
+    let (p, n) = pieces(source, &data);
+    let before = snapshot(&c, &b);
+    let foreign_bytes = b"\x0e\0\0\0A:b;";
+    let foreign_spans: &[&[u8]] = &[foreign_bytes];
+    let foreign = Format1Data::new(foreign_spans).unwrap();
+    for kind in 0..8 {
+        let mut bad_obs = obs;
+        let mut bad_p = p;
+        if kind == 1 {
+            bad_obs.raw_csdw = None;
+        }
+        if kind == 2 {
+            bad_obs.raw_csdw = Some([0; 4]);
+        }
+        if kind == 3 {
+            bad_obs.text_span = None;
+        }
+        if kind == 4 {
+            bad_obs.text_span = Span::new(41, 4, 80);
+        }
+        if kind == 5 {
+            bad_p[0].block = Some(1);
+        }
+        if kind == 6 {
+            bad_p[0].packet_span = Span::new(41, 4, 80).unwrap();
+        }
+        let pieces = if kind == 7 { &bad_p[..0] } else { &bad_p[..n] };
+        assert!(
+            c.append_packet(
+                source,
+                bad_obs,
+                scope(),
+                if kind == 0 { &foreign } else { &data },
+                pieces,
+                &mut b
+            )
+            .is_err(),
+            "kind={kind}"
+        );
+        assert!(snapshot(&c, &b) == before);
+    }
+}
+#[test]
+fn empty_core_pairs_keep_some_payload_and_none_or_exact_empty_text_span() {
+    let (mut r, mut buf, _) = reader([frame(255, 1, b"", false), frame(0, 1, b"", true)].concat());
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut c = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    for i in 0..2 {
+        r.next_packet_into(&mut buf, deadline()).unwrap();
+        let source = CorePacketSource::new(&buf).unwrap();
+        let mut obs = observation(source);
+        if i == 1 {
+            obs.text_span = None;
+        }
+        let list = source.admit_data_spans(&mut b).unwrap();
+        let charge = list.metadata_bytes() + size_of::<[SetupSourcePiece; 2]>();
+        b.try_add(size_of::<[SetupSourcePiece; 2]>()).unwrap();
+        let data = list.format1_data().unwrap();
+        let (p, n) = pieces(source, &data);
+        assert_eq!(n, 0);
+        let event = c
+            .append_packet(source, obs, scope(), &data, &p[..n], &mut b)
+            .unwrap();
+        assert_eq!(
+            event.kind(),
+            if i == 0 {
+                SetupStreamEventKind::Started
+            } else {
+                SetupStreamEventKind::Joined
+            }
+        );
+        drop(list);
+        b.try_release(charge).unwrap();
+        if i == 0 {
+            let mut unknown = obs;
+            unknown.fields.channel = None;
+            unknown.origin.packet_offset = None;
+            c.observe_without_packet_info(unknown, &mut b).unwrap();
+        }
+        buf.clear();
+    }
+    assert_eq!(c.sequence.text_len(), 0);
+    assert_eq!(c.sequence.pairs().len(), 2);
+    assert_eq!(
+        c.entries().map(|e| e.pair_ordinal).collect::<Vec<_>>(),
+        [Some(0), None, Some(1)]
+    );
+    assert_eq!(
+        c.entries().map(|e| (e.before, e.after)).collect::<Vec<_>>(),
+        [(0, 0), (0, 0), (0, 0)]
+    );
+    assert_eq!(b.charged(), inventory(&c));
+}
+
+#[test]
+fn unretained_core_events_never_reach_capture_or_heap_build() {
+    let bytes = [frame(10, 1, b"A:b;", false), frame(11, 17, b"x", false)].concat();
+    let (mut r, mut buf, _) = reader(bytes);
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut stopped = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let mut prestart = CoreMappedCandidate::admit_core(7, &mut b).unwrap();
+    let mut other = CoreMappedCandidate::admit_core(8, &mut b).unwrap();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    append_current(&mut stopped, &buf, &mut b, scope());
+    buf.clear();
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let obs = observation(packet);
+    stopped.observe_packet(packet, obs, &mut b).unwrap();
+    b.try_set_limit(b.charged()).unwrap();
+    for c in [&mut stopped, &mut prestart, &mut other] {
+        let before = snapshot(c, &b);
+        for _ in 0..256 {
+            let preview = c.state.preview_intervening(obs);
+            let expected = preview.event();
+            let event = c
+                .transact(
+                    Transition {
+                        preview,
+                        scope: None,
+                        source: None,
+                        heap: None,
+                        packet: Some(packet),
+                    },
+                    &mut b,
+                    |_| panic!("unretained event must not capture evidence"),
+                    |_| panic!("unretained event must not build heap"),
+                )
+                .unwrap();
+            assert_eq!(event, expected);
+        }
+        assert!(snapshot(c, &b) == before);
+    }
+}

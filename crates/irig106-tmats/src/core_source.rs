@@ -44,6 +44,10 @@ impl<'p> CorePacketSource<'p> {
     pub fn packet_facts(&self) -> PacketFacts {
         self.info.packet_facts()
     }
+    /// Crate-private original DATA traversal for association checks; no list/copy.
+    pub(crate) fn data_spans(&self) -> impl Iterator<Item = &'p [u8]> {
+        self.packet.data_spans()
+    }
     /// Explicitly admit only a temporary borrowed DATA-reference list.
     ///
     /// Reuses PairedDataSpans's reserve/build/actual-capacity transaction. Core's
