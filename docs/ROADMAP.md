@@ -1991,3 +1991,13 @@ constraints stay in force; source/phase trust is not Complete/governance.
 R2c trust-consuming transitions and final witness accounting are gated on
 resolution plus the concrete finite-role/atomic-storage review. Diagnostic
 R2a/R2b work stays available. Registry activation still waits on the export.
+
+
+#251's factual ExactEof clarification is APPROVED 7d4fbfad and merged add92e46;
+Q1/Q2 remain with the owner. Continue only independent construction work:
+review [R3 immutable byte identity and frame storage](research/2026-12-01-immutable-byte-revision-framing-contract.md).
+R3a mechanical admission factoring and R3b prospective-source transaction
+requirements do not select phase trust. R3c's actual immutable hand-off stays
+producer-only and cannot activate before the relevant R2c/R2d route exists.
+No trust-consuming transitions or final phase witness count are approved.
+Registry activation and actual-host allocation acceptance remain separate gates.

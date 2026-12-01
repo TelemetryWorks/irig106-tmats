@@ -1051,6 +1051,15 @@ is selected; docs approval is not owner sign-off. Trust-consuming transitions
 and the final phase witness inventory wait on that resolution and storage
 review. Raw bytes/joining, classification and governance remain separate.
 
+#250's R2c docs were APPROVED at 1a8d0752 and merged ae966b94; #251's
+ExactEof gloss was APPROVED at 7d4fbfad and merged add92e46. Owner Q1/Q2 are
+still pending. Do not implement their consuming transitions or final witness
+inventory. Independent work: review the
+[R3 immutable-byte/framing contract](docs/research/2026-12-01-immutable-byte-revision-framing-contract.md)
+for borrowed owner identity, flat coordinates, prospective append framing and
+full enclosing charges. No seal/Complete/caller ID or arbitrary candidate
+adoption supplies a record. R3c activation still needs the actual producer.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

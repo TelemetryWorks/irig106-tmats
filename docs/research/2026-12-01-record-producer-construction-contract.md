@@ -304,3 +304,14 @@ R1a cannot guess modern flags or use RCCVER/G\106/header codes to bootstrap it.
 The #242 non-blocking INT-028(c)/(d), INT-029/032 and Q17 clarifications are
 folded above before R2/later consumption. INT-033 field-level WFP defaults
 remain outside this source/record work. Registry rows stay inactive.
+
+
+## R3 independent storage review while R2c policy is pending
+
+The [concrete R3 contract](2026-12-01-immutable-byte-revision-framing-contract.md)
+separates mechanical frame admission/prospective-append design from actual
+producer-only immutable hand-off. Borrowed owner identity and flat coordinates
+do not require a Q1/Q2 choice; final record construction cannot accept an
+arbitrary public candidate, a caller seal/Complete flag or a supplied revision
+ID. A frozen representation does not supply closure or assessment authority.
+The independent storage work cannot bypass the pending phase/host gates.

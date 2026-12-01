@@ -328,3 +328,5 @@ dated record.
 - [R2b record-input guard producers](2026-12-01-record-input-guard-producers.md): private source-bound wire operands and separate time-profile/revision/shape/checksum/clock/channel readings, retaining original core evidence and context; no closure authority.
 
 - [R2c phase trust and coordinator questions](2026-12-01-phase-trust-composition-contract.md): separates settled marker/phase guards from unselected size-admission and setup-CSDW-integrity mappings; trust transitions and final witness inventory remain gated.
+
+- [R3 immutable byte revisions and fragment-backed frame storage](2026-12-01-immutable-byte-revision-framing-contract.md): independent flat-storage/identity/append-admission contract while Q1/Q2 wait; no seal constructor, public record factory, persistent snapshot or semantic capability.
