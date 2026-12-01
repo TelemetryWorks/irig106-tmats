@@ -1,5 +1,5 @@
 //! Closed private supplied/core receipt transaction; no public assembly claim.
-use super::OwnedSetupSequence;
+use super::{OwnedSetupSequence, SlotStore, growth_target, move_slots};
 use crate::budget::{BudgetReplacementError, BudgetReservation};
 use crate::provenanced_setup::{PreparedSetupFragment, validate_pair};
 use crate::setup_stream::{JoinPreview, JoinState};
@@ -153,8 +153,8 @@ fn plan<E: Mode>(
     let pair_count = pair_len.checked_add(usize::from(incoming.is_some()))?;
     let receipt_count = receipt_len.checked_add(1)?;
     let text_len = text_len.checked_add(incoming.unwrap_or(0))?;
-    let pair_slots = (pair_count > pair_cap).then_some(pair_count);
-    let receipt_slots = (receipt_count > receipt_cap).then_some(receipt_count);
+    let pair_slots = growth_target(pair_count, pair_cap)?;
+    let receipt_slots = growth_target(receipt_count, receipt_cap)?;
     let planned = heap?
         .checked_add(bytes::<ProvenancedSetupFragment>(pair_slots.unwrap_or(0))?)?
         .checked_add(bytes::<Entry<E>>(receipt_slots.unwrap_or(0))?)?;
@@ -605,11 +605,19 @@ impl<E: Mode> MappedCandidate<E> {
     fn apply_text(&mut self, mut ready: ValidatedText<'_, E>) -> SetupStreamEvent {
         let p = ready.plan;
         if p.pair_slots.is_some() {
-            ready.pairs.append(&mut self.sequence.pairs);
+            move_slots(
+                &mut ready.pairs,
+                &mut self.sequence.pairs,
+                SlotStore::MappedPair,
+            );
             self.sequence.pairs = ready.pairs;
         }
         if p.receipt_slots.is_some() {
-            ready.receipts.append(&mut self.receipts);
+            move_slots(
+                &mut ready.receipts,
+                &mut self.receipts,
+                SlotStore::MappedReceipt,
+            );
             self.receipts = ready.receipts;
         }
         self.sequence.pairs.push(ready.pair);
@@ -791,6 +799,35 @@ mod tests {
             state: c.state,
             witnesses: c.witnesses,
         }
+    }
+    #[test]
+    fn many_mapped_appends_have_linear_actual_pair_and_receipt_moves() {
+        let mut b = ManagedBudget::new(1 << 26);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let d = data();
+        let pieces = pieces();
+        super::super::SLOT_MOVES.with(|m| m.set([0; 3]));
+        for n in 1..=4096 {
+            c.append(observation(n as u8), scope(), &d, &pieces, &mut b)
+                .unwrap();
+            let counts = super::super::SLOT_MOVES.with(|m| m.get());
+            assert!(counts[SlotStore::MappedPair as usize] < 2 * n);
+            assert!(counts[SlotStore::MappedReceipt as usize] < 2 * n);
+        }
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+        assert_eq!(b.charged(), inventory(&c));
+        let before = snapshot(&c, &b);
+        let moves = super::super::SLOT_MOVES.with(|m| m.get());
+        for n in 0..65536 {
+            let mut obs = observation(n as u8);
+            obs.fields.data_type = Some(2);
+            c.observe(obs, &mut b).unwrap();
+        }
+        assert_eq!(super::super::SLOT_MOVES.with(|m| m.get()), moves);
+        assert_eq!(c.receipts.len(), before.receipts.len());
+        assert_eq!(c.sequence.pair_capacity(), before.pair_cap);
+        assert_eq!(c.receipts.capacity(), before.receipt_cap);
+        assert_eq!(b.charged(), before.charge);
     }
     #[test]
     fn repeated_non_setup_events_use_prepaid_witnesses_without_heap_construction() {
@@ -1286,6 +1323,58 @@ mod tests {
             );
             assert_eq!((c.receipts.as_ptr(), c.receipts.capacity()), receipts);
             assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    }
+    #[test]
+    fn each_geometric_store_can_refuse_when_exact_growth_would_fit() {
+        for (pair_cap, receipt_cap) in [(3, 3), (3, 16), (16, 3)] {
+            let (mut c, mut b) = seeded(pair_cap, receipt_cap);
+            let d = data();
+            let pieces = pieces();
+            let full = c.sequence.pair_capacity().min(c.receipts.capacity());
+            for n in 1..full {
+                c.append(observation((10 + n) as u8), scope(), &d, &pieces, &mut b)
+                    .unwrap();
+            }
+            let obs = observation((10 + full) as u8);
+            let input = [SetupProvenanceInput {
+                observation: obs,
+                text_len: 4,
+                pieces: &pieces,
+            }];
+            let heap = PreparedSetupFragment::new(&d, &input)
+                .unwrap()
+                .planned_heap_bytes()
+                .unwrap();
+            let before = snapshot(&c, &b);
+            let count = full + 1;
+            let exact = heap
+                + usize::from(count > c.sequence.pair_capacity())
+                    * count
+                    * size_of::<ProvenancedSetupFragment>()
+                + usize::from(count > c.receipts.capacity()) * count * size_of::<Entry>();
+            b.try_set_limit(b.charged() + exact).unwrap();
+            assert!(matches!(
+                c.finish_with(
+                    c.state.preview_fragment(obs, scope()),
+                    Some(scope()),
+                    Some(Source {
+                        data: &d,
+                        pieces: &pieces
+                    }),
+                    Some(heap),
+                    &mut b,
+                    |_| panic!("exact-growth fallback reached builder")
+                ),
+                Err(AdmissionError::BudgetExhausted {
+                    phase: AdmissionPhase::Preflight,
+                    ..
+                })
+            ));
+            assert!(snapshot(&c, &b) == before);
+            b.try_set_limit(1 << 20).unwrap();
+            c.append(obs, scope(), &d, &pieces, &mut b).unwrap();
             assert_eq!(b.charged(), inventory(&c));
         }
     }
