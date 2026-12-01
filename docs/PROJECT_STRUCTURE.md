@@ -608,3 +608,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Private host provenance C implementation](research/2026-12-01-host-provenance-summary.md): fixed receipt-associated routing/loss summaries and original full witnesses, with unchanged public allocator gate.
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/summary.rs`: closed private host mode, fixed routing/possible-loss counters with original endpoints, overflow availability and receipt-associated full-witness views; no per-packet archive or public exposure.
+
+- [First public core setup candidate contract](research/2026-12-01-public-core-setup-candidate-contract.md): proposed concrete owner/views/errors and mandatory first-public allocator acceptance; no production API in the contract PR.

@@ -163,3 +163,16 @@ and features, rustdoc with warnings denied, formatting, trace freshness, diff
 check and 392 relative Markdown links (six anchors) pass. No new local i686 or
 allocation measurement is claimed. Public exports, dependencies, workflows,
 registry artifacts and the library unsafe policy are unchanged.
+
+
+## Independent review and next boundary
+
+#239 was independently APPROVED at `d1be399e`, merged as `04b5de65`.
+Exact-head CI 46598258250 passed 12/12 and CodeQL 46598251973 passed 3/3.
+The reviewer killed O1 (omitted fallback), O2 (PostStop label), O3 (fallback
+counts state-changing witnesses) and O4 (UnknownChannel label). O5, removing
+the Started/Joined guard, was equivalent because successful text changes state.
+The reviewer's real-reader exhaustiveness/allocation probe is supporting
+evidence, not a committed public allocator test or whole-host acceptance.
+Next review the [concrete public candidate contract](2026-12-01-public-core-setup-candidate-contract.md);
+its implementation must include the HARD integration-crate allocation counter.
