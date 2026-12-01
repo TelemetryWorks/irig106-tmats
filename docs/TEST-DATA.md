@@ -5524,3 +5524,26 @@ post-build pair and witness tests continue through the shared production path.
 Private buffer/ledger/shape/tripwire tests remain distinct from the HARD
 first-public B1c/E3 integration alloc/realloc counter. No library unsafe-policy
 change or host provenance policy is introduced.
+
+
+## E3b private actual-core input preparation
+
+The private production method now constructs its own input Vecs. Caller
+observation/format/version/scope is still supplied and unqualified. No public
+exposure, requirement marker or allocation-counter acceptance is claimed.
+
+| Test | Independent oracle |
+| --- | --- |
+| `atomic_core_inputs_match_prepared_path_and_retain_only_final_inventory` | Six real-reader streams (empty/small/two-span text, secondary header on/off), unknown source-less observation, joined empty pair, hidden barrier and stop: events/state/text/maps/each original payload match the reviewed externally prepared path; final ledgers equal independent retained inventory; original core credits clear. |
+| `atomic_inputs_require_every_peak_component_before_temporary_builders` | Temporary inline/ref/piece capacity and retained text/map/pair/entry backing each independently necessary before panicking temporary/slot builders. |
+| `atomic_in_validation_geometry_rejects_contiguous_wrong_split_and_foreign_text` | Private builder substitutes a two-span contiguous wrong split with identical total/count, equal bytes from a foreign core packet, a missing piece or extra zero piece. Refusals preserve exact snapshots; original inputs then admit. The wrong split bypasses the old transact precheck and pins shared in-validation association. |
+| `atomic_nontext_routing_never_prepares_inputs_even_at_zero_headroom` | First stop and 1024 repeated calls per started/pre-start/other-channel candidate at a full ledger do not reach either input/slot builder; all original events return with only one prepaid transition. |
+| `atomic_temporary_spare_capacities_and_late_slot_failures_roll_back_prior_owner` | Actual spare capacity in either temporary Vec exceeds a fitting planned/final budget. First/second temporary and first/second retained slot allocation failures preserve the previous body's bytes/map pointers, receipts/payloads/state/ledger; explicit retry with spare temporary and retained capacities reconciles once; Drop does not refund and explicit release reaches zero. |
+| `atomic_header_and_short_data_refuse_before_any_builder_or_state_change` | Missing header/offset/prefix/nonempty text bounds, changed prefix/bounds, and a real short-DATA packet refuse before preparation; short DATA retains its typed length, never creates stop/cut/EOF. |
+| `atomic_core_inputs_have_no_two_span_limit_and_keep_old_body_maps_on_growth` | A real packet with at least three DATA spans retains the complete original non-ASCII/control-bearing text and exact map; later empty pair/slot growth preserves old body/map pointers; reader/packet/pool drop leaves owned evidence intact. |
+| `temporary_counts_overflow_and_exact_buffers_refuse_without_growth` | Independent two-Vec inline/capacity charge, multiply/inline-add overflow without allocation, real CapacityOverflow, short build and first-excess stop before further pulls; ordinary lib seam also runs on i686. |
+
+Shared legacy pair/copy/map failure and source/witness tests remain required.
+Private buffer/ledger/tripwire tests do not replace the HARD first-public B1c/E3
+integration allocator counter or whole-host Q9. Host provenance policy remains
+pending; returning all events alone does not establish complete host history.

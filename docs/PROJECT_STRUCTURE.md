@@ -598,3 +598,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Atomic private core-input preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md): proposed E3 storage lifecycle and independent acceptance oracles, with producer/host/public allocator gates retained.
 
 - [E3a private text transaction staging](research/2026-12-01-private-text-transaction-staging.md): shared count charging and source-bound validated output across temporary-input release, before one retained commit.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/inputs.rs`: private actual-core DATA/piece counting and bounded temporary construction under one full peak reservation; shared E3a validation and retained commit, without projection or host policy.
+- [E3b atomic core input implementation](research/2026-12-01-atomic-core-input-implementation.md): concrete private lifecycle, source/geometry/refusal/peak oracles and remaining public/producer gates.

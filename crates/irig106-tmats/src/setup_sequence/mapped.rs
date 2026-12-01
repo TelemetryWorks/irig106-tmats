@@ -10,6 +10,7 @@ use crate::{
     SetupStreamEventKind, Span,
 };
 use std::{collections::TryReserveError, mem::size_of, ops::Deref};
+mod inputs;
 mod payload;
 pub(crate) use payload::CorePayload;
 use payload::Mode;
@@ -56,6 +57,7 @@ pub(crate) struct MappedCandidate<E = ()> {
 }
 #[derive(Debug)]
 pub(crate) enum AdmissionError {
+    Data(crate::Format1DataError),
     Pair(ProvenancedSetupAdmissionError),
     Allocation(TryReserveError),
     BudgetExhausted {

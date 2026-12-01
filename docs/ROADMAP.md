@@ -1876,17 +1876,15 @@ committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
-After [E3a private staging](research/2026-12-01-private-text-transaction-staging.md),
-implement E3b actual-source input construction under the approved
-[atomic preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md).
-Count and reserve the full temporary plus retained peak before allocation;
-validate source inputs and check actual simultaneous capacity before releasing
-temporaries, then commit retained bytes once. The staged output must not borrow
-those temporary views. Preserve both existing modes and the final bound-source
-recheck. E3a's manual test driver is not a production packet-preparation path.
-Keep supplied format/version/scope unqualified and do not turn operational
-refusal into a packet event. Public B1c/E3 needs independent review and the
-committed integration-crate allocator counter, without library unsafe-policy
-changes. Complete host provenance and any summary/discard/archive policy still
-require the pending owner answer. Real projections, record and phase/revision
-qualification remain separate producer work.
+After [E3b private core-input construction](research/2026-12-01-atomic-core-input-implementation.md),
+review the concrete public candidate surface and real projection-producer
+contract separately. The existing supplied observations are not qualified by
+retained PacketInfo or internally generated source pieces. First public B1c/E3
+exposure MUST include the committed untimed tests/-crate alloc/realloc counter,
+with setup allocation and initialization identified separately, all first
+no-text transitions and sustained mixed traffic counted, and no library unsafe
+policy change or hidden hook. Whole-host Q9 additionally covers dispatch,
+event handling, pool/refill and bookkeeping. Host history implementation and
+complete E3 host provenance still need the pending owner answer; do not select
+a summary/discard/archive policy. Real record/phase/revision, cut/completeness,
+governing and usable-counter production remain separate reviewed work.

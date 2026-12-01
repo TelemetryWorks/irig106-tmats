@@ -945,13 +945,15 @@ Host provenance policy remains pending; first public B1c/E3 exposure requires
 the committed integration-crate counting allocator without weakening unsafe policy.
 
 The approved [atomic private core-input preparation contract](docs/research/2026-12-01-atomic-core-input-preparation-contract.md)
-now has [E3a shared private staging](docs/research/2026-12-01-private-text-transaction-staging.md):
-provenance count charging and validated text output without a temporary-input
-borrow, then source recheck/retained commit/infallible application. Existing
-supplied/core paths reuse it. The separate temporary peak uses check_actual;
-test-only input construction proves lifetimes/rollback, not production E3b.
-Actual core-input preparation remains next. No host policy, real projection
-producer, first-public allocator acceptance or record qualification is added.
+has [E3a shared staging](docs/research/2026-12-01-private-text-transaction-staging.md)
+and [E3b original-core input construction](docs/research/2026-12-01-atomic-core-input-implementation.md).
+The private core operation counts source spans/pieces, reserves the complete
+temporary/retained peak, builds inputs under that token, validates through E3a,
+checks actual capacity while inputs live, drops them and commits retained bytes
+once. Original header/prefix/range association is strict; observation format,
+version and scope remain supplied/unqualified. No complete host provenance,
+projection/record producer or public candidate API is added. The first-public
+integration allocator counter and owner provenance-answer holds remain.
 
 ## Conventions worth preserving
 
