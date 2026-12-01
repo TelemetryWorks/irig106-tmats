@@ -29,10 +29,26 @@ borrowed source-associated evidence; it does not open/read/seek input or call a
 reader through a hidden callback. A public caller's labels or Result are not an
 unforgeable proof of past I/O. Actual host control flow and its tests must close
 that association; no invented authenticated EOF token can replace them.
+Source acquisition remains a host/CLI concern; in particular,
+[Q23](../adr/0038-owner-lookup-streaming-and-cli-policies.md) permits stdin
+only through an explicit `-` operand, never an implicit fallback.
 
 This contract separates two implementation reviews: delivery/retry coupling
 (R2d-a), then dynamic ownership/routing and aggregate admission (R2d-b).
 Neither enables a public host or closes the whole-host allocator gate alone.
+
+### Public surface / semver
+
+R2d-a/b/c are private and leave #241's public CoreSetupCandidate, error and
+view items byte-identical, with their existing signatures, behaviour and
+compatibility commitments unchanged. The first public host surface is additive
+unless its separate API review explicitly decides otherwise. Any removal,
+rename or behaviour change of CoreSetupCandidate or those public error/views
+must be decided before 0.1.0, with a CHANGELOG migration note. After 0.1.0,
+such a breaking change requires a semver-major change (a 0.x minor release,
+e.g. 0.1 to 0.2), not a patch. Core PacketInfo exposure and the exact core pin
+retain [#241's API compatibility rule](2026-12-01-public-core-setup-candidate-contract.md#implementation-start-api-decisions-240-review).
+This contract authorizes no replacement/removal or public-surface change.
 
 ## 2. One current delivery, two progress frontiers
 
@@ -49,7 +65,10 @@ Proposed private delivery protocol:
 2. Project R2a once. A private pending-delivery guard borrows the actual result
    and current packet/evidence; it is neither Clone nor caller-constructible.
    It has no owned core block, PacketInfo snapshot or heap history. Its fixed
-   control belongs in the complete enclosing host admission.
+   control belongs in the complete enclosing host admission. It holds no
+   ManagedBudget reservation across a return to the caller: a refused attempt
+   rolls back/drops its uncommitted reservation before returning, so no ledger
+   credit stays pinned between explicit retries.
 3. Derive fresh R1a/R1b/R2b inputs and preview all producer targets. The guard's
    packet ordinal/source association stays fixed throughout explicit retries.
 4. On refusal, preserve producer state and pending input. Return the original
@@ -176,7 +195,10 @@ attempts, explicit relief/retry, original ordinal accepted exactly once, source
 or context substitution, projection refusal, current packet reuse exclusion,
 core positioned retry, each terminal cause and fused None. A real connector
 fixture must execute the actual read/projection/reduction/return sequence;
-manual Result replay alone does not certify the host boundary.
+manual Result replay alone does not certify the host boundary. On refusal,
+assert the exact pre-attempt ledger and that the caller can apply explicit
+budget relief before retry; no pending-delivery guard may retain a reservation
+or its exclusive ledger borrow across that return.
 
 For dynamic admission, test a full A index, checked growth/overflow, page/root
 boundaries, first-fragment order despite out-of-order seals, empty fragments,
@@ -188,8 +210,14 @@ needs R3b's whole-append proof, not only index or scanner counters.
 
 At first public host exposure, count alloc AND realloc in a tests/ crate over
 initialization-separated sustained real-reader traffic: source creation,
-projection, routing, first phase transitions at zero headroom, time/other-channel
-floods, pool/refill and event bookkeeping. Identify setup allocations separately.
+projection, routing, closure/phase-transition dispatch, first phase transitions
+at zero headroom, time/other-channel floods, pool/refill and event bookkeeping.
+The counting allocator wraps the whole integration-test binary; scoped,
+thread-local measurement separates initialization, setup, no-text traffic and
+teardown without counting another test thread's work. Identify setup allocations
+separately and check their allocation/deallocation pairs when those owners are
+dropped in teardown. Do not require live retained setup allocations to balance
+inside a no-text window, or treat deallocation as a ManagedBudget refund.
 #241's public candidate gate and #260's private buffer/work tests do not certify
 this gate. Q22 requires zero retained core credits beyond the current packet,
 including retained setup larger than a small pool. Copy timing remains separate.
