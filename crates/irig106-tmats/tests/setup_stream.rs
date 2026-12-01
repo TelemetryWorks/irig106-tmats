@@ -723,3 +723,152 @@ fn unknown_channel_gap_and_missing_sequence_do_not_claim_proven_continuity() {
         assert_eq!(budget.charged(), before);
     }
 }
+
+#[test]
+fn nonappending_events_preserve_order_before_data_validation_or_budget_growth() {
+    for (started, channel, data_type, sequence, expected) in [
+        (
+            false,
+            Some(8),
+            Some(1),
+            Some(11),
+            SetupStreamEventKind::OtherChannel,
+        ),
+        (
+            false,
+            None,
+            Some(1),
+            Some(11),
+            SetupStreamEventKind::Unavailable,
+        ),
+        (
+            false,
+            Some(7),
+            Some(17),
+            Some(11),
+            SetupStreamEventKind::BeforeFirstFragment,
+        ),
+        (
+            false,
+            Some(7),
+            None,
+            Some(11),
+            SetupStreamEventKind::Unavailable,
+        ),
+        (
+            true,
+            Some(8),
+            Some(1),
+            Some(11),
+            SetupStreamEventKind::OtherChannel,
+        ),
+        (
+            true,
+            None,
+            Some(1),
+            Some(11),
+            SetupStreamEventKind::Unavailable,
+        ),
+        (
+            true,
+            Some(7),
+            Some(1),
+            Some(12),
+            SetupStreamEventKind::NotJoinable,
+        ),
+        (
+            true,
+            Some(7),
+            None,
+            Some(11),
+            SetupStreamEventKind::Unavailable,
+        ),
+    ] {
+        let mut budget = ManagedBudget::new(16384);
+        let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+        let first = observation(7, 10, 1);
+        if started {
+            stream
+                .try_append_fragment(first, scope(), &data(), &mut budget)
+                .unwrap();
+        }
+        let before = (
+            budget.charged(),
+            stream.managed_bytes(),
+            stream.fragment_capacity(),
+        );
+        budget.try_set_limit(before.0).unwrap();
+        let mut incoming = observation(7, 11, 2);
+        incoming.fields.channel = channel;
+        incoming.fields.data_type = data_type;
+        incoming.fields.sequence = sequence;
+        incoming.raw_csdw = Some([99; 4]);
+        incoming.text_span = Span::new(0, 999, 999);
+        let event = stream
+            .try_append_fragment(incoming, scope(), &data(), &mut budget)
+            .unwrap();
+        assert_eq!(event.kind(), expected);
+        assert_eq!(event.observation(), incoming);
+        assert_eq!(
+            (
+                budget.charged(),
+                stream.managed_bytes(),
+                stream.fragment_capacity()
+            ),
+            before
+        );
+        assert_eq!(stream.first_fragment(), started.then_some(first));
+        assert_eq!(stream.last_fragment(), started.then_some(first));
+        assert_eq!(stream.fragments().len(), usize::from(started));
+        if !started {
+            assert!(stream.first_stop().is_none());
+            assert!(stream.first_unavailable().is_none());
+        }
+    }
+}
+
+#[test]
+fn a_refused_first_fragment_does_not_install_prospective_witnesses() {
+    let mut budget = ManagedBudget::new(size_of::<SetupStream>());
+    let mut stream = SetupStream::admit(7, &mut budget).unwrap();
+    let before = budget.charged();
+    let first = observation(7, 10, 1);
+    for refusal in 0..3 {
+        let mut incoming = first;
+        match refusal {
+            0 => incoming.raw_csdw = Some([99; 4]),
+            1 => incoming.text_span = Span::new(0, 999, 999),
+            _ => {}
+        }
+        let error = stream
+            .try_append_fragment(incoming, scope(), &data(), &mut budget)
+            .unwrap_err();
+        match refusal {
+            0 => assert!(matches!(
+                error,
+                SetupStreamAdmissionError::PrefixMismatch { .. }
+            )),
+            1 => assert!(matches!(
+                error,
+                SetupStreamAdmissionError::TextLengthMismatch { .. }
+            )),
+            _ => assert!(matches!(error, SetupStreamAdmissionError::Fragment(_))),
+        }
+        assert!(stream.first_fragment().is_none());
+        assert!(stream.last_fragment().is_none());
+        assert!(stream.first_stop().is_none());
+        assert!(stream.first_unavailable().is_none());
+        assert!(stream.fragments().is_empty());
+        assert_eq!(budget.charged(), before);
+    }
+    budget.try_set_limit(16384).unwrap();
+    assert_eq!(
+        stream
+            .try_append_fragment(first, scope(), &data(), &mut budget)
+            .unwrap()
+            .kind(),
+        SetupStreamEventKind::Started
+    );
+    assert_eq!(stream.first_fragment(), Some(first));
+    assert_eq!(stream.last_fragment(), Some(first));
+}

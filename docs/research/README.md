@@ -277,3 +277,5 @@ dated record.
 - [Managed sequence-backed framing metadata](2026-12-01-admitted-setup-frames.md): #220 A3, one full charge before metadata build, fresh descriptor and original source validation, original-piece item/map access, rollback and lifetime oracles; no record/semantic authority.
 
 - [Coupled setup joining, mapped text and transition provenance](2026-12-01-mapped-setup-candidate-contract.md): proposed post-A3 construction contract, one shared transition engine and aggregate transaction rather than duplicate text or retroactive host history; staged review and explicit real-record dependencies.
+
+- [Private setup transition preview](2026-12-01-setup-transition-preview.md): #224 B1a, channel-bound Copy preview shared by the existing stream, exact state/data-admission ordering and independent guard/refusal oracles; no public mapped candidate or record authority.

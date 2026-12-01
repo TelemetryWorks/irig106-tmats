@@ -5313,3 +5313,21 @@ Raw framing/source identity only; no record eligibility or new standard rule.
 Compile-fail owner/item/source lifetimes and mutation exclusion accompany the
 public methods. Actual timed traversal/allocation counting remains a separate
 step-4 follow-up; tests do not infer heap allocation counts from the ledger.
+
+
+## Shared private setup transition preview (#224 B1a)
+
+Authority: [private factoring](research/2026-12-01-setup-transition-preview.md),
+existing INT-011 and damaged A. No new standard interpretation or L3 marker.
+
+| Test | Oracle |
+| --- | --- |
+| `setup_stream::preview_tests::preview_is_pure_and_all_channel_and_guard_combinations_keep_literal_precedence` | 2,187 combinations: literal channel/type/sequence/FRMT/RCCVER/binding/phase truth oracle, no prior-state mutation, original incoming/check operands and first/last witnesses; other/unknown channel carries no fabricated comparison. |
+| `setup_stream::preview_tests::damaged_channel_recovery_and_same_channel_barrier_keep_both_original_witnesses` | Last admitted 11 after first 10; unknown-channel finding survives exact 12 recovery, gap/missing sequence do not prove continuity; unknown same-channel field stays a barrier, later known failure wins, first stop/unknown unchanged. |
+| `setup_stream::preview_tests::prestart_observation_and_first_fragment_preview_do_not_fabricate_old_evidence` | Pre-start observations do not fabricate a prior stop/finding; Started installs only prospective first/last, no check against invented prior fields; missing initial comparison fields/scope do not add new start prerequisites. |
+| `setup_stream::nonappending_events_preserve_order_before_data_validation_or_budget_growth` | Eight before/after-start event cases, including known other/unknown channels and failed/unavailable same-channel joins; mismatched prefix and length with no ledger headroom never replace a non-appending event with a DATA/budget error. |
+| `setup_stream::a_refused_first_fragment_does_not_install_prospective_witnesses` | Prefix, length and budget refusals leave no first/last/stop/unknown or text; explicit relief and retry still Starts from the original observation. |
+
+Existing setup_stream/setup_join/owned_setup_fragments tests retain their original
+roles, including full-wrap sticky barriers, all 256 successors, 42 failed/unknown
+pairs and all-or-nothing text accounting. No new mapped owner/history is exposed.

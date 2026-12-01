@@ -314,7 +314,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/setup_join.rs`: literal successor-table exhaustive pairs and independent type/profile/phase/interruption/unavailable evidence oracles.
 - `docs/research/2026-11-29-setup-join-predicate-evidence.md`: reviewed predicate boundary and remaining stream/provenance integration.
 
-- `crates/irig106-tmats/src/setup_stream.rs`: explicit per-channel/candidate state, bounded owned source witnesses and charged atomic text integration; no full core-facts/range-history or completeness engine.
+- `crates/irig106-tmats/src/setup_stream.rs`: explicit per-channel/candidate state, shared private pure transition preview, bounded owned source witnesses and charged atomic text integration; no full core-facts/range-history or completeness engine.
 - `crates/irig106-tmats/tests/setup_stream.rs`: independent interleaving, barrier/unknown, byte/source retention, admission/refusal/retry and embedding-charge oracles.
 - `docs/research/2026-11-29-setup-channel-stream-state.md`: state/ownership boundaries, scalar provenance and remaining recording-assembler acceptance.
 
@@ -568,3 +568,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/admitted_setup_frames.rs`: single-reservation raw frame metadata owner, actual sequence/descriptor validation, source-bound item/range/map views and atomic rollback/capacity seams; no record eligibility.
 
 - `docs/research/2026-12-01-mapped-setup-candidate-contract.md`: proposed atomic joining/mapped-text/transition-receipt construction, shared private state and peak accounting; real record/adapter eligibility remains separate.
+
+- `docs/research/2026-12-01-setup-transition-preview.md`: #224 B1a private pure join-state factoring, existing-stream transaction integration and independent state/event oracles; no new record or mapped owner.
