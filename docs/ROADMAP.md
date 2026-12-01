@@ -2045,3 +2045,5 @@ Review the [R2c closed role inventory and atomic protocol](research/2026-12-01-p
 
 
 Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-transition-kernel.md) after #259: bind first proof inside E3b, prepay all witness controls, and validate all targets before one publication. R2d host routing, first-public alloc/realloc acceptance and strict framed D1 remain hard gates.
+
+[R2c private implementation](research/2026-12-01-phase-transition-kernel.md) now supplies configured prepaid controls, first proof inside E3b and aggregate source-validated marker transitions. Review this kernel before R2d dynamic routing/actual-host coupling. The first-public whole-host alloc/realloc gate, role-31 producer association, strict framed D1, R3/R4/R5 and registry activation remain open.

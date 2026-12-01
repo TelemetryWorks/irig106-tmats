@@ -496,6 +496,7 @@ fn read_prefix<'a>(
     let mut copied = 0;
     let mut prefix = [0; 4];
     for span in spans {
+        crate::work_counter::input(1);
         total = total
             .checked_add(span.len())
             .ok_or(InputError::InconsistentSource)?;

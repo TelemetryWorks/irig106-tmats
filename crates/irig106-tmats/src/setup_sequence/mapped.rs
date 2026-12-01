@@ -12,6 +12,7 @@ use crate::{
 use std::{collections::TryReserveError, mem::size_of, ops::Deref};
 mod inputs;
 mod payload;
+pub(crate) mod phase;
 pub(crate) use payload::CorePayload;
 use payload::{Mode, PacketMode};
 pub(crate) mod public;
@@ -100,6 +101,7 @@ struct Built<'data, 'spans, E: Mode = ()> {
 // Validated private output carries no DATA-view or input-list lifetime.
 // The actual packet/pending evidence borrow remains until the final commit.
 struct ValidatedText<'p, E: Mode> {
+    receiver: *const MappedCandidate<E>,
     plan: Plan,
     receipt: Receipt,
     state: JoinState,
@@ -124,6 +126,12 @@ impl<E: Mode> ValidatedText<'_, E> {
             .check_actual(peak)
             .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))
     }
+}
+#[derive(Clone, Copy)]
+struct NoTextPlan {
+    before: JoinState,
+    preview: JoinPreview,
+    witness: Option<(usize, [bool; 3])>,
 }
 #[derive(Clone, Copy, Debug)]
 struct Plan {
@@ -447,24 +455,10 @@ impl<E: Mode> MappedCandidate<E> {
             return Err(AdmissionError::InconsistentBuild);
         }
         if !op.preview.appends_text() {
-            let next = op.preview.state();
-            if next == self.state {
-                self.record_returned(event, op.packet, next);
-                return Ok(event);
-            }
-            let changed = [
-                self.state.first_stop().is_none() && next.first_stop().is_some(),
-                self.state.first_unavailable().is_none() && next.first_unavailable().is_some(),
-                !self.state.unavailable_join() && next.unavailable_join(),
-            ];
-            if !changed.contains(&true) {
-                return Err(AdmissionError::InconsistentBuild);
-            }
-            let index = self
-                .witnesses
-                .iter()
-                .position(Option::is_none)
-                .ok_or(AdmissionError::InconsistentBuild)?;
+            let plan = self.prepare_no_text(op.preview)?;
+            let Some(_) = plan.witness else {
+                return Ok(self.apply_no_text(plan, None, op.packet, op.scope));
+            };
             let reservation = budget
                 .reserve(0)
                 .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
@@ -473,25 +467,7 @@ impl<E: Mode> MappedCandidate<E> {
             reservation
                 .commit(0)
                 .map_err(|e| refusal(e, AdmissionPhase::ActualCapacity))?;
-            let entry = Entry {
-                receipt: Receipt {
-                    event,
-                    scope: op.scope,
-                    before: self.sequence.text_len,
-                    after: self.sequence.text_len,
-                    pair_ordinal: None,
-                },
-                payload: E::finish(pending),
-                summary: E::empty_summary(),
-            };
-            self.witnesses[index] = Some(TransitionWitness {
-                receipt: entry,
-                pair_count: self.sequence.pairs.len(),
-                changed,
-            });
-            self.record_returned(event, op.packet, next);
-            self.state = next;
-            return Ok(event);
+            return Ok(self.apply_no_text(plan, Some(E::finish(pending)), op.packet, op.scope));
         }
         let expected = op.source.ok_or(AdmissionError::InconsistentBuild)?;
         E::check_text(op.packet, expected, event.observation())?;
@@ -550,6 +526,7 @@ impl<E: Mode> MappedCandidate<E> {
             .and_then(|n| n.checked_add(bytes::<Entry<E>>(output.receipts.capacity())?))
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?;
         Ok(ValidatedText {
+            receiver: self,
             plan: p,
             receipt: Receipt {
                 event,
@@ -572,6 +549,9 @@ impl<E: Mode> MappedCandidate<E> {
         ready: ValidatedText<'p, E>,
         reserved: BudgetReservation<'_>,
     ) -> Result<SetupStreamEvent, AdmissionError> {
+        if !std::ptr::eq(self, ready.receiver) {
+            return Err(AdmissionError::InconsistentBuild);
+        }
         E::validate(
             &ready.pending,
             ready.packet,
@@ -587,6 +567,75 @@ impl<E: Mode> MappedCandidate<E> {
                 }
             })?;
         Ok(self.apply_text(ready))
+    }
+    fn prepare_no_text(&self, preview: JoinPreview) -> Result<NoTextPlan, AdmissionError> {
+        if preview.appends_text() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        let next = preview.state();
+        let witness = if next == self.state {
+            None
+        } else {
+            let changed = [
+                self.state.first_stop().is_none() && next.first_stop().is_some(),
+                self.state.first_unavailable().is_none() && next.first_unavailable().is_some(),
+                !self.state.unavailable_join() && next.unavailable_join(),
+            ];
+            if !changed.contains(&true) {
+                return Err(AdmissionError::InconsistentBuild);
+            }
+            Some((
+                self.witnesses
+                    .iter()
+                    .inspect(|_| crate::work_counter::input(1))
+                    .position(Option::is_none)
+                    .ok_or(AdmissionError::InconsistentBuild)?,
+                changed,
+            ))
+        };
+        Ok(NoTextPlan {
+            before: self.state,
+            preview,
+            witness,
+        })
+    }
+    // Used by the closed aggregate phase transaction before its ONE commit.
+    fn validate_no_text(&self, plan: NoTextPlan) -> Result<(), AdmissionError> {
+        if self.state != plan.before || self.prepare_no_text(plan.preview)?.witness != plan.witness
+        {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        Ok(())
+    }
+    fn apply_no_text(
+        &mut self,
+        plan: NoTextPlan,
+        payload: Option<E>,
+        packet: Option<CorePacketSource<'_>>,
+        scope: Option<SetupJoinScope>,
+    ) -> SetupStreamEvent {
+        let event = plan.preview.event();
+        if let Some((index, changed)) = plan.witness {
+            let payload = payload.expect("validated prepaid witness payload");
+            self.witnesses[index] = Some(TransitionWitness {
+                receipt: Entry {
+                    receipt: Receipt {
+                        event,
+                        scope,
+                        before: self.sequence.text_len,
+                        after: self.sequence.text_len,
+                        pair_ordinal: None,
+                    },
+                    payload,
+                    summary: E::empty_summary(),
+                },
+                pair_count: self.sequence.pairs.len(),
+                changed,
+            });
+        }
+        self.record_returned(event, packet, plan.preview.state());
+        self.state = plan.preview.state();
+        event
     }
     fn record_returned(
         &mut self,
@@ -657,16 +706,24 @@ fn validate_source(
             != Span::new(0, source.data.text_len(), source.data.text_len())
                 .ok_or(AdmissionError::InconsistentBuild)?
         || map.pieces().len() != source.pieces.len()
-        || !pair.fragment().text_bytes().iter().copied().eq(source
-            .data
-            .text_spans()
-            .flatten()
-            .copied())
+        || !pair
+            .fragment()
+            .text_bytes()
+            .iter()
+            .copied()
+            .inspect(|_| crate::work_counter::input(1))
+            .eq(source
+                .data
+                .text_spans()
+                .flatten()
+                .copied()
+                .inspect(|_| crate::work_counter::input(1)))
     {
         return Err(AdmissionError::InconsistentBuild);
     }
     let mut offset = 0;
     for (i, (actual, expected)) in map.pieces().iter().zip(source.pieces).enumerate() {
+        crate::work_counter::input(1);
         let span = Span::new(offset, expected.packet_span.len(), source.data.text_len())
             .ok_or(AdmissionError::InconsistentBuild)?;
         if actual.source() != *expected

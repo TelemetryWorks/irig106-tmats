@@ -58,6 +58,16 @@ impl BoundCoreEvidence<'_> {
     pub(crate) fn into_owned(self) -> OwnedCoreEvidence {
         self.evidence
     }
+    /// Infallible scalar copy into an already validated, prepaid batch slot.
+    /// The aggregate caller validates every receiver and commits once BEFORE
+    /// publishing any copy. The original source borrow stays live throughout.
+    /// Re-audit the pinned all-scalar PacketInfo before changing the core pin.
+    pub(crate) fn copy_for_prepaid_slot_after_commit(&self) -> OwnedCoreEvidence {
+        crate::work_counter::input(1);
+        OwnedCoreEvidence {
+            info: self.evidence.info.clone(),
+        }
+    }
 }
 /// The caller must reserve the full enclosing owner/peak and commit before
 /// publication. This real reservation borrow is not proof of a sufficient amount.

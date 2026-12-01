@@ -89,6 +89,7 @@ mod standalone_comments;
 // Private diagnostic traversal projection; actual host/closure coupling follows R2.
 #[cfg_attr(not(test), allow(dead_code))]
 mod traversal_ingress;
+mod work_counter;
 
 pub use admission::{AdmissionPhase, DocumentAdmissionError};
 pub use admitted_ascii_indices::{

@@ -17,6 +17,9 @@ pub(crate) enum FramingTrust {
     UnavailableFuture,
 }
 impl FramingTrust {
+    pub(crate) fn read(source: CorePacketSource<'_>) -> Self {
+        framing(source.info().admission.authorization)
+    }
     pub(crate) fn supports(self) -> bool {
         matches!(
             self,
@@ -46,6 +49,9 @@ pub(crate) enum SetupChecksum {
     UnavailableFuture,
 }
 impl SetupChecksum {
+    pub(crate) fn read(source: CorePacketSource<'_>) -> Self {
+        setup_checksum(&source.info().ranges.data_checksum)
+    }
     fn supports_srcc(self) -> bool {
         matches!(self, Self::NotApplicable | Self::Verified)
     }
