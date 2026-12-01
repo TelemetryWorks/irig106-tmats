@@ -251,6 +251,16 @@ mod replacement_tests {
         println!("pointer_bits={} replacement_before=7", usize::BITS);
     }
 
+    // The public edit API forbids overdraw. Keep this defensive fault injection
+    // local to budget's unit tests; no production setter/constructor is added.
+    /// Interpretations: INT-045
+    #[test]
+    fn observe_refusal_preserves_pending_delivery_and_retries_the_same_ordinal() {
+        crate::producer_delivery::tests::observe_refusal_fixture(|budget, limit| {
+            budget.limit = limit;
+        });
+    }
+
     #[test]
     fn replacement_commits_retained_additions_after_separate_temporary_peak_check() {
         for retired in [0, 11, 37] {

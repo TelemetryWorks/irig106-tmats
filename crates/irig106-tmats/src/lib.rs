@@ -264,3 +264,6 @@ mod paged_slots;
 // Accepted trust C local readings; phase transitions require their own reviewed storage.
 #[cfg_attr(not(test), allow(dead_code))]
 mod phase_trust;
+// Private borrowed delivery fence; actual dynamic host follows R2d-b/c.
+#[cfg_attr(not(test), allow(dead_code))]
+mod producer_delivery;

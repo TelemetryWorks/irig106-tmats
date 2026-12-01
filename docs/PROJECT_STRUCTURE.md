@@ -669,3 +669,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/work_counter.rs`: test-only visits from actual shared input/copy loops; no public hook or release counter state.
 
 - [R2d producer coupling contract](research/2026-12-01-record-producer-coupling-contract.md): distinct delivery/acceptance frontiers, pending-input retry, dynamic ownership/active-index admission and real-host allocation/source gates.
+
+- [R2d-a delivery scope](research/2026-12-01-producer-delivery-scope.md): private reader/buffer borrowing fence, one-projection explicit retry protocol and fixed control accounting; actual host/API gates remain open.
+- `crates/irig106-tmats/src/producer_delivery.rs` and `producer_delivery/tests.rs`: private prepaid reader/buffer/bank borrowing fence, one-ingress delivery guard and explicit core-versus-tmats retry protocol; no library I/O or public host surface.

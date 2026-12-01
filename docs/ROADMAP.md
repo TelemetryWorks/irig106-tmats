@@ -2066,3 +2066,8 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
    under [the unchanged 0.1 scope](RELEASE-0.1.md#full-01-acceptance-scope).
 6. Satisfy whole-host Q9/Q22, copy/traversal measurements, platform/consumer and
    package/release evidence. Green component CI is not release acceptance.
+
+Implement [R2d-a's private borrowed delivery scope](research/2026-12-01-producer-delivery-scope.md)
+under the reviewed coupling contract. Keep delivery and acceptance cursors
+separate across explicit retries; actual host/API, dynamic source/owner routing,
+role-31 association, whole-host allocator and strict framed D1 remain gates.

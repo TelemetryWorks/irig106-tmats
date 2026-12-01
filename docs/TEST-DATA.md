@@ -5777,3 +5777,15 @@ These are local readings, not complete phase-engine/host acceptance.
 ## R2c private phase kernel
 
 `setup_sequence::mapped::phase::tests` uses real WholePacketReader/R2a observations and the actual E3b ready stage. It pins first-SRCC/initial guard distinctions, last-target rollback, explicit retry, bounded metadata and phase work, no-text floods and ownership after pool drop. The storage-only all-32-mask seam does not certify role-31 follower authority. See the [implementation record](research/2026-12-01-phase-transition-kernel.md) for scope and the still-mandatory first-public whole-host allocator/strict framed D1 gates.
+
+## R2d-a private delivery scope
+
+`producer_delivery::tests` executes actual caller-side core reads, one R2a
+projection and the configured R2c reduction. It checks repeated tmats refusals
+on the same packet/ordinal, relief while Pending lives, exactly-one acceptance,
+dropped-unaccepted scope blocking, original result/packet identity, projection
+failure and stale/foreign diagnostics, explicit core positioned retry, terminal
+causes/fused evidence, prepaid control inventories/no refund and source-to-
+reduction work under no-text floods. The fixed-context bank remains private;
+these are not whole-host allocation or dynamic routing acceptance. See the
+[delivery scope record](research/2026-12-01-producer-delivery-scope.md).
