@@ -357,6 +357,14 @@ Absent never means Missing/default or semantic false. No value winner, cardinali
 assumption, effective resolver or usable N follows. Further semantic composition
 needs a separately reviewed concrete rule/freshness/applied-basis/default and
 assembled-record construction; do not substitute caller labels or flags.
+#218 was independently APPROVED at 6ecaac35 and merged. The diagnostic
+milestone is complete. The [proposed usable-counter construction contract](docs/research/2026-12-01-counter-usable-operand-contract.md)
+now orders the remaining work: fragment-backed framing/source handoff, actual
+record/revision classification, active reviewed definition and labelled basis,
+effective resolution, then private record-gated operand construction. It awaits
+independent review before implementation; do not build placeholder authority
+wrappers. Fragment-backed framing is the next design slice. Real adapter/types
+and registry owner-review gates remain dependencies, not bypassable assertions.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

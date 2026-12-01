@@ -246,3 +246,10 @@ unaligned tail (#217 APPROVE at 85763c31, merged). [Slice 3 diagnostic summary](
 retains the actual inventory/range and complete presence/local counts, without
 promoting presence to uniqueness or a usable N. Effective operand and actual
 record/rule/basis construction remain a separately reviewed follow-on contract.
+
+Follow-on proposal after #218 APPROVE at 6ecaac35 (merged):
+[actual record-gated operand construction](2026-12-01-counter-usable-operand-contract.md).
+It separates real fragment/source and record producers from checked definition/
+basis selection, then effective resolution and private consumption. This new
+proposal needs its own independent review; the diagnostic contract grants no
+semantic authority and does not clear registry or adapter/publication gates.

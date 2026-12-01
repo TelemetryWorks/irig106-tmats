@@ -1753,3 +1753,12 @@ still requires an independently reviewed concrete rule/freshness/applied basis,
 applicability/default and authenticated assembled-record/revision construction.
 All registry owner/freshness/interpretation/test gates remain; no active rule or
 N/semantic counter report is fabricated to bridge them.
+
+Follow the [proposed usable-counter construction contract](research/2026-12-01-counter-usable-operand-contract.md)
+for the next independently reviewed design: fragment-backed framing without a
+second full setup copy, actual record/revision evidence, checked registry
+readiness and applied basis, effective local resolution and record-gated N.
+Do not implement semantic authority through host flags or diagnostic counts.
+Actual core/types integration and the owner's exported registry review remain
+real prerequisites. Each construction slice requires independent review before
+code; usable N still does not alone establish member coverage or counter pass.

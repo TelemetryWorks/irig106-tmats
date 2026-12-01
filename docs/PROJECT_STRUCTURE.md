@@ -552,3 +552,4 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/counter_operand_summary.rs`: borrowed complete diagnostic presence/local summary, replayable observations, checked atomic counts and typed whole-summary refusals; no field/record authorization.
 - `crates/irig106-tmats/tests/counter_operand_summary.rs`: literal mixed counts, independent subset/order oracle, layout/high-byte/cut cases, empty origin/range identity and bounded replay/Debug.
 - `docs/research/2026-11-30-counter-operand-summary.md`: #215 slice 3 design/tests, accounting and unchanged semantic integration gates.
+- `docs/research/2026-12-01-counter-usable-operand-contract.md`: proposed concrete record/source, registry/basis and effective-resolution construction order before record-gated counter use; dependency and refusal oracles, no activation.
