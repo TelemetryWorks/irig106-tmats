@@ -232,25 +232,29 @@ fn classify(item: &DiagnosticPresenceItem<'_>) -> Result<Category, DiagnosticPre
         AnalysisRequired => Category::Analysis,
         ExcludedFamily(_) | ExcludedIndex { .. } => Category::Excluded,
         NoDiagnosticName => {
-            let raw = item.item.raw_bytes();
-            let body = if item.item.region().semicolon_span().is_some() {
-                raw.get(
-                    ..raw
-                        .len()
-                        .checked_sub(1)
-                        .ok_or(DiagnosticPresenceError::ProofMismatch)?,
-                )
-                .ok_or(DiagnosticPresenceError::ProofMismatch)?
-            } else {
-                raw
-            };
-            if body.iter().all(crate::findings::is_layout) {
+            if layout_only(&item.item)? {
                 Category::Layout
             } else {
                 Category::Analysis
             }
         }
     })
+}
+// Shared checked INT-035 layout test; actual terminator only, no repair.
+pub(crate) fn layout_only(item: &RawItem<'_>) -> Result<bool, DiagnosticPresenceError> {
+    let raw = item.raw_bytes();
+    let body = if item.region().semicolon_span().is_some() {
+        raw.get(
+            ..raw
+                .len()
+                .checked_sub(1)
+                .ok_or(DiagnosticPresenceError::ProofMismatch)?,
+        )
+        .ok_or(DiagnosticPresenceError::ProofMismatch)?
+    } else {
+        raw
+    };
+    Ok(body.iter().all(crate::findings::is_layout))
 }
 // Private finite-category seam; production supplies a fresh complete item scan.
 fn reduce(

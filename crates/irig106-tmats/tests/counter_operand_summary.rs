@@ -179,7 +179,7 @@ fn independent_category_subsets_and_reverse_orders_keep_presence_and_local_count
             };
             let mut source = Vec::new();
             for i in order {
-                if mask & (1 << i) != 0 {
+                if mask & (1usize << i) != 0 {
                     source.extend_from_slice(pieces[i]);
                 }
             }
@@ -191,7 +191,7 @@ fn independent_category_subsets_and_reverse_orders_keep_presence_and_local_count
                     .diagnostic_summary(DecimalRange::new(1, 8).unwrap())
                     .unwrap();
                 let c = summary.counts();
-                let bit = |i| usize::from(mask & (1 << i) != 0);
+                let bit = |i: usize| usize::from((mask & (1usize << i)) != 0usize);
                 let exact = bit(0) + bit(1) + bit(2);
                 assert_eq!(
                     (
@@ -234,6 +234,7 @@ fn empty_cut_layout_and_high_bytes_never_create_a_semantic_absence_or_default() 
         (b";; \r", Status::Absent),
         (br"R-1\", Status::Absent),
         (b"BROKEN;", Status::AnalysisRequired),
+        (b"BROKEN \r;", Status::AnalysisRequired),
         (b"\xff;", Status::AnalysisRequired),
         (br"D-1\MNF\N-2-3-4:2", Status::CannotEvaluate),
         (br"D-1\MNF\N-2-x-4:v;", Status::CannotEvaluate),
@@ -329,10 +330,29 @@ fn summary_keeps_actual_inventory_and_range_including_empty_shared_sentinels() {
         );
         assert_eq!((a.range().max(), b.range().max()), (8, 9999));
         assert!(std::ptr::eq(a.inventory(), b.inventory()));
+        assert_eq!(b.items().unwrap().next().unwrap().range().max(), 9999);
     });
 }
 #[test]
 fn observations_and_summary_debug_stay_bounded_and_replayable_over_large_opaque_values() {
+    fixture(br"R-1\ID:v;", |scoped, binding, budget| {
+        let inventory = scoped
+            .admit_counter_operand_candidates(binding, budget)
+            .unwrap();
+        let summary = inventory
+            .diagnostic_summary(DecimalRange::new(1, 8).unwrap())
+            .unwrap();
+        assert_eq!(
+            format!("{summary:?}"),
+            "CounterOperandDiagnosticSummary { range: DecimalRange { min: 1, max: 8 }, counts: CounterOperandDiagnosticCounts { scanned: 1, exact: 0, compatible: 0, analysis: 0, excluded: 1, layout: 0, accepted: 0, unavailable: 0, invalid: 0 }, .. }"
+        );
+        let item = summary.items().unwrap().next().unwrap();
+        assert_eq!(
+            format!("{item:?}"),
+            "CounterOperandObservation { physical_ordinal: 0, range: DecimalRange { min: 1, max: 8 }, presence: Ok(ExcludedFamily(ExcludedGroup)), local: None, .. }"
+        );
+    });
+
     let mut source = br"D-1\MNF\N-2-3-4:".to_vec();
     source.extend(std::iter::repeat_n(0xff, 1024 * 1024));
     source.push(b';');

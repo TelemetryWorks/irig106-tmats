@@ -27,6 +27,7 @@ mod counter_operand_binding;
 mod counter_operand_candidates;
 mod counter_operand_local;
 mod counter_operand_presence;
+mod counter_operand_summary;
 mod counter_property_items;
 mod counter_property_set;
 mod counter_union_gaps;
@@ -217,3 +218,8 @@ pub use admitted_counter_operands::{
 pub use counter_operand_local::{CounterOperandLocalError, CounterOperandLocalRead};
 
 pub use counter_operand_presence::{CounterOperandPresenceError, CounterOperandPresenceItem};
+
+pub use counter_operand_summary::{
+    CounterOperandDiagnosticCounts, CounterOperandDiagnosticSummary, CounterOperandObservation,
+    CounterOperandSummaryError,
+};

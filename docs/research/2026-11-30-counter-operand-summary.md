@@ -58,3 +58,34 @@ caller ranges; 1 MiB bounded Debug/replay and unchanged charge. Private integer/
 category/local-reader seams pin each overflow update and total rollback, late
 presence/local errors, exact/local proof mismatch and no read for non-exacts.
 Existing #177–181 and #211–217 suites run unfiltered with new tests/mutants.
+
+## Validation
+
+Tests/design committed before production. MSRV 1.85 full workspace/all-features:
+622 passed (109 library units, five new integration tests, existing four lifetime
+doctests). Clippy all targets/features and rustdoc with warnings denied, fmt,
+relative Markdown links, trace freshness and diff checks passed. Coverage stays
+28/487; only existing INT rows gain tests. No manifest/dependency, required
+CI/i686/CodeQL name or registry/source/comparison/checkpoint artifact changed.
+Native validation does not claim i686; the unchanged required job runs the nine-
+counter checked-update integer seams and all bounded library tests.
+
+Thirty compiled mutations all killed, with lib, the new summary and existing
+#177–181 / #211–217 integration targets selected using --no-fail-fast and NO
+name filter; source restored. Mutations cover status priority and ignored damage/
+analysis; duplicate/exact/scanned/local count loss; non-atomic/wrapping updates;
+early success after Exact/duplicates/Invalid; swallowed errors; substantive
+no-name misclassified as layout; missing terminator strip, SP-only/high-byte/any-
+byte layout; proof guard/typed local error loss; local reads on non-exacts;
+ignored applied/stored range; wrong error ordinal; local NotExact or missing read
+accepted; payload bytes exposed in observation/summary Debug; residual uncertainty
+erased after Exact. Exact small-input Debug strings accompany large-value bounds.
+
+The layout extraction is the verbatim checked #180 body test behind a crate-
+private helper; legacy public APIs and tests are unchanged. The retained-inventory
+source delta is only a new private late-error test. The local-reader/category
+seams are private test injection, not a public proof constructor or alternate
+source/field resolver. No data, findings, metadata, inventory or ledger is mutated
+by the actual summary/inspection methods; retained controls still need caller
+aggregate accounting. #215's diagnostic milestone is implemented, not its
+separately gated future effective-rule/default/basis/record integration.

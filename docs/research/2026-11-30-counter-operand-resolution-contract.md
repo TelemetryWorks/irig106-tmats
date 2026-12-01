@@ -242,5 +242,7 @@ uses the bound adapter in the existing source scan and factors the legacy
 completion witness without adding a public bound presence answer (#216 APPROVE
 at a384a5f0, merged). [Slice 2 per-item exposure](2026-11-30-counter-operand-presence-items.md)
 uses the position-based aligned read for reordered bindings and the shared
-unaligned tail. The complete diagnostic summary remains slice 3; no effective
-operand or record/rule/basis authority follows.
+unaligned tail (#217 APPROVE at 85763c31, merged). [Slice 3 diagnostic summary](2026-11-30-counter-operand-summary.md)
+retains the actual inventory/range and complete presence/local counts, without
+promoting presence to uniqueness or a usable N. Effective operand and actual
+record/rule/basis construction remain a separately reviewed follow-on contract.
