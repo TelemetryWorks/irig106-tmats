@@ -10,7 +10,11 @@ Q1 C and the Q2 mapping below. This is independent input, not a decision, PR
 comment/review or commit. The coordinator changed the initial Q1 A preference
 to C because ExactEof is checked against stable source EOF.
 
-As relayed by the coordinator, the owner was shown these tables:
+The following tables record the options/outcomes that the coordinator relayed
+as put to the owner. They are not the verbatim Q1 prompt. The actual prompt
+was generic ("a packet"), with no setup-packet-specific scope; its exact
+wording and the final Part 1 heading are quoted in the
+[chronology below](#exact-q1-wording-and-subsequent-coordinator-ruling).
 
 | Part 1 | As put to the owner |
 | --- | --- |
@@ -114,17 +118,31 @@ Formatting, warning-denied Clippy, trace freshness, relative links/anchors
 and whitespace checks pass. This is local evidence; full CI at the revised
 head is required separately, including macOS and i686.
 
-### Coordinator clarification of Q1 scope
+### Exact Q1 wording and subsequent coordinator ruling
 
-The coordinator explicitly ruled that the setup-packet framing requirement
-stays: Q1's framing dimension applies to any packet used in the phase proof,
-together with INT-045's untrusted-first-fragment-SRCC guard. This is recorded
-as a coordinator scope ruling, not a claim that the owner separately saw that
-exact scope sentence. The questions as relayed remain the tables above. This
-clarifies the derivation in ADR-0042; it does not alter the verbatim owner
-answer or invent a separately quoted setup row. Guide example 10 and its
-P1-killing assertion already exercise that exact composition. Role 25 remains
-in the separately reviewed phase inventory and cites this derivation.
+What the owner was shown on **2026-12-01 (owner local time)**, in the
+coordinator's words, supplied verbatim by the coordinator:
+
+> Q1 — size not fully confirmed. Sometimes core reads a packet fine, but couldn't double-check its size: it was the last packet in the file, or the input was a stream where you allowed large packets. Should that alone stop tmats from using the packet to place a seal?
+
+The final summary's Part 1 heading, verbatim:
+
+> Part 1 — packets whose size core couldn't fully double-check.
+
+That wording was generic ("a packet"); it did not mention setup packets
+specifically. After the first #258 review, the coordinator told the owner,
+verbatim as relayed:
+
+> I ruled to keep it: your "trust C" Part 1 applies to any packet used to place a seal, setup packets included. It'll be documented as following from your decision, with its own worked example in the guide and a test.
+
+The owner **did not object and did not explicitly approve**. This is a
+coordinator ruling layered on the owner's generic Q1 wording, reported to
+the owner without objection, not an explicit owner approval of setup-packet
+scope. Owner-question time is local; the clarification is relayed on
+2026-12-01 UTC; time zones are not otherwise confirmed.
+
+Guide example 10 and its P1-killing assertion exercise this derived
+composition. Phase role 25 cites the same ADR-0042 derivation.
 
 ### Guide R7/R8 precision delta
 
@@ -135,10 +153,3 @@ The guide separates the owner-approved tables from the recorded derivations;
 example 10 states that its composition was not separately shown to the owner.
 The coordinator's 2026-12-01 UTC relay ruling is identified in ADR-0042.
 Filler singular/plural and the flag-bit-6 IPTS wording are corrected too.
-
-Coordinator's 2026-12-01 UTC relay instruction, verbatim excerpt:
-
-> KEEP the setup-packet framing requirement on the first-fragment SRCC proof.
-
-This excerpt records the ruling; the owner's verbatim answer and the relayed
-question tables are unchanged. No additional owner quote is reconstructed.
