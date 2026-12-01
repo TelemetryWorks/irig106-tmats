@@ -65,3 +65,28 @@ or timed traversal is claimed. The registry remains inactive; no new L3 marker.
 The next reviewed slice must design owned sideband/source association under the
 single mapped-candidate transaction before claiming full adapter/progress or
 record completeness. INT-031/034/045/048/051/053 and INT-066 remain unchanged.
+
+## Validation
+
+Tests/design and crates.io dependency pins were committed first at `f611aff9`;
+PR #228 was opened before the implementation push. MSRV 1.85 full workspace,
+all features: **680 passed**. After strengthening the nonzero packet-offset
+assertion and linting the test assertions, the five adapter tests and all
+14 library doctests were rerun separately and passed. Stable Clippy (all
+workspace targets/features) and rustdoc with warnings denied pass. Formatting,
+trace freshness and whitespace checks pass. No local i686 run is claimed;
+unchanged CI covers that architecture and package/publication checks.
+
+Six compiled mutants were killed by the complete adapter integration target,
+without a positional name filter: suppress completed info; use frame spans
+instead of DATA; skip the first DATA span; reset PacketFacts source offset;
+bypass the caller's ledger; and hard-code Debug's span count. A first attempt
+at the offset mutant called core's private header helper and did not compile;
+it was discarded and replaced by a compiling PacketFacts reconstruction.
+Both new compile-fail doctests pass for the intended borrow/lifetime errors.
+
+The initial large-input test run exposed core's Uncorroborated refusal under
+its default stream size policy. Test-host explicit stream opt-in supplies the
+required authorization; production adapter code never changes reader policy.
+No allocation-count/throughput claim is inferred from capacity or pool checks.
+Registry/comparison artifacts, requirement markers and workflows are unchanged.

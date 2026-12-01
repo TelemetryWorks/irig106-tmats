@@ -52,7 +52,10 @@ fn reader(
 ) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, BlockPool) {
     let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
     let buffer = PacketBuf::new(pool.clone()).unwrap();
-    let policy = WholePolicy::new().with_data_checksum_verification(verify);
+    // Explicit test-host authorization for above-soft packets on a stream.
+    let policy = WholePolicy::new()
+        .with_stream_opt_in(true)
+        .with_data_checksum_verification(verify);
     (
         WholePacketReader::stream(Cursor::new(bytes), policy, pool.clone()).unwrap(),
         buffer,
@@ -94,8 +97,8 @@ fn actual_packet_source_binds_original_data_facts_and_complete_sideband() {
             (sec.byte_sum, sec.word_sum, sec.reserved, sec.stored),
             (106, 0x2644, 0x1234, 106)
         );
-        assert_eq!(sec.byte_valid(), true);
-        assert_eq!(sec.word_valid(), false);
+        assert!(sec.byte_valid());
+        assert!(!sec.word_valid());
         let list = source.admit_data_spans(&mut budget).unwrap();
         assert!(std::ptr::eq(list.evidence(), buf.info().unwrap()));
         assert!(std::ptr::eq(list.source_identity(), &buf));
@@ -201,13 +204,17 @@ fn retained_setup_text_exceeds_core_pool_while_packets_release_all_credits() {
     let mut b = ManagedBudget::new(16 * 1024 * 1024);
     // Test harness collection is not a production retained-owner API.
     let mut retained = Vec::new();
-    for _ in 0..8 {
+    for ordinal in 0..8 {
         assert!(matches!(
             r.next_packet_into(&mut buf, deadline()).unwrap(),
             Some(WholeEvent::Packet)
         ));
         assert_eq!(buf.frame_spans().count(), 2);
         let source = CorePacketSource::new(&buf).unwrap();
+        assert_eq!(
+            source.packet_facts().byte_offset(),
+            ordinal * one.len() as u64
+        );
         let list = source.admit_data_spans(&mut b).unwrap();
         retained.push(OwnedSetupFragment::admit(&list.format1_data().unwrap(), &mut b).unwrap());
         let metadata = list.metadata_bytes();

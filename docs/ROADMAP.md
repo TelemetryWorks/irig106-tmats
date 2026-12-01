@@ -1828,3 +1828,12 @@ unused-entrypoint allowance when real external consumers exist. Candidate
 source/receipts are supplied-evidence construction only; actual phase closure,
 record/revision qualification, core/types adoption and reviewed registry/basis
 must remain separate. No Complete/usable-N shortcut or source coalescing.
+
+
+Continue the [published-core source adapter](research/2026-12-01-core03-source-adapter.md)
+with a reviewed owned-sideband/source-provenance contract for the mapped candidate.
+Core 0.3.0/types 0.2.0 publication removes the dependency hold; it does not prove
+phase/record/revision scope. Preserve complete core admission/ranges/integrity,
+without core owners, under the enclosing transaction before claiming full adapter
+completion. Keep B1c exposure, registry activation and timed traversal separately
+reviewed. Never replace core's reader/checksum policy or infer source disposition.

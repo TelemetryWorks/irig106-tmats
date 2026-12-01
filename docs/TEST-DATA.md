@@ -5374,3 +5374,24 @@ No public candidate/record API, new interpretation or requirement marker.
 All standalone pair, sequence, stream and framed-source APIs remain unchanged.
 B1c public lifetime/inspection/error contracts and real record/timed traversal
 remain separate reviews; module-local functional tests are not public exposure.
+
+
+## Published core 0.3 packet source bridge
+
+`tests/core_source.rs` uses crates.io core 0.3.0 and types 0.2.0, under the
+[contract](research/2026-12-01-core03-source-adapter.md). Independently packed
+primary headers are test inputs, never a production reader/checksum fallback.
+Large stream inputs use the test host's explicit core size opt-in.
+
+| Test | Oracle |
+|---|---|
+| actual_packet_source_binds_original_data_facts_and_complete_sideband | Small/two-block DATA bytes and original pointers; direct types PacketFacts; original PacketInfo, RDG-008 readings and pool-owner association; empty/cleared None |
+| core_checksum_dispositions_pass_through_without_upgrade | Core Absent/NotChecked/Verified/Mismatch unchanged alongside ranges, admission and secondary readings |
+| refused_current_packet_list_and_copy_allow_explicit_retry | List/copy refusal preserves source and charge, explicit retry, text survives packet clear |
+| retained_setup_text_exceeds_core_pool_while_packets_release_all_credits | Eight two-block setup packets, >4 MiB retained text under a 2 MiB core pool; zero packet/general/coalesced credits after each clear and exact owned-text inventory |
+| source_debug_is_metadata_only_for_large_packet | Exact Debug metadata on >one-block text, bounded alternate Debug |
+
+Compile-fail docs pin source lifetime and list exclusion of packet mutation.
+No new requirement/interpretation marker: this is a real current-packet boundary
+probe, not mapped sideband retention, join/record qualification, timed allocation
+measurement or full Q22/ROB acceptance. Registry artifacts are untouched.
