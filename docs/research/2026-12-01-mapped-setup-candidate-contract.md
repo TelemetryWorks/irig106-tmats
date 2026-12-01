@@ -1,6 +1,6 @@
 # Coupled setup joining, mapped text and transition provenance
 
-Status: **proposed implementation contract; independent review before code**.
+Status: **independently APPROVED as #224 at d7f55be6, merged**.
 This is the next unblocked part of [#219's construction order](2026-12-01-counter-usable-operand-contract.md),
 after #220 A1–A3 (last: #223 APPROVE d19f9bd7, merged). Names describe
 responsibilities, not fixed public API spellings. No Complete record, active
@@ -74,7 +74,10 @@ piece geometry through the reviewed #153 preparation before debit/allocation,
 preserving its unavailable-coordinate behavior. Do not decode a new CSDW
 profile or invent source bounds. OtherChannel returns its original event and
 leaves this owner unchanged; it need not inspect irrelevant DATA or create a
-redundant per-channel archive of unrelated traffic. Relevant stop/unavailable
+redundant per-channel archive of unrelated traffic. INT-011's other-channel
+provenance/information obligation remains with the host's charged returned-event
+history; returning OtherChannel is not permission to drop that provenance.
+Relevant stop/unavailable
 observations retain their original diagnostic evidence without reading/copying
 DATA, appending text or selecting a new candidate automatically. Preserve the
 existing non-appending event-versus-DATA-validation distinction.
@@ -165,7 +168,11 @@ cured by a final semicolon or checksum. Record-local field-ambiguity discovery
 still needs reviewed cardinality and the inactive registry's separate gates.
 No snapshot, closure, governance, eligible N or active definition is added in
 these mapped-admission slices. The later record design must retain all signed
-INT-031/034/045/048/051 distinctions rather than reuse a convenience host gate.
+INT-031/034/039/045/046/048/051/053 distinctions rather than reuse a convenience
+host gate. In particular, [INT-053](../INTERPRETATIONS.md#int-053) keeps QM's
+comparison with the actually governing setup separate from previous-copy
+equality. Receipts preserve per-copy identity for that later decision; they do
+not select a governing target or override INT-039/048 multiplicity.
 
 ## Slices and independent acceptance oracles
 
@@ -202,3 +209,13 @@ and diff whitespace pass. No broader build is claimed for the docs/test delta.
 All table hashes/checkpoints, requirements/markers, dependencies and workflows
 remain unchanged; coverage stays 28/487. The planned B1 oracles above are not
 executed tests or acceptance of the proposed construction path.
+
+
+Independent review: #224 APPROVE at d7f55be64bbae63f026c7bbc003e1663629e330d,
+now merged. CI 46551382099 passed 12/12; CodeQL 46551374508 passed 3/3.
+The INT-053/per-copy identity references and explicit host other-channel
+provenance sentence fold its two non-blocking documentation nits. The Debug
+fixture delta killed A24/A25 and reviewer A27; the reviewer corrected and
+re-ran an initial harness exit-status error before reporting those results.
+[B1a](2026-12-01-setup-transition-preview.md) factors the private transition
+preview in the existing stream; no mapped candidate is exposed by that slice.

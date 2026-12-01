@@ -308,3 +308,194 @@ mod tests {
         println!("pointer_bits={} stream_inline_bytes={inline}", usize::BITS);
     }
 }
+
+#[cfg(test)]
+mod preview_tests {
+    use super::*;
+    fn observation(sequence: u8, ordinal: u64) -> SetupPacketObservation {
+        SetupPacketObservation {
+            origin: SetupPacketOrigin {
+                recording: None,
+                input: None,
+                packet_ordinal: Some(ordinal),
+                packet_offset: None,
+            },
+            fields: SetupJoinFields {
+                channel: Some(7),
+                data_type: Some(1),
+                sequence: Some(sequence),
+                format: Some(false),
+                rccver: Some(14),
+            },
+            raw_csdw: Some([14, 0, 0, 0]),
+            text_span: Span::new(4, 4, 8),
+        }
+    }
+    fn scope() -> SetupJoinScope {
+        SetupJoinScope {
+            same_reviewed_binding: Some(true),
+            same_candidate_phase: Some(true),
+        }
+    }
+    fn two_fragments() -> JoinState {
+        JoinState::new()
+            .preview_fragment(7, observation(10, 1), scope())
+            .state()
+            .preview_fragment(7, observation(11, 2), scope())
+            .state()
+    }
+    #[test]
+    fn preview_is_pure_and_all_channel_and_guard_combinations_keep_literal_precedence() {
+        let state = two_fragments();
+        let unchanged = state;
+        let mut checked = 0;
+        for channel in [Some(7), Some(8), None] {
+            for data_type in [Some(1), Some(17), None] {
+                for sequence in [Some(12), Some(13), None] {
+                    for format in [Some(false), Some(true), None] {
+                        for rccver in [Some(14), Some(13), None] {
+                            for binding in [Some(true), Some(false), None] {
+                                for phase in [Some(true), Some(false), None] {
+                                    let mut incoming = observation(12, 3);
+                                    incoming.fields = SetupJoinFields {
+                                        channel,
+                                        data_type,
+                                        sequence,
+                                        format,
+                                        rccver,
+                                    };
+                                    let preview = state.preview_fragment(
+                                        7,
+                                        incoming,
+                                        SetupJoinScope {
+                                            same_reviewed_binding: binding,
+                                            same_candidate_phase: phase,
+                                        },
+                                    );
+                                    let failed = data_type == Some(17)
+                                        || sequence == Some(13)
+                                        || format == Some(true)
+                                        || rccver == Some(13)
+                                        || binding == Some(false)
+                                        || phase == Some(false);
+                                    let unknown = data_type.is_none()
+                                        || sequence.is_none()
+                                        || format.is_none()
+                                        || rccver.is_none()
+                                        || binding.is_none()
+                                        || phase.is_none();
+                                    let expected = match channel {
+                                        Some(8) => SetupStreamEventKind::OtherChannel,
+                                        None => SetupStreamEventKind::Unavailable,
+                                        _ if failed => SetupStreamEventKind::NotJoinable,
+                                        _ if unknown => SetupStreamEventKind::Unavailable,
+                                        _ => SetupStreamEventKind::Joined,
+                                    };
+                                    assert_eq!(preview.event().kind(), expected);
+                                    assert_eq!(preview.event().observation(), incoming);
+                                    assert_eq!(
+                                        preview.appends_text(),
+                                        expected == SetupStreamEventKind::Joined
+                                    );
+                                    assert!(state == unchanged);
+                                    assert_eq!(preview.state().first(), Some(observation(10, 1)));
+                                    assert_eq!(
+                                        preview.state().last(),
+                                        Some(if expected == SetupStreamEventKind::Joined {
+                                            incoming
+                                        } else {
+                                            observation(11, 2)
+                                        })
+                                    );
+                                    if channel == Some(7) {
+                                        assert_eq!(
+                                            preview.event().check().unwrap().before(),
+                                            observation(11, 2).fields
+                                        );
+                                        assert_eq!(
+                                            preview
+                                                .event()
+                                                .check()
+                                                .unwrap()
+                                                .context()
+                                                .no_same_channel_intervener,
+                                            Some(true)
+                                        );
+                                    } else {
+                                        assert!(preview.event().check().is_none());
+                                    }
+                                    checked += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(checked, 2187);
+    }
+    #[test]
+    fn damaged_channel_recovery_and_same_channel_barrier_keep_both_original_witnesses() {
+        let state = two_fragments();
+        let mut unknown = observation(44, 3);
+        unknown.fields.channel = None;
+        let uncertain = state.preview_intervening(7, unknown);
+        assert_eq!(uncertain.event().kind(), SetupStreamEventKind::Unavailable);
+        assert!(state.first_unavailable().is_none());
+        let tainted = uncertain.state();
+        for (sequence, expected, reading) in [
+            (Some(12), SetupStreamEventKind::Joined, Some(true)),
+            (Some(13), SetupStreamEventKind::NotJoinable, None),
+            (None, SetupStreamEventKind::Unavailable, None),
+        ] {
+            let mut incoming = observation(12, 4);
+            incoming.fields.sequence = sequence;
+            let next = tainted.preview_fragment(7, incoming, scope());
+            assert_eq!(next.event().kind(), expected);
+            assert_eq!(
+                next.event()
+                    .check()
+                    .unwrap()
+                    .context()
+                    .no_same_channel_intervener,
+                reading
+            );
+            assert_eq!(next.state().first_unavailable(), Some(uncertain.event()));
+        }
+        let mut unreadable = observation(12, 4);
+        unreadable.fields.sequence = None;
+        let blocked = tainted.preview_fragment(7, unreadable, scope()).state();
+        let next = blocked.preview_fragment(7, observation(12, 5), scope());
+        assert_eq!(next.event().kind(), SetupStreamEventKind::Unavailable);
+        let mut invalid = observation(12, 6);
+        invalid.fields.format = Some(true);
+        let stop = blocked.preview_fragment(7, invalid, scope());
+        assert_eq!(stop.event().kind(), SetupStreamEventKind::NotJoinable);
+        let later = stop
+            .state()
+            .preview_fragment(7, observation(12, 7), scope());
+        assert_eq!(later.event().kind(), SetupStreamEventKind::NotJoinable);
+        assert_eq!(later.state().first_stop(), Some(stop.event()));
+        assert_eq!(later.state().first_unavailable(), Some(uncertain.event()));
+    }
+    #[test]
+    fn prestart_observation_and_first_fragment_preview_do_not_fabricate_old_evidence() {
+        let state = JoinState::new();
+        for channel in [Some(7), Some(8), None] {
+            let mut incoming = observation(10, 1);
+            incoming.fields.channel = channel;
+            let preview = state.preview_intervening(7, incoming);
+            assert!(!preview.appends_text());
+            assert!(preview.state() == state);
+        }
+        let incoming = observation(10, 1);
+        let preview = state.preview_fragment(7, incoming, scope());
+        assert_eq!(preview.event().kind(), SetupStreamEventKind::Started);
+        assert!(preview.appends_text());
+        assert!(state.first().is_none());
+        assert_eq!(preview.state().first(), Some(incoming));
+        assert_eq!(preview.state().last(), Some(incoming));
+        assert!(preview.state().first_stop().is_none());
+        assert!(preview.state().first_unavailable().is_none());
+    }
+}
