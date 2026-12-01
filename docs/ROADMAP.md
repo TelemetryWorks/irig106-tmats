@@ -2011,3 +2011,14 @@ commit only retained additions. Exact successful ledger and explicit retry
 are mandatory. This is metadata factoring, not actual record hand-off or
 prospective append. Owner Q1/Q2, R2c trust transitions and its final witness
 inventory remain gated; no new phase or semantic API follows.
+
+
+#253 R3a APPROVED a3998ab8, merged afa2ed89. Review the concrete
+[R3b prospective source and aggregate append design](research/2026-12-01-prospective-frame-append-contract.md)
+before implementing the private source/scanner/framing-policy factors. Count
+over actual borrowed input before copying, build/validate over the actual
+private fragment, retain old frame backing until the single commit, and expose
+the full setup-time cost. Existing modes remain unchanged and no-text routes
+never enter framing. F1's old immutable-source path now validates once in
+prepare and checks receiver identity at commit; source-error-before-peak is
+mandatory. No R2c trust/witness or R3c record hand-off is authorised here.

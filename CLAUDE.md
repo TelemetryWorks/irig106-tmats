@@ -1068,6 +1068,14 @@ additions after source validation. Mandatory success ledger: B − R + retained
 additions, with no dropped-temporary residue. No record/source adoption,
 trust transitions or final phase witness inventory; Q1/Q2 still await owner.
 
+#253 R3a was APPROVED at a3998ab8 and merged afa2ed89. Next review the
+[R3b prospective-append source/transaction contract](docs/research/2026-12-01-prospective-frame-append-contract.md)
+before new source/framing-mode integration. It specifies borrowed preflight
+versus private-copy build views, shared A2 scanning and full replacement peaks
+without changing current modes. F1 keeps one full validation in immutable-source
+prepare and a receiver-pointer check at commit; the error-order fixture pins it.
+No new append mode, actual hand-off, trust decision or witness inventory yet.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

@@ -11,15 +11,16 @@ inventory is added. Owner Q1/Q2 remain pending.
 The identity standalone path delegates to one private generic Output admission
 kernel, charging sizeof(Output) plus actual region CAPACITY. A private prepared
 frame table retains the actual source borrow and source-bearing build; full
-fresh validation happens before readiness and again at the receiving-source
-commit boundary. No public builder, source substitution or output-size flag.
+fresh validation happens before readiness; receiving-source identity is checked
+again at commit. R3b F1 removes the redundant full re-scan there because the
+source borrow and private ready table remain immutable. No public builder, source substitution or output-size flag.
 The source stays external, charged exactly once and unchanged by metadata
 replacement. The prepared table grants no record/closure certificate.
 
 The preparation uses an existing live reservation token, not a second ledger
 or nested reservation. check_peak accounts retained additions plus any actual
-external temporary capacity while it is live. A private commit_into performs
-source validation, ONE commit_replacing(retained additions, retired metadata),
+external temporary capacity while it is live. A private commit_into checks
+receiving-source identity, performs ONE commit_replacing(retained additions, retired metadata),
 then the infallible output move. The production standalone path has no temps
 or retired backing (both 0). The staged test retires a REAL previously admitted
 frame owner, keeps its slots/source intact on refusal, and drops it only after
@@ -81,3 +82,18 @@ and git diff --check pass. No local i686 or allocation-counter run is claimed.
 The public source/framing/sequence/candidate suites remain unfiltered. No
 public export, manifest/lock, dependency, app, workflow, registry or library
 unsafe-policy change; no host-Q9 or final phase-witness claim.
+
+
+## Independent review and R3b F1
+
+#253 was independently APPROVED at `a3998ab8558cebd945f1ce3fc39c48d1a3b8309b`,
+merged `afa2ed8947866e29750e4b07e66e14cc9c28bb95`. All 16 checks passed at the
+reviewed head. The reviewer killed the actual stateful transient-peak-commit
+mutant with the mandatory ledger tests; the dropped prepare-validation mutant
+was redundant while full validation also ran at commit.
+
+The [R3b prospective-append contract](2026-12-01-prospective-frame-append-contract.md)
+also carries F1: keep the full immutable-source scan in prepare and only check
+receiver identity at commit. The new inconsistent-syntax plus oversized-capacity
+fixture pins prepare-time ordering. Its source/generic-output constraints are
+unchanged; this optimization is not a prospective-input immutability proof.

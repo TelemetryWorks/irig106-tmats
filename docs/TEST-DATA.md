@@ -5692,3 +5692,15 @@ committed retained additions from the temporary simultaneous peak.
 | private_finish_never_runs_on_build_validation_peak_or_retirement_refusal | Allocation/count/scan, foreign commit receiver, peak overflow and excess retirement preserve charge; no finish |
 | replacement_commits_retained_additions_after_separate_temporary_peak_check | Ledger primitive commits retained additions after separate live-peak check; dropped temporary term is never retained |
 | distinct_fragmentations_keep_assembled_byte_equality_without_sharing_source_identity | Equal assembled original text despite distinct fragments/maps and source owners; no identity/eligibility transfer |
+
+
+## R3b F1: immutable-source validation ordering
+
+| Test | Required oracle |
+| --- | --- |
+| inconsistent_framing_is_rejected_before_an_oversized_capacity_peak | Same raw extents/count and actual receiver, but foreign colon syntax plus spare capacity; prepare must refuse InconsistentBuild before a later capacity BudgetExhausted, with source slots/ledger unchanged and finish never called |
+
+The [prospective-append contract](research/2026-12-01-prospective-frame-append-contract.md)
+lists future R3b acceptance; those source/framing-policy tests are not claimed
+implemented by this F1 fixture. Existing foreign-receiver rejection at commit
+remains mandatory under the immutable borrowed source's pointer check.

@@ -212,3 +212,23 @@ counting alloc/realloc in a real tests/ host crate remains mandatory when that
 path becomes publicly reachable. No private buffer check is called an allocation
 counter or whole-host Q9 acceptance. Preserve library forbid(unsafe_code), pinned
 dependencies, workflow names and inactive registry rows. No new requirement IDs.
+
+## This PR's executable scope and validation
+
+Only F1 is implemented here: the old immutable-source commit boundary replaces
+its second full scan with the receiver-pointer check, retaining full validation
+in prepare. The new source-error-before-capacity test passes. Five compiled
+mutants were killed in separate full-library runs (221 tests, no name filter):
+remove prepare validation; remove commit identity; reduce prepare to identity
+only; compare raw_span instead of full syntax; move validation after peak
+reconciliation. Source was restored before final checks. No integration mutant
+coverage is claimed.
+
+MSRV 1.85 workspace/all-features: 775 tests pass, including 221 library tests,
+five admitted-setup-frames integration tests and 16 doctests. Stable warning-
+denied Clippy/rustdoc, formatting, trace freshness, 463 relative links/13 anchors
+and git diff --check pass. No allocator/timing measurement or local i686 run
+is claimed. The scan-count improvement is structural, not a benchmark claim.
+Public exports, manifests/lock, dependencies, apps, workflows, registry and
+unsafe policy are unchanged. All other R3b source/framing-policy/append fixtures
+and algorithms above are proposed acceptance/design, not implemented coverage.

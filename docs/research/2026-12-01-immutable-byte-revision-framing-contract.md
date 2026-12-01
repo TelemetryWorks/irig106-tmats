@@ -254,3 +254,13 @@ The [enclosing-output frame admission](2026-12-01-enclosing-frame-admission.md)
 factors only private raw metadata construction and exact retained-ledger
 accounting. It changes neither the public borrowed owner nor phase policy.
 R3b prospective append construction and R3c producer hand-off remain separate.
+
+
+## R3b concrete source/storage review
+
+The [prospective frame-append contract](2026-12-01-prospective-frame-append-contract.md)
+separates borrowed input counting from private-copy construction, explicitly
+prices full metadata replacement and preserves default modes. Review it before
+implementation; no phase trust or final witness count is selected. Its F1 fix
+is limited to an actual immutable source loan and private immutable ready table;
+a different prospective-source model must prove its own before-commit binding.
