@@ -294,3 +294,35 @@ fn errors_and_owner_item_debug_are_bounded_and_inspection_does_not_consume_sourc
     );
     assert_eq!(owner.items().count(), 1);
 }
+
+#[test]
+fn distinct_fragmentations_keep_assembled_byte_equality_without_sharing_source_identity() {
+    let mut budget = ManagedBudget::new(1 << 20);
+    let left = sequence(&[b"A:b:c;"], &mut budget);
+    let right = sequence(&[b"A:", b"", b"b:", b"c;"], &mut budget);
+    assert!(!std::ptr::eq(&left, &right));
+    assert_ne!(left.pairs().len(), right.pairs().len());
+    assert!(
+        left.text_source()
+            .located_bytes()
+            .map(|(_, b)| *b)
+            .eq(right.text_source().located_bytes().map(|(_, b)| *b))
+    );
+    let a = left.admit_framed_source(&mut budget).unwrap();
+    let b = right.admit_framed_source(&mut budget).unwrap();
+    assert_eq!(a.regions(), b.regions());
+    assert!(std::ptr::eq(a.sequence(), &left));
+    assert!(std::ptr::eq(b.sequence(), &right));
+    assert!(!std::ptr::eq(a.sequence(), b.sequence()));
+    let ai = a.items().next().unwrap();
+    let bi = b.items().next().unwrap();
+    assert!(
+        ai.raw_text()
+            .unwrap()
+            .flatten()
+            .copied()
+            .eq(bi.raw_text().unwrap().flatten().copied())
+    );
+    assert!(bi.map_raw().unwrap().count() > ai.map_raw().unwrap().count());
+    // Equality is reportable evidence only; neither view is rebound to the other.
+}

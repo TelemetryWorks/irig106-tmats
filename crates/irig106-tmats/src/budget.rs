@@ -246,4 +246,27 @@ mod replacement_tests {
         assert_eq!(budget.charged(), 7);
         println!("pointer_bits={} replacement_before=7", usize::BITS);
     }
+
+    #[test]
+    fn replacement_commits_retained_additions_after_separate_temporary_peak_check() {
+        for retired in [0, 11, 37] {
+            let before = 37;
+            let retained_additions = 19;
+            let temporary = 23;
+            let mut budget = ManagedBudget::new(100);
+            budget.try_add(before).unwrap();
+            let reservation = budget.reserve(retained_additions + temporary).unwrap();
+            reservation
+                .check_actual(retained_additions + temporary)
+                .unwrap();
+            reservation
+                .commit_replacing(retained_additions, retired)
+                .unwrap();
+            assert_eq!(budget.charged(), before - retired + retained_additions);
+            assert_ne!(
+                budget.charged(),
+                before - retired + retained_additions + temporary
+            );
+        }
+    }
 }
