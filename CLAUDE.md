@@ -365,6 +365,14 @@ effective resolution, then private record-gated operand construction. It awaits
 independent review before implementation; do not build placeholder authority
 wrappers. Fragment-backed framing is the next design slice. Real adapter/types
 and registry owner-review gates remain dependencies, not bypassable assertions.
+#219 was independently APPROVED at dc0afb99 and merged. Its
+[fragment-backed framing storage proposal](docs/research/2026-12-01-fragment-backed-framing-contract.md)
+is the next separate review: concrete borrowed sequence cursor/ranges, assembled
+framing/marker inspection, then one managed metadata owner tied to the actual
+sequence. No full text copy, caller-supplied source factory or fabricated
+contiguous RawItem. Raw source provenance is not assembly/record eligibility;
+record producer and semantic adapter migration remain separate designs. Review
+this storage contract before code; existing contiguous APIs remain unchanged.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;

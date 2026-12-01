@@ -1,7 +1,7 @@
 # From diagnostic counter candidates to a record-gated operand
 
-Status: **proposed construction contract; independent review required before
-implementation**. #218 was APPROVED at 6ecaac35 and is merged. Its complete
+Status: **independently APPROVED as #219 at dc0afb99, merged**.
+Each storage/implementation slice still needs its own review. #218 was APPROVED at 6ecaac35 and is merged. Its complete
 diagnostic summary finishes [#215's three slices](2026-11-30-counter-operand-resolution-contract.md),
 not effective resolution. This proposal supplies a dependency order and concrete
 producer/consumer boundaries; it activates no registry row or public usable N.
@@ -85,6 +85,9 @@ a cut or a new integrity quarantine (INT-051).
 The definition producer is the checked-in generated registry built from extracted
 source and executable interpretations, not CounterOperandBinding::new or a
 user-supplied range. Its activation gate verifies the owner's exported comparison
+of the **733-card (731-row)** document preserved at
+[registry/comparison/comparison.html](../../registry/comparison/comparison.html),
+HTML SHA-256 `f9cd00854b27a7e85352cf6c91de382b63786dca759f56a1946389bafc2cda2c`,
 and source/row/sheet/manifest/export hash bindings, source freshness,
 ADR-0033 sign-off/independent review and executable verification. Hashes establish
 freshness, not semantic correctness. All present rows remain inactive until those
@@ -220,3 +223,10 @@ whitespace checks pass. No build is needed for this docs-only change. Planned
 oracles above are not executed tests. Existing coverage remains 28/487.
 Independent review of this contract precedes implementation; any underivable
 semantics go to ADR-0033.
+
+Independent review: #219 APPROVE at dc0afb9930910f3fbc0d3cc6fdc3c0c9b0a41bfc;
+exact-head CI 46542964626 succeeded 12/12 and CodeQL 46542959528 succeeded 3/3.
+No interpretation change was requested. The document identity clarification
+above folds the reviewer's precision nit; it does not activate a row or replace
+the exported review. The [fragment-backed framing storage proposal](2026-12-01-fragment-backed-framing-contract.md)
+is slice A's separate design review, not a record-eligibility implementation.
