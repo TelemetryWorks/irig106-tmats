@@ -1148,3 +1148,5 @@ before 0.1. The [release checklist](docs/RELEASE-0.1.md#delivery-and-release-gat
 requires checked geometric growth for those flat stores, charged actual slack,
 actual move-counter bounds and no near-limit exact fallback. New framed mode
 still needs paged per-append bounds. One D1, no D2; no repair is implemented yet.
+
+Owner trust C is recorded in [ADR-0042](docs/adr/0042-phase-trust-c.md). Q1/Q2 policy is resolved; historical pending wording is superseded by that record. Exact-owner-quote and synthetic executable guide are mandatory. Final phase-role inventory/storage/source review still gates trust-consuming transitions.

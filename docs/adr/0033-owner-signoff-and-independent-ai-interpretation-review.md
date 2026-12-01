@@ -30,3 +30,5 @@ unchanged answer. [ADR-0041](0041-bounded-host-provenance-summaries.md) is the
 policy; recording it does not implement the summary or satisfy allocation
 acceptance. A future export needs its own accounting/scope, pre-initialisation
 and separate opt-in approval, and is not the default.
+
+[Owner trust C](../research/2026-12-01-owner-trust-c.md) records the owner's exact reply, relayed tables and independent #250 view (direct input, no repository artifact). Owner 2026-12-01 local time; relay 2026-12-01 UTC; time zones not otherwise confirmed. [ADR-0042](0042-phase-trust-c.md) is accepted policy; executable synthetic guide and concrete phase/storage gates still require implementation/review.

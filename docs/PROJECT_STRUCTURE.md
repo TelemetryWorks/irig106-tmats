@@ -648,3 +648,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R3b prospective frame append contract](research/2026-12-01-prospective-frame-append-contract.md): concrete borrowed/private source views, shared scanner and framed-mode transaction/peak prerequisites; F1's immutable-source validation-cost fix is explicitly separate.
 
 - [R3b D1 bounded suffix design](research/2026-12-01-bounded-suffix-framing-contract.md): cached restart proof, proposed fixed-page storage, per-append work and transaction gates. `src/suffix_framing_design_tests.rs` is a cfg(test) design model only; no production source/append/page API.
+
+- `docs/adr/0042-phase-trust-c.md`, `docs/research/2026-12-01-owner-trust-c.md` and `docs/guide/time-seal-trust.md`: owner trust mapping/sign-off and test-generated synthetic Chapter 10 byte breakouts; no actual recording coverage claim.

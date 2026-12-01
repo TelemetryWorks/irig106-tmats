@@ -1,9 +1,12 @@
 # R2c: phase trust composition and owner questions
 
-Status: proposed contract and ADR-0033 input, **not an approved trust policy**.
+Status: construction contract; Q1/Q2 policy is now owner-approved as
+[ADR-0042 trust C](../adr/0042-phase-trust-c.md). Historical proposals in §4
+are retained as review history, not active alternatives.
 Follows R2b #249 APPROVE at `4e4db262`, merged `6917924e`. No source, public
 surface, transition engine, registry artifact or interpretation is changed.
-The two questions in §4 go to the coordinator before trust-consuming code.
+The two questions in §4 were answered by the owner; final role inventory and
+concrete storage/transition design still require review before consumption.
 A documentation APPROVE does not select an option or supply owner sign-off.
 
 ## 1. Authority and the precise remaining gap
@@ -133,8 +136,8 @@ does not establish that property.
 ## 4. ADR-0033 questions for the coordinator
 
 Process: [owner sign-off and independent review](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
-Draft author: maintainer agent. Owner choice/sign-off: **pending**. Independent
-policy check: **pending**. These are proposals for review, not active rules.
+Draft author: maintainer agent. Owner choice/sign-off: **trust C**, 2026-12-01 owner local time; independent
+policy input: #250 direct reviewer view, no repository artifact. These are proposals for review, not active rules.
 No INTERPRETATIONS entry or accepted ADR is changed by this PR. If the
 coordinator/independent reviewer can derive a row from an existing signed
 clause, record that exact derivation and remove it from the owner question;
