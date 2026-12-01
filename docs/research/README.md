@@ -334,3 +334,5 @@ dated record.
 - [R3a enclosing-output frame admission](2026-12-01-enclosing-frame-admission.md): one-reservation source-bound metadata factoring, actual temporary peak versus mandatory retained-ledger success and unchanged public borrowed frame owner.
 
 - [R3b prospective append framing](2026-12-01-prospective-frame-append-contract.md): preflight before copy, actual owned-input validation, sealed framing-policy design and exact replacement peaks; includes F1's single validation of an immutable borrowed source.
+
+- [R3b D1 bounded suffix design](2026-12-01-bounded-suffix-framing-contract.md): cached restart rather than old-suffix replay, bounded-page proposal, executable design model and mandatory production work-counter gate.

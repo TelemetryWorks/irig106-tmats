@@ -35,7 +35,9 @@ original DATA spans, skip the CSDW's first FOUR LOGICAL bytes once across the
 span sequence, and retain original source/range/header association. Do not
 allocate PairedDataSpans or copy a fragment just to count frames.
 
-Its total length is checked old.text_len + actual incoming.text_len. Offsets
+In core mode incoming.text_len is checked sum(original DATA span lengths)
+minus four; DATA shorter than four refuses before any traversal. Its total
+length is checked old.text_len + actual incoming.text_len. Offsets
 are continuous assembled coordinates, with checked addition and original byte
 references. An error is typed, latched and fused, never silently turned into
 EOF. No public iterator/length constructor or successful probe supplied by the
@@ -50,9 +52,10 @@ alternate buffer. Existing post-build validate_pair, validate_source and core
 DATA geometry/pointer checks stay load-bearing. The new pair's text must still
 match the original incoming source before its framing can be retained.
 
-The preflight and owned-input views must yield identical byte extents; their
-counts must agree. Build frame coordinates from owned inputs, then validate
-full framing against a fresh traversal of those same actual inputs. Compare
+The preflight and owned-input views must yield identical incoming byte
+extents; their new-frame counts and continuation state must agree. Build new
+frame coordinates from owned inputs, then validate framing against a fresh
+traversal of incoming bytes seeded by the old validated cache (see D1). Compare
 full raw/name/value/colon/semicolon facts, source order, count and original
 buffer association. Equal bytes or matching raw_span alone is not origin proof.
 Do not join separately scanned fragment tables: `A:b` + `:c;` yields one field,
@@ -83,51 +86,39 @@ nor allocate a frame Vec. Pin standalone layouts/accounting on native/i686;
 a dummy equality assertion against the same changed type is insufficient.
 No new public alias, constructor, mode flag or candidate-adoption route.
 
-A new private whole-extent framing state holds ONE retained Vec<FramedRegion>.
+A new private whole-extent framing state holds the paged terminated-prefix
+store and inline suffix/cache proposed by the D1 follow-up below.
 Payload/evidence and summary modes keep the existing core/supplied ownership
 rules; a framing choice cannot choose a checksum policy, phase or supplied scope.
 There is still one join preview, pair copy/map builder and source-validation
 path. Review the concrete sealed interfaces/layout before implementing this
 factor; do not fork a second assembler or duplicate the E3b transaction.
 
-For positive incoming text length, the baseline replaces the complete frame
-Vec. It counts and privately builds a fresh table even if the old table has
-spare capacity: source coordinates/syntax can change, and old published metadata
-must survive any failure. There is no second persistent scratch/frame index.
-The old frame backing stays live and charged until commit; only its actual
-replaced backing is retired. This is explicit replacement work, not a claim
-that unused old capacity can safely be mutated before validation.
+The whole-table replacement baseline approved for design in #254 is superseded
+by the [D1 bounded suffix-continuation design](2026-12-01-bounded-suffix-framing-contract.md).
+Whole-text rescanning and complete frame-Vec copying on every append are
+prohibited before public reachability. Merely restarting at the suffix is
+insufficient for a long unterminated suffix; retain its validated continuation
+state and scan only new bytes. The proposed paged store avoids prefix copies;
+its concrete ownership/transaction and work-counter acceptance remain gates.
 
-For zero incoming text length, reuse the existing frame table without a new
-frame allocation or retirement: the byte extent is identical. Empty input still
-has zero frames. The pair/map/receipt and original empty-fragment provenance
-follow the existing text-transaction rules; do not erase that occurrence.
-No-text/OtherChannel/witness/summary routes return before prospective frame
-counting/preparation, and preserve the frame Vec pointer/length/capacity.
-
-Cost is explicit: the correctness baseline re-scans existing text and rebuilds
-frame metadata for each positive-text append. It can require more setup CPU
-and temporary old/new frame capacity than an incremental algorithm. A source
-that fits the final ledger can still refuse the simultaneous peak. Keep the
-operational refusal and explicit retry; do not pretend retirement creates early
-headroom, weaken provenance or relabel the source malformed. Record traversal
-bytes/allocations separately as setup processing under the copy-plan step 4;
-no new performance threshold. Any incremental/scratch-reuse alternative needs
-its own source-equivalence, accounting and atomicity review.
+For zero incoming text length, the byte extent and descriptors are unchanged:
+Span stores only start/len, no source extent. Keep empty pair/map/receipt
+provenance. No-text/OtherChannel/witness/summary routes return before framing.
 
 ## 5. Aggregate plan and publication lifecycle
 
-Count the prospective regions allocation-free before reserving or copying the
+Count new terminated regions and the new suffix allocation-free before reserving or copying the
 new body. Extend the existing full plan with the actual complete enclosing
-control and replacement frame-slot charge. Include text/map heap, pair/receipt
+control and new frame-page capacity charge (see D1). Include text/map heap, pair/receipt
 slots, DATA/piece temporaries, old/new overlap and every frame capacity.
 Use checked arithmetic on native and i686. No second frame reservation,
 standalone frame-owner subtotal, buffered retry or header surcharge at a seal.
 
 Under that ONE reservation: capture actual packet evidence; build the pair and
-slot buffers; validate pair/source/receiving packet; build the prospective frame
-Vec with exact reserve, first-excess/capacity tripwires and a final exact count;
-validate the complete owned-input source/framing; then check the ACTUAL
+slot buffers; validate pair/source/receiving packet; build the new framing pages with exact reserve, first-excess/capacity
+tripwires and a final exact count; validate new source framing and cached
+continuation without rescanning the invariant old prefix; then check the ACTUAL
 simultaneous peak while temporary owners remain live. Drop temporary views,
 commit retained additions once, retire only replaced backing, and perform
 infallible publication/moves. The success equation is mandatory:

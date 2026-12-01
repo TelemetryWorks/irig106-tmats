@@ -1132,3 +1132,12 @@ Do **not** add `Co-Authored-By: Claude ...` trailers to commit messages on this 
 Commit subjects follow the Conventional Commits style used across the
 TelemetryWorks crates: `type(scope): summary` (`feat`, `fix`, `docs`, `test`,
 `refactor`, `chore`, `ci`), with `!` after the type for a breaking change.
+
+#254 APPROVED a79c256b, merged 1cfbf732. D1 is a HARD public-reachability gate:
+review [bounded suffix continuation](docs/research/2026-12-01-bounded-suffix-framing-contract.md)
+and then its actual source-bound/page-store implementation and adversarial
+work-counter tests. Neither whole-text rescans, suffix replay on every append,
+nor full prefix frame-Vec copies meet the required per-append bound. The
+cfg(test) model is design evidence only, not production/gate acceptance.
+N3 pins equal-content foreign-source rejection before capacity reconciliation.
+Q1/Q2 and trust-consuming transitions remain gated.
