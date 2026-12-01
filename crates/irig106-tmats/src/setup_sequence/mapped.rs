@@ -1529,3 +1529,6 @@ mod tests {
         assert_eq!(b.charged(), inventory(&c));
     }
 }
+
+#[cfg(test)]
+mod core_tests;
