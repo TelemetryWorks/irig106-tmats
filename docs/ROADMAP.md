@@ -1934,3 +1934,11 @@ original source/context association. No implicit selector from core policy,
 header codes, RCCVER or G\106, and no raw field becomes join/phase authority by
 itself. Then implement private binding/decoding before the separate R2 producers;
 registry activation and whole-host Q9 remain gated.
+
+
+Review [R1b's bound raw fields](research/2026-12-01-bound-setup-layout-fields.md)
+before composing them into actual producer inputs. The private context retains
+explicit premises and exact source identity; raw version values and undefined
+flags cannot become join/phase authority by conversion. Next review R2's actual
+traversal/EOF connector, profile/trust/representation composition and prepaid
+phase storage; keep registry activation and whole-host Q9 independent.

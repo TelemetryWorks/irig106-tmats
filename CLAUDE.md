@@ -1003,6 +1003,13 @@ interpretation context, never inferred from core size policy or a version byte.
 Preserve NotDefined versus false/zero and retain source/context binding; raw
 field values are not join, phase, rules-basis or record eligibility authority.
 
+#244 R1b binding design was APPROVED at 4582adc3 and merged b0171605.
+The [private implementation](docs/research/2026-12-01-bound-setup-layout-fields.md)
+uses 14 exact sourced descriptors, borrowed explicit premises and separate
+source/context-bound raw fields. NotDefined is never false/zero; version meaning,
+join inputs and actual phase/record producers remain separate. No public context
+API, stronger authentication, registry activation or whole-host Q9 claim.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,

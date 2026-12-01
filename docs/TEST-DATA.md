@@ -5637,3 +5637,23 @@ headers/raw prefix/bounds here. No layout, phase, EOF or eligible-record claim.
 These private tests run in the ordinary native/i686 library target. The public
 candidate allocator gate stays unchanged; R1b's actual layout binding and the
 future whole-host projection/dispatch/refill/bookkeeping gate remain separate.
+
+
+## Private R1b explicit setup-layout binding
+
+The #244 contract governs physical field reads only. Context claims are labelled
+interpretation premises, not authenticated edition/record/phase facts. No new
+coverage marker or public API is added.
+
+| Test | Independent oracle |
+| --- | --- |
+| `exact_sources_literal_fields_and_reserved_evidence_match_all_fourteen_layouts` | All 14 exact source descriptors match literal edition/section/figure/pages/hash metadata and raw word 0xA1B20307 fields/reserved bits; source pointers and edition identities never collapse when masks match. Actual raw word span and context/raw object references remain exact; R1a observation is unchanged. |
+| `raw_fields_cover_every_low_byte_one_hot_bit_flags_and_absent_fields` | All 256 low bytes × four flag combinations per descriptor, all 32 one-hot bits, zero/all-one adversaries and literal 07/modern examples. Expected availability, raw values, printed field names and reserved evidence come from independently declared per-edition expectations; no decoder-derived oracle or semantic version mapping. |
+| `missing_unsupported_and_conflicting_contexts_withhold_without_guessing` | Missing/empty, early/later unsupported, unsupported-before-conflict diagnostic order and exact-edition conflicts refuse. Same-shape 19/20 differ; three conflicts report first pair; consistent duplicate claims retain every label without dedup. Unsupported “reviewed” text never selects a layout; non-setup stays distinct and R1a raw access remains unchanged. |
+| `source_and_context_identity_revalidate_before_any_field_can_be_consumed` | Actual equal-byte foreign packet fails at bind and validation; separate equal-context objects cannot adopt a bound result even when borrowing identical premises. Corrupted value/tag/reserved bits/span/same-shape descriptor refuses; original source/context still validates. |
+| `secondary_two_span_and_integrity_evidence_are_original_and_ledger_unchanged` | Actual two-span DATA, secondary header with neither checksum reading valid, data checksum Mismatch/NotChecked and G\106-looking text do not replace the explicit 09 context or alter original PacketInfo. Exact raw fields/word span, unchanged pool snapshot and full ledger; no allocator claim. |
+| `empty_text_still_binds_original_source_context_and_bounded_provenance` | Actual prefix-only DATA still requires a context and exact original four-byte span; separate equal context refuses, 07's undefined FRMT is not false, and a long borrowed label is preserved but never dumped by bounded metadata Debug. |
+
+The existing R1a 512 partition/empty-buffer cases and public candidate allocation
+counter remain in the full test suite. A future host must separately count this
+private binder in its complete Q9 path. Library unsafe policy is unchanged.

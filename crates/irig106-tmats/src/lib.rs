@@ -71,6 +71,9 @@ mod scalar_duplicates;
 mod sequence_framing;
 mod setup_data;
 mod setup_join;
+// Private context-bound raw setup fields; producer/phase composition follows.
+#[cfg_attr(not(test), allow(dead_code))]
+mod setup_layout;
 mod setup_provenance;
 mod setup_sequence;
 mod setup_stream;

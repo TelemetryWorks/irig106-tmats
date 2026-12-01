@@ -621,3 +621,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [R1a source observation note](research/2026-12-01-source-bound-setup-observation.md): design/tests and remaining supported-layout/record/host gates.
 
 - [R1b supported setup-layout binding contract](research/2026-12-01-setup-layout-binding-contract.md): explicit exact-edition context, source-bound raw field availability and private decoder acceptance before implementation; no automatic layout selection.
+
+- `crates/irig106-tmats/src/setup_layout.rs`: private exact-edition source descriptors, explicit borrowed layout context and source/context-bound raw field reads.
+- `crates/irig106-tmats/src/setup_layout/tests.rs`: literal layout, bit/absence, request and real source-identity/integrity oracles; no public context API.
+- [R1b bound layout fields](research/2026-12-01-bound-setup-layout-fields.md): concrete context/binding design, fresh byte-order source verification and implementation limits.
