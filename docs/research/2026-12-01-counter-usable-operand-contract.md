@@ -1,7 +1,8 @@
 # From diagnostic counter candidates to a record-gated operand
 
 Status: **independently APPROVED as #219 at dc0afb99, merged**.
-Each storage/implementation slice still needs its own review. #218 was APPROVED at 6ecaac35 and is merged. Its complete
+Each storage/implementation slice still needs its own review. #218 was APPROVED
+at 6ecaac35 and is merged. Its complete
 diagnostic summary finishes [#215's three slices](2026-11-30-counter-operand-resolution-contract.md),
 not effective resolution. This proposal supplies a dependency order and concrete
 producer/consumer boundaries; it activates no registry row or public usable N.

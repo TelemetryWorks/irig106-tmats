@@ -269,3 +269,5 @@ dated record.
 - [Proposed record-gated counter operand construction](2026-12-01-counter-usable-operand-contract.md): dependency order from fragment-backed source and actual record revisions through checked registry/basis and effective resolution to private usable N; concrete producer boundaries, planned refusal oracles and unchanged owner gates.
 
 - [Fragment-backed framing and source provenance](2026-12-01-fragment-backed-framing-contract.md): proposed #219 slice A storage design, borrowed sequence cursor, assembled raw framing and managed metadata tied to actual retained buffers/maps; no second body copy or record eligibility claim.
+
+- [Borrowed setup-sequence text source](2026-12-01-sequence-text-source.md): #220 A1, actual sequence identity plus original-buffer offset cursor/ranges, exhaustive pointer and lifetime tests; no framing/record authorization.

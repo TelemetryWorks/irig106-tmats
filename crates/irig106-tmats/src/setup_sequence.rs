@@ -61,6 +61,43 @@ impl OwnedSetupSequence {
     pub fn text_len(&self) -> usize {
         self.text_len
     }
+    /// Borrow the actual retained text source without copying or qualifying it.
+    ///
+    /// #220 A1 / ADR-0036 setup copy A: bytes remain in their original owned
+    /// buffers. No framing, joining, record eligibility or encoding is inferred.
+    /// Source/maps and caller-retained view control remain in the aggregate
+    /// budget domain; borrowing allocates nothing and does not refund backing.
+    ///
+    /// A temporary view control can yield a cursor borrowing the sequence:
+    /// ```
+    /// use irig106_tmats::{ManagedBudget, OwnedSetupSequence};
+    /// let mut budget = ManagedBudget::default();
+    /// let sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+    /// let mut bytes = sequence.text_source().located_bytes();
+    /// assert_eq!(bytes.next(), None);
+    /// ```
+    /// Bytes cannot outlive the original owner:
+    /// ```compile_fail
+    /// use irig106_tmats::{ManagedBudget, OwnedSetupSequence};
+    /// let mut budget = ManagedBudget::default();
+    /// let bytes = {
+    ///     let sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+    ///     sequence.text_source().located_bytes()
+    /// };
+    /// let _ = bytes.count();
+    /// ```
+    /// Adoption cannot mutate the sequence while a cursor is still borrowed:
+    /// ```compile_fail
+    /// use irig106_tmats::{ManagedBudget, OwnedSetupSequence};
+    /// let mut budget = ManagedBudget::default();
+    /// let mut sequence = OwnedSetupSequence::admit_empty(&mut budget).unwrap();
+    /// let mut bytes = sequence.text_source().located_bytes();
+    /// let _ = sequence.try_adopt(&mut None, &mut budget);
+    /// let _ = bytes.next();
+    /// ```
+    pub fn text_source(&self) -> SetupTextSource<'_> {
+        SetupTextSource { sequence: self }
+    }
     pub fn text_spans(&self) -> impl Iterator<Item = &[u8]> {
         self.pairs.iter().map(|p| p.fragment().text_bytes())
     }
@@ -207,6 +244,76 @@ impl OwnedSetupSequence {
             retired_source_inline: source_inline,
             retired_slots: old_slots,
         })
+    }
+}
+/// Raw borrowed source identity, not proof of a joined or eligible record.
+/// No public constructor can substitute a source or supplied text length.
+#[derive(Clone, Copy)]
+pub struct SetupTextSource<'a> {
+    sequence: &'a OwnedSetupSequence,
+}
+impl<'a> SetupTextSource<'a> {
+    /// Actual source owner, retained even for empty text.
+    pub fn sequence(&self) -> &'a OwnedSetupSequence {
+        self.sequence
+    }
+    pub fn text_len(&self) -> usize {
+        self.sequence.text_len()
+    }
+    /// Original nonempty slices for a checked assembled range; never clamped.
+    /// Work is linear in retained pairs. No allocation or ledger change.
+    pub fn text_range(&self, requested: Span) -> Result<SetupTextRanges<'a>, SetupTextRangeError> {
+        self.sequence.text_range(requested)
+    }
+    /// Assembled offsets and original byte references, without transformation.
+    /// One forward traversal: O(pairs + bytes), fixed state, no allocation.
+    /// Empty buffers contribute no bytes; their provenance ordinals remain in
+    /// the unchanged sequence's maps. This cursor never restarts range lookup.
+    pub fn located_bytes(&self) -> SetupTextBytes<'a> {
+        SetupTextBytes {
+            pairs: self.sequence.pairs.iter(),
+            current: [].iter(),
+            offset: 0,
+        }
+    }
+}
+impl fmt::Debug for SetupTextSource<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SetupTextSource")
+            .field("text_len", &self.text_len())
+            .finish_non_exhaustive()
+    }
+}
+/// Forward raw cursor borrowing the sequence's original buffers.
+/// Debug reports only the next assembled offset; no payload or traversal.
+pub struct SetupTextBytes<'a> {
+    pairs: slice::Iter<'a, ProvenancedSetupFragment>,
+    current: slice::Iter<'a, u8>,
+    offset: usize,
+}
+impl<'a> Iterator for SetupTextBytes<'a> {
+    type Item = (usize, &'a u8);
+    fn next(&mut self) -> Option<Self::Item> {
+        loop {
+            if let Some(byte) = self.current.next() {
+                let offset = self.offset;
+                // Adoption checked the total text length. Each yielded byte
+                // advances at most to that representable length, never beyond.
+                self.offset = offset
+                    .checked_add(1)
+                    .expect("admitted text length fits usize");
+                return Some((offset, byte));
+            }
+            self.current = self.pairs.next()?.fragment().text_bytes().iter();
+        }
+    }
+}
+impl FusedIterator for SetupTextBytes<'_> {}
+impl fmt::Debug for SetupTextBytes<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SetupTextBytes")
+            .field("offset", &self.offset)
+            .finish_non_exhaustive()
     }
 }
 /// A descriptor invalid for THIS sequence, regardless of its original bounds.

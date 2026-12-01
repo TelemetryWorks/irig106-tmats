@@ -326,7 +326,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/tests/provenanced_setup.rs`: independent raw partition/byte/range and capacity/ownership/refusal/retry oracles.
 - `docs/research/2026-11-29-atomic-setup-fragment-provenance-pair.md`: enclosing ownership/accounting transaction and held integration boundaries.
 
-- `crates/irig106-tmats/src/setup_sequence.rs`: explicit adoption of admitted text/map owners with peak metadata accounting and ownership receipts; no join/parser/qualification decision.
+- `crates/irig106-tmats/src/setup_sequence.rs`: explicit adoption of admitted text/map owners with peak metadata accounting and ownership receipts, plus borrowed source identity and forward located-byte traversal; no join/parser/qualification decision.
 - `crates/irig106-tmats/tests/setup_sequence.rs`: independent pointer/order/inventory, peak-refusal and explicit adoption/release oracles.
 - `docs/research/2026-11-29-explicit-setup-pair-adoption.md`: ownership and control-charge replacement contract plus held integration boundaries.
 
@@ -554,3 +554,5 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `docs/research/2026-11-30-counter-operand-summary.md`: #215 slice 3 design/tests, accounting and unchanged semantic integration gates.
 - `docs/research/2026-12-01-counter-usable-operand-contract.md`: proposed concrete record/source, registry/basis and effective-resolution construction order before record-gated counter use; dependency and refusal oracles, no activation.
 - `docs/research/2026-12-01-fragment-backed-framing-contract.md`: proposed #219 slice A source/storage contract for sequence-backed byte traversal, raw framing and managed metadata; preserves original buffers/maps without claiming record eligibility.
+
+- `docs/research/2026-12-01-sequence-text-source.md`: #220 A1 borrowed sequence-source traversal design, original-pointer/range/lifetime oracles and separate framing/record gates.

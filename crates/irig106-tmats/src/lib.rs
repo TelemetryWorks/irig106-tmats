@@ -184,7 +184,8 @@ pub use setup_provenance::{
 };
 pub use setup_sequence::{
     OwnedSetupSequence, SetupSequenceAdoption, SetupSequenceAdoptionError,
-    SetupSequenceMappedRanges, SetupTextRangeError, SetupTextRanges,
+    SetupSequenceMappedRanges, SetupTextBytes, SetupTextRangeError, SetupTextRanges,
+    SetupTextSource,
 };
 pub use setup_stream::{
     SetupJoinScope, SetupPacketObservation, SetupPacketOrigin, SetupStream,
