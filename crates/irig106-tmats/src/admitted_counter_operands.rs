@@ -546,4 +546,52 @@ mod tests {
             assert_eq!(budget.charged(), 7);
         });
     }
+
+    #[test]
+    fn diagnostic_summary_withholds_after_exact_when_later_presence_refuses() {
+        fixture(|scoped, binding| {
+            let mut budget = ledger(65536);
+            let error = CounterOperandSourceError::Projection(ProjectionError::OutOfBounds);
+            let owner = admit_with_builder(&scoped, binding, 2, &mut budget, |n| {
+                build_entries(
+                    n,
+                    scoped
+                        .counter_operand_candidates(binding)
+                        .unwrap()
+                        .enumerate()
+                        .map(|(i, c)| {
+                            if i == 1 {
+                                c.with_test_read_error(error)
+                            } else {
+                                c
+                            }
+                        }),
+                    n,
+                )
+            })
+            .unwrap();
+            let before = budget.charged();
+            let pointer = owner.entries().as_ptr();
+            let range = crate::DecimalRange::new(0, 99).unwrap();
+            assert_eq!(
+                owner.diagnostic_summary(range).unwrap_err(),
+                crate::CounterOperandSummaryError::Presence {
+                    physical_ordinal: 1,
+                    error: crate::CounterOperandPresenceError::Name(error)
+                }
+            );
+            let mut items = owner.diagnostic_observations(range).unwrap();
+            assert!(items.next().unwrap().local_read().is_some());
+            let last = items.next().unwrap();
+            assert_eq!(last.physical_ordinal(), 1);
+            assert!(last.local_read().is_none());
+            assert_eq!(
+                last.presence().evidence(),
+                Err(crate::CounterOperandPresenceError::Name(error))
+            );
+            assert!(items.next().is_none());
+            assert_eq!(budget.charged(), before);
+            assert_eq!(owner.entries().as_ptr(), pointer);
+        });
+    }
 }

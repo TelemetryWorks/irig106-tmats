@@ -5238,3 +5238,21 @@ false, usable N or member/index change. Legacy zip/order remains separate.
 
 The #213 defensive-error unit additionally exercises the public borrowed view:
 its first located error stays an item and its later Exact is still yielded.
+
+### Complete diagnostic counter operand summary (#215 slice 3)
+
+Authority/limits: [complete diagnostic summary](research/2026-11-30-counter-operand-summary.md).
+Only this supplied inventory and local range; no field/record state, semantic
+false/default, cardinality assumption, uniqueness or usable N is granted.
+
+| Test | Oracle |
+| --- | --- |
+| `counter_operand_summary::complete_summary_keeps_local_outcomes_and_uncertainty_despite_known_presence` | Literal 14 rows: exact 6, accepted 2/unavailable 1/invalid 3, compatible 3, analysis 2, exclusions 2, layout 1; Present retains uncertainty, adjacent 02 pointers/warnings preserved, every observation/ordinal replayable with no inventory/charge change. |
+| `counter_operand_summary::independent_category_subsets_and_reverse_orders_keep_presence_and_local_counts_separate` | 128 subsets of seven independently labelled physical category rows in both orders: literal counts/status, exact count includes all three local outcomes, no early success or hidden uncertainty. |
+| `counter_operand_summary::empty_cut_layout_and_high_bytes_never_create_a_semantic_absence_or_default` | Empty/padding and proved unrelated cut text may be diagnostic Absent only; BROKEN plus mixed whitespace/high bytes stay analysis; compatible EOF/index damage blocks false. All 34 layout bytes and 128 high bytes pin exact layout semantics. |
+| `counter_operand_summary::summary_keeps_actual_inventory_and_range_including_empty_shared_sentinels` | Distinct actual empty inventories share Vec sentinel but retain different owner references/ranges; same exact 9 under 1–8 vs API-only 1–9999 yields different local counts with actual range/replay intact, no review authority inferred. |
+| `counter_operand_summary::observations_and_summary_debug_stay_bounded_and_replayable_over_large_opaque_values` | Exact metadata-only small-input Debug, bounded compact/pretty over 1 MiB FF, fused independent replay and unchanged source/charge/capacity. |
+| `counter_operand_summary::tests::every_counter_overflow_preserves_the_entire_prior_state_on_both_widths` | Each of nine counters at MAX refuses without changing any field, including late local-counter overflow; near-MAX exact increment succeeds. Integer-only native/i686 seam. |
+| `counter_operand_summary::tests::synthetic_status_combinations_keep_residual_uncertainty_and_every_local_category` | Independent finite category combinations retain compatible/analysis counts after Exact, all local outcomes count toward exact, scanned total exact and #180 priority preserved. |
+| `counter_operand_summary::tests::late_errors_and_local_gate_disagreement_withhold_the_whole_summary` | Error after Exact/duplicate/Invalid withholds all counts; no local read for non-exact, located late local error preserved; unexpected/missing local gate or local on non-exact is typed ProofMismatch. |
+| `admitted_counter_operands::tests::diagnostic_summary_withholds_after_exact_when_later_presence_refuses` | Private retained last-item name refusal after an actual Exact prevents public summary success; public observation stream keeps both items/error location and leaves earlier inventory/charge intact. |

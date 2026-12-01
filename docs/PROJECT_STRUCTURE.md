@@ -548,3 +548,7 @@ setup-text-only ownership exception, atomic admission and adapter/progress proof
 - `crates/irig106-tmats/src/counter_operand_presence.rs`: borrowed per-item diagnostic proofs/errors over the actual admitted operand inventory, with fresh positional matching and private consistency/error seams.
 - `crates/irig106-tmats/tests/counter_operand_presence.rs`: full physical proof inventory, all 24 reordered bindings, legacy witness parity, replay/Debug and distinct actual query tests.
 - `docs/research/2026-11-30-counter-operand-presence-items.md`: #215 slice 2 design/tests and diagnostic-only boundaries.
+
+- `crates/irig106-tmats/src/counter_operand_summary.rs`: borrowed complete diagnostic presence/local summary, replayable observations, checked atomic counts and typed whole-summary refusals; no field/record authorization.
+- `crates/irig106-tmats/tests/counter_operand_summary.rs`: literal mixed counts, independent subset/order oracle, layout/high-byte/cut cases, empty origin/range identity and bounded replay/Debug.
+- `docs/research/2026-11-30-counter-operand-summary.md`: #215 slice 3 design/tests, accounting and unchanged semantic integration gates.

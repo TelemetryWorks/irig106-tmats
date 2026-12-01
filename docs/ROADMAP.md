@@ -1741,3 +1741,15 @@ matching for arbitrary binding order, and shared unaligned exclusions/witnesses.
 The legacy syntactic zip/order stays unchanged. Inspection is borrowed/fused,
 no value read or inventory allocation. Next is the complete diagnostic summary;
 presence still does not prove uniqueness, actual field resolution or usable N.
+
+The [complete counter operand diagnostic summary](research/2026-11-30-counter-operand-summary.md)
+implements #215 step 3 after #217 APPROVE at 85763c31 (merged): actual inventory
+and supplied range retained even empty, complete checked presence/local counts,
+all item errors/findings replayable, and no partial summary on an error/overflow.
+Present preserves residual compatible/unfinished evidence; NoExact and diagnostic
+Absent never supply Missing/default, completeness, scalar uniqueness or usable N.
+#215's diagnostic milestone is covered by its three slices; semantic integration
+still requires an independently reviewed concrete rule/freshness/applied basis,
+applicability/default and authenticated assembled-record/revision construction.
+All registry owner/freshness/interpretation/test gates remain; no active rule or
+N/semantic counter report is fabricated to bridge them.

@@ -346,9 +346,17 @@ fresh #212 position-based reads and first-mapping contradictions, explicitly
 avoiding the legacy zip for reordered bindings. A retained name error remains
 located; fresh/read disagreement refuses. Unaligned family/prefix/completion
 proofs share the unchanged legacy tail, preserving each target's witness order.
-Every original candidate remains accessible; no value read, member index,
-document summary, false accessor or usable N follows. Next add the complete
-diagnostic coverage/local summary under all #215 semantic/ownership gates.
+Every original candidate remains accessible; the per-item presence view reads
+no values or member index and grants no usable N. #217 was independently APPROVED
+at 85763c31 and merged. The [complete diagnostic summary](docs/research/2026-11-30-counter-operand-summary.md)
+implements #215 step 3: actual inventory/range retained even empty, every physical
+presence/local result replayable, checked atomic counts with whole-summary
+refusal on errors, and Present kept separate from compatible/unfinished counts.
+Only exact names read their own raw value under the supplied range; diagnostic
+Absent never means Missing/default or semantic false. No value winner, cardinality
+assumption, effective resolver or usable N follows. Further semantic composition
+needs a separately reviewed concrete rule/freshness/applied-basis/default and
+assembled-record construction; do not substitute caller labels or flags.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
