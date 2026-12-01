@@ -21,8 +21,9 @@ snapshot or complete per-packet history. Physical pair ordinals associate the
 three full transition witnesses with their receipt interval, including empty
 pairs; the witnesses are borrowed from their original fixed slots, not cloned.
 
-Routing counters are other channel, unknown channel, pre-start and post-stop
-repeats. Separate possible-loss counters retain skipped-before-packet,
+Routing counters are other channel, unknown channel, pre-start, post-stop
+repeats and other unchanged returned no-text events. Separate possible-loss
+counters retain skipped-before-packet,
 unconfirmed size, unreadable channel and unreadable sequence observations.
 Routing and loss are independent dimensions, not an additive packet total:
 an unknown-channel observation must still carry its separate unreadable-field
@@ -66,8 +67,12 @@ layouts. The host-inline-minus-one and missing-host-entry-summary budget cases
 refuse before publication/builders. These seams run in the ordinary i686 lib CI.
 
 Routing classes have explicit priority: other channel, unknown channel,
-pre-start, then unchanged post-stop. Other unchanged context is not invented as
-a new class or packet total. Loss dimensions independently retain the owner's
+pre-start, then unchanged post-stop, then `OtherUnchanged` for every remaining
+state-unchanged no-text event. The last class is an accounting fallback, not a
+new joining or validity verdict. Every unretained returned no-text event and
+every OtherChannel event increments exactly one ordinary counter. Retained
+state-changing witnesses remain full observations, not fallback counts. Loss
+dimensions independently retain the owner's
 listed evidence, including both unreadable fields when applicable. Unconfirmed
 size records the actual core Authorization::Unconfirmed tag; checksums do not
 clear or create it. Recovery amount is the original core recovered_bytes,
@@ -92,7 +97,8 @@ registry artifact/activation, phase closure or eligible-record claim is made.
 
 ## Validation
 
-Final MSRV 1.85 workspace/all-features: **723 tests passed**, including **180
+Initial implementation at `d2fac84b`, before the review correction below:
+MSRV 1.85 workspace/all-features: **723 tests passed**, including **180
 library tests** and **14 doctests**. After an exploratory unreachable first-
 fragment premise was removed, the restored full library passes 180/180 again;
 no join predicate/preview change or fixture for that premise is retained.
@@ -127,3 +133,33 @@ first-public integration-crate allocation counter and whole-host Q9 acceptance
 are not waived or claimed by these private tests. No lossless export, extra
 permission, requirement marker, dependency/lock/workflow change, unsafe-policy
 change, hidden public hook or registry artifact/activation is introduced.
+
+## #239 review correction: exhaustive ordinary accounting
+
+The review found a reachable omission in the initial implementation: after
+Started at sequence 10, unknown phase on sequence 11 installs the unavailable
+barrier; repeated 11s before a stop are Unavailable without changing state.
+They previously incremented no ordinary class. That violated ADR-0041's
+owner-approved “For everything else it keeps labelled counts and file-offset
+ranges.” The fixed fifth `OtherUnchanged` counter closes this accounting gap.
+It retains first/last original origins with the same checked arithmetic and
+loss separation. Its inline size is included automatically in the concrete
+host owner/entry charges; there is no additional heap or per-event debit.
+
+Two independent regression oracles failed with the old classifier. The real
+reader sequence 10,11,11,11,11,12 now counts the three repeated 11s exactly once,
+retains their original first/last offsets, and preserves the two full transition
+witnesses and ledger at zero headroom. A state/observation/scope cross-product
+checks both preview routes: every unchanged no-text or OtherChannel event has
+exactly one ordinary counter increment, with the original endpoint origin.
+The loss dimension remains independent. The first-public counting-allocator
+gate remains required; these private tests are not that gate.
+
+Delta validation: MSRV 1.85 workspace/all-features passes **725 tests**, including
+**182 library tests** and **14 doctests**. Two compiled mutants (omit fallback;
+mislabel fallback as PostStop) are killed in separate full-library invocations
+without test-name filters; sources restored. Stable Clippy across all targets
+and features, rustdoc with warnings denied, formatting, trace freshness, diff
+check and 392 relative Markdown links (six anchors) pass. No new local i686 or
+allocation measurement is claimed. Public exports, dependencies, workflows,
+registry artifacts and the library unsafe policy are unchanged.

@@ -2161,3 +2161,145 @@ fn host_entry_summary_capacity_is_reserved_before_any_text_builder() {
     c.append_core_packet(p, o, scope(), &mut b).unwrap();
     assert_eq!(b.charged(), inventory(&c));
 }
+
+#[test]
+fn host_every_unretained_no_text_event_has_exactly_one_routing_counter() {
+    use super::summary::{HostCandidate, OrdinaryClass as O};
+    const CLASSES: [O; 5] = [
+        O::OtherChannel,
+        O::UnknownChannel,
+        O::PreStart,
+        O::PostStop,
+        O::OtherUnchanged,
+    ];
+    fn active(c: &HostCandidate) -> &summary::Summary {
+        c.receipts
+            .last()
+            .map(|e| &e.summary)
+            .unwrap_or(&c.pending_summary)
+    }
+    // The unknown phase installs the barrier at the first 11; later 11s are
+    // still +1 from LAST ADMITTED 10 and leave the existing barrier unchanged.
+    let bytes = [
+        frame(10, 1, b"A:b;", false),
+        frame(11, 1, b"B:c;", true),
+        frame(11, 1, b"B:c;", false),
+        frame(11, 1, b"B:c;", true),
+        frame(11, 1, b"B:c;", false),
+        frame(12, 1, b"D:e;", false),
+    ]
+    .concat();
+    let (mut r, mut buf, _) = reader(bytes);
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut c = HostCandidate::admit_host(7, &mut b).unwrap();
+    let mut unretained = 0;
+    let mut fallback_origins = Vec::new();
+    // Include pre-start and unknown-channel state-unchanged observations.
+    for (channel, sequence, offset) in [(Some(7), Some(8), Some(0)), (None, None, None)] {
+        let o = SetupPacketObservation {
+            origin: crate::SetupPacketOrigin {
+                recording: Some(1),
+                input: Some(2),
+                packet_ordinal: Some(0),
+                packet_offset: offset,
+            },
+            fields: crate::SetupJoinFields {
+                channel,
+                data_type: Some(17),
+                sequence,
+                format: None,
+                rccver: None,
+            },
+            raw_csdw: None,
+            text_span: None,
+        };
+        let before = c.state;
+        let previous = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let e = c.observe_without_packet_info(o, &mut b).unwrap();
+        assert_eq!(e.observation(), o);
+        assert!(c.state == before);
+        let current = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let deltas: Vec<_> = current
+            .into_iter()
+            .zip(previous)
+            .map(|(a, b)| a.checked_sub(b).unwrap())
+            .collect();
+        assert_eq!(deltas.iter().sum::<u64>(), 1);
+        assert_eq!(deltas.iter().filter(|&&n| n == 1).count(), 1);
+        unretained += 1;
+    }
+    for ordinal in 0..6 {
+        r.next_packet_into(&mut buf, deadline()).unwrap();
+        let p = CorePacketSource::new(&buf).unwrap();
+        let o = observation(p);
+        let before = c.state;
+        let previous = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+        let witnesses = c.witnesses.iter().flatten().count();
+        let charge = b.charged();
+        if ordinal > 0 {
+            b.try_set_limit(charge).unwrap();
+        }
+        let phase = if ordinal == 0 {
+            scope()
+        } else {
+            SetupJoinScope {
+                same_candidate_phase: None,
+                ..scope()
+            }
+        };
+        let e = c.append_core_packet(p, o, phase, &mut b).unwrap();
+        assert_eq!(e.observation(), o);
+        let no_text = !matches!(
+            e.kind(),
+            SetupStreamEventKind::Started | SetupStreamEventKind::Joined
+        );
+        let unchanged = c.state == before;
+        if (no_text && unchanged) || e.kind() == SetupStreamEventKind::OtherChannel {
+            assert_eq!(c.witnesses.iter().flatten().count(), witnesses);
+            assert_eq!(b.charged(), charge);
+            let current = CLASSES.map(|class| active(&c).ordinary(class).count().unwrap());
+            let deltas: Vec<_> = current
+                .into_iter()
+                .zip(previous)
+                .map(|(a, b)| a.checked_sub(b).unwrap())
+                .collect();
+            assert_eq!(
+                deltas.iter().sum::<u64>(),
+                1,
+                "ordinal={ordinal}, event={e:?}"
+            );
+            assert_eq!(deltas.iter().filter(|&&n| n == 1).count(), 1);
+            unretained += 1;
+        }
+        match ordinal {
+            0 => assert_eq!(e.kind(), SetupStreamEventKind::Started),
+            1 => {
+                assert_eq!(e.kind(), SetupStreamEventKind::Unavailable);
+                assert!(!unchanged);
+            }
+            2..=4 => {
+                assert_eq!(e.kind(), SetupStreamEventKind::Unavailable);
+                assert!(unchanged);
+                assert_eq!(
+                    active(&c).ordinary(O::OtherUnchanged).count(),
+                    Some((ordinal - 1) as u64)
+                );
+                fallback_origins.push(o.origin);
+            }
+            _ => {
+                assert_eq!(e.kind(), SetupStreamEventKind::NotJoinable);
+                assert!(!unchanged);
+            }
+        }
+        buf.clear();
+    }
+    assert_eq!(unretained, 5);
+    let view = c.text_summaries().next().unwrap();
+    let fallback = view.summary().ordinary(O::OtherUnchanged);
+    assert_eq!(fallback.count(), Some(3));
+    assert_eq!(fallback.first(), fallback_origins.first().copied());
+    assert_eq!(fallback.last(), fallback_origins.last().copied());
+    assert_ne!(fallback.first(), fallback.last());
+    assert_eq!(view.witnesses().count(), 2); // Barrier, then stop. Repeats are counts only.
+    assert_eq!(b.charged(), inventory(&c));
+}

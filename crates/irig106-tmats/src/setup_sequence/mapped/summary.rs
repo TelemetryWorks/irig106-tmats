@@ -13,6 +13,8 @@ pub(crate) enum OrdinaryClass {
     UnknownChannel,
     PreStart,
     PostStop,
+    /// Accounting fallback, not a new joining or validity verdict.
+    OtherUnchanged,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum LossClass {
@@ -85,7 +87,7 @@ impl Counter {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Summary {
-    ordinary: [Counter; 4],
+    ordinary: [Counter; 5],
     loss: [Counter; 4],
     recovered_bytes: ExactCount,
     unavailable_sideband: bool,
@@ -93,7 +95,7 @@ pub(crate) struct Summary {
 impl Summary {
     pub(super) const fn new() -> Self {
         Self {
-            ordinary: [Counter::new(); 4],
+            ordinary: [Counter::new(); 5],
             loss: [Counter::new(); 4],
             recovered_bytes: ExactCount::new(),
             unavailable_sideband: false,
@@ -127,6 +129,15 @@ impl Summary {
             Some(OrdinaryClass::PreStart)
         } else if before.first_stop().is_some() && before == after {
             Some(OrdinaryClass::PostStop)
+        } else if before == after
+            && !matches!(
+                event.kind(),
+                SetupStreamEventKind::Started | SetupStreamEventKind::Joined
+            )
+        {
+            // Account for every other unretained no-text event, without
+            // assigning a new joining or validity meaning to its context.
+            Some(OrdinaryClass::OtherUnchanged)
         } else {
             None
         };
@@ -418,5 +429,116 @@ mod independent_field_tests {
                 assert_eq!(s.loss(LossClass::SkippedBeforePacket).count(), Some(0));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod exhaustiveness_tests {
+    use super::*;
+    #[test]
+    fn every_unchanged_no_text_or_other_event_selects_one_accounting_class() {
+        const CLASSES: [OrdinaryClass; 5] = [
+            OrdinaryClass::OtherChannel,
+            OrdinaryClass::UnknownChannel,
+            OrdinaryClass::PreStart,
+            OrdinaryClass::PostStop,
+            OrdinaryClass::OtherUnchanged,
+        ];
+        fn observation(
+            channel: Option<u16>,
+            kind: Option<u8>,
+            sequence: Option<u8>,
+            format: Option<bool>,
+        ) -> SetupPacketObservation {
+            SetupPacketObservation {
+                origin: SetupPacketOrigin {
+                    recording: Some(1),
+                    input: Some(2),
+                    packet_ordinal: Some(3),
+                    packet_offset: Some(0),
+                },
+                fields: crate::SetupJoinFields {
+                    channel,
+                    data_type: kind,
+                    sequence,
+                    format,
+                    rccver: Some(14),
+                },
+                raw_csdw: None,
+                text_span: None,
+            }
+        }
+        let scope = SetupJoinScope {
+            same_reviewed_binding: Some(true),
+            same_candidate_phase: Some(true),
+        };
+        let empty = JoinState::new(7);
+        let started = empty
+            .preview_fragment(observation(Some(7), Some(1), Some(10), Some(false)), scope)
+            .state();
+        let blocked = started
+            .preview_fragment(
+                observation(Some(7), Some(1), Some(11), Some(false)),
+                SetupJoinScope {
+                    same_candidate_phase: None,
+                    ..scope
+                },
+            )
+            .state();
+        let stopped = started
+            .preview_intervening(observation(Some(7), Some(17), Some(11), Some(false)))
+            .state();
+        let mut examined = 0;
+        for before in [empty, started, blocked, stopped] {
+            for channel in [None, Some(7), Some(8)] {
+                for kind in [None, Some(1), Some(17)] {
+                    for sequence in [None, Some(10), Some(11), Some(12)] {
+                        for format in [None, Some(false)] {
+                            for binding in [None, Some(true)] {
+                                for phase in [None, Some(true)] {
+                                    let o = observation(channel, kind, sequence, format);
+                                    let s = SetupJoinScope {
+                                        same_reviewed_binding: binding,
+                                        same_candidate_phase: phase,
+                                    };
+                                    for p in [
+                                        before.preview_intervening(o),
+                                        before.preview_fragment(o, s),
+                                    ] {
+                                        if p.event().kind() == SetupStreamEventKind::OtherChannel
+                                            || (!p.appends_text() && before == p.state())
+                                        {
+                                            let mut summary = Summary::new();
+                                            summary.record(before, p.state(), p.event(), None);
+                                            let counts = CLASSES
+                                                .map(|c| summary.ordinary(c).count().unwrap());
+                                            assert_eq!(
+                                                counts.iter().sum::<u64>(),
+                                                1,
+                                                "event={:?}, input={o:?}",
+                                                p.event()
+                                            );
+                                            assert_eq!(
+                                                counts.iter().filter(|&&n| n == 1).count(),
+                                                1
+                                            );
+                                            for class in CLASSES {
+                                                let counter = summary.ordinary(class);
+                                                if counter.count() == Some(1) {
+                                                    assert_eq!(counter.first(), Some(o.origin));
+                                                    assert_eq!(counter.last(), Some(o.origin));
+                                                }
+                                            }
+                                            examined += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(examined > 1000);
     }
 }
