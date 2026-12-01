@@ -720,3 +720,29 @@ mod tests {
         ));
     }
 }
+
+#[cfg(test)]
+mod count_charge_tests {
+    use super::*;
+
+    #[test]
+    fn counted_heap_is_only_fragment_and_piece_backing_with_checked_arithmetic() {
+        for (fragments, pieces) in [(0, 0), (1, 0), (1, 2), (3, 7)] {
+            assert_eq!(
+                heap_bytes_for_counts(fragments, pieces),
+                Some(
+                    fragments * size_of::<SetupProvenanceFragment>()
+                        + pieces * size_of::<SetupProvenancePiece>()
+                )
+            );
+        }
+        assert!(heap_bytes_for_counts(usize::MAX, 0).is_none());
+        assert!(heap_bytes_for_counts(0, usize::MAX).is_none());
+        let fragments = usize::MAX / size_of::<SetupProvenanceFragment>();
+        let pieces = usize::MAX / size_of::<SetupProvenancePiece>();
+        assert!(heap_bytes_for_counts(fragments, 0).is_some());
+        assert!(heap_bytes_for_counts(0, pieces).is_some());
+        assert!(heap_bytes_for_counts(fragments, pieces).is_none());
+        println!("counted provenance pointer_bits={}", usize::BITS);
+    }
+}
