@@ -1942,3 +1942,12 @@ explicit premises and exact source identity; raw version values and undefined
 flags cannot become join/phase authority by conversion. Next review R2's actual
 traversal/EOF connector, profile/trust/representation composition and prepaid
 phase storage; keep registry activation and whole-host Q9 independent.
+
+
+#245 R1b was APPROVED at b56d2dab and merged b6c3dcc0. Review the concrete
+[R2 traversal/phase/closure contract](research/2026-12-01-phase-closure-evidence-contract.md)
+before implementation: R2a actual-result ingress and terminal-cause protocol;
+R2b sourced representation/marker guard composition; R2c bounded phase storage;
+R2d atomic producer coupling and actual host connector. Each has independent
+acceptance; no caller status token replaces a real producer. Keep immutable
+revision/classification, registry activation and whole-host Q9 gates explicit.

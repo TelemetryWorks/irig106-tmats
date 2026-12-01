@@ -318,3 +318,5 @@ dated record.
 - [R1b setup-layout binding contract](2026-12-01-setup-layout-binding-contract.md): exact supported context/provenance and source-bound raw field reads, preserving absent fields versus false/zero and separating version interpretation/rule fallback.
 
 - [R1b bound setup-layout fields](2026-12-01-bound-setup-layout-fields.md): private explicit context and raw decoder, exact source/word/context identity and unchanged record/phase/registry gates.
+
+- [R2 traversal, phase and closure evidence](2026-12-01-phase-closure-evidence-contract.md): concrete ingress/terminal-cause protocol, separately sourced marker/representation guards, bounded storage and host-coupling acceptance after R1b.

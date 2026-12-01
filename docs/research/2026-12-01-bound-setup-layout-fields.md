@@ -55,7 +55,7 @@ was re-extracted from those same fingerprinted PDFs:
 | Edition | Orientation source | PDF page |
 | --- | --- | --- |
 | 106-04 | §10.6.1 / Fig.10-5, p.10-17, generic 32-bit little-endian packet including channel-specific data | 275 (full volume) |
-| 106-05 | §10.6.1 p.10-16, generic little-endian packet / Fig.10-6 | 20 |
+| 106-05 | §10.5.3.2 / Table10-5 p.10-15, data-format structure byte order | 19 |
 | 106-07 | §10.5.3.2 p.10-24, data-format structure byte order | 28 |
 | 106-09 | §10.5.3.2 p.10-23 | 33 |
 | 106-11 | §10.5.3.2 p.10-23 | 33 |
@@ -63,8 +63,11 @@ was re-extracted from those same fingerprinted PDFs:
 | 106-15 | §10.5.3.2 p.10-20 | 32 |
 | 106-17/19/20/22/23/24/24R1 | §11.1 p.11-1, data-format structure byte order including CSDW | 9 each |
 
-The 04/05 evidence is the generic packet representation, not a falsely quoted
-later normative sentence; neither edition defines the three decoded fields.
+The 04 evidence is the generic packet representation, not a falsely quoted
+later normative sentence. For 05, the R2 contract PR strengthens the original
+illustrative Fig.10-6 citation to the normative §10.5.3.2 / Table10-5 passage,
+freshly checked in the same fingerprinted PDF (page19). Neither 04 nor 05
+defines the three decoded fields.
 Directory big-endian definitions and native payload ordering are not CSDW
 ordering. An initial automated search hit definitions/contents pages; those
 were discarded and the actual structural passages inspected instead. PDF tools
@@ -121,3 +124,17 @@ field is converted to join inputs, phase/trust evidence, rules basis, Complete,
 NonAmbiguous or usable N. Review R2's actual context/representation/traversal/
 marker/phase producers and storage before coupling this conditional read into
 record construction. Registry activation still waits on the owner export.
+
+
+## Independent review and next slice
+
+#245 was independently APPROVED at `b56d2dabed6eed88f5a19b57f08bc65b9a18e278`,
+merged `b6c3dcc0e9a3a3e654ee306ae86a8de06505e745`. Exact-head CI 46613973484
+passed 12/12 and CodeQL 46613965246 passed 3/3. The reviewer killed all23
+compiled mutants in separate unfiltered target invocations. The optional
+106-05 normative-orientation citation is folded into the next contract PR;
+its metadata assertion changes no decoding mechanics.
+
+Next review the [R2 traversal/phase/closure contract](2026-12-01-phase-closure-evidence-contract.md)
+before constructing actual source-end or marker authority. No registry
+activation or whole-host acceptance follows from R1b.

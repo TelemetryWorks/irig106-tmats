@@ -625,3 +625,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/setup_layout.rs`: private exact-edition source descriptors, explicit borrowed layout context and source/context-bound raw field reads.
 - `crates/irig106-tmats/src/setup_layout/tests.rs`: literal layout, bit/absence, request and real source-identity/integrity oracles; no public context API.
 - [R1b bound layout fields](research/2026-12-01-bound-setup-layout-fields.md): concrete context/binding design, fresh byte-order source verification and implementation limits.
+
+- [R2 phase/closure evidence contract](research/2026-12-01-phase-closure-evidence-contract.md): actual traversal outcomes, conditional profile/marker composition, prepaid phase storage and staged producer coupling; no public API or closure classification yet.

@@ -1010,6 +1010,14 @@ source/context-bound raw fields. NotDefined is never false/zero; version meaning
 join inputs and actual phase/record producers remain separate. No public context
 API, stronger authentication, registry activation or whole-host Q9 claim.
 
+#245 was APPROVED at b56d2dab and merged b6c3dcc0. Next review the concrete
+[R2 traversal/phase/closure contract](docs/research/2026-12-01-phase-closure-evidence-contract.md):
+actual reader results and terminal causes, representation/marker composition,
+prepaid phase storage and producer coupling. Fused None cannot replace a prior
+terminal cause; raw layout fields cannot become trusted marker/join facts by
+conversion. No classification/public API is added by this contract; registry
+activation and whole-host Q9 remain separate gates.
+
 ## Conventions worth preserving
 
 - **The standard is the authority, and every claim cites it.** A code name,
