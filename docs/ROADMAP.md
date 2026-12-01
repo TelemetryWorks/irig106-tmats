@@ -1960,3 +1960,13 @@ terminal causes preserved across fused calls. No I/O, closure classification,
 public surface or host-Q9 claim. Real connector review remains required before
 source-end consumption. R2b includes INT-045 channel-use conformance; R5 includes
 the reviewed unambiguous sealed-text G\SHA exception.
+
+
+#247 R2a APPROVED 4848fd2d, merged 7cd63fe0, with green macOS/full CI and
+CodeQL. Review the concrete
+[R2b representation/marker guard table](research/2026-12-01-representation-marker-guard-contract.md)
+before producer code: literal join operands preserve absence/raw code spaces;
+marker guards bind exact profiles, original geometry and core qualifications;
+channel0/106-17+ conformance is reported separately, never format substitution.
+Source/prefix/phase consumption and whole-host acceptance remain gated. No
+registry activation follows; the owner's export is still required.
