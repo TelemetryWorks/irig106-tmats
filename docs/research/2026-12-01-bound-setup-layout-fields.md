@@ -70,7 +70,7 @@ ordering. An initial automated search hit definitions/contents pages; those
 were discarded and the actual structural passages inspected instead. PDF tools
 are external inspection tools only, not project/runtime/test dependencies.
 
-## Planned executable checks
+## Executable checks
 
 Literal per-edition source metadata/field examples; all256 low bytes, flags,
 one-hot bits and zero/all-one adversaries; original source/word/context identity;
@@ -80,3 +80,44 @@ integrity Mismatch/NotChecked; private corruptions; bounded Debug and unchanged
 ledger/pool. Existing R1a seam and public allocator tests must run unfiltered.
 No private allocation-counter hook or library unsafe-policy change.
 Whole-host Q9 and actual phase/context/traversal production remain gated.
+
+
+## Implementation validation
+
+Tests/design first at `61fd10c5`; draft #245 opened before implementation.
+Six committed R1b library tests pass. Their independent expectations pin exact
+edition/citation/hash identity; all 256 low bytes × four flag combinations per
+descriptor, all 32 one-hot bits, literal zero/all-one words, absence versus
+present false/zero, both source/context identities, request ordering and full
+premise retention. Real secondary/two-span and prefix-only sources preserve
+original integrity and R1a facts, metadata-only Debug and the prior ledger/pool.
+The existing R1a partition oracle is reused unchanged in the full suite.
+
+Twenty compiled mutants were killed in separate full-library invocations with
+196 tests and no name filter: empty-context modern fallback; later unsupported
+premise skipped; shape-based/ignored conflicts; missing source/context/descriptor/
+span/field checks; context slice substituted for context object identity; wrong
+endian/flag bits; invented 07 FRMT or old fields; erased reserved bit; zero made
+absent; wrong word span; CH10VER renamed; last conflict reported first. Sources
+were restored before final checks. No integration mutant coverage is claimed.
+
+Three temporary in-crate negative compilation probes (not committed UI tests)
+rejected context escape and raw-object escape with E0515 and live packet mutation
+with E0502. Their source was restored; no public testing hook, new dependency or
+library safety-policy change is used to reach private types. The borrowed type
+signatures are the committed lifetime mechanism; existing public compile-fail
+suites remain unchanged.
+
+MSRV 1.85 workspace/all-features: **749 tests pass**, including **196 library
+tests** and **16 doctests**, with old/new targets unfiltered. Stable Clippy
+all targets/features, warning-denied rustdoc, formatting, trace freshness,
+whitespace and 418 relative Markdown links/nine anchors pass. No local i686
+run or allocator measurement of this private binder is claimed. Ordinary CI
+runs the new unit seams on i686; whole-host Q9 remains a future gate.
+
+R1a, public exports, manifests/lock, runtime dependencies, apps, workflows and
+registry artifacts are unchanged; lib.rs adds only the private module. No raw
+field is converted to join inputs, phase/trust evidence, rules basis, Complete,
+NonAmbiguous or usable N. Review R2's actual context/representation/traversal/
+marker/phase producers and storage before coupling this conditional read into
+record construction. Registry activation still waits on the owner export.

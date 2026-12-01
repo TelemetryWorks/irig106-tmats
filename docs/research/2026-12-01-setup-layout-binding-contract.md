@@ -1,7 +1,7 @@
 # R1b: explicit supported setup-layout binding and raw field reads
 
-Status: proposed concrete contract after #243 APPROVE at `d8837a2e`, merged
-`5ddd8424`. R1a supplies original header/prefix/bounds; this is its required
+Status: independently APPROVED as #244 at `4582adc3`, merged `b0171605`,
+after #243 merged `5ddd8424`. R1a supplies original header/prefix/bounds; this is its required
 supported-layout/provenance review before decoding. No decoder, public API,
 phase producer, active registry row or eligible-record capability is added by
 this contract. Names below describe private responsibilities, not frozen Rust
@@ -158,11 +158,17 @@ behind the owner's exported comparison and all existing gates. No Complete,
 NonAmbiguous, default, governing adoption or usable N is produced here.
 
 
-## Validation boundary
+## Contract-review validation (#244)
 
-This contract PR changes Markdown plus the misplaced lib.rs comment only.
+The #244 contract PR changed Markdown plus the misplaced lib.rs comment only.
 The comment now directly precedes the source_observation module; Rust tokens,
-attributes and public exports are unchanged. No build, bit decoder, allocator
-measurement or requirement-marker coverage is claimed. Format, trace freshness,
+attributes and public exports were unchanged. No build, bit decoder, allocator
+measurement or requirement-marker coverage was claimed for that contract PR. Format, trace freshness,
 relative links and diff checks are the applicable checks. Implementation still
 requires independent review of this context/source boundary before code.
+
+
+[The R1b implementation](2026-12-01-bound-setup-layout-fields.md) carries this
+contract forward. #244 exact-head CI 46609322641 passed 12/12 and CodeQL
+46609316170 passed 3/3. Context construction stays explicitly a premise, not a
+stronger authenticating input producer; R2/public surface gates are unchanged.

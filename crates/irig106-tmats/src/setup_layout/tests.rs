@@ -31,6 +31,10 @@ fn frame(word: [u8; 4], kind: u8, version: u8, secondary: bool, large: bool) -> 
     }
     b[h..h + 4].copy_from_slice(&word);
     b[h + 4..h + 8].copy_from_slice(b"X:y;");
+    if large {
+        b[h + 4..h + 17].copy_from_slice(b"G\\106:106-05;");
+    }
+
     b[len - 1] = b[h..len - 1].iter().fold(0u8, |s, &x| s.wrapping_add(x)) ^ 1;
     let sum = b[..22].chunks_exact(2).fold(0u16, |s, w| {
         s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
@@ -69,7 +73,15 @@ fn raw(p: CorePacketSource<'_>) -> CoreSetupObservation<'_> {
 }
 use ExactSetupLayout as E;
 use RawField::{NotDefinedByLayout as ND, Present as P};
-const EXPECTED: [(E, bool, Option<VersionFieldName>, &str, &str, &str); 14] = [
+type SourceExpectation = (
+    E,
+    bool,
+    Option<VersionFieldName>,
+    &'static str,
+    &'static str,
+    &'static str,
+);
+const EXPECTED: [SourceExpectation; 14] = [
     (
         E::V04,
         false,
@@ -201,6 +213,40 @@ fn exact_sources_literal_fields_and_reserved_evidence_match_all_fourteen_layouts
             (src.section, src.figure, src.printed_pages),
             (section, figure, pages)
         );
+        let expected_label = match edition {
+            E::V04 => "106-04",
+            E::V05 => "106-05",
+            E::V07 => "106-07",
+            E::V09 => "106-09",
+            E::V11 => "106-11",
+            E::V13 => "106-13",
+            E::V15 => "106-15",
+            E::V17 => "106-17",
+            E::V19 => "106-19",
+            E::V20 => "106-20",
+            E::V22 => "106-22",
+            E::V23 => "106-23",
+            E::V24 => "106-24",
+            E::V24R1 => "106-24R1",
+        };
+        assert_eq!(src.edition, expected_label);
+        let expected_hash = match edition {
+            E::V04 => "a75ef16a77ecb4838c0c9678b7d483049e84c94d7a49a3edb7f7199ce98914c8",
+            E::V05 => "7aa84ef996df5ecd59da4159b82415ef2ba791a81dd20266c7d96a29adbf6bae",
+            E::V07 => "50d125bc744001d803dcb8cadcb5c2038940ca980098afeb0ebcd25601d8e582",
+            E::V09 => "1f93423591c43277009762c31c816358aead90bea9b570a4afc4c68e84ee0ec6",
+            E::V11 => "8cef16928df5d3f93dfff6f95806e9923b41927413090b0844bf28313065c7a7",
+            E::V13 => "e3740c7ac3099236f4e97cbe5b84c169340e6d4a4222769619e83ea0f8176fde",
+            E::V15 => "cace968a4a796a56895eff36073840ae2db3a9c57dd33794d0c348e95fe0c204",
+            E::V17 => "7297c782e0368e72ac783a72edccaa04eed28a8ea0e8ab7c61ea39379f516750",
+            E::V19 => "ac06990ab1b98594cf70fd82815ae2d1efb6d7fb58bf329cf2dcc71a8b64ad9d",
+            E::V20 => "e66370ce21b4ed44ed45f32e4785667398cf401e358f03e6f07494f06615748d",
+            E::V22 => "e3e85ed09ddec95d49e9e1851ac4234b5df35b6340d9d91f355b1c598543d0a6",
+            E::V23 => "ed30d02fe27cd89d9172ada824251fd6cd748bc87cb63c15f371152fa3274781",
+            E::V24 => "d26e7926f4b2e7977df5e6210044cfc0d4c1191d45a66b71da2d530bf68de6a8",
+            E::V24R1 => "0f63792dcac39f6010df371ee0afc46a396017918f4155cba9ebab6c2d6d263e",
+        };
+        assert_eq!(src.sha256, expected_hash);
         assert_eq!(src.sha256.len(), 64);
         assert!(!src.byte_order.is_empty());
         assert_eq!(fields.fields().version_name(), name);
@@ -366,6 +412,56 @@ fn missing_unsupported_and_conflicting_contexts_withhold_without_guessing() {
     assert_eq!(read.fields().frmt(), ND);
     assert_eq!(same.premises().len(), 2);
     assert_eq!(
+        same.premises()
+            .iter()
+            .map(|p| p.label())
+            .collect::<Vec<_>>(),
+        ["first", "second"]
+    );
+    assert_eq!(
+        same.premises()[0].request(),
+        LayoutRequest::Supported(E::V07)
+    );
+    let unsupported_after_agreement = [
+        LayoutPremise::caller(LayoutRequest::Supported(E::V07), None, "known"),
+        LayoutPremise::caller(LayoutRequest::Unsupported(19), None, "reviewed"),
+    ];
+    let later_only = SetupLayoutContext::explicit(&unsupported_after_agreement);
+    assert!(matches!(
+        BoundSetupFields::bind(&raw, source, Some(&later_only)),
+        Err(LayoutReadError::Unsupported {
+            position: 1,
+            raw: 19
+        })
+    ));
+    let later_bad = [
+        LayoutPremise::caller(LayoutRequest::Supported(E::V07), None, "old"),
+        LayoutPremise::caller(LayoutRequest::Supported(E::V09), None, "new"),
+        LayoutPremise::caller(LayoutRequest::Unsupported(99), None, "reviewed modern"),
+    ];
+    let later = SetupLayoutContext::explicit(&later_bad);
+    assert!(matches!(
+        BoundSetupFields::bind(&raw, source, Some(&later)),
+        Err(LayoutReadError::Unsupported {
+            position: 2,
+            raw: 99
+        })
+    ));
+    let three = [
+        LayoutPremise::caller(LayoutRequest::Supported(E::V07), None, "one"),
+        LayoutPremise::caller(LayoutRequest::Supported(E::V09), None, "two"),
+        LayoutPremise::caller(LayoutRequest::Supported(E::V11), None, "three"),
+    ];
+    let ctx = SetupLayoutContext::explicit(&three);
+    assert!(matches!(
+        BoundSetupFields::bind(&raw, source, Some(&ctx)),
+        Err(LayoutReadError::Conflicting {
+            first: 0,
+            second: 1
+        })
+    ));
+
+    assert_eq!(
         (
             raw.observation().fields.format,
             raw.observation().fields.rccver
@@ -411,6 +507,11 @@ fn source_and_context_identity_revalidate_before_any_field_can_be_consumed() {
         BoundSetupFields::bind(&raw, foreign, None),
         Err(LayoutReadError::Projection(_))
     ));
+    assert!(matches!(
+        BoundSetupFields::bind(&raw, foreign, Some(&context)),
+        Err(LayoutReadError::Projection(_))
+    ));
+
     assert!(matches!(
         fields.validate_receiver(foreign, &context),
         Err(LayoutReadError::Projection(_))
@@ -493,4 +594,59 @@ fn secondary_two_span_and_integrity_evidence_are_original_and_ledger_unchanged()
         assert!(!debug.contains("X:y;"));
         fields.validate_receiver(p, &ctx).unwrap();
     }
+}
+
+#[test]
+fn empty_text_still_binds_original_source_context_and_bounded_provenance() {
+    let mut bytes = frame([7, 3, 0, 0], 1, 255, false, false);
+    bytes.truncate(32);
+    bytes[4..8].copy_from_slice(&32u32.to_le_bytes());
+    bytes[8..12].copy_from_slice(&4u32.to_le_bytes());
+    bytes[31] = bytes[24..31].iter().fold(0u8, |s, &v| s.wrapping_add(v)) ^ 1;
+    let sum = bytes[..22].chunks_exact(2).fold(0u16, |s, w| {
+        s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
+    });
+    bytes[22..24].copy_from_slice(&sum.to_le_bytes());
+    let (mut r, mut b, _) = reader(bytes, EditionPolicy::Unknown(8), true);
+    r.next_packet_into(&mut b, deadline()).unwrap();
+    let p = CorePacketSource::new(&b).unwrap();
+    let raw = raw(p);
+    assert_eq!(raw.observation().text_span, Span::new(28, 0, 32));
+    assert!(matches!(
+        BoundSetupFields::bind(&raw, p, None),
+        Err(LayoutReadError::MissingContext)
+    ));
+    let label = "private context label\n".repeat(1024);
+    let claims = [LayoutPremise::caller(
+        LayoutRequest::Supported(E::V07),
+        Some(7),
+        &label,
+    )];
+    let context = SetupLayoutContext::explicit(&claims);
+    let separate = SetupLayoutContext::explicit(&claims);
+    let view = BoundSetupFields::bind(&raw, p, Some(&context)).unwrap();
+    assert_eq!(
+        (
+            view.fields().version(),
+            view.fields().srcc(),
+            view.fields().frmt(),
+            view.fields().reserved_bits()
+        ),
+        (P(7), P(true), ND, 512)
+    );
+    assert_eq!(view.word_span(), Span::new(24, 4, 32).unwrap());
+    assert_eq!(context.premises()[0].label(), label);
+    for debug in [
+        format!("{view:?}"),
+        format!("{context:?}"),
+        format!("{:?}", context.premises()[0]),
+    ] {
+        assert!(debug.len() < 1000);
+        assert!(!debug.contains("private context label"));
+    }
+    assert!(matches!(
+        view.validate_receiver(p, &separate),
+        Err(LayoutReadError::ContextMismatch)
+    ));
+    view.validate_receiver(p, &context).unwrap();
 }
