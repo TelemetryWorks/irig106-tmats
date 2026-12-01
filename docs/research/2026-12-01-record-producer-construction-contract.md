@@ -21,6 +21,9 @@ Use the signed interpretations, not an invented “latest Complete wins” polic
 - [INT-045](../INTERPRETATIONS.md#int-045): separately guarded initial/mid-session
   time seals, first-fragment SRCC and revisable premature-seal evidence.
 - [INT-028](../INTERPRETATIONS.md#int-028),
+  [INT-029](../INTERPRETATIONS.md#int-029),
+  [INT-030](../INTERPRETATIONS.md#int-030),
+  [INT-032](../INTERPRETATIONS.md#int-032),
   [INT-031](../INTERPRETATIONS.md#int-031),
   [INT-046](../INTERPRETATIONS.md#int-046),
   [INT-051](../INTERPRETATIONS.md#int-051),
@@ -145,6 +148,11 @@ not marker disqualification. Do not introduce a new trust predicate or choose
 an RDG-008 reading here; unavailable applicable trust remains unavailable.
 Historical channel-use conformance stays separate, with its cited edition scope.
 
+INT-028(d) keeps distributed-mux / pre-106-11 nonzero-channel GOVERNING
+unavailable pending a dedicated source-partition rule. Continue retaining and
+parsing those legacy setup candidates and core evidence; this governing hold
+is not permission to discard them or invent recorder/channel/source partitions.
+
 No finalisation or storage API alone establishes valid takeover. Where
 INT-028/053 still requires separately reviewed independent takeover/source
 partition evidence, retain unavailable/unresolved results. Do not select an old,
@@ -157,6 +165,17 @@ and does not carry the previous description forward; later governance requires
 independently valid takeover. Preserve the distinction between ungoverned and
 an unresolved comparison target. An explicit labelled per-query ambiguity
 choice is not a remembered session default or authority to use cut text.
+
+INT-028(c): an unverified F7/INT-030 event identity neither blocks nor delays
+an otherwise independently established valid takeover. Retain the indeterminate
+finding prominently, never assert event presence/absence or waive another guard.
+INT-029 comparisons remain findings-only against the INT-053 target, preserving
+SRCC claim tables and raw differences; comment/date-only A needs reviewed field
+semantics, not generic case/order folding. INT-032 reports actual ungoverned
+packet ranges and permits only an explicit labelled per-query caller description,
+never remembered carry-forward. Under owner Q17, the ASCII/XML mixture finding
+uses Complete records only; non-Complete FRMT stays qualified evidence, not a
+silently omitted reading or successful ASCII interpretation.
 
 ## 4. Immutable bytes, revision-bound assessments and conservative classification
 
@@ -261,7 +280,7 @@ if needed. Test names below are planned oracles, not executed coverage/markers.
 | R3 immutable revision and framing | Producer-only ownership transfer with full source/history/framing association; gates record-bound parser migration. | Foreign equal bytes, reassigned frames, empty records and owner moves; original fragment pointers/maps; no coalescing; full-peak refusal/actual capacity/explicit retry; native/i686 checked arithmetic. |
 | R4 structural assessment and later evidence | INT-034 cut/boundary/closure facets, unavailable field assessment, preserved late-continuity findings; gates source-derived classification, not eligible N. | Empty/padding/semicolon-only; high-byte boundary; EOF versus actual follower; leading cut plus final semicolon; gap before terminator versus through an attribute; XML unknown; first/later scalar evidence cannot be guessed from unreviewed metadata. |
 | R5 versioned provisional/sealed assessments | Reviewed snapshot storage/invalidation and INT-045/046 later-continuity composition; gates safe versioned consumers. | Semicolon-ending seal later revised without rejoin; known cut never rescued; unavailable SHA/identity never becomes an exception; prior copies/findings and used revision stay auditable; no timeout finality or automatic takeover. |
-| Later consumption | Actual activated definitions, bound basis, effective resolution and independently evidenced governing policy. | Step 3 owner export remains required; wrong revision/basis/query refuses; Complete, SRCC, previous-copy equality and digest never supply takeover. |
+| Later consumption | Actual activated definitions, bound basis, effective resolution and independently evidenced governing policy; INT-028(c)/(d), INT-029/030/032 and Q17 guards above remain explicit. | Step 3 owner export remains required; wrong revision/basis/query refuses; Complete, SRCC, previous-copy equality and digest never supply takeover. Preserve F7 indeterminate findings without blocking otherwise valid takeover, unavailable legacy governing partitions, findings-only SRCC/comment/date comparison, located ungoverned ranges/per-query descriptions and Complete-only mixture findings. |
 
 Reuse the analysis' named fixtures (`assembly_governing_analysis_*`) and signed
 INT-034/045/048/QM oracles; add independent literal/raw-core fixtures before
