@@ -170,14 +170,18 @@ impl BudgetReservation<'_> {
     pub(crate) fn check_actual(&self, actual: usize) -> Result<(), BudgetExhausted> {
         checked_total(self.budget.limit, self.before, actual).map(|_| ())
     }
-    // Validate the whole simultaneous peak BEFORE retiring already charged storage.
-    // Callers must have no fallible operations left before moving/freeing old owners.
+    // Commit only RETAINED additions, never already dropped temporary capacity.
+    // If temporaries coexist, callers first check_actual(retained + temporary)
+    // while they are live, then drop them before this commit. Recheck the
+    // retained overlap against BEFORE before retiring old charged storage;
+    // final charge is before - retired + retained_additions.
+    // No fallible operation may remain before moving/freeing old owners.
     pub(crate) fn commit_replacing(
         mut self,
-        actual_peak: usize,
+        retained_additions: usize,
         retired: usize,
     ) -> Result<(), BudgetReplacementError> {
-        checked_total(self.budget.limit, self.before, actual_peak)
+        checked_total(self.budget.limit, self.before, retained_additions)
             .map_err(BudgetReplacementError::Budget)?;
         let remaining = self.before.checked_sub(retired).ok_or(
             BudgetReplacementError::RetirementExceedsCharge {
@@ -185,7 +189,7 @@ impl BudgetReservation<'_> {
                 requested: retired,
             },
         )?;
-        let next = checked_total(self.budget.limit, remaining, actual_peak)
+        let next = checked_total(self.budget.limit, remaining, retained_additions)
             .map_err(BudgetReplacementError::Budget)?;
         self.budget.charged = next;
         self.committed = true;
@@ -245,5 +249,28 @@ mod replacement_tests {
         ));
         assert_eq!(budget.charged(), 7);
         println!("pointer_bits={} replacement_before=7", usize::BITS);
+    }
+
+    #[test]
+    fn replacement_commits_retained_additions_after_separate_temporary_peak_check() {
+        for retired in [0, 11, 37] {
+            let before = 37;
+            let retained_additions = 19;
+            let temporary = 23;
+            let mut budget = ManagedBudget::new(100);
+            budget.try_add(before).unwrap();
+            let reservation = budget.reserve(retained_additions + temporary).unwrap();
+            reservation
+                .check_actual(retained_additions + temporary)
+                .unwrap();
+            reservation
+                .commit_replacing(retained_additions, retired)
+                .unwrap();
+            assert_eq!(budget.charged(), before - retired + retained_additions);
+            assert_ne!(
+                budget.charged(),
+                before - retired + retained_additions + temporary
+            );
+        }
     }
 }

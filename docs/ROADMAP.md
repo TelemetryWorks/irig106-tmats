@@ -2001,3 +2001,13 @@ requirements do not select phase trust. R3c's actual immutable hand-off stays
 producer-only and cannot activate before the relevant R2c/R2d route exists.
 No trust-consuming transitions or final phase witness count are approved.
 Registry activation and actual-host allocation acceptance remain separate gates.
+
+
+#252 APPROVED c8c1e84d, merged e8be1a37. Implement
+[R3a enclosing-output frame admission](research/2026-12-01-enclosing-frame-admission.md):
+retain the public standalone behaviour, precharge the full Output, validate
+receiving source, check actual simultaneous peak, drop temporary inputs and
+commit only retained additions. Exact successful ledger and explicit retry
+are mandatory. This is metadata factoring, not actual record hand-off or
+prospective append. Owner Q1/Q2, R2c trust transitions and its final witness
+inventory remain gated; no new phase or semantic API follows.

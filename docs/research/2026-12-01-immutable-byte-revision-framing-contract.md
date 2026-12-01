@@ -1,6 +1,7 @@
 # R3: immutable byte revisions and fragment-backed frame storage
 
-Status: proposed storage/identity contract, independent of the pending R2c
+Status: independently APPROVED as #252 at c8c1e84d, merged e8be1a37.
+Storage/identity contract independent of the pending R2c
 Q1/Q2 trust choices. Follows the reviewed
 [record-producer construction order](2026-12-01-record-producer-construction-contract.md).
 No source, public API, record/closure capability, registry activation or new
@@ -15,10 +16,11 @@ interpretation is added. A storage review cannot approve an unknown time seal.
 | R3c immutable representation and producer hand-off | Flat owned frame coordinates; immutable bytes/evidence; borrowed owner-bound views | Actual producer-only transfer route and enclosing storage review. Activation waits on the real R2c/R2d producers; no arbitrary public candidate adoption |
 | Structural/semantic use | Not supplied by these mechanisms | R4 structural classification, R5 versioned knowledge and actual record/rule/basis/registry gates remain separate |
 
-The storage facts are invariant under either owner answer: original assembled
-bytes, packet maps, physical framing, exact source identity, allocation order
-and rollback do not depend on what qualifies a time boundary. Source-end and
-phase evidence remain separate producer inputs. No source-free Complete enum,
+For any given appended fragment sequence, original assembled bytes, packet
+maps, physical framing, exact source identity, allocation order and rollback
+are invariant under either owner answer. A boundary policy can change WHICH
+fragments belong to a handed-off revision/extent; this contract selects no
+such boundary. Source-end and phase evidence remain separate producer inputs. No source-free Complete enum,
 caller seal flag, caller revision number or borrowed frame table proves them.
 Do not couple this work to a provisional trust default merely to fill a type.
 
@@ -50,7 +52,11 @@ lifetime, and no source-buffer pointer or hash stands in for the owner.
 
 Two live empty owners remain distinct even if their empty Vecs share dangling
 buffer pointers; so do two owners with equal bytes or identical provenance
-labels. A view from one is not evidence for the other. Nonempty source pointer
+labels. A view from one cannot supply the other's identity or eligibility.
+Byte-equality comparison over the ASSEMBLED bytes of distinct owners remains
+reportable INT-029/046/053 evidence; different fragmentation/maps must not make
+byte-identical text compare unequal. Equality never transfers identity or
+eligibility. Nonempty source pointer
 checks during construction establish origin under the actual receiving source;
 they are not a global revision-ID scheme. A serialised address is never an ID.
 
@@ -72,7 +78,8 @@ This contract covers immutable handed-off domains. It does not solve retained
 provisional snapshots while a producer keeps appending. A temporary raw borrow
 of an open source excludes append while live; it is not a persistent versioned
 snapshot. Such snapshots still need their own shared-backing/accounting and
-invalidation design, with no second full setup copy hidden here (INT-034).
+invalidation design (INT-034), with no second full setup copy hidden here
+([ADR-0036 setup copy A](../adr/0036-core-reader-and-borrowed-data-spans.md)).
 
 ## 3. Reuse literal framing and original maps
 
@@ -210,7 +217,12 @@ These are planned tests, not executed coverage or new requirement markers:
   introduced, refuses before publication and never wraps.
 - Allocation-before-reservation tripwires, full enclosing inline and every
   capacity/overlap component, actual spare capacity, exact failure snapshots,
-  source slot retained, no Drop refund and explicit release/retry.
+  source slot retained, no Drop refund and explicit release/retry. A mandatory
+  SUCCESS assertion must independently prove ledger == B − R + retained
+  additions, not B − R + transient peak: dropped temporary capacity must leave
+  no residue. commit_replacing's argument is the retained addition; its old
+  actual_peak parameter name does not authorize passing temporary bytes.
+  R3a renames it retained_additions to make the distinction explicit.
 - No new public surface; old sequence/framing/source/core/candidate suites run
   unfiltered. The actual whole-host tests/-crate alloc/realloc oracle still
   gates closure dispatch, pool/refill and bookkeeping. Private buffer checks
@@ -234,3 +246,11 @@ above are planned, not executed R3 coverage. No runtime, host-allocation,
 phase-trust or record-eligibility claim follows from this contract review.
 The StableSource gloss caveat folded into the same docs touch is factual and
 selects no Q1/Q2 answer.
+
+
+## R3a implementation pointer
+
+The [enclosing-output frame admission](2026-12-01-enclosing-frame-admission.md)
+factors only private raw metadata construction and exact retained-ledger
+accounting. It changes neither the public borrowed owner nor phase policy.
+R3b prospective append construction and R3c producer hand-off remain separate.

@@ -215,10 +215,10 @@ impl OwnedSetupSequence {
         {
             return Err(SetupSequenceAdoptionError::InconsistentBuild);
         }
-        let actual_peak = slot_bytes(slots.capacity())
+        let retained_additions = slot_bytes(slots.capacity())
             .ok_or_else(|| overflow(before, AdmissionPhase::ActualCapacity))?;
         reservation
-            .commit_replacing(actual_peak, retired)
+            .commit_replacing(retained_additions, retired)
             .map_err(|e| match e {
                 BudgetReplacementError::Budget(error) => {
                     refusal(error, AdmissionPhase::ActualCapacity)
@@ -243,7 +243,7 @@ impl OwnedSetupSequence {
         Ok(SetupSequenceAdoption {
             charged_before: before.1,
             charged_after: budget.charged(),
-            peak_additional: actual_peak,
+            peak_additional: retained_additions,
             retired_source_inline: source_inline,
             retired_slots: old_slots,
         })
