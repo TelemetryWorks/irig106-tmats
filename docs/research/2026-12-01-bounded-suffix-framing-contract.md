@@ -42,13 +42,17 @@ The proof invariant is: completed descriptors equal the contiguous oracle's
 terminated prefix, and the three scalars equal a scan of the remaining suffix.
 Induction on one new byte proves exact whole-source equivalence. The private
 cache belongs to the actual owner/validated append chain; it is never a caller
-constructor or a certificate of EOF, seal, completeness or eligibility.
+constructor or a certificate of EOF, seal, completeness or eligibility. The
+framed mode starts empty with an empty cache; it cannot lazily reconstruct the
+cache from old text on its first append. Any later nonempty-owner import needs
+a separate explicit, charged one-time initialization review, not a per-append
+scan or arbitrary public candidate adoption.
 
 ## 2. Source and traversal bound
 
 Preflight reads only actual incoming text. In core mode its length is checked
 sum(original DATA span lengths) minus FOUR logical CSDW bytes; DATA shorter
-than four refuses before traversal. Skip those four bytes once across spans.
+than four refuses before byte traversal. Skip those four bytes once across spans.
 Use a cursor starting directly in incoming original spans: walking the old
 pair Vec to find the suffix/end is forbidden. Owned-input build/validation
 likewise starts directly at the privately built new pair, with the old cache
@@ -95,7 +99,10 @@ review: no mutable old node is lent to a fallible builder, no callback can
 substitute it, and all selected old insertion locations must be validated
 before commit. Apply only moves and pushes into proven spare capacity after
 commit. Root growth must not allocate; all new backing is already private.
-No truncate/rollback of a modified published prefix is used. Refusal preserves
+An ordered borrowed reader traverses leaves with a fixed-height inline path;
+no flat materialization or allocating iterator is required. Root/node drop
+depth is bounded by the same height. No truncate/rollback of a modified
+published prefix is used. Refusal preserves
 old root/page pointers, capacities, contents and cache exactly.
 
 For m incoming bytes, t new terminators (t <= m), and L =
@@ -153,3 +160,19 @@ adversarial work-counter tests are independently reviewed and merged. Host
 Q9 still needs its tests/-crate alloc/realloc gate; non-setup routes must not
 reach this setup framing work. Q1/Q2, R2c/R2d and R3c remain separate gates.
 EOF/phase/QM/governing/rule eligibility do not follow from a bounded scanner.
+
+## Validation of this design PR
+
+MSRV 1.85 workspace/all-features: 779 tests pass, including 225 library tests,
+five admitted-frame integration tests and 16 doctests. Stable formatting,
+warning-denied Clippy/rustdoc, trace freshness, 457 relative links / nine
+anchors and diff whitespace checks pass. No local i686 or timing measurement
+is claimed; no runtime code or public export changes.
+
+Four compiled mutations were killed in separate unfiltered library runs
+(225 tests each): removing prepare's receiving-source identity check (N3),
+and three DESIGN-model mutations (charge old-text replay work on append,
+discard the cached colon at every boundary, choose the last colon). These
+model kills are not production scan/storage mutation coverage. The source
+was restored before the full workspace check. No integration-under-mutants
+coverage or production D1 acceptance is claimed.

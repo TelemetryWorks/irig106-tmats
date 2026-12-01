@@ -36,7 +36,7 @@ span sequence, and retain original source/range/header association. Do not
 allocate PairedDataSpans or copy a fragment just to count frames.
 
 In core mode incoming.text_len is checked sum(original DATA span lengths)
-minus four; DATA shorter than four refuses before any traversal. Its total
+minus four; DATA shorter than four refuses before byte traversal. Its total
 length is checked old.text_len + actual incoming.text_len. Offsets
 are continuous assembled coordinates, with checked addition and original byte
 references. An error is typed, latched and fused, never silently turned into
@@ -110,14 +110,14 @@ provenance. No-text/OtherChannel/witness/summary routes return before framing.
 
 Count new terminated regions and the new suffix allocation-free before reserving or copying the
 new body. Extend the existing full plan with the actual complete enclosing
-control and new frame-page capacity charge (see D1). Include text/map heap, pair/receipt
-slots, DATA/piece temporaries, old/new overlap and every frame capacity.
+control and new frame-page capacity charge (see D1). Include text/map heap,
+pair/receipt slots, DATA/piece temporaries, old/new overlap and every frame capacity.
 Use checked arithmetic on native and i686. No second frame reservation,
 standalone frame-owner subtotal, buffered retry or header surcharge at a seal.
 
 Under that ONE reservation: capture actual packet evidence; build the pair and
-slot buffers; validate pair/source/receiving packet; build the new framing pages with exact reserve, first-excess/capacity
-tripwires and a final exact count; validate new source framing and cached
+slot buffers; validate pair/source/receiving packet; build the new framing
+pages with exact reserve, first-excess/capacity tripwires and a final exact count; validate new source framing and cached
 continuation without rescanning the invariant old prefix; then check the ACTUAL
 simultaneous peak while temporary owners remain live. Drop temporary views,
 commit retained additions once, retire only replaced backing, and perform
