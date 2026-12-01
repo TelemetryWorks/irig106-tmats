@@ -4,8 +4,10 @@ Status: independently APPROVED as #229 at 679a0748, merged 267786e5.
 The E2 allocator-gate amendment was independently APPROVED as #230 at c72c9a35,
 merged 5f02a124. Original baseline: #228 APPROVE 22f4b3f7, merged fce81160.
 Storage/association contract; implementation remains separately reviewed.
-The host-policy question below is now answered by owner **provenance C**,
-2026-11-30, relayed 2026-12-01: [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md).
+The host-policy question below is answered by owner **provenance C**:
+owner-reported 2026-11-30 (timezone unconfirmed), relay recorded 2026-12-01 UTC
+(source timezone unconfirmed), with conditional concurrence supplied for that
+decision on 2026-12-01 UTC, preceding or accompanying it: [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md).
 Historical pending-answer wording records the earlier hold; it does not reopen
 the accepted decision or certify a summary implementation.
 The [published-core source bridge](2026-12-01-core03-source-adapter.md) binds
@@ -220,9 +222,15 @@ or L3-PERF-009 acceptance claim. The committed counter gate above remains open.
 
 Original #229 question: whether INT-011's provenance obligation requires a
 lossless per-event history or can use bounded labelled summary evidence without
-per-packet allocation. The coordinator relays owner **provenance C**, dated
-2026-11-30, with the #229 reviewer's concurrence as the independent check under
-ADR-0033. [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) and the
+per-packet allocation. The coordinator relays owner **provenance C**:
+owner-reported date 2026-11-30 (timezone unconfirmed), relay recorded 2026-12-01 UTC (source zone
+unconfirmed). The conditional concurrence was supplied directly for that
+decision on 2026-12-01 UTC, preceding or accompanying it, alongside #229 delta
+APPROVE `679a0748`. It was input, not itself a decision, PR comment, repository
+review or commit; there is no repository artifact for it. Do not infer a day
+gap from the calendar labels. Under ADR-0033 the policy corresponds to those
+conditions, including the future export boundary.
+[ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) and the
 [approval record](2026-12-01-owner-provenance-c.md) retain the decision and scope.
 
 The accepted summary retains the three transition witnesses in full and
@@ -234,9 +242,10 @@ loss separately: skipped bytes before a packet, unconfirmed size admission,
 and unreadable channel or sequence fields never disappear into ordinary counts.
 Every event still returns with original evidence before packet reuse.
 
-No lossless per-event exporter is built now. A future caller-supplied,
-allocation-free writer requires separately approved opt-in scope. No unbounded
-Vec, deferred formatting queue or archive exemption is selected. The fixed
+No lossless per-event exporter is built now. A future pre-initialised,
+caller-supplied allocation-free writer requires separately approved opt-in with
+its own accounting and scope; it is not the default. No unbounded Vec, deferred
+formatting queue or archive exemption is selected. The fixed
 storage/zero-per-packet-allocation implementation follows E3b review; its own
 accounting, source/receipt association and Q9 tests remain required. First
 public exposure still carries the HARD tests/-crate allocation counter and

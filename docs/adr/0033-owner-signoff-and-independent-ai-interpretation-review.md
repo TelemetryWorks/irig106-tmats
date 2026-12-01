@@ -20,8 +20,14 @@ INT-011's [owner-signed damaged A clarification, 2026-11-29](../research/2026-11
 
 
 [Owner provenance C](../research/2026-12-01-owner-provenance-c.md) records the
-owner decision dated 2026-11-30, relayed 2026-12-01. The coordinator identifies
-the #229 reviewer's concurrence as the independent check. The accepted host
-policy is recorded in [ADR-0041](0041-bounded-host-provenance-summaries.md);
-implementation, allocation acceptance and per-packet export are not approved
-by merely recording that decision.
+owner-reported decision date 2026-11-30 (timezone unconfirmed) and relay recorded
+2026-12-01 UTC (source timezone unconfirmed). The independent conditional
+concurrence was supplied directly to the coordinator for that decision on
+2026-12-01 UTC, preceding or accompanying it, together with #229 delta APPROVE
+`679a0748`; it was input, not a decision or repository artifact. Calendar labels
+do not establish a day gap. The record quotes the available relay and marks
+the earlier option-C prompt as still needed. The policy is in
+[ADR-0041](0041-bounded-host-provenance-summaries.md); recording it does not
+implement the summary, satisfy allocation acceptance or approve a per-event
+export. A future export needs its own accounting/scope, pre-initialisation and
+separate opt-in approval, and is not the default.

@@ -1,19 +1,58 @@
 # Owner provenance C: ADR-0033 approval record
 
-Record author: Codex, tmats maintainer agent, 2026-12-01.
-Owner sign-off: **provenance C**, decision dated **2026-11-30**, relayed by the
-coordinator **2026-12-01**. Independent check: **the reviewer's concurrence from
-#229**, explicitly identified by the coordinator as the ADR-0033 second check.
-This attribution records that relay; it does not invent a review commit or
-replace independent review of this transcription or subsequent code.
+Record author: maintainer agent, 2026-12-01.
+
+## Sign-off, independent check and time bases
+
+Owner sign-off: **provenance C**. Owner-reported date: **2026-11-30**;
+owner timezone is **unconfirmed**. Coordinator relay recorded **2026-12-01
+UTC**; the coordinator's source timezone is not confirmed. The independent
+reviewer states that the conditional concurrence was provided to the
+coordinator **for that owner decision on 2026-12-01 UTC**, preceding or
+accompanying the decision. These different calendar/time bases do not establish
+a day gap or that the independent check followed the owner decision.
+
+The check was **conditional concurrence**, “concur with the bounded option,
+under these conditions …”, sent directly to the coordinator together with the
+#229 delta APPROVE at `679a0748d45f0cd699f06759b4310b3752f0dbd2`.
+It was input to the owner decision, not itself a decision. It is **not a PR
+comment, repository review or commit**; there is **no repository artifact to
+link for that concurrence**. The hash identifies the accompanying code/delta
+approval, not a committed policy approval. The reviewer's #238 clarification
+is the source for these distinctions and the independent-check UTC date.
+ADR-0041's policy corresponds to the concurrence conditions, including the
+future export's own accounting/scope, pre-initialisation and non-default status.
 
 The original [host-provenance question](2026-12-01-owned-core-evidence-contract.md#host-provenance-adr-0033-owner-question-answered)
 asked whether bounded summary evidence or lossless per-event history was needed.
 [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) records the decision
 under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
-The ADR preserves the decision's classes, attachment/payment rule, separate
-possible-loss evidence, original-event return and deferred export boundary.
-No count-width, overflow, receipt-interval storage layout or missing-offset
+
+## Relayed owner direction, verbatim
+
+The following is the complete available coordinator relay, including its
+definition of provenance C. The export accounting/scope and pre-initialisation
+conditions above come from the independent check; they are not inserted into
+this quote of the coordinator's words.
+
+> Coordinator: OWNER DECISION under ADR-0033, 'provenance C' (2026-11-30). The independent check is the reviewer's concurrence from the #229 review.
+>
+> The decision:
+>
+> - The host satisfies INT-011 provenance with a bounded summary: the three transition witnesses in full, plus fixed-size labelled per-class counts (other channel, unknown channel, pre-start/post-stop repeats) with first and last original byte offsets. These attach to each setup text receipt and are paid for by setup processing.
+> - The summary is labelled as a summary, never as complete per-packet provenance.
+> - Possible-loss evidence (skipped bytes before a packet, unconfirmed size admission, unreadable channel or sequence fields) is counted and located separately, never folded into ordinary counts.
+> - Every event is still returned to the caller with its original evidence before the packet is reused.
+> - A lossless per-event export is NOT built now. It's only a future, separately approved opt-in with a caller-supplied, allocation-free writer.
+
+**Source text still needed:** the separate option-C prompt/definition as
+originally put to the owner has not been supplied in this thread or repository.
+The relay above is not claimed to reproduce that earlier prompt. Add its exact
+text, or the coordinator's confirmation that the quoted definition is the same
+wording shown to the owner, before closing that part of the record check. Do
+not reconstruct the owner's original options from the reviewer's conditions.
+
+No count-width, overflow, receipt-interval layout or missing-offset
 representation is selected by this transcription.
 
 ## Implementation and verification boundary
@@ -51,3 +90,11 @@ No build, test, mutant, summary implementation or allocation-measurement claim.
 Crate/CLI source, manifests/lock, workflows, requirements/markers and registry
 comparison artifacts/hashes are unchanged. The decision is accepted; this
 transcription and the future code still receive their own reviews.
+
+
+Review correction at #238: the reviewer requested precise concurrence/time-base
+attribution and the export's own accounting/scope, pre-initialisation and
+non-default conditions. Those are restored. The available coordinator relay is
+quoted without inserting reviewer conditions into the owner's words. The
+separate original option-C prompt remains explicitly unavailable, pending the
+coordinator's source text or confirmation of identical wording.
