@@ -1142,3 +1142,9 @@ copies meet the required per-append bound. The
 cfg(test) model is design evidence only, not production/gate acceptance.
 N3 pins equal-content foreign-source rejection before capacity reconciliation.
 Q1/Q2 and trust-consuming transitions remain gated.
+
+D1 also requires repairing existing public try_adopt/mapped exact-growth paths
+before 0.1. The [release checklist](docs/RELEASE-0.1.md#delivery-and-release-gates)
+requires checked geometric growth for those flat stores, charged actual slack,
+actual move-counter bounds and no near-limit exact fallback. New framed mode
+still needs paged per-append bounds. One D1, no D2; no repair is implemented yet.

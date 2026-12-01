@@ -124,6 +124,9 @@ make many tiny appends quadratic even if all framing work is bounded. This
 pre-existing behaviour is NOT permitted in the future framed append route.
 Reporting it separately cannot satisfy or bypass D1. Existing public unframed
 APIs are not retroactively certified by this design or silently changed here.
+Their exact-growth defect MUST also be fixed before tmats 0.1, with reviewed
+code and executable release acceptance; it is not deferred past release.
+This remains one D1 work gate, not a separate D2.
 
 For the framed route, use the same bounded-height, fixed-capacity page
 principle for the ordered fragment/pair owners and text-receipt entries.
@@ -166,6 +169,52 @@ all old slots into smaller buffers, repeatedly compact the prefix, or silently
 drop input to make progress. A different growth strategy, including a tested
 amortized alternative, requires its own reviewed bound and near-limit policy
 before it can replace this strict per-append design.
+
+### Existing public flat stores: pre-0.1 growth repair
+
+Keep the strict paged, per-append design for the new framed route. For existing
+public OwnedSetupSequence::try_adopt and supplied/core/public mapped paths,
+propose checked geometric growth to preserve their current contiguous-store
+interfaces, with a stated TOTAL-linear slot-move bound. Their repair may land
+in a separate reviewed PR, but all those paths must pass before 0.1. This is
+an explicitly amortized exception for the existing flat stores, not permission
+to weaken the framed route's per-append bound or introduce a second D2 gate.
+
+When growth is needed, request max(required_count, 2 * actual_old_capacity),
+using checked arithmetic; bootstrap zero capacity with at least one slot.
+Overflow is a typed operational refusal before allocation, never a saturating
+or exact-growth fallback. When sufficient spare capacity exists, allocate no
+replacement slots. Count and charge ALL requested/actual growth slack as
+managed capacity; reserve old/new overlap before allocation, reconcile actual
+capacities against the pre-reservation peak, and retire only replaced actual
+backing at the single commit. No hidden slack or managed-budget exemption.
+
+For N successful single-item appends to an initially empty store, each growth
+moves old_len headers once. With capacity at least doubling, the sum is less
+than 2*N per store (zero at N=0); test pair and receipt stores separately and
+together. For a prepaid initial capacity C, pin a bound by a fixed multiple
+of C+N and test initial empty/spare/full states. Actual allocator overcapacity
+must enter the charge and next growth calculation. No test may assume
+capacity equals the requested target. Counters must measure actual old/new
+header moves, not infer them from the intended growth formula.
+
+Near the budget limit, a doubled old/new peak may refuse even when len+1
+slots would fit. Refuse atomically and require caller relief/retry; do not
+fall back to exact-by-one growth, compact repeatedly, or automatically retry
+smaller allocations. Actual-capacity peak refusal has the same rollback
+contract. Include limit cases for every store individually and combined,
+including actual spare capacity, empty fragments and no-text prepaid witnesses.
+
+Extend [release acceptance](../RELEASE-0.1.md#delivery-and-release-gates) with
+real work-counter adversaries on try_adopt and all mapped entry routes:
+many tiny and empty text appends, growth boundaries, many receipts/maps,
+near-limit refusal and relief/retry, no-text stability, and exact inventories.
+Whole-path counters must expose any additional old-inventory traversal rather
+than count only allocation calls. Any remaining quadratic append work needs
+its own bounded repair before D1/release acceptance; the geometric slot proof
+alone does not certify an entire append path. Preserve public source/view,
+borrow, evidence, transaction and semver contracts; no storage/API change is
+implemented by this docs delta.
 
 ## 4. Aggregate atomicity and accounting
 
@@ -258,3 +307,11 @@ of the at-most-four-byte marker-prefix cache. Only Markdown changes in this
 delta; Rust, tests, exports, manifests, lock, workflows and registry are
 unchanged. Relative links/anchors and diff whitespace are rechecked; no new
 Rust test run or production work-bound result is claimed.
+
+
+Coordinator follow-up: D1 remains one whole-append gate. The pre-existing public
+try_adopt and mapped exact-growth paths must also be repaired before 0.1;
+this section selects checked geometric growth for those existing flat stores,
+with charged slack, total-linear move tests and no near-limit exact fallback.
+The stricter paged framed-route proposal is unchanged. This is a release
+acceptance obligation, not a claim that either repair is implemented.
