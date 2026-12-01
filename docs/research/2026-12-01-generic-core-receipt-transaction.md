@@ -74,3 +74,20 @@ The future atomic E3 temporary span/piece peak, real source-less event producer,
 record/phase/revision qualification and pending host provenance answer remain
 separate. Registry/checkpoint artifacts, exports, dependency pins, workflows,
 requirement markers and the library unsafe policy are unchanged.
+
+
+## Independent review and next storage prerequisite
+
+#234 independently APPROVED at `8bb648a0c9b0c3e4788f966e946bdd19cd397d09`,
+merged `e2fde72f`. Exact-head CI 46578759631 passed 12/12 and CodeQL
+46578753829 passed 3/3. The test-only delta adds a real two-span refusal/retry
+fixture: contiguous but misaligned split, extra zero-length trailing piece and
+missing piece all preserve the full candidate/ledger snapshot. The unchanged
+aligned inputs subsequently admit. Full MSRV library passed 159 tests; the
+reviewer killed P17/P19 with this fixture and re-killed labeled-block P16.
+Production was byte-unchanged in that delta; no new gate was waived.
+
+The [atomic core-input preparation contract](2026-12-01-atomic-core-input-preparation-contract.md)
+now proposes private counting/build/temporary-lifetime factoring. It reviews the
+new simultaneous temporary peak before code; it does not expose the engine or
+supply the missing projection/record/host-history producers.

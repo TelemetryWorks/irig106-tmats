@@ -1876,14 +1876,15 @@ committed untimed alloc/realloc integration test, with library unsafe policy
 unchanged; private capture tests do not discharge that gate.
 
 
-After the [private generic transaction](research/2026-12-01-generic-core-receipt-transaction.md),
-continue with the concrete producer/temporary-input peak under the
-[core-receipt contract](research/2026-12-01-core-receipt-transaction-contract.md).
-Retain the [bound handoff](research/2026-12-01-bound-core-evidence-handoff.md)'s
-strict header preflight before routing and source-bound validation before commit,
-alongside original DATA/piece checks. Keep source-less observations explicitly
-unqualified; do not turn an operational refusal into a packet event. No
-header-only result qualifies a record or complete receipt. Public B1c/E3 remains
-gated on the committed integration-crate alloc/realloc counter, without library
+Review the [atomic private core-input preparation contract](research/2026-12-01-atomic-core-input-preparation-contract.md)
+before E3a shared private factoring and E3b actual-source temporary construction.
+Include the entire temporary/retained simultaneous peak in one reservation;
+validate original DATA/pieces before dropping temporary owners, then commit only
+the retained charge with old-slot retirement. Preserve both existing modes and
+strict bound-source/header checks, without introducing a public intermediate
+owner or a second copy. Keep supplied format/version/scope unqualified and do
+not turn operational refusal into a packet event. Public B1c/E3 needs its own
+review and committed integration-crate alloc/realloc counter, without library
 unsafe-policy changes. Complete host provenance and any summary/discard/archive
-policy still require the pending owner answer.
+policy still require the pending owner answer; these private storage slices do
+not claim either real projection or record qualification.
