@@ -25,7 +25,7 @@ Plan uses checked counts to derive new leaf/branch buffers without walking
 old nodes. Preparation receives an existing enclosing BudgetReservation and
 builds exact fallible empty page buffers for ONE incoming value. The staging
 frontier is a fixed inline array bounded by pointer width, plus an optional
-leaf buffer and the owned incoming value; no heap list/pool survives commit.
+leaf buffer; the caller keeps ownership of the incoming value until apply; no heap list/pool survives commit.
 It does not reserve or debit independently. Shape/count/capacity guards
 precede publication. The operation-local receiver address, root allocation identity/shape, old
 count/height and heap subtotal reject foreign substitution, including a swap
@@ -101,3 +101,32 @@ retained actual alone fits the reservation, but retained plus fixed frontier
 controls does not. The driver preserves the old allocation and charge, then
 relief/retry leaves exactly the independent retained inventory, with no heap
 staging-list residue or Drop refund.
+
+
+## R1/R2 review delta
+
+The branch factory is now injectable alongside the leaf factory. Every append
+in the 65,537 run compares planned peak with independent radix-boundary
+arithmetic (not counts()/plan_append), including every new branch page and
+Prepared controls; exact-capacity outputs match that plan. At 256→257,
+both factories panic if reached below full preflight credit; exact credit
+succeeds, while one extra actual slot per branch triggers peak refusal with
+old pages/ledger unchanged, then explicit retry succeeds.
+
+prepare no longer takes or owns T. Only infallible apply receives it after
+commit. A non-Copy, heap-owning item stays in the caller's Option at the SAME
+allocation pointer through leaf allocation failure, branch allocation failure,
+shape refusal, actual-peak refusal, foreign-receiver refusal and preflight
+refusal. Success takes it once and preserves its original allocation pointer;
+its nested heap remains separately charged. A stale-stage interleaved append
+with unchanged root shape/height/heap pins the old count check. Planning runs
+twice (explicit plan and preparation recheck); both passes enter the work bound.
+No phase/candidate/public API integration or D1 closure is claimed.
+
+R1/R2 delta validation: 786 workspace/all-features tests pass on MSRV 1.85
+(232 library tests, 16 doctests). Formatting, warning-denied Clippy/rustdoc,
+trace freshness, 392 relative links / five anchors and diff checks pass.
+K10 (branch bytes omitted from planned peak), K12 (branch charge by requested
+rather than actual capacity), and K11 (stale count guard omitted) are all
+KILLED in separate unfiltered 232-test library runs. Source was restored
+before final validation. No integration-under-mutants coverage is claimed.

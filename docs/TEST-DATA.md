@@ -5742,3 +5742,11 @@ model and framing-only counters cannot close D1.
 This is a raw one-item store, not a multi-frame append or source proof. Atomic
 batch/shared E3b integration, framing/cache coupling and the receipt-only flood
 remain obligations of the WHOLE-append D1 gate; store counters do not close it.
+
+
+Paged #257 R1/R2 delta: `branch_boundary_preflight_and_actual_spare_cover_both_page_factories`
+pins independent branch-page planning, both panic factories before credit,
+actual branch spare-capacity refusal and retry. `noncopy_payload_stays_with_caller_through_every_refusal_then_moves_once`
+keeps the same payload pointer/Option through every refusal and moves only at
+apply. `stale_stage_with_unchanged_root_shape_refuses_before_apply` pins len
+validation after an interleaved same-root insertion. All remain storage-only.

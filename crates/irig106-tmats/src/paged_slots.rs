@@ -66,7 +66,6 @@ pub(crate) struct Prepared<T> {
     old_heap: usize,
     receiver: *const PagedSlots<T>,
     plan: Plan,
-    value: T,
     leaf: Option<Vec<T>>,
     branches: [Option<Vec<Node<T>>>; LEVELS],
     retained: usize,
@@ -136,19 +135,18 @@ impl<T> PagedSlots<T> {
     pub(crate) fn prepare(
         &self,
         plan: Plan,
-        value: T,
         reservation: &BudgetReservation<'_>,
         w: &mut Work,
     ) -> Result<Prepared<T>, Error> {
-        self.prepare_with(plan, value, reservation, w, empty)
+        self.prepare_with(plan, reservation, w, empty, empty)
     }
     fn prepare_with(
         &self,
         plan: Plan,
-        value: T,
         _reservation: &BudgetReservation<'_>,
         w: &mut Work,
         build_leaf: impl FnOnce(usize) -> Result<Vec<T>, Error>,
+        mut build_branch: impl FnMut(usize) -> Result<Vec<Node<T>>, Error>,
     ) -> Result<Prepared<T>, Error> {
         let expected = self.plan_append(w)?;
         if plan.old_len != self.len
@@ -175,7 +173,7 @@ impl<T> PagedSlots<T> {
             .ok_or(Error::Overflow)?;
         for slot in branches.iter_mut().take(plan.branches) {
             w.step();
-            let page = empty(FANOUT)?;
+            let page = build_branch(FANOUT)?;
             retained = retained
                 .checked_add(bytes::<Node<T>>(page.capacity()).ok_or(Error::Overflow)?)
                 .ok_or(Error::Overflow)?;
@@ -188,7 +186,6 @@ impl<T> PagedSlots<T> {
             old_heap: self.heap,
             receiver: self,
             plan,
-            value,
             leaf,
             branches,
             retained,
@@ -261,7 +258,7 @@ impl<T> Prepared<T> {
     }
     /// Only after final validation and enclosing commit, within one exclusive
     /// operation. Private shape assertions are invariants, not fallible recovery.
-    pub(crate) fn apply(mut self, receiver: &mut PagedSlots<T>, w: &mut Work) {
+    pub(crate) fn apply(mut self, receiver: &mut PagedSlots<T>, value: T, w: &mut Work) {
         assert!(std::ptr::eq(self.receiver, receiver));
         assert_eq!(receiver.len, self.plan.old_len);
         let mut used = 0;
@@ -279,7 +276,7 @@ impl<T> Prepared<T> {
             receiver.root.as_mut().unwrap(),
             receiver.height,
             receiver.len,
-            self.value,
+            value,
             &mut self.leaf,
             &mut self.branches,
             &mut used,
