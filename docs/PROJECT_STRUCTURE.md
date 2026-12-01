@@ -637,3 +637,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `crates/irig106-tmats/src/record_inputs.rs`: private R2b source/context-bound literal join operands and independently tagged marker guard readings with exact static time-profile citations.
 - `crates/irig106-tmats/src/record_inputs/tests.rs`: literal all-profile/code/absence, real-reader geometry/integrity/channel and foreign-source/corruption/partition oracles.
 - [R2b guard producer implementation](research/2026-12-01-record-input-guard-producers.md): concrete borrowed types/storage, tests and remaining phase/host gates; no public surface or composite trust.
+
+- [R2c phase-trust composition contract](research/2026-12-01-phase-trust-composition-contract.md): signed-rule ledger, pending ADR-0033 size-admission/CSDW-integrity questions and bounded/atomic storage prerequisites; no policy or phase code selected.

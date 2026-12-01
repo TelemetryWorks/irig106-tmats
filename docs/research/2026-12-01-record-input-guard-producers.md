@@ -85,3 +85,18 @@ Production changes outside the new private module: lib.rs adds only its private
 mod, and R1b select becomes pub(crate) with the exact same algorithm. Public
 exports, manifests/lock, dependencies, apps, workflows and registry artifacts
 are unchanged. This is not R2c's trust composition, phase storage or closure.
+
+
+## Independent review and R2c hand-off
+
+#249 was independently APPROVED at `4e4db262c65d64da0dfccd4cac6ec3a27d59aaa3`,
+merged `6917924e1de4cf316cbfee3023adb0b85a1170b3`. CI 46628137869 passed 12/12;
+CodeQL 46628130169 passed 3/3 at that exact head. The reviewer independently
+exercised 6048 real-reader packets and measured zero allocations across read /
+validate_receiver; this is supporting review evidence, not a committed whole-
+host allocation gate. Of 30 reviewer mutants, 27 were killed, two equivalent
+core-invariant defences survived and one failed to compile. No open items.
+
+Next is the [R2c trust-composition contract and coordinator questions](2026-12-01-phase-trust-composition-contract.md).
+R2b's APPROVE covers independent local readings, not the pending phase policy.
+No source/end/candidate authority or new joining predicate follows implicitly.
