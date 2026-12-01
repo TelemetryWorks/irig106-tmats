@@ -259,3 +259,7 @@ mod suffix_framing_design_tests;
 // Concrete R3b storage interface; shared framed transaction integration follows review.
 #[cfg_attr(not(test), allow(dead_code))]
 mod paged_slots;
+
+// Accepted trust C local readings; phase transitions require their own reviewed storage.
+#[cfg_attr(not(test), allow(dead_code))]
+mod phase_trust;

@@ -340,3 +340,7 @@ dated record.
 - [D1 public slot-growth repair](2026-12-01-public-setup-growth-repair.md): checked geometric growth, actual header-move counters and near-limit atomic refusal; framed paging remains separate.
 
 - [Paged-slot staging substrate](2026-12-01-paged-slot-staging.md): private fixed-radix append/preparation/validation interfaces; whole-append integration gate remains open.
+
+- [Owner trust C](2026-12-01-owner-trust-c.md): verbatim answer, relayed tables, labelled dates, independent direct #250 input and derived prefix-ordering row.
+
+- [Trust guide source audit](2026-12-01-trust-guide-source-audit.md): hash-pinned archived passages and byte-annotation references for the synthetic trust C guide.

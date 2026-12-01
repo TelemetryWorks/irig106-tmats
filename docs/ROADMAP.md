@@ -2038,3 +2038,5 @@ are repaired; see [release acceptance](RELEASE-0.1.md#delivery-and-release-gates
 Existing flat stores use reviewed checked geometric growth with charged slack,
 a tested total-linear move bound and no near-limit exact-growth fallback.
 The framed route retains its stricter paged per-append gate. No separate D2.
+
+Owner trust C resolves R2c Q1/Q2: [accepted ADR](adr/0042-phase-trust-c.md), [approval record](research/2026-12-01-owner-trust-c.md), and [executable synthetic guide](guide/time-seal-trust.md). Build source-bound trust readings and the required byte examples; review finite phase-role inventory and atomic source/storage design before consuming transitions. D1, actual-host allocation acceptance, registry export and later record gates remain.

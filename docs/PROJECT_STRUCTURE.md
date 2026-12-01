@@ -654,3 +654,9 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Paged-slot staging](research/2026-12-01-paged-slot-staging.md): concrete private radix storage interfaces, source/transaction boundary and implementation/counter evidence before framed integration.
 
 - `crates/irig106-tmats/src/paged_slots.rs` and `paged_slots/tests.rs`: private one-item radix storage staging, actual storage-work counters and failure/capacity tests; no framed assembly integration or public API.
+
+- `docs/adr/0042-phase-trust-c.md`, `docs/research/2026-12-01-owner-trust-c.md` and `docs/guide/time-seal-trust.md`: owner trust mapping/sign-off and test-generated synthetic Chapter 10 byte breakouts; no actual recording coverage claim.
+
+- `crates/irig106-tmats/src/phase_trust.rs` and `phase_trust/guide_examples.rs`: private source-bound trust C local readings, synthetic real-reader fixtures and whole-guide snapshot; no phase transition/record authority yet.
+
+- [Trust guide source audit](research/2026-12-01-trust-guide-source-audit.md): verified archived PDF hashes, printed/viewer pages and field/checksum citations.
