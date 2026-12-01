@@ -1,5 +1,355 @@
 //! Private B1b transaction; B1c public exposure remains separately reviewed.
 
+use super::OwnedSetupSequence;
+use crate::budget::BudgetReplacementError;
+use crate::provenanced_setup::{PreparedSetupFragment, validate_pair};
+use crate::setup_stream::{JoinPreview, JoinState};
+use crate::{
+    AdmissionPhase, BudgetExhausted, Format1Data, ManagedBudget, ProvenancedSetupAdmissionError,
+    ProvenancedSetupFragment, SetupJoinScope, SetupPacketObservation, SetupProvenanceInput,
+    SetupSourcePiece, SetupStreamEvent, SetupStreamEventKind, Span,
+};
+use std::{collections::TryReserveError, mem::size_of};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct Receipt {
+    pub(crate) event: SetupStreamEvent,
+    pub(crate) scope: Option<SetupJoinScope>,
+    pub(crate) before: usize,
+    pub(crate) after: usize,
+    pub(crate) pair_ordinal: Option<usize>,
+}
+pub(crate) struct MappedCandidate {
+    state: JoinState,
+    sequence: OwnedSetupSequence,
+    receipts: Vec<Receipt>,
+}
+#[derive(Debug)]
+pub(crate) enum AdmissionError {
+    Pair(ProvenancedSetupAdmissionError),
+    Allocation(TryReserveError),
+    BudgetExhausted {
+        phase: AdmissionPhase,
+        limit: usize,
+        charged: usize,
+        requested: Option<usize>,
+        overflowed: bool,
+    },
+    RetirementExceedsCharge {
+        charged: usize,
+        requested: usize,
+    },
+    InconsistentBuild,
+}
+#[derive(Clone, Copy)]
+struct Source<'data, 'spans, 'pieces> {
+    data: &'data Format1Data<'spans>,
+    pieces: &'pieces [SetupSourcePiece],
+}
+struct Built<'data, 'spans> {
+    source: Option<&'data Format1Data<'spans>>,
+    pair: Option<ProvenancedSetupFragment>,
+    pairs: Vec<ProvenancedSetupFragment>,
+    receipts: Vec<Receipt>,
+}
+#[derive(Clone, Copy, Debug)]
+struct Plan {
+    pair_slots: Option<usize>,
+    receipt_slots: Option<usize>,
+    pair_count: usize,
+    receipt_count: usize,
+    text_len: usize,
+    planned: usize,
+    retired: usize,
+}
+fn bytes<T>(capacity: usize) -> Option<usize> {
+    capacity.checked_mul(size_of::<T>())
+}
+fn plan(
+    pair_len: usize,
+    pair_cap: usize,
+    receipt_len: usize,
+    receipt_cap: usize,
+    text_len: usize,
+    incoming: Option<usize>,
+    heap: Option<usize>,
+) -> Option<Plan> {
+    if pair_len > pair_cap || receipt_len > receipt_cap {
+        return None;
+    }
+    let pair_count = pair_len.checked_add(usize::from(incoming.is_some()))?;
+    let receipt_count = receipt_len.checked_add(1)?;
+    let text_len = text_len.checked_add(incoming.unwrap_or(0))?;
+    let pair_slots = (pair_count > pair_cap).then_some(pair_count);
+    let receipt_slots = (receipt_count > receipt_cap).then_some(receipt_count);
+    let planned = heap?
+        .checked_add(bytes::<ProvenancedSetupFragment>(pair_slots.unwrap_or(0))?)?
+        .checked_add(bytes::<Receipt>(receipt_slots.unwrap_or(0))?)?;
+    let retired =
+        bytes::<ProvenancedSetupFragment>(if pair_slots.is_some() { pair_cap } else { 0 })?
+            .checked_add(bytes::<Receipt>(if receipt_slots.is_some() {
+                receipt_cap
+            } else {
+                0
+            })?)?;
+    Some(Plan {
+        pair_slots,
+        receipt_slots,
+        pair_count,
+        receipt_count,
+        text_len,
+        planned,
+        retired,
+    })
+}
+fn overflow(phase: AdmissionPhase, (limit, charged): (usize, usize)) -> AdmissionError {
+    AdmissionError::BudgetExhausted {
+        phase,
+        limit,
+        charged,
+        requested: None,
+        overflowed: true,
+    }
+}
+fn refusal(e: BudgetExhausted, phase: AdmissionPhase) -> AdmissionError {
+    AdmissionError::BudgetExhausted {
+        phase,
+        limit: e.limit(),
+        charged: e.charged(),
+        requested: Some(e.requested()),
+        overflowed: e.overflowed(),
+    }
+}
+fn slots<T>(request: Option<usize>) -> Result<Vec<T>, AdmissionError> {
+    let mut result = Vec::new();
+    if let Some(n) = request {
+        result
+            .try_reserve_exact(n)
+            .map_err(AdmissionError::Allocation)?;
+    }
+    Ok(result)
+}
+fn built<'d, 's>(
+    p: Plan,
+    pair: Option<ProvenancedSetupFragment>,
+    source: Option<&'d Format1Data<'s>>,
+) -> Result<Built<'d, 's>, AdmissionError> {
+    Ok(Built {
+        source,
+        pair,
+        pairs: slots(p.pair_slots)?,
+        receipts: slots(p.receipt_slots)?,
+    })
+}
+fn valid_slots<T>(buffer: &Vec<T>, request: Option<usize>) -> bool {
+    buffer.is_empty()
+        && match request {
+            Some(n) => buffer.capacity() >= n,
+            None => buffer.capacity() == 0,
+        }
+}
+impl MappedCandidate {
+    pub(crate) fn admit(channel: u16, budget: &mut ManagedBudget) -> Result<Self, AdmissionError> {
+        budget
+            .try_add(size_of::<Self>())
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        Ok(Self {
+            state: JoinState::new(channel),
+            sequence: OwnedSetupSequence {
+                pairs: Vec::new(),
+                text_len: 0,
+            },
+            receipts: Vec::new(),
+        })
+    }
+    pub(crate) fn sequence(&self) -> &OwnedSetupSequence {
+        &self.sequence
+    }
+    pub(crate) fn receipts(&self) -> &[Receipt] {
+        &self.receipts
+    }
+    pub(crate) fn managed_bytes(&self) -> Option<usize> {
+        self.sequence
+            .managed_bytes()?
+            .checked_sub(size_of::<OwnedSetupSequence>())?
+            .checked_add(size_of::<Self>())?
+            .checked_add(bytes::<Receipt>(self.receipts.capacity())?)
+    }
+    pub(crate) fn append(
+        &mut self,
+        observation: SetupPacketObservation,
+        scope: SetupJoinScope,
+        data: &Format1Data<'_>,
+        pieces: &[SetupSourcePiece],
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        let preview = self.state.preview_fragment(observation, scope);
+        if !preview.appends_text() {
+            return self.finish_with(preview, Some(scope), None, Some(0), budget, |p| {
+                built(p, None, None)
+            });
+        }
+        let input = [SetupProvenanceInput {
+            observation,
+            text_len: data.text_len(),
+            pieces,
+        }];
+        let prepared = PreparedSetupFragment::new(data, &input).map_err(AdmissionError::Pair)?;
+        let heap = prepared.planned_heap_bytes();
+        self.finish_with(
+            preview,
+            Some(scope),
+            Some(Source { data, pieces }),
+            heap,
+            budget,
+            |p| {
+                let pair = prepared.build(data).map_err(AdmissionError::Pair)?;
+                built(p, Some(pair), Some(data))
+            },
+        )
+    }
+    pub(crate) fn observe(
+        &mut self,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        let preview = self.state.preview_intervening(observation);
+        self.finish_with(preview, None, None, Some(0), budget, |p| {
+            built(p, None, None)
+        })
+    }
+    fn finish_with<'d, 's>(
+        &mut self,
+        preview: JoinPreview,
+        scope: Option<SetupJoinScope>,
+        expected: Option<Source<'d, 's, '_>>,
+        heap: Option<usize>,
+        budget: &mut ManagedBudget,
+        build: impl FnOnce(Plan) -> Result<Built<'d, 's>, AdmissionError>,
+    ) -> Result<SetupStreamEvent, AdmissionError> {
+        let event = preview.event();
+        if event.kind() == SetupStreamEventKind::OtherChannel {
+            return Ok(event);
+        }
+        if preview.appends_text() != expected.is_some() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        let before = (budget.limit(), budget.charged());
+        let p = plan(
+            self.sequence.pairs.len(),
+            self.sequence.pairs.capacity(),
+            self.receipts.len(),
+            self.receipts.capacity(),
+            self.sequence.text_len,
+            expected.map(|e| e.data.text_len()),
+            heap,
+        )
+        .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
+        let receipt = Receipt {
+            event,
+            scope,
+            before: self.sequence.text_len,
+            after: p.text_len,
+            pair_ordinal: expected.map(|_| self.sequence.pairs.len()),
+        };
+        let reservation = budget
+            .reserve(p.planned)
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        let mut output = build(p)?;
+        if !valid_slots(&output.pairs, p.pair_slots)
+            || !valid_slots(&output.receipts, p.receipt_slots)
+        {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        let pair_heap = match (expected, output.source, output.pair.as_ref()) {
+            (Some(source), Some(actual), Some(pair)) if std::ptr::eq(source.data, actual) => {
+                // LOAD-BEARING: validate AFTER the builder, even if it is replaced
+                // by a private corruption seam. Never rely only on prepare.build.
+                validate_pair(pair, source.data.csdw_bytes(), source.data.text_len())
+                    .map_err(AdmissionError::Pair)?;
+                validate_source(pair, source, event.observation())?;
+                pair.heap_bytes()
+                    .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?
+            }
+            (None, None, None) => 0,
+            _ => return Err(AdmissionError::InconsistentBuild),
+        };
+        let actual = pair_heap
+            .checked_add(
+                bytes::<ProvenancedSetupFragment>(output.pairs.capacity())
+                    .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?,
+            )
+            .and_then(|n| n.checked_add(bytes::<Receipt>(output.receipts.capacity())?))
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?;
+        reservation
+            .commit_replacing(actual, p.retired)
+            .map_err(|e| match e {
+                BudgetReplacementError::Budget(e) => refusal(e, AdmissionPhase::ActualCapacity),
+                BudgetReplacementError::RetirementExceedsCharge { charged, requested } => {
+                    AdmissionError::RetirementExceedsCharge { charged, requested }
+                }
+            })?;
+        // All fallible work is complete. Move owners; never clone their buffers.
+        if p.pair_slots.is_some() {
+            output.pairs.append(&mut self.sequence.pairs);
+            self.sequence.pairs = output.pairs;
+        }
+        if p.receipt_slots.is_some() {
+            output.receipts.append(&mut self.receipts);
+            self.receipts = output.receipts;
+        }
+        if let Some(pair) = output.pair {
+            self.sequence.pairs.push(pair);
+        }
+        self.sequence.text_len = p.text_len;
+        self.receipts.push(receipt);
+        self.state = preview.state();
+        debug_assert_eq!(self.sequence.pairs.len(), p.pair_count);
+        debug_assert_eq!(self.receipts.len(), p.receipt_count);
+        Ok(event)
+    }
+}
+fn validate_source(
+    pair: &ProvenancedSetupFragment,
+    source: Source<'_, '_, '_>,
+    observation: SetupPacketObservation,
+) -> Result<(), AdmissionError> {
+    let map = pair.provenance();
+    let fragment = &map.fragments()[0]; // validate_pair established exactly one.
+    if fragment.observation() != observation
+        || fragment.text_span()
+            != Span::new(0, source.data.text_len(), source.data.text_len())
+                .ok_or(AdmissionError::InconsistentBuild)?
+        || map.pieces().len() != source.pieces.len()
+        || !pair.fragment().text_bytes().iter().copied().eq(source
+            .data
+            .text_spans()
+            .flatten()
+            .copied())
+    {
+        return Err(AdmissionError::InconsistentBuild);
+    }
+    let mut offset = 0;
+    for (i, (actual, expected)) in map.pieces().iter().zip(source.pieces).enumerate() {
+        let span = Span::new(offset, expected.packet_span.len(), source.data.text_len())
+            .ok_or(AdmissionError::InconsistentBuild)?;
+        if actual.source() != *expected
+            || actual.text_span() != span
+            || actual.fragment_ordinal() != 0
+            || actual.piece_ordinal() != i
+        {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        offset = offset
+            .checked_add(expected.packet_span.len())
+            .ok_or(AdmissionError::InconsistentBuild)?;
+    }
+    if offset != source.data.text_len() {
+        return Err(AdmissionError::InconsistentBuild);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -60,38 +410,57 @@ mod tests {
                 .sum::<usize>()
             + c.receipts.capacity() * size_of::<Receipt>()
     }
-    fn snapshot(
-        c: &MappedCandidate,
-        b: &ManagedBudget,
-    ) -> (
-        usize,
-        usize,
-        usize,
-        usize,
-        usize,
-        Vec<(*const u8, *const crate::SetupProvenancePiece)>,
-        Vec<Receipt>,
-        JoinState,
-    ) {
-        (
-            b.charged(),
-            c.sequence.text_len(),
-            c.sequence.pairs().as_ptr() as usize,
-            c.sequence.pair_capacity(),
-            c.receipts.as_ptr() as usize,
-            c.sequence
+    #[derive(PartialEq, Eq)]
+    struct PairSnapshot {
+        text: Vec<u8>,
+        text_ptr: usize,
+        text_cap: usize,
+        fragments: Vec<crate::SetupProvenanceFragment>,
+        fragment_ptr: usize,
+        fragment_cap: usize,
+        pieces: Vec<crate::SetupProvenancePiece>,
+        piece_ptr: usize,
+        piece_cap: usize,
+    }
+    #[derive(PartialEq, Eq)]
+    struct Snapshot {
+        charge: usize,
+        text_len: usize,
+        pair_ptr: usize,
+        pair_cap: usize,
+        receipt_ptr: usize,
+        receipt_cap: usize,
+        pairs: Vec<PairSnapshot>,
+        receipts: Vec<Receipt>,
+        state: JoinState,
+    }
+    fn snapshot(c: &MappedCandidate, b: &ManagedBudget) -> Snapshot {
+        Snapshot {
+            charge: b.charged(),
+            text_len: c.sequence.text_len(),
+            pair_ptr: c.sequence.pairs.as_ptr() as usize,
+            pair_cap: c.sequence.pair_capacity(),
+            receipt_ptr: c.receipts.as_ptr() as usize,
+            receipt_cap: c.receipts.capacity(),
+            pairs: c
+                .sequence
                 .pairs()
                 .iter()
-                .map(|p| {
-                    (
-                        p.fragment().text_bytes().as_ptr(),
-                        p.provenance().pieces().as_ptr(),
-                    )
+                .map(|p| PairSnapshot {
+                    text: p.fragment().text_bytes().to_vec(),
+                    text_ptr: p.fragment().text_bytes().as_ptr() as usize,
+                    text_cap: p.fragment().storage_inventory().text_capacity(),
+                    fragments: p.provenance().fragments().to_vec(),
+                    fragment_ptr: p.provenance().fragments().as_ptr() as usize,
+                    fragment_cap: p.provenance().fragment_capacity(),
+                    pieces: p.provenance().pieces().to_vec(),
+                    piece_ptr: p.provenance().pieces().as_ptr() as usize,
+                    piece_cap: p.provenance().piece_capacity(),
                 })
                 .collect(),
-            c.receipts.clone(),
-            c.state,
-        )
+            receipts: c.receipts.clone(),
+            state: c.state,
+        }
     }
     #[test]
     fn source_receipts_state_and_charge_advance_together_without_recopy() {
@@ -254,5 +623,595 @@ mod tests {
             );
             assert!(snapshot(&c, &b) == before);
         }
+    }
+    fn fresh_pair(
+        data: &Format1Data<'_>,
+        obs: SetupPacketObservation,
+        pieces: &[SetupSourcePiece],
+    ) -> ProvenancedSetupFragment {
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: data.text_len(),
+            pieces,
+        }];
+        PreparedSetupFragment::new(data, &input)
+            .unwrap()
+            .build(data)
+            .unwrap()
+    }
+    fn seeded(pair_cap: usize, receipt_cap: usize) -> (MappedCandidate, ManagedBudget) {
+        let mut b = ManagedBudget::new(1 << 20);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let d = data();
+        let pieces = pieces();
+        let obs = observation(10);
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: 4,
+            pieces: &pieces,
+        }];
+        let prepared = PreparedSetupFragment::new(&d, &input).unwrap();
+        let heap = prepared.planned_heap_bytes();
+        c.finish_with(
+            c.state.preview_fragment(obs, scope()),
+            Some(scope()),
+            Some(Source {
+                data: &d,
+                pieces: &pieces,
+            }),
+            heap,
+            &mut b,
+            |_| {
+                let pair = prepared.build(&d).map_err(AdmissionError::Pair)?;
+                Ok(Built {
+                    source: Some(&d),
+                    pair: Some(pair),
+                    pairs: slots(Some(pair_cap))?,
+                    receipts: slots(Some(receipt_cap))?,
+                })
+            },
+        )
+        .unwrap();
+        assert_eq!(b.charged(), inventory(&c));
+        (c, b)
+    }
+    #[test]
+    fn mixed_growth_and_prepaid_slots_keep_independent_inventory_exact() {
+        for (pc, rc) in [(1, 1), (4, 1), (1, 4), (4, 4)] {
+            let (mut c, mut b) = seeded(pc, rc);
+            let old = c.sequence().pairs()[0].fragment().text_bytes().as_ptr();
+            c.append(observation(11), scope(), &data(), &pieces(), &mut b)
+                .unwrap();
+            assert_eq!(
+                c.sequence().pairs()[0].fragment().text_bytes().as_ptr(),
+                old
+            );
+            assert_eq!(c.receipts().len(), 2);
+            assert_eq!(c.receipts()[1].scope, Some(scope()));
+            assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+            assert_eq!(b.charged(), inventory(&c));
+            // Receipt-only admission must not grow/copy the pair buffer.
+            let pair_ptr = c.sequence.pairs.as_ptr();
+            let cap = c.sequence.pair_capacity();
+            let mut unknown = observation(77);
+            unknown.fields.channel = None;
+            c.observe(unknown, &mut b).unwrap();
+            assert_eq!(c.sequence.pairs.as_ptr(), pair_ptr);
+            assert_eq!(c.sequence.pair_capacity(), cap);
+            assert_eq!(c.receipts.last().unwrap().scope, None);
+            assert_eq!(c.receipts.last().unwrap().pair_ordinal, None);
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    }
+    #[test]
+    fn planned_and_actual_growth_peaks_are_checked_before_old_slot_retirement() {
+        let (mut c, mut b) = seeded(1, 1);
+        let d = data();
+        let pieces = pieces();
+        let obs = observation(11);
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: 4,
+            pieces: &pieces,
+        }];
+        let heap = PreparedSetupFragment::new(&d, &input)
+            .unwrap()
+            .planned_heap_bytes();
+        let p = plan(
+            1,
+            c.sequence.pair_capacity(),
+            1,
+            c.receipts.capacity(),
+            4,
+            Some(4),
+            heap,
+        )
+        .unwrap();
+        let before = snapshot(&c, &b);
+        b.try_set_limit(b.charged() + p.planned - p.retired)
+            .unwrap();
+        assert!(matches!(
+            c.finish_with(
+                c.state.preview_fragment(obs, scope()),
+                Some(scope()),
+                Some(Source {
+                    data: &d,
+                    pieces: &pieces
+                }),
+                heap,
+                &mut b,
+                |_| panic!("used final instead of peak")
+            ),
+            Err(AdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::Preflight,
+                ..
+            })
+        ));
+        assert!(snapshot(&c, &b) == before);
+        b.try_set_limit(b.charged() + p.planned).unwrap();
+        let actual = std::cell::Cell::new(0);
+        let make = |p: Plan| {
+            let pair = fresh_pair(&d, obs, &pieces);
+            let out = Built {
+                source: Some(&d),
+                pair: Some(pair),
+                pairs: slots(p.pair_slots.map(|n| n + 1))?,
+                receipts: slots(p.receipt_slots)?,
+            };
+            let pair = out.pair.as_ref().unwrap();
+            let h = pair.fragment().storage_inventory().text_capacity()
+                + pair.provenance().fragment_capacity()
+                    * size_of::<crate::SetupProvenanceFragment>()
+                + pair.provenance().piece_capacity() * size_of::<crate::SetupProvenancePiece>();
+            actual.set(
+                h + out.pairs.capacity() * size_of::<ProvenancedSetupFragment>()
+                    + out.receipts.capacity() * size_of::<Receipt>(),
+            );
+            Ok(out)
+        };
+        let e = c
+            .finish_with(
+                c.state.preview_fragment(obs, scope()),
+                Some(scope()),
+                Some(Source {
+                    data: &d,
+                    pieces: &pieces,
+                }),
+                heap,
+                &mut b,
+                make,
+            )
+            .unwrap_err();
+        assert!(actual.get() > p.planned);
+        assert!(actual.get() - p.retired <= p.planned);
+        assert!(
+            matches!(e,AdmissionError::BudgetExhausted {phase:AdmissionPhase::ActualCapacity,limit,charged,requested:Some(n),overflowed:false} if limit==before.charge+p.planned && charged==before.charge && n==actual.get())
+        );
+        assert!(snapshot(&c, &b) == before);
+        b.try_set_limit(1 << 20).unwrap();
+        c.finish_with(
+            c.state.preview_fragment(obs, scope()),
+            Some(scope()),
+            Some(Source {
+                data: &d,
+                pieces: &pieces,
+            }),
+            heap,
+            &mut b,
+            make,
+        )
+        .unwrap();
+        assert_eq!(b.charged(), before.charge + actual.get() - p.retired);
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+        assert_eq!(b.charged(), inventory(&c));
+    }
+    #[test]
+    fn every_private_allocation_failure_drops_all_output_and_restores_prior_owner() {
+        let (mut c, mut b) = seeded(1, 1);
+        let d = data();
+        let pieces = pieces();
+        let obs = observation(11);
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: 4,
+            pieces: &pieces,
+        }];
+        let heap = PreparedSetupFragment::new(&d, &input)
+            .unwrap()
+            .planned_heap_bytes();
+        for stage in 0..4 {
+            let before = snapshot(&c, &b);
+            let e = c
+                .finish_with(
+                    c.state.preview_fragment(obs, scope()),
+                    Some(scope()),
+                    Some(Source {
+                        data: &d,
+                        pieces: &pieces,
+                    }),
+                    heap,
+                    &mut b,
+                    |p| {
+                        if stage < 2 {
+                            let cause = Vec::<u8>::new().try_reserve_exact(usize::MAX).unwrap_err();
+                            return Err(AdmissionError::Pair(if stage == 0 {
+                                ProvenancedSetupAdmissionError::Provenance(
+                                    crate::SetupProvenanceAdmissionError::Allocation(cause),
+                                )
+                            } else {
+                                ProvenancedSetupAdmissionError::PayloadAllocation(cause)
+                            }));
+                        }
+                        let _pair = fresh_pair(&d, obs, &pieces);
+                        // Keep the replacement pair backing live through the
+                        // later receipt-allocation refusal, not just its setup.
+                        let _pair_slots: Option<Vec<ProvenancedSetupFragment>> = if stage == 3 {
+                            Some(slots(p.pair_slots)?)
+                        } else {
+                            None
+                        };
+                        let cause = if stage == 2 {
+                            Vec::<ProvenancedSetupFragment>::new()
+                                .try_reserve_exact(usize::MAX)
+                                .unwrap_err()
+                        } else {
+                            Vec::<Receipt>::new()
+                                .try_reserve_exact(usize::MAX)
+                                .unwrap_err()
+                        };
+                        Err(AdmissionError::Allocation(cause))
+                    },
+                )
+                .unwrap_err();
+            match e {
+                AdmissionError::Pair(ProvenancedSetupAdmissionError::PayloadAllocation(cause))
+                | AdmissionError::Pair(ProvenancedSetupAdmissionError::Provenance(
+                    crate::SetupProvenanceAdmissionError::Allocation(cause),
+                ))
+                | AdmissionError::Allocation(cause) => assert!(!cause.to_string().is_empty()),
+                _ => panic!("unexpected refusal"),
+            }
+            assert!(snapshot(&c, &b) == before);
+        }
+    }
+    #[test]
+    fn replacement_slots_refuse_short_prefilled_and_unrequested_buffers() {
+        for spare in [false, true] {
+            let (mut c, mut b) = seeded(if spare { 4 } else { 1 }, if spare { 4 } else { 1 });
+            let d = data();
+            let pieces = pieces();
+            let obs = observation(11);
+            let input = [SetupProvenanceInput {
+                observation: obs,
+                text_len: 4,
+                pieces: &pieces,
+            }];
+            let heap = PreparedSetupFragment::new(&d, &input)
+                .unwrap()
+                .planned_heap_bytes();
+            for kind in 0..4 {
+                let before = snapshot(&c, &b);
+                let e = c
+                    .finish_with(
+                        c.state.preview_fragment(obs, scope()),
+                        Some(scope()),
+                        Some(Source {
+                            data: &d,
+                            pieces: &pieces,
+                        }),
+                        heap,
+                        &mut b,
+                        |p| {
+                            let mut out = built(p, Some(fresh_pair(&d, obs, &pieces)), Some(&d))?;
+                            if kind < 2 {
+                                if kind == 0 {
+                                    out.pairs =
+                                        slots(Some(if spare { 1 } else { p.pair_count - 1 }))?;
+                                } else {
+                                    out.receipts =
+                                        slots(Some(if spare { 1 } else { p.receipt_count - 1 }))?;
+                                }
+                            } else if kind == 2 {
+                                if spare {
+                                    out.pairs = slots(Some(1))?;
+                                }
+                                out.pairs.push(out.pair.take().unwrap());
+                            } else {
+                                if spare {
+                                    out.receipts = slots(Some(1))?;
+                                }
+                                out.receipts.push(Receipt {
+                                    event: candidate_event(obs),
+                                    scope: Some(scope()),
+                                    before: 4,
+                                    after: 8,
+                                    pair_ordinal: Some(1),
+                                });
+                            }
+                            Ok(out)
+                        },
+                    )
+                    .unwrap_err();
+                assert!(matches!(e, AdmissionError::InconsistentBuild));
+                assert!(snapshot(&c, &b) == before);
+            }
+        }
+    }
+    fn candidate_event(obs: SetupPacketObservation) -> SetupStreamEvent {
+        JoinState::new(7).preview_fragment(obs, scope()).event()
+    }
+    #[test]
+    fn post_build_validation_is_load_bearing_for_all_four_pair_guards() {
+        for kind in 0..4 {
+            let mut b = ManagedBudget::new(1 << 20);
+            let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+            let raw = if kind == 3 {
+                b"\x0e\0\0\0".as_slice()
+            } else {
+                b"\x0e\0\0\0X:a;".as_slice()
+            };
+            let spans = [raw];
+            let d = Format1Data::new(&spans).unwrap();
+            let mut obs = observation(10);
+            obs.text_span = Span::new(40, d.text_len(), 80);
+            let pieces = [SetupSourcePiece {
+                packet_span: obs.text_span.unwrap(),
+                block: None,
+            }];
+            let input = [SetupProvenanceInput {
+                observation: obs,
+                text_len: d.text_len(),
+                pieces: &pieces,
+            }];
+            let heap = PreparedSetupFragment::new(&d, &input)
+                .unwrap()
+                .planned_heap_bytes();
+            let before = snapshot(&c, &b);
+            let e = c
+                .finish_with(
+                    c.state.preview_fragment(obs, scope()),
+                    Some(scope()),
+                    Some(Source {
+                        data: &d,
+                        pieces: &pieces,
+                    }),
+                    heap,
+                    &mut b,
+                    |p| {
+                        let other = match kind {
+                            0 => b"\x0e\0\0\0X:;".as_slice(),
+                            1 => b"\x0f\0\0\0X:a;".as_slice(),
+                            _ => raw,
+                        };
+                        let other_spans = [other];
+                        let other_data = Format1Data::new(&other_spans).unwrap();
+                        let fragment =
+                            crate::OwnedSetupFragment::copy_unadmitted(&other_data).unwrap();
+                        let provenance = if kind == 3 {
+                            crate::setup_provenance::PreparedProvenance::new(&[])
+                                .unwrap()
+                                .build()
+                                .unwrap()
+                        } else if kind == 2 {
+                            let mut different = obs;
+                            different.text_span = Span::new(40, 3, 80);
+                            let sp = [SetupSourcePiece {
+                                packet_span: different.text_span.unwrap(),
+                                block: None,
+                            }];
+                            crate::setup_provenance::PreparedProvenance::new(&[
+                                SetupProvenanceInput {
+                                    observation: different,
+                                    text_len: 3,
+                                    pieces: &sp,
+                                },
+                            ])
+                            .unwrap()
+                            .build()
+                            .unwrap()
+                        } else {
+                            crate::setup_provenance::PreparedProvenance::new(&input)
+                                .unwrap()
+                                .build()
+                                .unwrap()
+                        };
+                        built(
+                            p,
+                            Some(ProvenancedSetupFragment::from_test_parts(
+                                fragment, provenance,
+                            )),
+                            Some(&d),
+                        )
+                    },
+                )
+                .unwrap_err();
+            assert!(
+                matches!(
+                    e,
+                    AdmissionError::Pair(ProvenancedSetupAdmissionError::InconsistentBuild)
+                ),
+                "guard={kind}"
+            );
+            assert!(snapshot(&c, &b) == before);
+        }
+    }
+    #[test]
+    fn post_build_source_observation_geometry_and_bytes_are_all_bound_to_original_input() {
+        let (mut c, mut b) = seeded(1, 1);
+        let d = data();
+        let p = pieces();
+        let obs = observation(11);
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: 4,
+            pieces: &p,
+        }];
+        let heap = PreparedSetupFragment::new(&d, &input)
+            .unwrap()
+            .planned_heap_bytes();
+        let foreign = data();
+        let wrong_spans: &[&[u8]] = &[b"\x0e\0\0\0Q:a;"];
+        let wrong = Format1Data::new(wrong_spans).unwrap();
+        for kind in 0..5 {
+            let before = snapshot(&c, &b);
+            let e = c
+                .finish_with(
+                    c.state.preview_fragment(obs, scope()),
+                    Some(scope()),
+                    Some(Source {
+                        data: &d,
+                        pieces: &p,
+                    }),
+                    heap,
+                    &mut b,
+                    |plan| {
+                        let mut observation = obs;
+                        let mut pieces = p;
+                        if kind == 1 {
+                            observation.origin.packet_ordinal = Some(999);
+                        }
+                        if kind == 2 {
+                            pieces[0].block = Some(999);
+                        }
+                        let data = if kind == 3 { &wrong } else { &d };
+                        let pair = fresh_pair(data, observation, &pieces);
+                        let source = if kind == 0 {
+                            Some(&foreign)
+                        } else if kind == 4 {
+                            None
+                        } else {
+                            Some(&d)
+                        };
+                        built(plan, Some(pair), source)
+                    },
+                )
+                .unwrap_err();
+            assert!(matches!(e, AdmissionError::InconsistentBuild));
+            assert!(snapshot(&c, &b) == before);
+        }
+    }
+    #[test]
+    fn spare_map_capacity_is_reconciled_and_wrong_ledger_retirement_refuses() {
+        let (mut c, mut b) = seeded(1, 1);
+        let d = data();
+        let pieces = pieces();
+        let obs = observation(11);
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: 4,
+            pieces: &pieces,
+        }];
+        let heap = PreparedSetupFragment::new(&d, &input)
+            .unwrap()
+            .planned_heap_bytes();
+        let plan = plan(
+            1,
+            c.sequence.pair_capacity(),
+            1,
+            c.receipts.capacity(),
+            4,
+            Some(4),
+            heap,
+        )
+        .unwrap();
+        let before = snapshot(&c, &b);
+        b.try_set_limit(b.charged() + plan.planned).unwrap();
+        let make = |p| {
+            let map = crate::setup_provenance::PreparedProvenance::new(&input)
+                .unwrap()
+                .build()
+                .unwrap()
+                .with_test_spare_capacity(3, 4)
+                .unwrap();
+            let fragment = crate::OwnedSetupFragment::copy_unadmitted(&d).unwrap();
+            built(
+                p,
+                Some(ProvenancedSetupFragment::from_test_parts(fragment, map)),
+                Some(&d),
+            )
+        };
+        assert!(matches!(
+            c.finish_with(
+                c.state.preview_fragment(obs, scope()),
+                Some(scope()),
+                Some(Source {
+                    data: &d,
+                    pieces: &pieces
+                }),
+                heap,
+                &mut b,
+                make
+            ),
+            Err(AdmissionError::BudgetExhausted {
+                phase: AdmissionPhase::ActualCapacity,
+                ..
+            })
+        ));
+        assert!(snapshot(&c, &b) == before);
+        b.try_set_limit(1 << 20).unwrap();
+        let mut foreign_budget = ManagedBudget::new(1 << 20);
+        assert!(
+            matches!(c.finish_with(c.state.preview_fragment(obs,scope()),Some(scope()),Some(Source {data:&d,pieces:&pieces}),heap,&mut foreign_budget,make),Err(AdmissionError::RetirementExceedsCharge {charged:0,requested}) if requested==plan.retired)
+        );
+        assert!(snapshot(&c, &b) == before);
+        assert_eq!(foreign_budget.charged(), 0);
+        c.finish_with(
+            c.state.preview_fragment(obs, scope()),
+            Some(scope()),
+            Some(Source {
+                data: &d,
+                pieces: &pieces,
+            }),
+            heap,
+            &mut b,
+            make,
+        )
+        .unwrap();
+        assert_eq!(b.charged(), inventory(&c));
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+    }
+    #[test]
+    fn integer_only_count_length_and_peak_overflow_refuse_on_both_widths() {
+        assert!(plan(usize::MAX, usize::MAX, 0, 0, 0, Some(0), Some(0)).is_none());
+        assert!(plan(0, 0, usize::MAX, usize::MAX, 0, None, Some(0)).is_none());
+        assert!(plan(0, 0, 0, 0, usize::MAX, Some(1), Some(0)).is_none());
+        assert!(plan(0, 0, 0, 0, 0, Some(0), None).is_none());
+        assert!(plan(0, 0, 0, 0, 0, Some(0), Some(usize::MAX)).is_none());
+        assert!(bytes::<Receipt>(usize::MAX).is_none());
+        assert!(bytes::<ProvenancedSetupFragment>(usize::MAX).is_none());
+        println!("mapped kernel pointer_bits={}", usize::BITS);
+    }
+    #[test]
+    fn empty_fragments_and_nonappending_events_preserve_receipts_without_fake_data_guards() {
+        let mut b = ManagedBudget::new(1 << 20);
+        let mut c = MappedCandidate::admit(7, &mut b).unwrap();
+        let spans: &[&[u8]] = &[b"\x0e\0", b"\0\0"];
+        let empty = Format1Data::new(spans).unwrap();
+        for seq in [10, 11] {
+            let mut obs = observation(seq);
+            obs.text_span = None;
+            c.append(obs, scope(), &empty, &[], &mut b).unwrap();
+        }
+        assert_eq!(c.sequence.pairs().len(), 2);
+        assert_eq!(c.sequence.text_len(), 0);
+        assert_eq!(
+            c.receipts
+                .iter()
+                .map(|r| (r.pair_ordinal, r.before, r.after))
+                .collect::<Vec<_>>(),
+            [(Some(0), 0, 0), (Some(1), 0, 0)]
+        );
+        let mut bad = observation(13);
+        bad.raw_csdw = Some([99; 4]);
+        bad.text_span = Span::new(0, 999, 999);
+        assert_eq!(
+            c.append(bad, scope(), &data(), &[], &mut b).unwrap().kind(),
+            SetupStreamEventKind::NotJoinable
+        );
+        assert_eq!(c.sequence.pairs().len(), 2);
+        assert_eq!(c.receipts.last().unwrap().pair_ordinal, None);
+        assert_eq!(c.receipts.last().unwrap().event.observation(), bad);
+        assert_eq!(c.managed_bytes(), Some(inventory(&c)));
+        assert_eq!(b.charged(), inventory(&c));
     }
 }

@@ -31,3 +31,28 @@ allocation/consistency failure, actual spare capacities, mixed/no-growth peaks,
 source and receipt association, damaged-A recovery, sticky stops and explicit retry.
 Integer-only native/i686 overflow and private-corruption seams stay bounded.
 Existing standalone paths remain unchanged; no public export or active registry.
+
+## Validation
+
+Tests/design were committed first at `c6f5c400`. MSRV 1.85 full workspace,
+all features: **672 passed**, including 138 library tests. A subsequent test-only
+refinement keeps replacement pair storage live through a later receipt-allocation
+refusal; the full library suite was rerun, **138 passed**. Stable Clippy and
+rustdoc with warnings denied, formatting, trace freshness and whitespace checks
+pass; all 351 relative Markdown file links in the changed documents resolve.
+
+All **24 compiled mutants were killed**. Each run included the full library and
+four integration targets (provenanced setup, sequence, stream and admitted frames),
+without a positional test-name filter. They cover independently omitted charges,
+peak-before-retirement, actual capacity, slot shape, source identity, post-build
+pair validation, payload/provenance consistency, state installation and receipt
+association. In particular, bypassing the enclosing post-build `validate_pair`
+call fails the four deliberately malformed-pair cases even though the substituted
+builder bypasses prepared-pair validation.
+
+Native checks do not claim a local i686 run; the unchanged CI job executes the
+bounded integer-only seams on that width. Ledger tests are not allocation counts.
+Timed recording traversal and separately measured metadata allocation remain the
+copy-plan step-4 follow-up. Public candidate exposure, removal of the temporary
+private-entrypoint dead-code allowance, and its consumer-facing tests remain B1c.
+No registry, checkpoint artifact, public export or requirement marker changed.

@@ -227,3 +227,10 @@ merged after #225 APPROVE at 6a78e2ec. B1b first factors
 in the existing standalone release path. This is not the complete pair-slot/
 receipt-slot transaction; that and B1c exposure remain independently reviewed
 follow-ups. No partially admitted candidate is exposed as a shortcut.
+
+
+B1b now adds the [coupled private transaction kernel](2026-12-01-coupled-candidate-kernel.md)
+after #226 APPROVE de76264d (merged). It compiles normally with localized unused
+entrypoints until B1c public exposure, and its actual reservation/build/validation/
+commit/move path is tested directly. No public staged owner, final record or
+semantic authority is fabricated to consume the kernel prematurely.

@@ -281,3 +281,5 @@ dated record.
 - [Private setup transition preview](2026-12-01-setup-transition-preview.md): #224 B1a, channel-bound Copy preview shared by the existing stream, exact state/data-admission ordering and independent guard/refusal oracles; no public mapped candidate or record authority.
 
 - [Prepared mapped fragment kernel](2026-12-01-prepared-mapped-fragment.md): first #224 B1b factoring, actual borrowed DATA/input preparation and heap-only unadmitted copy/map build, reused by existing standalone admission; coupled growth transaction still pending.
+
+- [Coupled mapped-candidate transaction kernel](2026-12-01-coupled-candidate-kernel.md): #224 B1b private functional state/text/map/receipt owner with full peak reservation, load-bearing post-build validation, actual capacity and old-slot retirement; B1c exposure/record gates remain separate.

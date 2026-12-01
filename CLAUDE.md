@@ -426,6 +426,15 @@ this path with its complete inline and actual-capacity commit unchanged. No
 public builder, separate pair publication or candidate transaction is exposed.
 Complete B1b pair/receipt growth peaks and atomic state/source/history commit
 remain next; do not treat this private factoring as the full mapped candidate.
+#226 was independently APPROVED at de76264d and merged. The
+[B1b coupled transaction kernel](docs/research/2026-12-01-coupled-candidate-kernel.md)
+now compiles crate-privately: one full text/map/pair-slot/receipt-slot peak
+reservation, post-build pair/source/byte validation, actual-capacity peak check
+before old-slot retirement, then infallible moves and state/receipt installation.
+No standalone pair is published first. A localized unused-entrypoint allowance
+stages this functional kernel until B1c; no public API or eligibility is exposed.
+B1c must separately review exposure, error formatting and lifetime/inspection
+contracts. Record/phase/core/types/registry and timed-traversal gates remain.
 NoExact never means Missing/default; local Accepted never
 becomes a usable counter or bypasses unresolved candidate/basis/record evidence.
 #203 releases query controls;
