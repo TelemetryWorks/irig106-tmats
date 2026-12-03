@@ -2127,3 +2127,10 @@ bounded recipients/archive exclusion and re-pin actual slot reuse; review the
 public host API, then expose it WITH the whole-host tests/-crate allocator gate
 in that SAME implementation PR. The earlier scanner/page models and #270's
 new-run-only producer do not close those gates.
+
+Review the [production batch/split substrates](research/2026-12-03-paged-batch-and-split.md)
+early, before building the existing-owner transaction on their safe loan shape.
+Then integrate incoming-only continuation, the shared paged payload and actual
+Joined append; close strict D1 only with the whole source/transaction oracle
+and counters. Substrate-only bounds and measured controls are prerequisites,
+not acceptance of retirement or first-public host exposure.

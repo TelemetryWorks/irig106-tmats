@@ -1,7 +1,8 @@
 # Strict framed append: concrete storage/source integration contract
 
-Status: proposed for independent review after #270 APPROVE at e74b269b,
-merged 6a722370. **Docs only; this is not D1 acceptance or public exposure.**
+Status: independently APPROVED as #271 at 332bd84e, merged b22c749f,
+after #270 APPROVE at e74b269b / merge 6a722370.
+**Docs only; this is not D1 acceptance or public exposure.**
 The [whole-append algorithm](2026-12-01-bounded-suffix-framing-contract.md)
 reviews cached continuation and paged storage. It explicitly leaves the
 concrete sealed storage/source abstraction and ownership interfaces to review.
@@ -319,3 +320,12 @@ cannot close it. No public reachability is authorised by this PR.
 
 R3c/R4/R5, field/registry export, usable operands and publication/release are
 separate gates. This sequence supplies no Complete/governing/time-view claim.
+
+
+## Implementation follow-up: interfaces first
+
+The [batch/split substrate slice](2026-12-03-paged-batch-and-split.md) supplies
+review N1's early safe-Rust loan prototype with actual-module compile-fail tests
+and N2's numeric native/i686 fixed-frontier inventory. Review it before building
+the shared append transaction on these interfaces. This is not the required
+whole-path source/transaction work-counter acceptance.

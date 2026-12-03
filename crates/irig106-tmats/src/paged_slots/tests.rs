@@ -30,7 +30,7 @@ pub(crate) fn expected_plan<T>(old_len: usize) -> usize {
     leaf * 16 * size_of::<T>() + branches * 16 * size_of::<Node<T>>() + size_of::<Prepared<T>>()
 }
 // Enclosing storage driver, NOT a source/record producer. No heap temporaries.
-fn append(s: &mut PagedSlots<usize>, value: usize, b: &mut ManagedBudget, w: &mut Work) {
+pub(super) fn append(s: &mut PagedSlots<usize>, value: usize, b: &mut ManagedBudget, w: &mut Work) {
     let p = s.plan_append(w).unwrap();
     assert_eq!(p.planned_peak(), expected_plan::<usize>(s.len()));
     let reservation = b.reserve(p.planned_peak()).unwrap();
@@ -50,7 +50,7 @@ fn append(s: &mut PagedSlots<usize>, value: usize, b: &mut ManagedBudget, w: &mu
     reservation.commit(ready.retained_bytes()).unwrap();
     ready.apply(s, value, w);
 }
-fn fixture() -> (PagedSlots<usize>, ManagedBudget) {
+pub(super) fn fixture() -> (PagedSlots<usize>, ManagedBudget) {
     let s = PagedSlots::new();
     let mut b = ManagedBudget::new(1 << 28);
     b.try_add(size_of::<PagedSlots<usize>>()).unwrap();

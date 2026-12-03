@@ -374,3 +374,8 @@ dated record.
 - [2026-12-03: strict framed append integration contract](2026-12-03-strict-framed-append-integration-contract.md)
   — concrete shared storage/source, batch and split-loan interfaces after #270;
   production D1, retirement/reuse and first-public allocator gates stay open.
+
+- [2026-12-03: paged batch and safe split substrates](2026-12-03-paged-batch-and-split.md)
+  — first #271 implementation slice: real Copy-metadata page forests,
+  disjoint owner loans, native/i686 controls and bounded storage evidence;
+  shared source/whole-append D1 integration remains open.
