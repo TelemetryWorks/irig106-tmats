@@ -76,3 +76,32 @@ recipient has changed. No backward text rejoin, governing decision, Complete
 result, per-event archive scan or lossless export is authorised. Concrete
 pre-text inheritance, role-31 source association, atomic publication and the
 whole-host allocator/whole-append work gates still require review and tests.
+
+## Retirement observation-scope coordinator derivation
+
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+
+Coordination record (outside this repository): coordination-work/owner-decisions-2026-11-28.md.
+The coordinator supplied this confirmation for #275 R2. No owner reply or
+explicit approval was supplied or is inferred. The independent #275 review
+at 173d0585 also judged the scope covered by this ADR.
+
+After a sealed owner's late check resolves AND its summary hands off, stop
+later per-record no-text join facets/witnesses. Retired non-summary recipients
+also stop producing generic per-delivery join events. An archived owner still
+receives its required late-link uncertainty/resolution evidence, preserving
+positive, negative and unavailable results; it is not scanned on every event.
+Preserve every already retained fact, the one context summary and qualified
+actual terminal outcome.
+
+The [retirement contract §2](../research/2026-12-03-strict-paged-retirement-contract.md#2-complete-target-inventory-and-routing-after-removal)
+enumerates the exact observation scope and requires the non-retiring real-reader
+differential. This is a derivation from the accepted late-link-only/no-per-event-
+archive-scan rule, not another owner decision. Retirement implementation stays
+stopped until the contract is independently approved and merged.
+
+If the owner later rejects the derivation, return under ADR-0033 with the exact
+question: "After a sealed setup record's continuity check has resolved and its
+summary has handed off, should the library keep recording later per-record
+observations for that old record, or stop?" Any replacement requires a reviewed
+policy and work bound; do not silently reintroduce a per-event archive scan.

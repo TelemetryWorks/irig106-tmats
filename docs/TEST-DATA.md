@@ -5930,3 +5930,18 @@ owner assignment test; and cfg(test)-only prospective-extent/pending-capture
 corruption immediately before final append/activation validation. Full rollback
 and single retry through the SAME actual Pending guard are required, including
 budget-limit relief while that guard lives and no re-read/reprojection. See the [follow-up evidence](research/2026-12-03-strict-paged-producer.md#274-focused-review-follow-up-other-histories-routing-and-final-ready).
+
+## Proposed strict retirement acceptance
+
+The [retirement contract](research/2026-12-03-strict-paged-retirement-contract.md#5-whole-path-acceptance-before-enabling-retirement)
+names the required real-reader multi-owner/reuse/Q/S oracle, independent ledger,
+rollback/unwind and counter mutants. These are PLANNED, not existing evidence;
+#274 and storage-only ActiveIndex tests do not establish retirement acceptance.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+Implementation waits for #275 approval and merge.

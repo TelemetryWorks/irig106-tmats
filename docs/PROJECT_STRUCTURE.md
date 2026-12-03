@@ -729,3 +729,7 @@ The [strict paged producer](research/2026-12-03-strict-paged-producer.md) adds
 private mapped/strict.rs, producer_port.rs and kernel.rs plus phase/paged.rs
 and its tests: original per-pair maps, actual ready loans, paged pair/receipt/
 frame publication, ActiveIndex routing and the shared recipient/phase engines.
+
+- [Strict paged retirement contract](research/2026-12-03-strict-paged-retirement-contract.md):
+  docs-only next gate after #274; proposed source/recipient/Q/routing/reuse and
+  retained-inventory protocol. No retirement code or test model yet.

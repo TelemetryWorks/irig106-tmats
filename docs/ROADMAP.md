@@ -2148,3 +2148,18 @@ composes #272/#273 with shared source/phase/recipient mechanics and derived
 per-append counters. Review/merge of that production evidence is still the D1
 gate; retirement with reuse/Q re-pin and the first public-host API plus whole-
 binary allocator tests remain subsequent gates.
+
+#274 whole-path strict D1 is APPROVED at 4c3de03c and merged 19a24991.
+The next [retirement contract](research/2026-12-03-strict-paged-retirement-contract.md)
+needs review before code: complete post-removal targets, q possibly greater
+than active count, source-derived eligibility, actual free-first/tail reuse,
+stale-ID rejection, closed-archive-independent counters and no fictitious
+backing refund. Public host/whole-binary allocator remains the following gate.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+Implementation waits for #275 approval and merge.

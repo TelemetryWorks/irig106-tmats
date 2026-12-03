@@ -1259,3 +1259,18 @@ paged receipts/frames, ActiveIndex and the shared ADR-0043/phase reducers.
 Its per-append byte/radix/phase bounds and successful tiny/empty floods are
 submitted for D1 review; retirement/reuse and public-host allocator acceptance
 remain separate hard gates. #241 and #256 public layouts/behaviour are unchanged.
+
+#274 merged 19a24991 after APPROVE at 4c3de03c. Next gate is the
+[private strict retirement contract](docs/research/2026-12-03-strict-paged-retirement-contract.md):
+review source-derived removal, separate pending-Q/S/P/T recipients, post-reuse
+logical identity, locator and physical retained charges BEFORE implementation.
+Do not assume Q<=A or refund retained archive/free-slot capacity. Public host
+and its same-PR whole-binary allocator gate remain subsequent work.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+Implementation waits for #275 approval and merge.

@@ -535,8 +535,11 @@ D1; source-derived retirement with actual slot-reuse re-pin and archive-size-
 independent work; and reviewed public host API exposure WITH the whole-host
 allocator tests/ crate in the SAME implementation PR. No private component or
 model evidence substitutes for those gates. The [private whole-path implementation](research/2026-12-03-strict-paged-producer.md)
-submits concrete D1 counters for review; it enables neither retirement nor
-the public host/allocator gate.
+was APPROVED as #274 at 4c3de03c and merged 19a24991. It enables neither
+retirement nor the public host/allocator gate. Review the concrete
+[retirement contract](research/2026-12-03-strict-paged-retirement-contract.md)
+before that implementation; Q<=A and a membership-size refund are not valid
+post-removal assumptions.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
@@ -611,3 +614,11 @@ from current-packet borrowed DATA into the existing aggregate managed budget.
 It supersedes prior retained-core-credit reserve requirements for Q22, not
 core packet finding/integrity ownership, release dependency gates, byte-exact
 text or completeness/governance rules. Other data payloads stay zero-copy.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+Implementation waits for #275 approval and merge.
