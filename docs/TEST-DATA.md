@@ -5867,3 +5867,10 @@ non-conforming oversoft setup fixture follows guide example 10's stress scope.
 Numeric P/Q/fanout and actual native/i686 layouts print in the inventory test.
 No whole-host allocator or strict framed D1 acceptance is claimed; see
 [the implementation record](research/2026-12-03-dynamic-owner-activation.md).
+
+#270's test-only routing delta adds two real-reader regressions: an untrusted
+FIRST marker (with/without a later trusted marker) blocks a new-channel owner
+when no earlier owner exists; and +1/+2 packets are routed against the NEWEST
+same-channel owner. The stop case pins NotJoinable, its scope/source and the
+correct cause owner, with older retained evidence unchanged. See
+[the review delta](research/2026-12-03-dynamic-owner-activation.md#270-review-delta-first-candidate-and-newest-owner-routing).

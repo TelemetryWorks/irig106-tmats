@@ -239,3 +239,32 @@ no-text fixture: 13). All were killed:
 These are targeted production-mutation results. No full integration mutation
 coverage, public-host allocator acceptance or strict framed D1 acceptance is
 claimed. The source files were restored before the clean full-suite run.
+
+## #270 review delta: first-candidate and newest-owner routing
+
+Tests only; executable production code and #241's public surface are unchanged.
+
+`routing_untrusted_first_candidate_blocks_new_channel_activation` supplies a
+recognised, revision/geometry-supported first time marker whose DATA checksum
+fails, optionally followed by a genuinely supported marker. With NO owners on
+any channel, a subsequent setup on channel 7 must return UnavailableSeed with
+an exact producer/ledger snapshot and no Update owner. Thus the existing-owner
+unsealed-initial guard cannot mask the first-candidate guard (R1/W4).
+
+`routing_newest_owner_controls_continuations_and_known_stop_evidence` first
+seals owner 0, then admits unsealed owner 1 on the same channel. Separate real
+streams test a +1 continuation (ExistingAppendUnavailable, no publication) and
+a +2 stop (new owner 2, KnownStop naming owner 1). The latter pins owner 1's
+NotJoinable stop event, qualified scope, original source and returned event,
+while owner 0's retained phase/text/witness/summary evidence stays unchanged.
+Its current-event return slot is intentionally excluded from that retained-
+evidence comparison. This covers R2/W12 and N3/W13; no refused packet is skipped
+to obtain the other scenario.
+
+Delta validation: the new tests kill W4 (untrusted prefix skipped to Update),
+W12 (oldest rather than newest channel owner) and W13 (routed owner treated as
+an intervener). Each compiled mutant was run separately against its focused
+new test with a nonzero baseline; production files were restored afterwards.
+The clean full MSRV workspace suite passes 898 tests (344 library, 16 doctests),
+with strict clippy, rustdoc, format, trace and relative-link checks passing.
+No production mutation or public-surface change is part of this delta.

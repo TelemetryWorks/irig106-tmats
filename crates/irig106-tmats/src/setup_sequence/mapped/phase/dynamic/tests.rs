@@ -1053,3 +1053,201 @@ fn stream_opt_in_prefix_is_inherited_and_legacy_join_unknown_stays_pending() {
         });
     });
 }
+
+/// Interpretations: INT-045
+#[test]
+fn routing_untrusted_first_candidate_blocks_new_channel_activation() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        for later_trusted in [false, true] {
+            // The cited time fixture's geometry/revision are supported. Only
+            // DATA integrity fails; this is still the recognised FIRST marker.
+            let bad = frame(9, 0, 0x11, &[0x11, 0, 0, 0, 0, 0, 0, 0, 1, 0], true, false);
+            let mut bytes = bad;
+            if later_trusted {
+                bytes.extend(time(9, 1));
+            }
+            bytes.extend(setup(7, 10, 1, b"A:b;"));
+            let mut stream = Stream::new(bytes, true);
+            let mut budget = ManagedBudget::new(1 << 24);
+            let mut producer = root(4, ctx, &mut budget);
+            let first = stream.packet(|raw| {
+                let packet = Packet::read(raw, ctx).unwrap();
+                assert!(!packet.marker_supported());
+                let reading = packet.readings.marker.unwrap();
+                assert!(matches!(reading.eligibility, Eligibility::Recognized(_)));
+                assert!(matches!(reading.revision, Revision::Supported { .. }));
+                assert!(matches!(reading.geometry, Geometry::Supported { .. }));
+                assert_eq!(reading.data_checksum, CheckReading::Failed);
+                producer
+                    .dispatch(raw, &mut budget, &mut Work::default())
+                    .unwrap();
+                raw.observation().origin
+            });
+            if later_trusted {
+                stream.packet(|raw| {
+                    assert!(Packet::read(raw, ctx).unwrap().marker_supported());
+                    producer
+                        .dispatch(raw, &mut budget, &mut Work::default())
+                        .unwrap();
+                });
+            }
+            assert!(producer.prefix_state().has(Role::FirstTimeCandidate));
+            assert!(
+                producer
+                    .prefix_state()
+                    .has(Role::InitialFirstCandidateUntrusted)
+            );
+            assert_eq!(producer.prefix.first_time, Some(first));
+            // There is NO existing owner: the other unsealed-initial guard
+            // cannot be the reason this setup is refused.
+            assert_eq!(producer.owner_count(), 0);
+            assert_eq!(producer.index.active_count(), 0);
+            stream.packet(|raw| {
+                assert_eq!(raw.source().packet_facts().channel_id(), 7);
+                let before = snapshot(&producer, &budget);
+                for _ in 0..2 {
+                    assert!(matches!(
+                        producer.dispatch(raw, &mut budget, &mut Work::default()),
+                        Err(PhaseError::UnavailableSeed)
+                    ));
+                    assert_eq!(snapshot(&producer, &budget), before);
+                    assert_eq!(producer.owner_count(), 0);
+                    assert!(producer.pending_summary().is_some());
+                }
+            });
+            assert_eq!(budget.charged(), inventory(&producer));
+        }
+    });
+}
+
+/// Interpretations: INT-011, INT-045
+#[test]
+fn routing_newest_owner_controls_continuations_and_known_stop_evidence() {
+    // Current-event slots intentionally advance on successful dispatch. This
+    // snapshot checks the older owner's retained evidence, not that return slot.
+    fn retained(producer: &Producer<'_>, id: usize) -> String {
+        let candidate = producer.owners.candidate(id).unwrap();
+        let mapped = &candidate.mapped;
+        format!(
+            "{:?} {:?} {:?} {:?} {:?} {:?}",
+            candidate.phase,
+            mapped.state,
+            producer
+                .owners
+                .get_counted(id, &mut PageWork::default())
+                .unwrap()
+                .cause,
+            mapped
+                .receipts
+                .iter()
+                .map(|e| (&e.receipt, &e.summary, &e.payload.0))
+                .collect::<Vec<_>>(),
+            mapped
+                .witnesses
+                .iter()
+                .flatten()
+                .map(|w| (
+                    &w.receipt.receipt,
+                    &w.receipt.payload.0,
+                    w.pair_count,
+                    w.changed
+                ))
+                .collect::<Vec<_>>(),
+            mapped
+                .sequence
+                .pairs()
+                .iter()
+                .map(|p| (
+                    p.fragment().text_bytes().as_ptr(),
+                    p.fragment().text_bytes()
+                ))
+                .collect::<Vec<_>>()
+        )
+    }
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        // Separate streams: a refused continuation MUST NOT be skipped to read
+        // the stop case. Each final packet is the same original live delivery.
+        for final_sequence in [12, 13] {
+            let bytes = [
+                time(9, 0),
+                setup(7, 10, 1, b"A:b;"),
+                time(9, 1),
+                setup(7, 11, 1, b"C:d;"),
+                setup(7, final_sequence, 1, b"E:f;"),
+            ]
+            .concat();
+            let mut stream = Stream::new(bytes, true);
+            let mut budget = ManagedBudget::new(1 << 24);
+            let mut producer = root(4, ctx, &mut budget);
+            for _ in 0..4 {
+                stream.packet(|raw| {
+                    producer
+                        .dispatch(raw, &mut budget, &mut Work::default())
+                        .unwrap()
+                });
+            }
+            assert_eq!(producer.owner_count(), 2);
+            assert!(producer.state(0).unwrap().boundary().is_some());
+            assert!(producer.state(1).unwrap().boundary().is_none());
+            assert_eq!(
+                producer
+                    .owners
+                    .candidate(1)
+                    .unwrap()
+                    .mapped
+                    .state
+                    .last()
+                    .unwrap()
+                    .fields
+                    .sequence,
+                Some(11)
+            );
+            assert!(
+                producer
+                    .owners
+                    .candidate(1)
+                    .unwrap()
+                    .mapped
+                    .state
+                    .first_stop()
+                    .is_none()
+            );
+            let older = retained(&producer, 0);
+            stream.packet(|raw| {
+                let packet = Packet::read(raw, ctx).unwrap();
+                let scope = SetupJoinScope {same_reviewed_binding: Some(true), same_candidate_phase: Some(true)};
+                if final_sequence == 12 {
+                    // +1 to the newest owner; the older sealed owner is NOT a
+                    // valid reason to activate another run.
+                    let before = snapshot(&producer, &budget);
+                    assert_eq!(producer.owners.candidate(1).unwrap().mapped.state.preview_fragment(packet.observation, scope).event().kind(), SetupStreamEventKind::Joined);
+                    assert!(matches!(producer.dispatch(raw, &mut budget, &mut Work::default()), Err(PhaseError::ExistingAppendUnavailable)));
+                    assert_eq!(snapshot(&producer, &budget), before);
+                    assert_eq!(producer.owner_count(), 2);
+                } else {
+                    // +2 is a known stop relative to owner 1, not owner 0.
+                    let expected = producer.owners.candidate(1).unwrap().mapped.state.preview_fragment(packet.observation, scope).event();
+                    assert_eq!(expected.kind(), SetupStreamEventKind::NotJoinable);
+                    let event = producer.dispatch(raw, &mut budget, &mut Work::default()).unwrap().unwrap();
+                    assert_eq!(event.kind(), SetupStreamEventKind::Started);
+                    assert_eq!(producer.owner_count(), 3);
+                    let newest = producer.owners.get_counted(2, &mut PageWork::default()).unwrap();
+                    assert_eq!(newest.cause, Cause::KnownStop {owner: 1, first_stop: expected});
+                    let stopped = producer.owners.candidate(1).unwrap();
+                    assert_eq!(stopped.mapped.state.first_stop(), Some(expected));
+                    let witness = stopped.mapped.witnesses.iter().flatten().find(|w| w.changed[0]).unwrap();
+                    // N3/W13: fragment preview must retain NotJoinable AND the
+                    // qualified scope, rather than an intervening Interrupted.
+                    assert_eq!(witness.receipt.receipt.event, expected);
+                    assert_eq!(witness.receipt.receipt.event.kind(), SetupStreamEventKind::NotJoinable);
+                    assert_eq!(witness.receipt.receipt.scope, Some(scope));
+                    assert_eq!(witness.receipt.receipt.event.observation(), packet.observation);
+                    assert!(matches!(&witness.receipt.payload.0, CorePayload::Packet(p) if p.info().offset == raw.source().info().offset));
+                    assert_eq!(producer.owners.get_counted(1, &mut PageWork::default()).unwrap().event, Some(expected));
+                }
+                assert_eq!(retained(&producer, 0), older);
+                assert_eq!(budget.charged(), inventory(&producer));
+            });
+        }
+    });
+}
