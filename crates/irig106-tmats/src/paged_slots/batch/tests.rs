@@ -39,6 +39,12 @@ fn append_many(store: &mut PagedSlots<usize>, n: usize, budget: &mut ManagedBudg
         .commit_replacing(ready.retained_bytes(), 0)
         .unwrap();
     ready.apply(store, w);
+    // Constant-time check on EVERY successful batch. Independent whole-tree
+    // inventory checks stay outside counted work at the existing checkpoints.
+    assert_eq!(
+        store.heap_bytes() + size_of::<PagedSlots<usize>>(),
+        budget.charged()
+    );
 }
 #[test]
 fn generated_batches_match_ordered_oracle_at_every_residue_and_multi_root_wrap() {
@@ -316,4 +322,105 @@ fn equal_empty_foreign_receiver_cannot_publish_a_generated_batch() {
         Err(Error::Inconsistent)
     ));
     ready.validate_receiver(&store, &mut w).unwrap();
+}
+
+#[test]
+fn store_retained_heap_tracks_independent_inventory_across_batch_boundaries() {
+    let (mut store, mut budget) = fixture();
+    let mut w = Work::default();
+    for n in [1usize, 15, 1, 239, 1, 3840, 17, 0, 5000] {
+        append_many(&mut store, n, &mut budget, &mut w);
+        assert_eq!(
+            store.heap_bytes() + size_of::<PagedSlots<usize>>(),
+            inventory(&store),
+            "n {n}"
+        );
+        assert_eq!(inventory(&store), budget.charged());
+    }
+}
+
+// Corruption seams only: checked construction never publishes short old pages.
+// These fixtures make the guards preventing post-commit reallocation load-bearing.
+fn short_old_page_refuses_without_generation_or_mutation(branch: bool) {
+    let (mut store, mut budget) = fixture();
+    let mut w = Work::default();
+    append_many(&mut store, if branch { 20 } else { 3 }, &mut budget, &mut w);
+    match &mut store.root {
+        Some(Node::Branch(children)) if branch => {
+            children.shrink_to_fit();
+            assert!(children.capacity() < FANOUT);
+        }
+        Some(Node::Leaf(values)) if !branch => {
+            values.shrink_to_fit();
+            assert!(values.capacity() < FANOUT);
+        }
+        _ => panic!("expected old-page fixture shape"),
+    }
+    // Snapshot AFTER intentional corruption: no ledger repair/refund is implied.
+    let before = (
+        store.identity(),
+        budget.limit(),
+        budget.charged(),
+        inventory(&store),
+    );
+    let pointers: Vec<_> = (0..store.len())
+        .map(|i| std::ptr::from_ref(store.get(i).unwrap()))
+        .collect();
+    let plan = store
+        .plan_batch(if branch { 16 } else { 2 }, &mut w)
+        .unwrap();
+    {
+        let reservation = budget.reserve(plan.planned_peak()).unwrap();
+        assert!(matches!(
+            store.prepare_generated(plan, &reservation, &mut w, |_| panic!(
+                "short old page reached metadata generation"
+            )),
+            Err(Error::Inconsistent)
+        ));
+    }
+    assert_eq!(
+        (
+            store.identity(),
+            budget.limit(),
+            budget.charged(),
+            inventory(&store)
+        ),
+        before
+    );
+    for (index, pointer) in pointers.iter().enumerate() {
+        assert_eq!(store.get(index), Some(&index));
+        assert_eq!(std::ptr::from_ref(store.get(index).unwrap()), *pointer);
+    }
+}
+#[test]
+fn short_old_leaf_refuses_before_generation_and_keeps_state_exact() {
+    short_old_page_refuses_without_generation_or_mutation(false);
+}
+#[test]
+fn short_old_branch_refuses_before_generation_and_keeps_state_exact() {
+    short_old_page_refuses_without_generation_or_mutation(true);
+}
+#[test]
+fn generator_receives_only_new_indices_once_in_ascending_order() {
+    for old in [0usize, 1, 15, 16, 17, 255, 256, 257, 272, 4095, 4096] {
+        for n in [0usize, 1, 2, 16, 300] {
+            let (mut store, mut budget) = fixture();
+            let mut w = Work::default();
+            append_many(&mut store, old, &mut budget, &mut w);
+            let before = (store.identity(), budget.charged());
+            let plan = store.plan_batch(n, &mut w).unwrap();
+            let mut seen = Vec::new(); // Test audit only, outside work acceptance.
+            {
+                let reservation = budget.reserve(plan.planned_peak()).unwrap();
+                let _ready = store
+                    .prepare_generated(plan, &reservation, &mut w, |index| {
+                        seen.push(index);
+                        Ok(index)
+                    })
+                    .unwrap();
+            }
+            assert_eq!(seen, (old..old + n).collect::<Vec<_>>(), "old {old} n {n}");
+            assert_eq!((store.identity(), budget.charged()), before);
+        }
+    }
 }

@@ -5888,3 +5888,11 @@ rollback/retry. Split tests check every rest coordinate and actual-module
 borrow-checker pass/fail programs, with no public hook or Miri requirement.
 Numeric Batch<FramedRegion>/frontier/Split control sizes are asserted and printed
 on native/i686. No source, scanner, whole-append D1 or allocator gate is claimed.
+
+#272's review delta pins the batch store's own retained-heap subtotal on every
+successful driver call, with direct independent inventory checks over mixed
+page/root boundaries. Test-only corrupted short old leaf/branch fixtures refuse
+before any generation, preserving identity, ledger, physical inventory, values
+and pointers. A generator-index audit requires exactly the new ascending range
+once (including empty batches), so old-suffix replay cannot hide in the constant
+work allowance. Production paged storage and public APIs are unchanged.

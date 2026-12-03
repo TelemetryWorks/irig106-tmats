@@ -161,3 +161,38 @@ tests (354 library, 16 library doctests); focused substrate baseline is 17.
 Clippy with `-D warnings`, formatting, the Rust 1.85 workspace check, trace-matrix
 check, relative links/anchors and `git diff --check` pass. Cross-platform/i686
 runtime validation is delegated to the unchanged CI matrix at the PR head.
+
+### #272 review delta: store accounting, old-page guards and incoming-only generation
+
+The review at 3629eb31 found test gaps, not production defects. Production
+batch/split code remains byte-identical. Every successful batch driver call
+now compares the store's own heap subtotal plus inline header with the ledger
+in constant time, preserving the tiny-batch work test's runtime. A directed
+mixed-boundary sequence additionally compares that subtotal directly with the
+independent whole-tree inventory after each batch; existing residue/tiny tests
+retain their separate inventory checkpoints.
+
+Two cfg(test) corruption fixtures shrink an already-built three-item leaf or
+the root branch of a twenty-item tree below logical fanout. Both must refuse
+with Inconsistent BEFORE any metadata generation, preserving the post-corruption
+identity, limit, charge, physical inventory, values and item pointers. The
+intentional test corruption does not repair/refund the ledger or describe a
+shape reachable through checked construction. These assertions pin the guards
+that prevent old-page reallocation after commit.
+
+The generator audit checks exactly `old..old+n`, ascending and once each,
+including n=0 and leaf/root residues through 4,096 old items. The audit Vec is
+test-only and supplies no work/allocator acceptance. It makes even bounded
+old-suffix replay observable before future source integration relies on it.
+
+Separate unfiltered `--lib` invocations start from a 358-test passing baseline.
+The review's four compiled production mutants are now killed: M3 (missing store
+heap increment), M12 (missing old-leaf capacity guard), M17 (missing old-branch
+capacity guard), and M13 (old-last-leaf generator replay). M12/M17 each fail its
+specific new short-page test; M13 fails the new exact generator-range audit.
+All production mutations were restored byte-for-byte before final verification.
+
+Final delta checks pass: 912 workspace tests (358 library and 16 library
+doctests), clippy with `-D warnings`, formatting, trace matrix, relative
+links/anchors and `git diff --check`. Only batch tests and this evidence record/
+TEST-DATA change; no production statement or layout changes.
