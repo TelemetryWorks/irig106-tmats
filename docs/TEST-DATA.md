@@ -5841,3 +5841,14 @@ headroom. The test-only preallocated audit is compiled out of release/library
 integration builds. The real binding-mismatch test uses private context receiver
 substitution; the unavailable-sequence test is a reducer-only preview that final
 source validation refuses. See the [review follow-up](research/2026-12-03-production-recipient-context.md#267-review-follow-up-real-reader-differential-oracle-and-binding-guards).
+
+### Aggregate text/page preparation (R2d-c1)
+
+`setup_sequence::mapped::core_tests::aggregate` constructs synthetic Chapter 10
+frames with the existing literal core-test fixture, then drives the real reader
+and shared E3b kernel together with paged owner/index stores. Tests cover 257
+empty/nonempty owners, root boundaries, planned-minus-one refusal, simultaneous
+input/page capacity excess, unwind/rollback, same-packet retry, retained ledger
+inventory, per-append work, stable body pointers and source survival. The driver
+is storage/text composition only: it has no source/P seed or dynamic recipient
+routing authority. See [the implementation scope](research/2026-12-03-activation-text-preparation.md).

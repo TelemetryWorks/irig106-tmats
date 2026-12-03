@@ -362,3 +362,7 @@ dated record.
 - [Private production recipient context](2026-12-03-production-recipient-context.md): actual E3b one-recipient handoff, scoped P inheritance, retained first-follower source resolution and remaining paged-host gates.
 
 - [Dynamic paged-owner activation](2026-12-03-dynamic-owner-activation-contract.md): concrete aggregate source/storage transaction after #267, with prepaid operation layout, movement/receiver rules and actual implementation acceptance before public host exposure.
+
+- [2026-12-03: shared text preparation for aggregate activation](2026-12-03-activation-text-preparation.md)
+  — private borrowed E3b kernel and page/index composition prerequisite;
+  source-bound activation and public-host gates remain open.

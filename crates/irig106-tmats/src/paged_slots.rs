@@ -131,6 +131,16 @@ impl<T> PagedSlots<T> {
             planned,
         })
     }
+    /// Backing only; the enclosing ready replaces the raw Prepared header.
+    /// Check against this actual receiver before composing aggregate storage.
+    pub(crate) fn planned_backing(&self, plan: Plan, w: &mut Work) -> Result<usize, Error> {
+        if plan != self.plan_append(w)? {
+            return Err(Error::Inconsistent);
+        }
+        plan.planned
+            .checked_sub(size_of::<Prepared<T>>())
+            .ok_or(Error::Inconsistent)
+    }
     /// Requires the enclosing full-peak reservation, never makes a nested debit.
     pub(crate) fn prepare(
         &self,
