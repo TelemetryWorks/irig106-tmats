@@ -682,3 +682,6 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [ADR-0043](adr/0043-recording-receipt-summary-recipient.md): verbatim recipient-2 sign-off, coordinator context mapping and separately derived late-evidence lifetime.
 - [Recipient integration contract](research/2026-12-03-recipient-integration-contract.md): context-local receipt boundaries, named P/role-31 gates and aggregate publication/acceptance before producer coupling.
 - `crates/irig106-tmats/src/recipient_design_tests.rs`: cfg(test) logical interval/rollback oracle; allocating snapshots and abstract seals are not source, P/role-31, capacity, work or allocator evidence.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/phase/recipient.rs`: closed private producer mode, one context destination/P accumulator, source-ready staging and prepaid recipient change/rollback.
+- [Production recipient context](research/2026-12-03-production-recipient-context.md): configured-bank summary/P/recent-seal integration and remaining dynamic/source/host gates.

@@ -18,6 +18,7 @@ mod sealed {
     impl Sealed for () {}
     impl Sealed for super::CorePayload {}
     impl Sealed for super::super::summary::HostPayload {}
+    impl Sealed for super::super::phase::recipient::ProducerPayload {}
 }
 pub(crate) trait Mode: sealed::Sealed + Sized {
     type Summary: Copy + std::fmt::Debug + Eq;
@@ -215,3 +216,5 @@ fn check_core_text(
 pub(crate) trait PacketMode: Mode {}
 impl PacketMode for CorePayload {}
 impl PacketMode for super::summary::HostPayload {}
+
+impl PacketMode for super::phase::recipient::ProducerPayload {}

@@ -2091,3 +2091,9 @@ review the context-local interval oracle, then source-bound P inheritance,
 aggregate summary handoff and role-31/retirement. One summary destination per
 context never means one phase target; whole-host allocator and strict framed
 D1 remain open before public host acceptance.
+
+[Recipient/P/recent-seal producer coupling](research/2026-12-03-production-recipient-context.md) is scoped to
+the admitted configured bank. Next integrate source-bound paged owners and
+complete P/continuity target inventories before active removal; then real-host
+API/allocation and strict framed whole-append gates. R5 classification and
+registry-owner export remain separate.

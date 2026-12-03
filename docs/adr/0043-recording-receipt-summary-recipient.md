@@ -45,6 +45,11 @@ another context. Independent input streams/producer instances do not share
 an accumulator merely because labels or file names match. This is accounting
 scope, not a new legacy source-partition or governing rule.
 
+Mapping the owner's record-level wording to ADR-0041's receipt-level storage
+means each committed fragment receipt (Joined and empty included) starts an
+interval; a record's summary is the ordered concatenation of the intervals
+attached to its receipts. This is part of the coordinator mapping above.
+
 The [recipient integration contract](../research/2026-12-03-recipient-integration-contract.md)
 specifies one recipient at each successful text-receipt commit, including
 Joined and empty-text receipts, pending pre-text inheritance, explicit retry

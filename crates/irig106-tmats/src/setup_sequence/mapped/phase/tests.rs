@@ -162,6 +162,11 @@ fn control_inventory(bank: &Bank<'_>) -> usize {
             ),
             (offset_of!(State, seal), size_of::<Option<Boundary>>()),
             (offset_of!(State, terminal), size_of::<Option<Terminal>>()),
+            (offset_of!(State, recent), size_of::<Option<Recent>>()),
+            (
+                offset_of!(State, late_source),
+                size_of::<Option<WitnessSource>>(),
+            ),
         ],
         align_of::<State>(),
     );
@@ -198,6 +203,14 @@ fn control_inventory(bank: &Bank<'_>) -> usize {
             ),
             (offset_of!(Bank<'_>, order), size_of::<Vec<Option<usize>>>()),
             (offset_of!(Bank<'_>, text_owners), size_of::<usize>()),
+            (
+                offset_of!(Bank<'_>, recipient),
+                size_of::<recipient::Context>(),
+            ),
+            (
+                offset_of!(Bank<'_>, recipient_scratch),
+                size_of::<Option<recipient::Change>>(),
+            ),
         ],
         align_of::<Bank<'_>>(),
     );
@@ -233,7 +246,8 @@ fn inventory(bank: &Bank<'_>) -> usize {
 }
 
 fn snapshot(bank: &Bank<'_>, b: &ManagedBudget) -> String {
-    let mut s = format!(
+    let mut s = format!("{:?}:{:?}", bank.recipient, bank.recipient_scratch);
+    s.push_str(&format!(
         "{}:{}:{}:{}:{:?}:{:?}:{:?}",
         b.charged(),
         b.limit(),
@@ -242,7 +256,7 @@ fn snapshot(bank: &Bank<'_>, b: &ManagedBudget) -> String {
         bank.terminal,
         bank.events,
         bank.order
-    );
+    ));
     for c in &bank.owners {
         use std::fmt::Write;
         write!(
@@ -840,7 +854,7 @@ fn exact_control_payment_and_32_slot_mask_bound_are_independent_of_payload_lengt
             let mut p = Plan::new(&state);
             p.new_roles = 1u32 << bit;
             state.validate(&p).unwrap();
-            state.publish(p, Some(WitnessSource::Ingress(terminal)), &mut w);
+            state.publish(p, Some(WitnessSource::Ingress(terminal)), None, &mut w);
         }
         assert_eq!(state.mask, u32::MAX);
         assert_eq!(state.witness_count(), 32);
@@ -1112,7 +1126,8 @@ fn constant_phase_work_and_total_linear_real_slot_moves_hold_as_text_grows() {
                 }
             });
             let w = observe(&mut s, &mut c, &mut b);
-            assert_eq!(w.total(), 6);
+            // Three additional fixed recipient prepare/validate/apply visits.
+            assert_eq!(w.total(), 9);
             let counts = crate::setup_sequence::SLOT_MOVES.with(|m| m.get());
             assert!(counts[SlotStore::MappedPair as usize] < 2 * (i + 1));
             assert!(counts[SlotStore::MappedReceipt as usize] < 2 * (i + 1));
@@ -1344,6 +1359,18 @@ fn real_seek_checked_exact_eof_and_next_header_both_support_phase_seals_with_lab
                         );
                     }
                     c.observe(&raw, &mut budget, &mut Work::default()).unwrap();
+                    let sum = &c.receipt_summary(0, 0).unwrap().data;
+                    assert_eq!(
+                        sum.loss(super::super::summary::LossClass::UnconfirmedSize)
+                            .count(),
+                        Some(u64::from(!next_header))
+                    );
+                    assert_eq!(
+                        sum.ordinary(super::super::summary::OrdinaryClass::OtherChannel)
+                            .count(),
+                        Some(1)
+                    );
+
                     let boundary = c.state(0).unwrap().boundary().unwrap();
                     assert_eq!(boundary.packet_end, marker_offset + 524_292);
                     let index = c
@@ -1497,6 +1524,13 @@ fn recovered_first_update_text_keeps_its_own_source_loss_witness() {
         append(&mut s, &mut c, 0, &mut b);
         assert!(c.state(0).unwrap().has(Role::RecoveryBeforePacket));
         assert!(c.state(0).unwrap().has(Role::SourceInventoryUnavailable));
+        let sum = &c.receipt_summary(0, 0).unwrap().data;
+        assert_eq!(
+            sum.loss(super::super::summary::LossClass::SkippedBeforePacket)
+                .count(),
+            Some(1)
+        );
+        assert_eq!(sum.recovered_bytes(), Some(100));
         assert_eq!(c.witness_packet_info(0, 0).unwrap().offset, 100);
         assert_eq!(c.witness_packet_info(0, 0).unwrap().recovered_bytes, 100);
     });
@@ -1788,5 +1822,506 @@ fn a_terminal_before_first_update_text_keeps_the_role_mask_empty() {
             assert_eq!(b.charged(), charged);
             assert_eq!(b.charged(), inventory(&c));
         }
+    });
+}
+
+fn unknown() -> SetupPacketObservation {
+    SetupPacketObservation {
+        origin: SetupPacketOrigin {
+            recording: Some(3),
+            input: Some(9),
+            packet_ordinal: None,
+            packet_offset: None,
+        },
+        fields: crate::SetupJoinFields {
+            channel: None,
+            data_type: None,
+            sequence: None,
+            format: None,
+            rccver: None,
+        },
+        raw_csdw: None,
+        text_span: None,
+    }
+}
+#[test]
+fn one_real_context_dispatches_summary_relative_to_designated_receipt_not_each_candidate() {
+    use super::super::summary::{LossClass as L, OrdinaryClass as O};
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let mut bytes = frame(8, 0, 2, &[0; 4], false, false);
+        bytes.extend(setup(7, 10, 1, b"A:b;"));
+        bytes.extend(frame(8, 1, 2, &[0; 4], false, false));
+        bytes.extend(setup(8, 20, 1, b""));
+        bytes.extend(frame(7, 11, 2, &[0; 4], false, false));
+        bytes.extend(setup(8, 21, 1, b"C:d;"));
+        bytes.extend(frame(8, 22, 2, &[0; 4], false, false));
+        bytes.extend(frame(8, 23, 2, &[0; 4], false, false));
+        let mut s = Stream::new(bytes, true);
+        let mut budget = ManagedBudget::new(1 << 24);
+        let mut c = bank(
+            [spec(7, Kind::Update), spec(8, Kind::Update)],
+            ctx,
+            &mut budget,
+        );
+        c.observe_unavailable_unknown(unknown(), &mut budget, &mut Work::default())
+            .unwrap();
+        observe(&mut s, &mut c, &mut budget);
+        assert_eq!(
+            c.pending_summary()
+                .unwrap()
+                .ordinary(O::UnknownChannel)
+                .count(),
+            Some(1)
+        );
+        assert_eq!(
+            c.pending_summary().unwrap().ordinary(O::PreStart).count(),
+            Some(1)
+        );
+        assert!(c.owners.iter().all(|c| c.phase.mask == 0));
+        append(&mut s, &mut c, 0, &mut budget);
+        assert!(c.pending_summary().is_none());
+        let first = *c.receipt_summary(0, 0).unwrap();
+        assert!(first.pretext.is_some());
+        assert_eq!(first.data.loss(L::UnreadableChannel).count(), Some(1));
+        assert!(first.data.sideband_unavailable());
+        observe(&mut s, &mut c, &mut budget);
+        assert_eq!(
+            c.receipt_summary(0, 0)
+                .unwrap()
+                .data
+                .ordinary(O::OtherChannel)
+                .count(),
+            Some(1)
+        );
+        assert_eq!(
+            append(&mut s, &mut c, 1, &mut budget).kind(),
+            SetupStreamEventKind::Started
+        );
+        assert!(c.receipt_summary(0, 0).unwrap().interval_closed());
+        assert!(c.receipt_summary(1, 0).unwrap().pretext.is_none());
+        assert_eq!(c.sequence(1).unwrap().text_len(), 0);
+        let closed = *c.receipt_summary(0, 0).unwrap();
+        observe(&mut s, &mut c, &mut budget);
+        // N2: ch7 is same-channel for owner0, but OTHER for the designated ch8 receipt.
+        assert_eq!(
+            c.receipt_summary(1, 0)
+                .unwrap()
+                .data
+                .ordinary(O::OtherChannel)
+                .count(),
+            Some(1)
+        );
+        assert_eq!(*c.receipt_summary(0, 0).unwrap(), closed);
+        c.observe_unavailable_unknown(unknown(), &mut budget, &mut Work::default())
+            .unwrap();
+        assert_eq!(
+            c.receipt_summary(1, 0)
+                .unwrap()
+                .data
+                .ordinary(O::UnknownChannel)
+                .count(),
+            Some(1)
+        );
+        assert_eq!(
+            c.receipt_summary(0, 0)
+                .unwrap()
+                .data
+                .ordinary(O::UnknownChannel)
+                .count(),
+            Some(1)
+        ); // inherited only
+        assert_eq!(
+            append(&mut s, &mut c, 1, &mut budget).kind(),
+            SetupStreamEventKind::Joined
+        );
+        assert!(c.receipt_summary(1, 0).unwrap().interval_closed());
+        assert!(!c.receipt_summary(1, 1).unwrap().interval_closed());
+        observe(&mut s, &mut c, &mut budget); // full stop witness, not an ordinary duplicate
+        observe(&mut s, &mut c, &mut budget); // repeat, same-channel PostStop
+        let last = c.receipt_summary(1, 1).unwrap();
+        assert_eq!(last.data.ordinary(O::OtherChannel).count(), Some(0));
+        assert_eq!(last.data.ordinary(O::PostStop).count(), Some(1));
+        assert_eq!(
+            last.label(),
+            "receipt summary; not complete per-packet provenance"
+        );
+        assert!(format!("{last:?}").contains(last.label()));
+        assert_eq!(budget.charged(), inventory(&c));
+    });
+}
+#[test]
+fn first_ready_inherits_p_only_after_commit_and_refused_handoff_keeps_every_destination_exact() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let mut bytes = setup(7, 0, 1, b"A:b;");
+        bytes.extend(setup(8, 0, 1, b""));
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = bank([spec(7, Kind::Initial), spec(8, Kind::Update)], ctx, &mut b);
+        c.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+            .unwrap();
+        assert_eq!(
+            c.state(0)
+                .unwrap()
+                .witnesses()
+                .next()
+                .unwrap()
+                .unavailable(),
+            Some(unknown())
+        );
+        assert!(c.witness_packet_info(0, 0).is_none());
+        for index in 0..2 {
+            s.packet(|raw| {
+                let before = snapshot(&c, &b);
+                assert!(
+                    c.append_checked(index, raw, &mut b, &mut Work::default(), |i, _| {
+                        if i == 1 {
+                            Err(PhaseError::Inconsistent)
+                        } else {
+                            Ok(())
+                        }
+                    })
+                    .is_err()
+                );
+                assert_eq!(snapshot(&c, &b), before);
+                assert!(c.recipient_scratch.is_none());
+                c.append(index, raw, &mut b, &mut Work::default()).unwrap();
+                assert_eq!(
+                    c.next_ordinal,
+                    raw.observation().origin.packet_ordinal.unwrap() + 1
+                );
+            });
+        }
+        assert!(c.receipt_summary(0, 0).unwrap().pretext.is_some());
+        assert!(c.receipt_summary(1, 0).unwrap().pretext.is_none());
+        assert!(c.receipt_summary(0, 0).unwrap().interval_closed());
+        assert_eq!(b.charged(), inventory(&c));
+    });
+}
+/// Interpretations: INT-011, INT-045, INT-046
+#[test]
+fn actual_ready_follower_updates_old_sealed_owner_after_cross_channel_handoff_atomically() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let mut bytes = setup(7, 10, 1, b"A:b;");
+        bytes.extend(time(9, 0));
+        bytes.extend(setup(8, 0, 1, b"Q:r;"));
+        bytes.extend(setup(7, 11, 0, b"C:d;"));
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = bank(
+            [
+                spec(7, Kind::Update),
+                spec(8, Kind::Update),
+                spec(7, Kind::Update),
+            ],
+            ctx,
+            &mut b,
+        );
+        append(&mut s, &mut c, 0, &mut b);
+        observe(&mut s, &mut c, &mut b);
+        assert!(c.state(0).unwrap().boundary().is_some());
+        assert!(!c.receipt_summary(0, 0).unwrap().interval_closed());
+        append(&mut s, &mut c, 1, &mut b);
+        let closed = *c.receipt_summary(0, 0).unwrap();
+        c.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+            .unwrap();
+        assert!(c.state(0).unwrap().recent.unwrap().resolution.is_none());
+        s.packet(|raw| {
+            let before = snapshot(&c, &b);
+            assert!(
+                c.append_checked(2, raw, &mut b, &mut Work::default(), |i, _| {
+                    if i == 2 {
+                        Err(PhaseError::Inconsistent)
+                    } else {
+                        Ok(())
+                    }
+                })
+                .is_err()
+            );
+            assert_eq!(snapshot(&c, &b), before);
+            c.append(2, raw, &mut b, &mut Work::default()).unwrap();
+            let old = c.state(0).unwrap();
+            assert!(old.has(Role::FirstContinuousFollower));
+            assert!(matches!(
+                old.recent.unwrap().resolution,
+                Some(Resolution::Packet {
+                    text: Some(ReceiptLink { owner: 2, .. }),
+                    ..
+                })
+            ));
+            let witness = old
+                .witnesses()
+                .position(|w| w.mask & Role::FirstContinuousFollower.bit() != 0)
+                .unwrap();
+            assert_eq!(
+                c.witness_packet_info(0, witness).unwrap().offset,
+                raw.source().info().offset
+            );
+        });
+        assert_eq!(*c.receipt_summary(0, 0).unwrap(), closed);
+        assert_eq!(
+            c.sequence(0).unwrap().text_len(),
+            4,
+            "no backward text rejoin"
+        );
+        assert_eq!(c.sequence(2).unwrap().text_len(), 4);
+        assert_eq!(b.charged(), inventory(&c));
+        s.buf.clear();
+        assert_eq!(s.buf.credits().pinned_capacity_bytes, 0);
+        let retained_offset = c.continuity_packet_info(0).unwrap().offset;
+        drop(s);
+        assert_eq!(c.continuity_packet_info(0).unwrap().offset, retained_offset);
+        assert!(c.state(0).unwrap().late_source.is_some());
+    });
+}
+/// Interpretations: INT-011, INT-045, INT-046
+#[test]
+fn first_readable_same_channel_resolves_negatively_and_never_searches_for_a_better_follower() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        for changed in [false, true] {
+            let mut bytes = setup(7, 10, 1, b"A:b;");
+            bytes.extend(time(9, 0));
+            bytes.extend(if changed {
+                // FRMT bit 9: 106-24R1 11.2.7.2 / Fig.11-34 p.11-50.
+                frame(
+                    7,
+                    11,
+                    1,
+                    &[14, 2, 0, 0, b'B', b':', b'c', b';'],
+                    false,
+                    false,
+                )
+            } else {
+                frame(7, 90, 2, &[0; 4], false, false)
+            });
+            bytes.extend(setup(7, 11, 1, b"C:d;"));
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut c = bank([spec(7, Kind::Update), spec(7, Kind::Update)], ctx, &mut b);
+            append(&mut s, &mut c, 0, &mut b);
+            observe(&mut s, &mut c, &mut b);
+            observe(&mut s, &mut c, &mut b);
+            let resolution = c.state(0).unwrap().recent.unwrap().resolution;
+            assert!(matches!(
+                resolution,
+                Some(Resolution::Packet { text: None, .. })
+            ));
+            assert!(!c.state(0).unwrap().has(Role::FirstContinuousFollower));
+            assert!(matches!(
+                &c.state(0).unwrap().late_source,
+                Some(WitnessSource::Packet(_))
+            ));
+            append(&mut s, &mut c, 1, &mut b);
+            assert_eq!(c.state(0).unwrap().recent.unwrap().resolution, resolution);
+            assert!(!c.state(0).unwrap().has(Role::FirstContinuousFollower));
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    });
+}
+#[test]
+fn terminal_before_text_reports_p_without_a_receipt_and_after_seal_closes_only_the_relation() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        for with_text in [false, true] {
+            let mut s = Stream::new(
+                if with_text {
+                    [setup(7, 0, 1, b"A:b;"), time(9, 0)].concat()
+                } else {
+                    Vec::new()
+                },
+                true,
+            );
+            let mut b = ManagedBudget::new(1 << 24);
+            let mut c = bank([spec(7, Kind::Update)], ctx, &mut b);
+            c.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                .unwrap();
+            if with_text {
+                append(&mut s, &mut c, 0, &mut b);
+                observe(&mut s, &mut c, &mut b);
+            }
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(5));
+            let observed = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            c.terminal(&observed, &mut b, &mut Work::default()).unwrap();
+            if with_text {
+                assert!(matches!(
+                    c.state(0).unwrap().recent.unwrap().resolution,
+                    Some(Resolution::Terminal(Terminal::Clean { .. }))
+                ));
+                assert!(!c.receipt_summary(0, 0).unwrap().interval_closed());
+            } else {
+                assert!(c.receipt_summary(0, 0).is_none());
+                assert_eq!(c.state(0).unwrap().mask, 0);
+                assert!(c.pending_summary().unwrap().sideband_unavailable());
+            }
+            let before = snapshot(&c, &b);
+            let none = Ok(None);
+            let fused = s.ingress.observe(&s.reader, &s.buf, &none).unwrap();
+            c.terminal(&fused, &mut b, &mut Work::default()).unwrap();
+            assert_eq!(snapshot(&c, &b), before);
+            assert_eq!(b.charged(), inventory(&c));
+        }
+    });
+}
+
+/// Interpretations: INT-011, INT-045, INT-046
+#[test]
+fn actual_legacy_unavailable_and_sticky_barrier_relations_resolve_without_role_31() {
+    for legacy in [false, true] {
+        in_context(
+            if legacy {
+                ExactSetupLayout::V07
+            } else {
+                ExactSetupLayout::V24R1
+            },
+            |ctx| {
+                let mut bytes = setup(7, 10, 1, b"A:b;");
+                if !legacy {
+                    bytes.extend(frame(7, 3, 2, &[0; 4], false, false));
+                }
+                let mut marker = time(9, 0);
+                if legacy {
+                    marker[12] = 3;
+                    header(&mut marker);
+                }
+                bytes.extend(marker);
+                bytes.extend(setup(7, 11, 1, b"C:d;"));
+                let mut s = Stream::new(bytes, true);
+                let mut b = ManagedBudget::new(1 << 24);
+                let mut c = bank([spec(7, Kind::Update), spec(7, Kind::Update)], ctx, &mut b);
+                append(&mut s, &mut c, 0, &mut b);
+                if !legacy {
+                    observe(&mut s, &mut c, &mut b);
+                }
+                observe(&mut s, &mut c, &mut b);
+                assert!(c.state(0).unwrap().boundary().is_some());
+                append(&mut s, &mut c, 1, &mut b);
+                let old = c.state(0).unwrap();
+                assert!(!old.has(Role::FirstContinuousFollower));
+                let Some(Resolution::Packet {
+                    event,
+                    text: Some(_),
+                }) = old.recent.unwrap().resolution
+                else {
+                    panic!("actual first follower resolution");
+                };
+                assert_eq!(
+                    event.kind(),
+                    if legacy {
+                        SetupStreamEventKind::Unavailable
+                    } else {
+                        SetupStreamEventKind::NotJoinable
+                    }
+                );
+                assert_eq!(
+                    c.continuity_packet_info(0).unwrap().offset,
+                    event.observation().origin.packet_offset.unwrap()
+                );
+                assert_eq!(b.charged(), inventory(&c));
+            },
+        );
+    }
+}
+#[test]
+fn context_receiver_generation_and_explicit_unavailable_shape_are_checked_before_publication() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let mut s = Stream::new(
+            [
+                setup(7, 0, 1, b"A:b;"),
+                frame(8, 0, 2, &[0; 4], false, false),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = bank([spec(7, Kind::Update)], ctx, &mut b);
+        append(&mut s, &mut c, 0, &mut b);
+        s.packet(|raw| {
+            let mut p = Plan::new(&c.owners[0].phase);
+            p.join = Some(c.owners[0].mapped.prepare_no_text(c.owners[0].mapped.state.preview_intervening(raw.observation())).unwrap());
+            let stale = c.recipient.observe(&c.owners,&[Some(p)],raw.observation(),Some(raw.source())).unwrap();
+            assert!(stale.validate(&recipient::Context::new()).is_err());
+            c.observe(raw,&mut b,&mut Work::default()).unwrap();
+            assert!(stale.validate(&c.recipient).is_err(),"interleaved summary change invalidates the generation even with the same destination");
+        });
+        let before = snapshot(&c, &b);
+        let mut forged = unknown();
+        forged.fields.channel = Some(7);
+        assert!(
+            c.observe_unavailable_unknown(forged, &mut b, &mut Work::default())
+                .is_err()
+        );
+        assert_eq!(snapshot(&c, &b), before);
+        assert_eq!(b.charged(), inventory(&c));
+    });
+}
+#[test]
+fn context_local_pretext_and_no_text_summary_work_stay_prepaid_at_zero_headroom() {
+    use super::super::summary::OrdinaryClass as O;
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let n = 4096usize;
+        let mut bytes = setup(7, 0, 0, b"A:b;");
+        for i in 0..n {
+            bytes.extend(frame(8, i as u8, 2, &[0; 4], false, false));
+        }
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 24);
+        let mut c = bank([spec(7, Kind::Update)], ctx, &mut b);
+        let before = b.charged();
+        b.try_set_limit(before).unwrap();
+        for _ in 0..n {
+            c.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                .unwrap();
+        }
+        assert_eq!(b.charged(), before);
+        b.try_set_limit(1 << 24).unwrap();
+        append(&mut s, &mut c, 0, &mut b);
+        b.try_set_limit(b.charged()).unwrap();
+        let paid = b.charged();
+        let storage = (
+            c.owners[0].mapped.receipts.as_ptr(),
+            c.owners[0].mapped.receipts.capacity(),
+            c.owners[0].mapped.sequence.pair_capacity(),
+        );
+        for _ in 0..n {
+            let w = observe(&mut s, &mut c, &mut b);
+            assert!(w.total() < 128);
+            assert_eq!(b.charged(), paid);
+            assert_eq!(
+                (
+                    c.owners[0].mapped.receipts.as_ptr(),
+                    c.owners[0].mapped.receipts.capacity(),
+                    c.owners[0].mapped.sequence.pair_capacity()
+                ),
+                storage
+            );
+        }
+        let sum = c.receipt_summary(0, 0).unwrap();
+        assert_eq!(sum.data.ordinary(O::UnknownChannel).count(), Some(n as u64));
+        assert_eq!(sum.data.ordinary(O::OtherChannel).count(), Some(n as u64));
+        assert!(!sum.interval_closed());
+        assert_eq!(b.charged(), inventory(&c));
+    });
+}
+
+#[test]
+fn identical_labels_and_shared_layout_do_not_merge_independent_producer_recipients() {
+    in_context(ExactSetupLayout::V24R1, |ctx| {
+        let mut a = Stream::new(setup(7, 0, 1, b"A:b;"), true);
+        let mut b = Stream::new(setup(7, 0, 1, b"A:b;"), true);
+        let mut budget = ManagedBudget::new(1 << 24);
+        let mut first = bank([spec(7, Kind::Update)], ctx, &mut budget);
+        let mut second = bank([spec(7, Kind::Update)], ctx, &mut budget);
+        first
+            .observe_unavailable_unknown(unknown(), &mut budget, &mut Work::default())
+            .unwrap();
+        let second_before = second.recipient;
+        append(&mut a, &mut first, 0, &mut budget);
+        assert_eq!(second.recipient, second_before);
+        assert!(first.receipt_summary(0, 0).unwrap().pretext.is_some());
+        append(&mut b, &mut second, 0, &mut budget);
+        assert!(second.receipt_summary(0, 0).unwrap().pretext.is_none());
+        assert!(!first.receipt_summary(0, 0).unwrap().interval_closed());
+        assert_eq!(budget.charged(), inventory(&first) + inventory(&second));
     });
 }

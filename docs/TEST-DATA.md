@@ -5825,3 +5825,11 @@ The 1,024-unknown-event case pins absence of model age expiry. Abstract seal
 inputs and resolving observations never construct production role 31 or infer
 positive continuity; Vec/snapshot history is a TEST ORACLE, not retained host
 history, finite-capacity accounting, source authenticity or allocation evidence.
+
+The [production recipient slice](research/2026-12-03-production-recipient-context.md) adds real-reader tests
+for N2 OtherChannel relative to the DESIGNATED receipt, cross-owner/Joined/empty
+handoff, inherited P and original recovery/authorization loss, unknown-channel
+evidence, foreign/stale generations, first-readable positive/negative/legacy/
+sticky-barrier resolution, all-target refusal/retry, independent contexts and
+zero-headroom sustained traffic. Controls and capacity inventory include the
+new fields on native/i686. No whole-host allocation or dynamic P/owner claim.
