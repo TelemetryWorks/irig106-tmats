@@ -1189,3 +1189,10 @@ implements private paged membership mechanics, with extended N1–N4 oracles.
 It has no source/retirement authority. The named pre-text inheritance gate,
 owner payload/source coupling and summary/follower recipients must be reviewed
 before replacing the configured bank; public allocator and strict D1 stay hard.
+
+Owner [recipient 2](docs/adr/0043-recording-receipt-summary-recipient.md) resolves summary handoff: ONE destination
+per admitted producer routing context (coordinator mapping of "per recording"),
+switching on every successful text receipt, not seal. Late continuity remains
+a separate derived link. Review the [recipient/P/role-31 contract](docs/research/2026-12-03-recipient-integration-contract.md)
+before production coupling. Pre-text source inheritance, actual old/new follower
+proof, atomic retirement and whole-host allocator/strict D1 stay hard gates.

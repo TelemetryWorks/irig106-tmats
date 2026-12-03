@@ -356,3 +356,5 @@ dated record.
 - [R2d-b1 owner/active-index transactions](2026-12-01-producer-owner-index-contract.md): concrete paged/control protocol and logical design model, with semantic retirement and source-coupling gates kept separate.
 
 - [Active-index production/oracle comparison](2026-12-01-active-index-production-oracle.md): bounded private storage, independent model fold-ins and named pre-text inheritance integration gate.
+
+- [Recipient integration contract](2026-12-03-recipient-integration-contract.md): accepted recipient-2 authority, precise coordinator mapping of routing context, P/source inheritance and separately derived recent-seal links with atomic publication gates.

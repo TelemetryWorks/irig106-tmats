@@ -61,5 +61,7 @@ status line points to the later record.
 
 | [0042](0042-phase-trust-c.md) | Owner trust C: labelled stable-EOF support, streaming withholding, scope-specific checksum trust and synthetic byte guide | accepted (owner 2026-12-01 local time; coordinator relay 2026-12-01 UTC; time zones not otherwise confirmed; independent #250 input before answer) |
 
+| [0043](0043-recording-receipt-summary-recipient.md) | Owner recipient 2: one receipt-summary destination per reviewed routing context; separate derived recent-seal lifetime | accepted (owner 2026-12-02 local time; recorded 2026-12-03 UTC; owner UTC offset not confirmed; direct independent #265 input, no repository artifact) |
+
 New records take the next number and use the same front matter
 (`status`, `date`, `decision-makers`).

@@ -32,3 +32,10 @@ acceptance. A future export needs its own accounting/scope, pre-initialisation
 and separate opt-in approval, and is not the default.
 
 [Owner trust C](../research/2026-12-01-owner-trust-c.md) records the owner's exact reply, relayed tables and independent #250 view (direct input, no repository artifact). Owner 2026-12-01 local time; relay 2026-12-01 UTC; time zones not otherwise confirmed. [ADR-0042](0042-phase-trust-c.md) is accepted policy; executable synthetic guide and concrete phase/storage gates still require implementation/review.
+
+[Owner recipient 2](0043-recording-receipt-summary-recipient.md) records the quoted answer and coordinator wording,
+owner decision 2026-12-02 local time; recorded 2026-12-03 UTC; owner UTC
+offset not confirmed. The independent #265 view was direct coordinator input
+with no repository artifact. The routing-context definition is the coordinator
+mapping; late-evidence lifetime is separately labelled a derivation, not owner
+approval. The concrete recipient/P/role-31 contract still requires review.

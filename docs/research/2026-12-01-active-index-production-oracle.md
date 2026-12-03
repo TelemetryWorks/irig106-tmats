@@ -176,3 +176,8 @@ close a summary interval under either proposed policy.
 Follow-up validation: all 860 MSRV workspace/all-features tests pass, including
 306 library tests and 16 doctests; formatting, strict Clippy, trace and changed
 relative-link checks pass. No recipient policy is implemented by this follow-up.
+
+The recipient-policy stop above is historical: owner recipient 2 was relayed
+on 2026-12-03 UTC and is recorded in [ADR-0043](../adr/0043-recording-receipt-summary-recipient.md).
+The [new integration contract](2026-12-03-recipient-integration-contract.md) defines the coordinator context
+mapping; production P inheritance and actual role-31 association remain gated.

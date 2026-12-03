@@ -2084,3 +2084,10 @@ against the extended independent model. Then review the owner payload store and
 source-coupled all-target admission; pre-text inheritance and semantic summary/
 follower recipients remain named gates before actual producer integration.
 Do not infer whole-host allocator or strict framed D1 acceptance from this index.
+
+Recipient integration follows [ADR-0043](adr/0043-recording-receipt-summary-recipient.md) and the
+[concrete context/P/recent-seal contract](research/2026-12-03-recipient-integration-contract.md):
+review the context-local interval oracle, then source-bound P inheritance,
+aggregate summary handoff and role-31/retirement. One summary destination per
+context never means one phase target; whole-host allocator and strict framed
+D1 remain open before public host acceptance.
