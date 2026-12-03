@@ -58,12 +58,12 @@ a reused physical membership slot never resolves an archived receipt.
 
 ### Observation scope: coordinator derivation, not owner approval
 
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+
+Coordination record (outside this repository): coordination-work/owner-decisions-2026-11-28.md.
 ADR-0043 authorizes late-link evidence after summary handoff and explicitly
-forbids per-event archive scans. The coordinator has recorded the reduced scope
-below as a COORDINATOR DERIVATION from that rule, reported to the owner, NOT
-owner approval. The coordinator relay supplied no owner reply/approval or time
-and zone for that report; none is inferred. The #275 review at 173d0585 also
-independently judged the scope covered. See the
+forbids per-event archive scans. No owner reply or approval is inferred.
+The #275 review at 173d0585 independently judged the scope covered. See the
 [ADR-0043 provenance note](../adr/0043-recording-receipt-summary-recipient.md#retirement-observation-scope-coordinator-derivation).
 
 Use PRE-EVENT membership/destination to define the scope exactly:
@@ -93,9 +93,12 @@ Complete/governing status nor a new trust reading. Original events are returned
 once under ADR-0041/0043. A/Q/S overlap uses one combined source plan/capture;
 summary accounting stays at ONE destination, not a broadcast to A or Q.
 
-This coordinator derivation resolves the earlier conditional owner question;
-it does not add owner approval or authorize implementation before #275 is
-independently approved and merged.
+If the owner later rejects the derivation, return under ADR-0033 with the exact
+question: "After a sealed setup record's continuity check has resolved and its
+summary has handed off, should the library keep recording later per-record
+observations for that old record, or stop?" Do not silently restore an archive
+walk. Implementation remains stopped until #275 is approved and merged; no
+additional provenance-confirmation gate remains.
 
 The channel locator is a PRIVATE radix-16 map over the actual u16 header key:
 four nibble selections, prepaid root, at most two new branch pages plus one
