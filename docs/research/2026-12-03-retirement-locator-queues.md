@@ -65,8 +65,10 @@ The cursor checks source identity, channel, membership and ascending IDs on the
 SELECTED run. Final `change` validation visits that run and fixed neighbor LINK
 cells only. It never reduces or reads a neighbor's phase/receipt evidence.
 Its exclusive loans prevent changes to queues, locator or store until the
-single enclosing commit and infallible apply. Drop, explicit abort, unwind and
-even forgetting a loan publish nothing and hold no budget reservation.
+per-operation commit and infallible apply. These single-operation wrappers
+do not compose separate loans; deliveries combining operations use the builder
+below. The wrappers have no staged scratch, so even forgetting one changes
+nothing. No topology loan holds a budget reservation.
 
 Unknown application removes only fresh memberships. Readable/terminal
 application unlinks each changed entry from all indexes, remembering the old
@@ -81,6 +83,35 @@ from the actual post-seal JoinState. It is NOT a caller policy input. The shared
 reducers' increasing-arm lemma still needs its real-source adversaries in the
 integration PR. A counterexample requires interface review, not a new file
 refusal or a global sort.
+
+## R1: one staged delivery loan
+
+`Queues::transaction` borrows queues, locator and store ONCE. It owns an optional
+changed run, an optional prepared locator path/newest update, and an ascending
+intrusive run of newly armed IDs. `arm` stores only a next-ID/fresh scratch cell
+inline in each already-paid owner. There is no Vec, sort or Q-sized temporary.
+The number of staged cells k is bounded by admitted owners, not a new fixed cap.
+All validation precedes the first scratch write of each arm. Errors, explicit
+abort and unwind clear exactly the staged cells, restoring the full snapshot.
+The builder/ready are private local guards, not public caller-owned handles;
+no scratch-cleanup guarantee is claimed for deliberately forgetting one.
+
+`seal` checks the original run, prepared receiver/path and every staged arm,
+including PRE-change channel/all/fresh tails and ascending watermark. It returns
+ONE exclusive ready loan held across the single enclosing commit. Application
+is strictly **change, install, arms**, with no fallible validation after commit.
+Change only removes old members and the new arms were never pending, so their
+prevalidated tails remain safe; inserts use the live tail after removals.
+An existing-path install updates newest without restoring the pre-change
+pending list. A missing-path install supplies its empty channel cell before
+arms. No extra root validation, merge or cleanup pass is deferred.
+
+The runtime fixture covers #275's ch7 seq0/seq2 -> ch9 seal of both -> ch7 seq3
+resolve/update-newest sequence at the STORAGE level, plus a nonempty Change(9)
+with two arms and a newly prepared locator path in the SAME loan/commit. The
+compile-positive control holds all three parts together; targeted E0506/E0505/
+E0499 controls forbid rebinding, moving or aliasing them. This is still not the
+future source/phase producer differential or delivery-eligibility proof.
 
 ## Measured layouts
 
@@ -98,11 +129,13 @@ future complete Owner K or whole-producer admission charge.
 | Channel cell | 56 | 28 |
 | Locator node / branch slot | 32 | 16 |
 | Q roots plus watermark | 96 | 48 |
-| Inline Links per owner | 104 | 52 |
+| Inline Links per owner (including arm scratch) | 128 | 64 |
 | Selected run | 72 | 36 |
 | Cursor | 112 | 56 |
 | Exclusive single-arm loan | 40 | 20 |
 | Exclusive change loan | 96 | 48 |
+| Composed builder | 376 | 188 |
+| Composed ready | 376 | 188 |
 
 The integration must pin its complete new Owner K, include these inline links
 inside that K and derive `q <= sealed retained <= N <= floor(charged/K)` from
@@ -123,8 +156,10 @@ An independent set-based oracle enumerates every length-five trace over six
 arm/channel/unknown/terminal actions (7,776 traces). It compares all channel,
 fresh and terminal memberships after every step. Each changed-loan drop is
 checked for byte-exact topology/ledger rollback. Separate corruption tests
-refuse cycles, wrong channel, missing membership and bad previous links before
-any write. Unwind/refusal leaves the entire driver snapshot unchanged.
+refuse CHANNEL/ALL/FRESH prev/next faults, each list neighbour's missing forward
+link, a fresh flag without membership, nonterminal arm tails, newest<id and
+inconsistent count roots before any write. Unwind/refusal leaves the entire
+driver snapshot unchanged.
 
 The static-Q test arms 4,096 distinct silent channels, makes each uncertain once,
 then executes 65,536 alternating other-channel/unknown deliveries with
@@ -139,17 +174,29 @@ For r changed entries, the closed-form page/link bound used by the driver is
 `12 + r * (29*(L+1) + 16)`, L=`ceil(usize::BITS/4)+1`. It comes from at most one
 store read in result enumeration, eleven in validation, seventeen read/write
 lookups in application, plus fixed directory/link steps. One paged lookup costs
-at most L+1. Arming is separately bounded by `26*(L+1)+8`, without a Q term.
-These are component counters, not a claimed whole-producer coefficient.
+at most L+1. The static-Q flood now uses the COMPOSED loan, including its
+final validation and cleanup. Single-arm wrappers retain `26*(L+1)+8`.
+A composed k-arm run adds at most `k*(28*(L+1)+14)` (push <=7 lookups, seal
+<=5, apply <=16, plus fixed link/directory steps), without a Q term. A 32-arm
+batch among 4,096 old links is counted. A prepared install adds at most
+eight counted fixed-path steps for final validation and application. These are component counters, not a whole-producer coefficient.
 
-Validation: the full workspace suite passes (405 library tests plus all
-integration/CLI/doc targets); Clippy with `-D warnings`, formatting, the trace
+N1 additionally pins exact application Store calls for r=1..4 same-channel
+fresh terminal links: `8r-3` reads and `7r-3` writes, for BOTH wrapper and
+composed apply. The count includes necessary neighbour accesses; an extra
+selected-run application pass fails even though it is still O(r). N2's unused
+Vec/pointer assertions were removed; no payload-ownership evidence is inferred
+from a vector that was never passed to an operation.
+
+Original-head validation: the full workspace suite passed (405 library tests
+plus all integration/CLI/doc targets); Clippy with `-D warnings`, formatting, the trace
 matrix and changed-document links pass. Separate restored-source runs execute
-the unfiltered library, six integration targets (41 tests) and doctests (14).
+the unfiltered library, integration targets and doctests. The R1/R2 follow-up
+adds the composed operation and isolated final-validation fault coverage.
 
-Each of these 17 production mutants was compiled and tested in a SEPARATE
-filtered `--lib phase::paged::retirement` invocation (16 nonzero tests). All
-17 are killed; no compile failure is counted as a kill. Sources were restored
+At the original fa9f9c46 head, each of these 17 production mutants was compiled
+and tested in a SEPARATE filtered `--lib phase::paged::retirement` invocation (16 nonzero tests). All
+17 were killed; no compile failure is counted as a kill. Sources were restored
 after each run. No test-model mutation is called production coverage.
 
 | Mutant | Result / discriminating check |
@@ -172,6 +219,33 @@ after each run. No test-model mutation is called production coverage.
 | Q9: discard pending evidence on unknown | Killed: pending/channel oracle |
 | Q10: omit neighbor previous-link splice | Killed: ordered membership oracle |
 
+### R1/R2 delta validation
+
+The revised workspace BASE has 415 library tests. A5 (ALL), A6 (FRESH), A7
+(neighbour forward pointer), A8 (newest) and A9 (tail next) are each killed in
+a SEPARATE unfiltered `--lib` run. Separate unfiltered runs also kill omitted
+composed final run validation, omitted final install validation, omitted arm
+scratch cleanup, and N1's extra selected-terminal pass: **9/9 compiled mutants
+killed**, with 415 nonzero tests per invocation and sources restored each time.
+
+The ALL/FRESH fixtures select a different index so that the corrupted relation
+is not already rejected by the cursor. Neighbour faults are isolated in each
+of the three lists. Every refusal checks the full corrupted-prestate snapshot,
+with no scratch or ledger change. Newest<id is tested as an active validation
+requirement, not excused as defence in depth. Final composed run/install tests
+stage arms first and prove that a refused seal clears every staged cell.
+
+Six further production mutants are killed by COUNTERS in separate filtered
+`--lib phase::paged::retirement` runs (26 tests each): whole-Q work in final
+change validation, global-Q arm merging, deferred Q cleanup, repeated unknown
+rewriting over all Q, whole-directory lookup, and a walk added ONLY to the
+composed arm builder (660,283 steps against its 16,588 bound). No output
+mismatch or compile failure is counted as a counter kill.
+
+Restored-source BASEs pass separately: unfiltered `--lib` (415 tests),
+`--test '*'` (533 tests across 93 targets), and doctests (14 locally). The workspace suite, Clippy,
+formatting, trace matrix and changed-document links are also checked.
+
 The unchanged public integration and doc targets are regression BASEs, not
 mutation coverage for an unreachable private component. Whole-path retirement
 mutants and the producer's exact reporting differential remain required below.
@@ -179,9 +253,9 @@ mutants and the producer's exact reporting differential remain required below.
 ## Still required before enabling retirement
 
 1. Integrate the locator with actual source-derived newest-owner routing and
-   strict owner/index/text peak planning. Batch ALL newly sealed arm proofs
-   under ONE commit; do not sequentially commit single-arm loans or perform
-   fallible validation after commit.
+   strict owner/index/text peak planning, using the composed loan for ALL
+   newly sealed arm proofs under ONE commit. Do not sequentially commit the
+   per-operation wrappers or perform fallible validation after commit.
 2. Merge A, changed Q, S and text-owner targets in logical order using prepaid
    cursors. Publish generation-qualified output without a prior-result walk.
    Integrate actual seal/terminal eligibility, index removal/reuse and fresh IDs.

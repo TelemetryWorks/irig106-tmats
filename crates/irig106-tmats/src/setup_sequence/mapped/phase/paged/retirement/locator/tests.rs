@@ -134,12 +134,10 @@ fn actual_leaf_and_branch_slack_refuses_atomically_then_explicit_retry_succeeds(
     }
 }
 #[test]
-fn foreign_stale_and_invalid_pages_refuse_without_losing_caller_payload() {
+fn foreign_stale_and_invalid_pages_refuse_without_mutation() {
     let (mut l, mut b) = fixture();
     let mut foreign = Locator::new();
     let p = l.plan(0x1234).unwrap();
-    let item = Vec::from([1u8, 2, 3]);
-    let ptr = item.as_ptr();
     let before = snapshot(&l);
     for short_branch in [false, true] {
         let r = b.reserve(p.backing()).unwrap();
@@ -151,7 +149,6 @@ fn foreign_stale_and_invalid_pages_refuse_without_losing_caller_payload() {
         );
         assert!(matches!(ready, Err(Error::Inconsistent)));
         assert_eq!(snapshot(&l), before);
-        assert_eq!(item.as_ptr(), ptr);
     }
     {
         let r = b.reserve(p.backing()).unwrap();
@@ -160,12 +157,10 @@ fn foreign_stale_and_invalid_pages_refuse_without_losing_caller_payload() {
             ready.install(&mut foreign),
             Err(Error::Inconsistent)
         ));
-        // No source item was moved into Ready or lost on refusal/drop.
     }
     add(&mut l, &mut b, 0x1234, 1);
     let r = b.reserve(p.backing()).unwrap();
     assert!(matches!(l.prepare(p, &r), Err(Error::Inconsistent)));
-    assert_eq!(item.as_ptr(), ptr);
 }
 #[test]
 fn existing_path_capacity_guards_refuse_before_any_factory_or_generation() {

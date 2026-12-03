@@ -230,6 +230,9 @@ impl Plan {
     }
 }
 impl Prepared {
+    pub(super) fn channel(&self) -> u16 {
+        self.plan.channel
+    }
     pub(super) fn retained(&self) -> usize {
         self.retained
     }
@@ -250,7 +253,7 @@ impl Prepared {
     }
     /// Validate before the enclosing commit, then only fixed indexed moves.
     /// Existing pages and their capacity remain paid; retirement R is zero.
-    fn apply(self, receiver: &mut Locator, newest: usize) {
+    pub(super) fn apply_validated(self, receiver: &mut Locator, newest: usize) {
         let d = digits(self.plan.channel);
         let mut place = &mut receiver.root[d[0]];
         for depth in 0..if self.plan.missing == 0 {
@@ -285,7 +288,7 @@ pub(super) struct Install<'a> {
 }
 impl Install<'_> {
     pub(super) fn apply(self, newest: usize) {
-        self.ready.apply(self.receiver, newest);
+        self.ready.apply_validated(self.receiver, newest);
     }
 }
 

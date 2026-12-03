@@ -5956,3 +5956,11 @@ set-oracle traces, 4,096 silent links / 65,536 zero-change deliveries, exact
 capacity/rollback/native-i686 pins and actual-source compile-fail loans.
 These are storage tests, not the required retirement producer differential,
 slot-reuse gate, real-reader flood or whole-host allocator acceptance.
+
+#277 R1/R2 follow-up: the actual-source compile harness now holds one composed
+change/install/multiple-arm loan. Runtime storage fixtures commit all three
+parts atomically, including a pre-change newest update and missing locator path.
+Separate corruption fixtures isolate ALL/FRESH prev/next, reverse neighbours,
+fresh-without-membership, each arm tail and newest/count guards. Exact terminal
+application Store counts reject a redundant selected-run pass. See the
+[composed-loan evidence](research/2026-12-03-retirement-locator-queues.md#r1-one-staged-delivery-loan).

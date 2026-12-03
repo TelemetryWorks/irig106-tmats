@@ -9,7 +9,7 @@ pub(super) struct Driver {
     pub(super) map: Locator,
     pub(super) q: Queues,
     pub(super) store: PagedSlots<Links>,
-    budget: ManagedBudget,
+    pub(super) budget: ManagedBudget,
 }
 fn controls() -> usize {
     size_of::<Locator>()
@@ -21,6 +21,8 @@ fn controls() -> usize {
         + size_of::<crate::paged_slots::Prepared<Links>>()
         + size_of::<Arm<'_, PagedSlots<Links>>>()
         + size_of::<Change<'_, PagedSlots<Links>>>()
+        + size_of::<Transaction<'_, PagedSlots<Links>>>()
+        + size_of::<Ready<'_, PagedSlots<Links>>>()
         + size_of::<Run>()
         + size_of::<super::queues::Cursor>()
 }
@@ -39,7 +41,23 @@ impl Driver {
             budget,
         }
     }
-    pub(super) fn add(&mut self, c: u16, fresh: bool) -> usize {
+    fn retain_links(&mut self, c: u16) -> usize {
+        let id = self.store.len();
+        let mut w = Work::default();
+        let p = self.store.plan_append(&mut w).unwrap();
+        let r = self
+            .budget
+            .reserve(self.store.planned_backing(p, &mut w).unwrap())
+            .unwrap();
+        let ready = self.store.prepare(p, &r, &mut w).unwrap();
+        ready.validate_receiver(&self.store, &mut w).unwrap();
+        let retained = ready.retained_bytes();
+        r.check_actual(retained).unwrap();
+        r.commit_replacing(retained, 0).unwrap();
+        ready.apply(&mut self.store, Links::empty(c), &mut w);
+        id
+    }
+    pub(super) fn retain(&mut self, c: u16) -> usize {
         let id = self.store.len();
         let mut w = Work::default();
         let lp = self.map.plan(c).unwrap();
@@ -56,6 +74,10 @@ impl Driver {
         r.commit_replacing(retained, 0).unwrap();
         path.apply(id);
         owner.apply(&mut self.store, Links::empty(c), &mut w);
+        id
+    }
+    pub(super) fn add(&mut self, c: u16, fresh: bool) -> usize {
+        let id = self.retain(c);
         // Primitive-only driver: no producer authority is claimed. Integration
         // must fold all new arm proofs into its ONE aggregate transaction.
         let arm_before = crate::work_counter::page_count();
@@ -126,7 +148,10 @@ fn measured(d: &mut Driver, kind: Selection, changed: usize) -> usize {
         returned += 1;
     }
     assert_eq!(returned, changed);
-    let ready = d.q.change(&mut d.map, &mut d.store, run).unwrap();
+    let ready =
+        d.q.transaction(&mut d.map, &mut d.store, Some(run), None)
+            .seal()
+            .unwrap();
     let token = d.budget.reserve(0).unwrap();
     token.commit_replacing(0, 0).unwrap();
     ready.apply();
@@ -346,9 +371,9 @@ fn queue_controls_and_inline_links_have_pinned_native_i686_layouts() {
         controls()
     );
     #[cfg(target_pointer_width = "64")]
-    assert_eq!(values, [96, 104, 72, 112, 40, 96]);
+    assert_eq!(values, [96, 128, 72, 112, 40, 96]);
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(values, [48, 52, 36, 56, 20, 48]);
+    assert_eq!(values, [48, 64, 36, 56, 20, 48]);
 }
 
 #[test]
@@ -399,6 +424,7 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
     let prelude = "#![forbid(unsafe_code)]\n#![allow(dead_code)]\nmod budget { pub struct BudgetReservation<'a>(pub &'a ()); }\nmod paged_slots; mod work_counter; mod retirement; fn main() { retirement::exercise(); }";
     let setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new(); let run=q.select(&map,&store,Selection::Unknown).unwrap(); let loan=q.change(&mut map,&mut store,run).unwrap();";
     let install_setup = "let mut map=Locator::new(); let plan=map.plan(7).unwrap(); let token=crate::budget::BudgetReservation(&()); let ready=map.prepare(plan,&token).unwrap(); let loan=ready.install(&mut map).unwrap();";
+    let composed_setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new(); let token=crate::budget::BudgetReservation(&()); let path=map.prepare(map.plan(7).unwrap(),&token).unwrap(); let run=q.select(&map,&store,Selection::Channel(9)).unwrap(); let mut tx=q.transaction(&mut map,&mut store,Some(run),Some((path,1))); tx.arm(0,true).unwrap(); tx.arm(1,true).unwrap(); let loan=tx.seal().unwrap();";
     for (name, body, code) in [
         (
             "pass",
@@ -416,6 +442,27 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             "map=Locator::new(); loan.apply(0);",
             Some("E0506"),
         ),
+        ("composed_pass", "loan.apply();", None),
+        (
+            "composed_root",
+            "q=Queues::new(); loan.apply();",
+            Some("E0506"),
+        ),
+        (
+            "composed_map",
+            "map=Locator::new(); loan.apply();",
+            Some("E0506"),
+        ),
+        (
+            "composed_store",
+            "drop(store); loan.apply();",
+            Some("E0505"),
+        ),
+        (
+            "composed_alias",
+            "let _other=q.transaction(&mut map,&mut store,None,None); loan.apply();",
+            Some("E0499"),
+        ),
         ("root", "q=Queues::new(); loan.apply();", Some("E0506")),
         (
             "locator",
@@ -429,7 +476,9 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             Some("E0499"),
         ),
     ] {
-        let setup = if name.starts_with("install_") {
+        let setup = if name.starts_with("composed_") {
+            composed_setup
+        } else if name.starts_with("install_") {
             install_setup
         } else {
             setup
@@ -453,5 +502,178 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
                 assert!(diagnostic.contains(code), "{name}: {diagnostic}");
             }
         }
+    }
+}
+
+#[test]
+fn change_install_and_multiple_arms_publish_under_one_commit() {
+    let mut d = Driver::new();
+    // #275's storage sequence: ch7 seq0/seq2 create owners 0/1; the ch9
+    // marker arms both, with no self-resolution. This is a topology fixture,
+    // not a replacement for the future real-reader/phase integration oracle.
+    let first = d.retain(7);
+    let second = d.retain(7);
+    assert_eq!((first, second), (0, 1));
+    let run = d.q.select(&d.map, &d.store, Selection::Channel(9)).unwrap();
+    let r = d.budget.reserve(0).unwrap();
+    let mut tx = d.q.transaction(&mut d.map, &mut d.store, Some(run), None);
+    tx.arm(first, true).unwrap();
+    tx.arm(second, true).unwrap();
+    let ready = tx.seal().unwrap();
+    r.commit_replacing(0, 0).unwrap();
+    ready.apply();
+    assert_eq!(d.selected(Selection::Channel(7)), vec![0, 1]);
+    // ch7 seq3 resolves both old links and updates newest to owner2 in ONE
+    // commit. No install validation is attempted after pending was removed.
+    let third = d.retain_links(7);
+    assert_eq!(d.map.cell(7).unwrap().unwrap().newest, Some(1));
+    let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
+    let p = d.map.plan(7).unwrap();
+    let r = d.budget.reserve(p.backing()).unwrap();
+    let path = d.map.prepare(p, &r).unwrap();
+    let tx =
+        d.q.transaction(&mut d.map, &mut d.store, Some(run), Some((path, third)));
+    r.check_actual(tx.retained()).unwrap();
+    let ready = tx.seal().unwrap();
+    r.commit_replacing(0, 0).unwrap();
+    ready.apply();
+    assert_eq!(d.q.len(), 0);
+    assert_eq!(d.map.cell(7).unwrap().unwrap().newest, Some(2));
+    assert_eq!(d.budget.charged(), d.inventory());
+    // Existing channel9 pending resolves WHILE the marker arms two new
+    // channel7 owners. All three parts, including a missing locator path,
+    // can share one loan across the enclosing commit.
+    let older = d.add(9, true);
+    let a = d.retain_links(0xabcd);
+    let b = d.retain_links(0xabcd);
+    let run = d.q.select(&d.map, &d.store, Selection::Channel(9)).unwrap();
+    assert_eq!(run.len(), 1);
+    let p = d.map.plan(0xabcd).unwrap();
+    let r = d.budget.reserve(p.backing()).unwrap();
+    let path = d.map.prepare(p, &r).unwrap();
+    let mut tx =
+        d.q.transaction(&mut d.map, &mut d.store, Some(run), Some((path, b)));
+    tx.arm(a, true).unwrap();
+    tx.arm(b, false).unwrap();
+    let retained = tx.retained();
+    r.check_actual(retained).unwrap();
+    let ready = tx.seal().unwrap();
+    r.commit_replacing(retained, 0).unwrap();
+    ready.apply();
+    assert_eq!(d.selected(Selection::Channel(9)), Vec::<usize>::new());
+    assert_eq!(d.selected(Selection::Channel(0xabcd)), vec![a, b]);
+    assert_eq!(d.selected(Selection::Unknown), vec![a]);
+    assert_eq!(d.map.cell(9).unwrap().unwrap().newest, Some(older));
+    assert_eq!(d.map.cell(0xabcd).unwrap().unwrap().newest, Some(b));
+    assert_eq!(d.budget.charged(), d.inventory());
+}
+
+#[test]
+fn composed_abort_last_arm_failure_and_unwind_clear_all_scratch() {
+    let mut d = Driver::new();
+    d.add(9, true);
+    let a = d.retain(7);
+    let b = d.retain(7);
+    let before = d.snapshot();
+    for unwind in [false, true] {
+        let run = d.q.select(&d.map, &d.store, Selection::Channel(9)).unwrap();
+        let r = d.budget.reserve(0).unwrap();
+        let path = d.map.prepare(d.map.plan(7).unwrap(), &r).unwrap();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut tx =
+                d.q.transaction(&mut d.map, &mut d.store, Some(run), Some((path, b)));
+            tx.arm(a, true).unwrap();
+            tx.arm(b, true).unwrap();
+            if unwind {
+                panic!("last target before commit");
+            }
+            assert!(tx.arm(a, true).is_err());
+            // Dropping a sealed composition is also an atomic abort.
+            let _ready = tx.seal().unwrap();
+        }));
+        assert_eq!(result.is_err(), unwind);
+        drop(r);
+        assert_eq!(d.snapshot(), before);
+    }
+}
+
+#[test]
+fn composed_arms_are_bounded_without_a_pending_or_archive_term() {
+    let mut d = Driver::new();
+    for c in 0..4096 {
+        d.add(c, true);
+    }
+    let ids: Vec<_> = (0..32).map(|_| d.retain(7)).collect();
+    let old = crate::work_counter::page_count();
+    let run =
+        d.q.select(&d.map, &d.store, Selection::Channel(65535))
+            .unwrap();
+    let r = d.budget.reserve(0).unwrap();
+    let mut tx = d.q.transaction(&mut d.map, &mut d.store, Some(run), None);
+    for &id in &ids {
+        tx.arm(id, true).unwrap();
+    }
+    let ready = tx.seal().unwrap();
+    r.commit_replacing(0, 0).unwrap();
+    ready.apply();
+    let l = usize::BITS as usize / 4 + 1;
+    // push: <=7 lookups; seal: <=5; apply: <=16. Fixed channel/tail
+    // metadata and scratch are <=14 counted steps per arm. No Q subtotal.
+    let bound = 12 + ids.len() * (28 * (l + 1) + 14);
+    let work = crate::work_counter::page_count() - old;
+    assert!(work <= bound, "composed arms {work}/{bound}");
+    assert_eq!(d.q.len(), 4096 + ids.len());
+    assert_eq!(d.budget.charged(), d.inventory());
+}
+
+#[test]
+fn composed_loan_and_inline_scratch_layouts_are_measured_on_both_targets() {
+    let layout = [
+        size_of::<Transaction<'_, PagedSlots<Links>>>(),
+        size_of::<Ready<'_, PagedSlots<Links>>>(),
+        size_of::<Links>(),
+    ];
+    eprintln!(
+        "composed retirement {}-bit [builder, ready, links]={layout:?}; controls={}",
+        usize::BITS,
+        controls()
+    );
+    #[cfg(target_pointer_width = "64")]
+    assert_eq!(layout, [376, 376, 128]);
+    #[cfg(target_pointer_width = "32")]
+    assert_eq!(layout, [188, 188, 64]);
+}
+
+#[test]
+fn composed_final_run_and_install_validation_refuse_and_clear_staged_arms() {
+    for foreign_install in [false, true] {
+        let mut d = Driver::new();
+        d.add(9, true);
+        let id = d.retain(7);
+        let mut foreign = Driver::new();
+        foreign.add(9, true);
+        let run = if foreign_install {
+            d.q.select(&d.map, &d.store, Selection::Channel(9)).unwrap()
+        } else {
+            foreign
+                .q
+                .select(&foreign.map, &foreign.store, Selection::Channel(9))
+                .unwrap()
+        };
+        let before = d.snapshot();
+        let charged = d.budget.charged();
+        let p = foreign.map.plan(7).unwrap();
+        let r = d.budget.reserve(p.backing()).unwrap();
+        let path = if foreign_install {
+            Some((foreign.map.prepare(p, &r).unwrap(), id))
+        } else {
+            None
+        };
+        let mut tx = d.q.transaction(&mut d.map, &mut d.store, Some(run), path);
+        tx.arm(id, true).unwrap();
+        assert!(tx.seal().is_err());
+        drop(r);
+        assert_eq!(d.snapshot(), before);
+        assert_eq!(d.budget.charged(), charged);
     }
 }

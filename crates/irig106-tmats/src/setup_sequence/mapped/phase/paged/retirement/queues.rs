@@ -14,6 +14,17 @@ pub(super) struct Links {
     pending: bool,
     fresh: bool,
     edges: [Edge; 3],
+    staged_arm: Option<StagedArm>,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct StagedArm {
+    next: Option<usize>,
+    fresh: bool,
+}
+#[derive(Clone, Copy)]
+struct ArmSpec {
+    id: usize,
+    fresh: bool,
 }
 impl Links {
     /// Inline with each retained owner. This initializes storage, not authority
@@ -24,6 +35,7 @@ impl Links {
             pending: false,
             fresh: false,
             edges: [Edge::default(); 3],
+            staged_arm: None,
         }
     }
 }
@@ -226,23 +238,17 @@ impl Queues {
         id: usize,
         first_unknown_absent: bool,
     ) -> Result<Arm<'a, S>, Error> {
-        let l = store.links(id)?;
-        if self.last_armed.is_some_and(|last| last >= id)
-            || l.pending
-            || l.fresh
-            || l.edges != [Edge::default(); 3]
-        {
-            return Err(Error::Inconsistent);
-        }
-        let cell = locator.channel(l.channel)?;
-        if cell.newest.is_none_or(|newest| newest < id) {
-            return Err(Error::Inconsistent);
-        }
-        validate_tail(store, CHANNEL, cell.pending, id)?;
-        validate_tail(store, ALL, self.all, id)?;
-        if first_unknown_absent {
-            validate_tail(store, FRESH, self.fresh, id)?;
-        }
+        self.validate_arm(
+            locator,
+            store,
+            ArmSpec {
+                id,
+                fresh: first_unknown_absent,
+            },
+            self.last_armed,
+            None,
+        )?;
+        let cell = locator.channel(store.links(id)?.channel)?;
         Ok(Arm {
             queues: self,
             cell,
@@ -251,20 +257,45 @@ impl Queues {
             fresh: first_unknown_absent,
         })
     }
-    /// Acquire only after reducer staging/validation. The exclusive loans seal
-    /// the checked topology until the enclosing ONE commit and infallible apply.
-    /// Error owns no caller item and changes no topology, scratch or ledger.
-    pub(super) fn change<'a, S: Store>(
-        &'a mut self,
-        locator: &'a mut Locator,
-        store: &'a mut S,
-        run: Run,
-    ) -> Result<Change<'a, S>, Error> {
+    fn validate_arm(
+        &self,
+        locator: &Locator,
+        store: &impl Store,
+        spec: ArmSpec,
+        previous: Option<usize>,
+        install: Option<&(super::locator::Prepared, usize)>,
+    ) -> Result<Links, Error> {
+        let id = spec.id;
+        let l = store.links(id)?;
+        if previous.is_some_and(|last| last >= id)
+            || l.pending
+            || l.fresh
+            || l.edges != [Edge::default(); 3]
+        {
+            return Err(Error::Inconsistent);
+        }
+        let cell = locator.cell(l.channel)?.copied().unwrap_or_default();
+        let newest = install
+            .filter(|(p, _)| p.channel() == l.channel)
+            .map(|(_, n)| *n)
+            .or(cell.newest);
+        if newest.is_none_or(|n| n < id) {
+            return Err(Error::Inconsistent);
+        }
+        if cell.pending.len > self.all.len || self.fresh.len > self.all.len {
+            return Err(Error::Inconsistent);
+        }
+        validate_tail(store, CHANNEL, cell.pending, id)?;
+        validate_tail(store, ALL, self.all, id)?;
+        if spec.fresh {
+            validate_tail(store, FRESH, self.fresh, id)?;
+        }
+        Ok(l)
+    }
+    fn validate_run(&self, locator: &Locator, store: &impl Store, run: Run) -> Result<(), Error> {
         if self.select(locator, store, run.kind)? != run {
             return Err(Error::Inconsistent);
         }
-        // Validate ONLY this delivery's changed run and constant neighbor cells.
-        // Never validate all-pending as a prerequisite for an unrelated packet.
         let mut cursor = run.cursor();
         while let Some(id) = cursor.next(store)? {
             let l = store.links(id)?;
@@ -275,6 +306,37 @@ impl Queues {
                 validate_node(store, id, FRESH, self.fresh)?;
             }
         }
+        Ok(())
+    }
+    /// One loan for ALL topology publication in a delivery. Source reducers
+    /// stage their own outcomes first. This builder stages only arm link cells;
+    /// every refusal/unwind clears them. Seal validates the entire composition.
+    pub(super) fn transaction<'a, S: Store>(
+        &'a mut self,
+        locator: &'a mut Locator,
+        store: &'a mut S,
+        changed: Option<Run>,
+        install: Option<(super::locator::Prepared, usize)>,
+    ) -> Transaction<'a, S> {
+        Transaction {
+            queues: self,
+            locator,
+            store,
+            changed,
+            install,
+            arms: List::default(),
+        }
+    }
+    /// Acquire only after reducer staging/validation. The exclusive loans seal
+    /// the checked topology until the enclosing ONE commit and infallible apply.
+    /// Error owns no caller item and changes no topology, scratch or ledger.
+    pub(super) fn change<'a, S: Store>(
+        &'a mut self,
+        locator: &'a mut Locator,
+        store: &'a mut S,
+        run: Run,
+    ) -> Result<Change<'a, S>, Error> {
+        self.validate_run(locator, store, run)?;
         Ok(Change {
             queues: self,
             locator,
@@ -337,16 +399,7 @@ impl<S: Store> Arm<'_, S> {
     /// Call ONLY after the enclosing source/phase/capture/peak validation and
     /// single budget commit. Arming never allocates, charges or frees anything.
     pub(super) fn apply(self) {
-        let mut l = self.store.links(self.id).expect("validated incoming link");
-        l.pending = true;
-        l.fresh = self.fresh;
-        self.store.write(self.id, l);
-        insert(self.store, &mut self.cell.pending, CHANNEL, self.id);
-        insert(self.store, &mut self.queues.all, ALL, self.id);
-        if self.fresh {
-            insert(self.store, &mut self.queues.fresh, FRESH, self.id);
-        }
-        self.queues.last_armed = Some(self.id);
+        apply_arm(self.queues, self.cell, self.store, self.id, self.fresh);
     }
 }
 pub(super) struct Change<'a, S> {
@@ -360,36 +413,189 @@ impl<S: Store> Change<'_, S> {
     /// unchanged. The caller stages relation outcomes separately before this
     /// final validation. This primitive does not publish source/phase evidence.
     pub(super) fn apply(self) {
-        let mut id = self.run.list.head;
-        for _ in 0..self.run.list.len {
+        apply_change(self.queues, self.locator, self.store, self.run);
+    }
+}
+
+fn apply_arm(
+    queues: &mut Queues,
+    cell: &mut super::locator::Cell,
+    store: &mut impl Store,
+    id: usize,
+    fresh: bool,
+) {
+    let mut l = store.links(id).expect("validated incoming link");
+    l.pending = true;
+    l.fresh = fresh;
+    store.write(id, l);
+    insert(store, &mut cell.pending, CHANNEL, id);
+    insert(store, &mut queues.all, ALL, id);
+    if fresh {
+        insert(store, &mut queues.fresh, FRESH, id);
+    }
+    queues.last_armed = Some(id);
+}
+fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Store, run: Run) {
+    let mut id = run.list.head;
+    for _ in 0..run.list.len {
+        step();
+        let current = id.expect("validated changed run");
+        let old = store.links(current).expect("validated changed owner");
+        // Remember the selected old next BEFORE unlinking any memberships.
+        id = old.edges[ordinal(run.kind)].next;
+        if old.fresh {
+            remove(store, &mut queues.fresh, FRESH, current);
+        }
+        if !matches!(run.kind, Selection::Unknown) {
+            remove(store, &mut queues.all, ALL, current);
+            remove(
+                store,
+                &mut locator
+                    .channel(old.channel)
+                    .expect("validated channel")
+                    .pending,
+                CHANNEL,
+                current,
+            );
+        }
+        let mut l = store.links(current).expect("validated changed owner");
+        l.fresh = false;
+        if !matches!(run.kind, Selection::Unknown) {
+            l.pending = false;
+        }
+        store.write(current, l);
+    }
+}
+
+/// Prepaid controls plus intrusive per-owner arm scratch: no Vec or bounded-by-Q
+/// array. The capacity is the admitted owner store, with O(k) staged cells.
+pub(super) struct Transaction<'a, S: Store> {
+    queues: &'a mut Queues,
+    locator: &'a mut Locator,
+    store: &'a mut S,
+    changed: Option<Run>,
+    install: Option<(super::locator::Prepared, usize)>,
+    arms: List,
+}
+impl<'a, S: Store> Transaction<'a, S> {
+    pub(super) fn arm(&mut self, id: usize, fresh: bool) -> Result<(), Error> {
+        let count = self.arms.len.checked_add(1).ok_or(Error::Overflow)?;
+        self.queues
+            .all
+            .len
+            .checked_add(count)
+            .ok_or(Error::Overflow)?;
+        let mut l = self.queues.validate_arm(
+            self.locator,
+            self.store,
+            ArmSpec { id, fresh },
+            self.arms.tail.or(self.queues.last_armed),
+            self.install.as_ref(),
+        )?;
+        if l.staged_arm.is_some() {
+            return Err(Error::Inconsistent);
+        }
+        // Every fallible read precedes the first scratch write.
+        let previous = self
+            .arms
+            .tail
+            .map(|tail| {
+                let mut p = self.store.links(tail)?;
+                p.staged_arm.as_mut().ok_or(Error::Inconsistent)?.next = Some(id);
+                Ok::<_, Error>((tail, p))
+            })
+            .transpose()?;
+        l.staged_arm = Some(StagedArm { next: None, fresh });
+        self.store.write(id, l);
+        if let Some((tail, p)) = previous {
+            self.store.write(tail, p);
+        } else {
+            self.arms.head = Some(id);
+        }
+        self.arms.tail = Some(id);
+        self.arms.len = count;
+        Ok(())
+    }
+    pub(super) fn retained(&self) -> usize {
+        self.install.as_ref().map_or(0, |(p, _)| p.retained())
+    }
+    /// FINAL validation before the enclosing commit. Existing list tails are
+    /// checked against PRE-change state: change only removes, so live tails
+    /// remain valid for subsequent insertions. No post-commit validation occurs.
+    pub(super) fn seal(self) -> Result<Ready<'a, S>, Error> {
+        if let Some(run) = self.changed {
+            self.queues.validate_run(self.locator, self.store, run)?;
+        }
+        if let Some((p, _)) = &self.install {
+            p.validate(self.locator)?;
+        }
+        let mut id = self.arms.head;
+        let mut previous = self.queues.last_armed;
+        for _ in 0..self.arms.len {
             step();
-            let current = id.expect("validated changed run");
-            let old = self.store.links(current).expect("validated changed owner");
-            // Remember the selected old next BEFORE unlinking any memberships.
-            id = old.edges[ordinal(self.run.kind)].next;
-            if old.fresh {
-                remove(self.store, &mut self.queues.fresh, FRESH, current);
-            }
-            if !matches!(self.run.kind, Selection::Unknown) {
-                remove(self.store, &mut self.queues.all, ALL, current);
-                remove(
-                    self.store,
-                    &mut self
-                        .locator
-                        .channel(old.channel)
-                        .expect("validated channel")
-                        .pending,
-                    CHANNEL,
-                    current,
-                );
-            }
-            let mut l = self.store.links(current).expect("validated changed owner");
-            l.fresh = false;
-            if !matches!(self.run.kind, Selection::Unknown) {
-                l.pending = false;
-            }
+            let current = id.ok_or(Error::Inconsistent)?;
+            let l = self.store.links(current)?;
+            let arm = l.staged_arm.ok_or(Error::Inconsistent)?;
+            self.queues.validate_arm(
+                self.locator,
+                self.store,
+                ArmSpec {
+                    id: current,
+                    fresh: arm.fresh,
+                },
+                previous,
+                self.install.as_ref(),
+            )?;
+            previous = Some(current);
+            id = arm.next;
+        }
+        if id.is_some() || (self.arms.len != 0 && previous != self.arms.tail) {
+            return Err(Error::Inconsistent);
+        }
+        Ok(Ready(self))
+    }
+}
+impl<S: Store> Drop for Transaction<'_, S> {
+    fn drop(&mut self) {
+        let mut id = self.arms.head;
+        for _ in 0..self.arms.len {
+            step();
+            let current = id.expect("owned arm scratch");
+            let mut l = self.store.links(current).expect("owned scratch owner");
+            id = l.staged_arm.take().expect("owned scratch cell").next;
             self.store.write(current, l);
         }
+    }
+}
+pub(super) struct Ready<'a, S: Store>(Transaction<'a, S>);
+impl<S: Store> Ready<'_, S> {
+    /// Change, then install, then ascending arms; ONE preceding enclosing
+    /// commit. Only prevalidated indexed reads/writes and moves remain.
+    pub(super) fn apply(mut self) {
+        let t = &mut self.0;
+        if let Some(run) = t.changed.take() {
+            apply_change(t.queues, t.locator, t.store, run);
+        }
+        if let Some((p, newest)) = t.install.take() {
+            p.apply_validated(t.locator, newest);
+        }
+        let mut id = t.arms.head;
+        for _ in 0..t.arms.len {
+            step();
+            let current = id.expect("validated arm run");
+            let mut l = t.store.links(current).expect("validated arm owner");
+            let arm = l.staged_arm.take().expect("validated arm scratch");
+            id = arm.next;
+            t.store.write(current, l);
+            apply_arm(
+                t.queues,
+                t.locator.channel(l.channel).expect("validated arm channel"),
+                t.store,
+                current,
+                arm.fresh,
+            );
+        }
+        t.arms = List::default(); // No cleanup debt after success, including r=0.
     }
 }
 
@@ -420,6 +626,159 @@ mod tests {
                 Err(Error::Inconsistent)
             ));
             assert_eq!(d.snapshot(), before);
+        }
+    }
+    #[test]
+    fn all_and_fresh_prev_next_guards_refuse_before_any_write() {
+        for which in [ALL, FRESH] {
+            for prev in [false, true] {
+                let mut d = super::super::tests::Driver::new();
+                d.add(7, true);
+                d.add(8, true);
+                d.add(7, true);
+                let mut l = d.store.links(1).unwrap();
+                if prev {
+                    l.edges[which].prev = None;
+                } else {
+                    l.edges[which].next = None;
+                }
+                d.store.write(1, l);
+                let before = d.snapshot();
+                let run = d.q.select(&d.map, &d.store, Selection::Channel(8)).unwrap();
+                assert!(
+                    d.q.change(&mut d.map, &mut d.store, run).is_err(),
+                    "which {which} prev {prev}"
+                );
+                assert_eq!(d.snapshot(), before);
+            }
+        }
+    }
+    #[test]
+    fn neighbor_forward_pointer_is_checked_in_each_membership() {
+        for which in [CHANNEL, ALL, FRESH] {
+            let mut d = super::super::tests::Driver::new();
+            if which == FRESH {
+                d.add(7, true);
+                d.add(8, true);
+                d.add(7, true);
+            } else {
+                d.add(7, false);
+                d.add(7, true);
+                d.add(7, false);
+            }
+            let mut previous = d.store.links(0).unwrap();
+            previous.edges[which].next = None;
+            d.store.write(0, previous);
+            let before = d.snapshot();
+            let kind = if which == FRESH {
+                Selection::Channel(8)
+            } else {
+                Selection::Unknown
+            };
+            let run = d.q.select(&d.map, &d.store, kind).unwrap();
+            assert!(
+                d.q.change(&mut d.map, &mut d.store, run).is_err(),
+                "which {which}"
+            );
+            assert_eq!(d.snapshot(), before);
+        }
+    }
+    #[test]
+    fn fresh_flag_without_membership_refuses_before_any_write() {
+        let mut d = super::super::tests::Driver::new();
+        d.add(7, false);
+        d.add(8, true);
+        let mut l = d.store.links(0).unwrap();
+        l.fresh = true;
+        d.store.write(0, l);
+        let before = d.snapshot();
+        let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
+        assert!(d.q.change(&mut d.map, &mut d.store, run).is_err());
+        assert_eq!(d.snapshot(), before);
+    }
+    #[test]
+    fn every_arm_tail_and_newest_guard_refuses_without_writes() {
+        for fault in 0..6 {
+            let mut d = super::super::tests::Driver::new();
+            d.add(7, true);
+            d.add(7, true);
+            let id = d.retain(7);
+            if fault < 3 {
+                let mut tail = d.store.links(1).unwrap();
+                tail.edges[fault].next = Some(0);
+                d.store.write(1, tail);
+            } else if fault == 3 {
+                d.map.channel(7).unwrap().newest = Some(0);
+            } else if fault == 4 {
+                d.q.fresh.len = d.q.all.len + 1;
+            } else {
+                d.map.channel(7).unwrap().pending.len = d.q.all.len + 1;
+            }
+
+            let before = d.snapshot();
+            assert!(
+                d.q.arm(&mut d.map, &mut d.store, id, true).is_err(),
+                "fault {fault}"
+            );
+            assert_eq!(d.snapshot(), before);
+            let mut tx = d.q.transaction(&mut d.map, &mut d.store, None, None);
+            assert!(tx.arm(id, true).is_err());
+            drop(tx);
+            assert_eq!(d.snapshot(), before);
+        }
+    }
+    #[test]
+    fn terminal_apply_reads_each_selected_link_once_without_a_second_pass() {
+        use std::cell::Cell;
+        struct Counted<'a> {
+            store: &'a mut PagedSlots<Links>,
+            reads: &'a Cell<usize>,
+            writes: &'a Cell<usize>,
+        }
+        impl Store for Counted<'_> {
+            fn links(&self, id: usize) -> Result<Links, Error> {
+                self.reads.set(self.reads.get() + 1);
+                self.store.links(id)
+            }
+            fn write(&mut self, id: usize, l: Links) {
+                self.writes.set(self.writes.get() + 1);
+                self.store.write(id, l);
+            }
+        }
+        for composed in [false, true] {
+            for n in 1..=4 {
+                let mut d = super::super::tests::Driver::new();
+                for _ in 0..n {
+                    d.add(7, true);
+                }
+                let token = d.budget.reserve(0).unwrap();
+                let reads = Cell::new(0);
+                let writes = Cell::new(0);
+                let mut s = Counted {
+                    store: &mut d.store,
+                    reads: &reads,
+                    writes: &writes,
+                };
+                let run = d.q.select(&d.map, &s, Selection::Terminal).unwrap();
+                if composed {
+                    let ready =
+                        d.q.transaction(&mut d.map, &mut s, Some(run), None)
+                            .seal()
+                            .unwrap();
+                    reads.set(0);
+                    writes.set(0);
+                    token.commit_replacing(0, 0).unwrap();
+                    ready.apply();
+                } else {
+                    let ready = d.q.change(&mut d.map, &mut s, run).unwrap();
+                    reads.set(0);
+                    writes.set(0);
+                    token.commit_replacing(0, 0).unwrap();
+                    ready.apply();
+                }
+                assert_eq!(reads.get(), 8 * n - 3, "n {n} composed {composed}");
+                assert_eq!(writes.get(), 7 * n - 3, "n {n} composed {composed}");
+            }
         }
     }
 }

@@ -1284,3 +1284,10 @@ queue primitives are not called by the producer yet. Their static-Q flood and
 layout evidence do not close #275's real-reader retirement/reuse/differential
 gates. Review the concrete safe-Rust interface before reliance; #241/#256
 and the public-host allocator boundary stay unchanged.
+
+#277 R1 composition: combined deliveries use the private `Queues::transaction`
+builder/ready, borrowing locator/queues/store ONCE for change -> optional install
+-> ascending arms under ONE commit. Single-operation wrappers must not be
+sequenced with fallible validation after commit. Arm scratch is inline and
+cleared on error/abort/unwind; source/phase integration and complete Owner K
+remain open under #275.
