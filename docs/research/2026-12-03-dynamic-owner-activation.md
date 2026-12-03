@@ -268,3 +268,12 @@ new test with a nonzero baseline; production files were restored afterwards.
 The clean full MSRV workspace suite passes 898 tests (344 library, 16 doctests),
 with strict clippy, rustdoc, format, trace and relative-link checks passing.
 No production mutation or public-surface change is part of this delta.
+
+## Remaining integration after merge
+
+#270 merged 6a722370 after APPROVE at e74b269b. The next
+[concrete strict framed contract](2026-12-03-strict-framed-append-integration-contract.md)
+reviews shared storage/source ports, batch staging and a disjoint current-owner
+lease before enabling existing Joined append. Retirement/archive exclusion and
+its ACTUAL slot-reuse re-pin remain separate source-routing review; public host
+API exposure must include the whole-host counting allocator in the same PR.

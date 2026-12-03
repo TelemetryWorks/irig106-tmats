@@ -529,6 +529,13 @@ No separate D2 gate is created. The checklist is:
   certify this gate or the pre-existing public paths.
 
 
+The [remaining R2d integration sequence](research/2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
+adds three non-substitutable gates: reviewed/merged production strict framed
+D1; source-derived retirement with actual slot-reuse re-pin and archive-size-
+independent work; and reviewed public host API exposure WITH the whole-host
+allocator tests/ crate in the SAME implementation PR. No private component or
+model evidence substitutes for those gates.
+
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
 extensions; CSDW/editions; assembly/session checks; bounded time view;
