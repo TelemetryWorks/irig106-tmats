@@ -2155,3 +2155,9 @@ needs review before code: complete post-removal targets, q possibly greater
 than active count, source-derived eligibility, actual free-first/tail reuse,
 stale-ID rejection, closed-archive-independent counters and no fictitious
 backing refund. Public host/whole-binary allocator remains the following gate.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle; its coordinator-derivation confirmation is pending, not owner approval.

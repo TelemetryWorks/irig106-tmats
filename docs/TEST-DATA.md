@@ -5936,3 +5936,9 @@ The [retirement contract](research/2026-12-03-strict-paged-retirement-contract.m
 names the required real-reader multi-owner/reuse/Q/S oracle, independent ledger,
 rollback/unwind and counter mutants. These are PLANNED, not existing evidence;
 #274 and storage-only ActiveIndex tests do not establish retirement acceptance.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle; its coordinator-derivation confirmation is pending, not owner approval.

@@ -76,3 +76,24 @@ recipient has changed. No backward text rejoin, governing decision, Complete
 result, per-event archive scan or lossless export is authorised. Concrete
 pre-text inheritance, role-31 source association, atomic publication and the
 whole-host allocator/whole-append work gates still require review and tests.
+
+## Proposed retirement observation-scope derivation
+
+Status: proposed COORDINATOR DERIVATION, awaiting coordinator confirmation in
+[#275](https://github.com/TelemetryWorks/irig106-tmats/pull/275) review; NOT a new
+owner approval. The independent #275 review at 173d0585 judged it covered by
+this ADR's late-link-only/no-per-event-archive-scan scope. No claim is made that
+the owner was shown or approved this retirement-specific wording.
+
+The [retirement contract §2](../research/2026-12-03-strict-paged-retirement-contract.md#2-complete-target-inventory-and-routing-after-removal)
+enumerates the proposed scope: no generic per-delivery join event for a retired
+non-summary recipient; after its late check resolves AND summary hands off,
+no later per-record no-text join facets/witnesses. Preserve every existing
+fact and required late uncertainty/negative/unavailable proof, one context
+summary and qualified actual terminal outcome. Its exact non-retiring
+real-reader differential is mandatory; an archive-wide ignore list is forbidden.
+
+If the coordinator judges that outside signed scope, use ADR-0033 with the
+exact owner question retained in the contract, rather than claiming acceptance
+or quietly keeping a per-event archive traversal. Implementation stays blocked
+on the contract review and this provenance confirmation.

@@ -1266,3 +1266,9 @@ review source-derived removal, separate pending-Q/S/P/T recipients, post-reuse
 logical identity, locator and physical retained charges BEFORE implementation.
 Do not assume Q<=A or refund retained archive/free-slot capacity. Public host
 and its same-PR whole-binary allocator gate remain subsequent work.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle; its coordinator-derivation confirmation is pending, not owner approval.

@@ -614,3 +614,9 @@ from current-packet borrowed DATA into the existing aggregate managed budget.
 It supersedes prior retained-core-credit reserve requirements for Q22, not
 core packet finding/integrity ownership, release dependency gates, byte-exact
 text or completeness/governance rules. Other data payloads stay zero-copy.
+
+#275 review refinement: retirement STORAGE may have q>a, but DELIVERY work uses
+only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
+Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
+delivery counter gate and the explicitly normalized #274 observation-scope
+oracle; its coordinator-derivation confirmation is pending, not owner approval.
