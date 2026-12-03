@@ -2148,3 +2148,10 @@ composes #272/#273 with shared source/phase/recipient mechanics and derived
 per-append counters. Review/merge of that production evidence is still the D1
 gate; retirement with reuse/Q re-pin and the first public-host API plus whole-
 binary allocator tests remain subsequent gates.
+
+#274 whole-path strict D1 is APPROVED at 4c3de03c and merged 19a24991.
+The next [retirement contract](research/2026-12-03-strict-paged-retirement-contract.md)
+needs review before code: complete post-removal targets, q possibly greater
+than active count, source-derived eligibility, actual free-first/tail reuse,
+stale-ID rejection, closed-archive-independent counters and no fictitious
+backing refund. Public host/whole-binary allocator remains the following gate.

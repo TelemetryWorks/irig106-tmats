@@ -329,3 +329,10 @@ review N1's early safe-Rust loan prototype with actual-module compile-fail tests
 and N2's numeric native/i686 fixed-frontier inventory. Review it before building
 the shared append transaction on these interfaces. This is not the required
 whole-path source/transaction work-counter acceptance.
+
+## Retirement interface review
+
+#274 was APPROVED at 4c3de03c and merged 19a24991. The [retirement contract](2026-12-03-strict-paged-retirement-contract.md)
+proposes the source/recipient/Q/locator/reuse ownership left open in §8. Review
+it before enabling retirement; the public host and same-PR allocator gate
+remain separate. No storage-only batch predicate decides that policy.

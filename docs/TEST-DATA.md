@@ -5929,3 +5929,10 @@ appends and activation after another owner's 4,000 receipts; an explicit newest-
 owner assignment test; and cfg(test)-only prospective-extent/pending-capture
 corruption immediately before final append/activation validation. Full rollback
 and same-projection single retry are required. See the [follow-up evidence](research/2026-12-03-strict-paged-producer.md#274-focused-review-follow-up-other-histories-routing-and-final-ready).
+
+## Proposed strict retirement acceptance
+
+The [retirement contract](research/2026-12-03-strict-paged-retirement-contract.md#5-whole-path-acceptance-before-enabling-retirement)
+names the required real-reader multi-owner/reuse/Q/S oracle, independent ledger,
+rollback/unwind and counter mutants. These are PLANNED, not existing evidence;
+#274 and storage-only ActiveIndex tests do not establish retirement acceptance.
