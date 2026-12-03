@@ -5811,3 +5811,17 @@ The active-index follow-up fixtures `corrupt_live_chains_refuse_before_selection
 private cfg(test) state. They pin early refusal before scratch/selection,
 owner-order checking/fusing and free-cycle refusal without creating an input
 or public corruption path. See the [production/oracle follow-up](research/2026-12-01-active-index-production-oracle.md#follow-up-defensive-corruption-guards-and-recipient-policy-stop).
+
+
+The [recipient integration contract](research/2026-12-03-recipient-integration-contract.md)
+has a cfg(test)-only logical oracle in `recipient_design_tests.rs`. All seven-action
+traces through length five compare recipient assignment after every accepted
+step with independently computed offline intervals; every step first tries a
+last-stage refusal and checks an exact model snapshot before explicit retry.
+Directed cases cover cross-channel/same-owner receipt handoff, inherited pre-text
+and unknown/loss evidence, independent contexts, a late old-owner relation after
+handoff, combined resolution/text retry, terminal-before-text and repeated seals.
+The 1,024-unknown-event case pins absence of model age expiry. Abstract seal
+inputs and resolving observations never construct production role 31 or infer
+positive continuity; Vec/snapshot history is a TEST ORACLE, not retained host
+history, finite-capacity accounting, source authenticity or allocation evidence.

@@ -275,3 +275,7 @@ mod producer_index_design_tests;
 // Private storage only; P inheritance/source/recipient integration remain gated.
 #[cfg_attr(not(test), allow(dead_code))]
 mod active_index;
+
+// Recipient interval design oracle only; no P/source/role-31 producer proof.
+#[cfg(test)]
+mod recipient_design_tests;

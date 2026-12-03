@@ -214,3 +214,11 @@ as the new owner, and forgetting the original next link before rewriting.
 These show that the logical oracle discriminates; they are not production
 mutation coverage, memory/allocator acceptance or a work-counter pass. Source
 was restored after each invocation and before final verification.
+
+## Recipient-policy resolution (2026-12-03 record)
+
+[ADR-0043](../adr/0043-recording-receipt-summary-recipient.md) resolves the owner question in section 3.
+The [recipient integration contract](2026-12-03-recipient-integration-contract.md) defines one context-local
+summary destination and independent recent-seal links. This does not turn the
+storage selection closure into retirement authority; concrete P/role-31/source
+and aggregate publication gates still apply.

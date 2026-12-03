@@ -1,0 +1,73 @@
+---
+status: accepted
+date: 2026-12-02
+date-basis: owner local time; recorded 2026-12-03 UTC; owner's UTC offset not confirmed
+decision-makers: Joey (owner)
+---
+
+# 0043 — One receipt-summary recipient per routing context (recipient 2)
+
+Owner decision **2026-12-02 (owner local time)**; recorded **2026-12-03 UTC**;
+owner's UTC offset and the independent input's date are not separately
+confirmed. Under [ADR-0033](0033-owner-signoff-and-independent-ai-interpretation-review.md),
+the independent check is the reviewer's #265 view, sent directly to the
+coordinator with no repository artifact. It recommended Option 2, stated as
+Option 4: one accumulator per routing context, attached to every committed
+text receipt. The #265 PR review is not that policy concurrence.
+Record author: maintainer agent.
+
+The coordinator supplied the following words as put to the owner, verbatim:
+
+> Recommended ("recipient 2"): one running counter per recording, attached to whichever setup record was saved most recently. When the next setup record is saved, its summary takes over from that point. Each ordinary packet is counted exactly once, in exactly one summary. Packets whose channel can't be read go into the same counter, labelled "unknown channel", never dropped.
+
+> In plain terms: each setup record's summary covers the stretch of recording from when it was saved until the next setup record was saved, so the summaries tile the file with no gaps and no double-counting.
+
+The owner replied verbatim, including the quotation marks:
+
+> "recipient 2"
+
+Rejected options as relayed: closing the old summary at the time seal; an
+arbitrary cap or age limit; one global summary for the whole file. Keeping
+counting forever on every old receipt was presented as already excluded by
+#261's per-event work bounds.
+
+## Coordinator mapping: recording means reviewed routing context
+
+This is the **coordinator's mapping of the owner's wording**, not a more
+specific sentence quoted to the owner. A routing context is one admitted
+producer observation domain: one ordered R2d delivery/acceptance stream over
+an explicitly supplied input, with its retained source/session and layout
+premises. Its identity is the actual producer/context binding, never equal
+recording/input labels. All channels and initial/update owners dispatched
+within that stream share ONE summary recipient. Channel, candidate, phase,
+SRCC, time seal, unknown-channel traffic and ordinary read/refill do not create
+another context. Independent input streams/producer instances do not share
+an accumulator merely because labels or file names match. This is accounting
+scope, not a new legacy source-partition or governing rule.
+
+The [recipient integration contract](../research/2026-12-03-recipient-integration-contract.md)
+specifies one recipient at each successful text-receipt commit, including
+Joined and empty-text receipts, pending pre-text inheritance, explicit retry
+and context-local unknown/other-channel routing. A time seal alone never hands
+off the summary. This refines [ADR-0041](0041-bounded-host-provenance-summaries.md);
+its summary label, separate possible-loss evidence, checked counts, returned
+original events and future-export accounting/scope remain unchanged.
+
+## Late continuity evidence: derivation, not owner approval
+
+The owner was told that the separate continuity link was already settled by
+signed rules. Record this as a **derivation**, not an owner-approved choice:
+#259/#261 and [INT-045](../INTERPRETATIONS.md#int-045)/
+[INT-046](../INTERPRETATIONS.md#int-046) retain a bounded recent-seal link. It
+resolves at the first readable same-channel packet after the seal, stays
+uncertain through unknown-channel packets, and closes on an actual terminal
+cause, never an age limit. Resolution is not automatically a positive role-31
+proof: the actual source/binding and INT-011 join evidence must support it.
+Retain negative/unavailable resolution and original evidence; do not search
+past a contrary first packet for a more favourable follower.
+
+This link may write late evidence to an archived owner after its summary
+recipient has changed. No backward text rejoin, governing decision, Complete
+result, per-event archive scan or lossless export is authorised. Concrete
+pre-text inheritance, role-31 source association, atomic publication and the
+whole-host allocator/whole-append work gates still require review and tests.

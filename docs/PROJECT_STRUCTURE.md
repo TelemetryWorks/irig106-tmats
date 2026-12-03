@@ -678,3 +678,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [Active-index production/oracle slice](research/2026-12-01-active-index-production-oracle.md): private paged-index comparison and N1–N4 oracles; names the unimplemented pre-text inheritance gate.
 - `crates/irig106-tmats/src/active_index.rs` and `active_index/tests.rs`: private paged live/free index, fallible activation staging and prepaid batch rollback, compared with the independent logical model; no owner payload/source/retirement authority.
+
+- [ADR-0043](adr/0043-recording-receipt-summary-recipient.md): verbatim recipient-2 sign-off, coordinator context mapping and separately derived late-evidence lifetime.
+- [Recipient integration contract](research/2026-12-03-recipient-integration-contract.md): context-local receipt boundaries, named P/role-31 gates and aggregate publication/acceptance before producer coupling.
+- `crates/irig106-tmats/src/recipient_design_tests.rs`: cfg(test) logical interval/rollback oracle; allocating snapshots and abstract seals are not source, P/role-31, capacity, work or allocator evidence.
