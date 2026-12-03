@@ -1100,23 +1100,37 @@ fn two_owner_alternating_appends_stay_bounded_as_other_histories_grow() {
     });
 }
 #[test]
-fn activation_after_another_owners_long_history_stays_bounded() {
+fn activation_after_two_owners_long_histories_stays_bounded() {
     in_context(ExactSetupLayout::V24R1, |c| {
         let n = 4000usize;
-        let mut bytes: Vec<u8> = (0..n).flat_map(|i| setup(7, i as u8, 1, b"A:b;")).collect();
-        bytes.extend(setup(8, 0, 1, b"C:d;"));
+        let mut bytes: Vec<u8> = (0..2 * n)
+            .flat_map(|i| setup(7 + (i % 2) as u16, (i / 2) as u8, 1, b"A:b;"))
+            .collect();
+        bytes.extend(setup(9, 0, 1, b"C:d;"));
         let mut s = Stream::new(bytes, true);
         let mut b = ManagedBudget::new(512 << 20);
-        let mut p = root(2, c, &mut b);
-        for _ in 0..=n {
+        let mut p = root(3, c, &mut b);
+        for _ in 0..2 * n {
             s.packet(|r| {
                 dispatch(&mut p, r, &mut b, 4, 1);
             });
         }
         assert_eq!(p.owner_count(), 2);
-        assert_eq!(get(&p.owners, 0).unwrap().mapped.receipt_count(), n);
-        assert_eq!(get(&p.owners, 1).unwrap().mapped.receipt_count(), 1);
-        assert!(p.summary(0, n - 1).unwrap().interval_closed());
+        for id in 0..2 {
+            assert_eq!(get(&p.owners, id).unwrap().mapped.receipt_count(), n);
+        }
+        // The activation window includes BOTH already-long target histories.
+        s.packet(|r| {
+            dispatch(&mut p, r, &mut b, 4, 1);
+        });
+        assert_eq!(p.owner_count(), 3);
+        let counts: Vec<_> = (0..3)
+            .map(|id| get(&p.owners, id).unwrap().mapped.receipt_count())
+            .collect();
+        assert_eq!(counts, [n, n, 1]);
+        for id in 0..2 {
+            assert!(p.summary(id, n - 1).unwrap().interval_closed());
+        }
         assert_eq!(inventory(&p), b.charged());
     });
 }
@@ -1186,53 +1200,98 @@ fn strict_final_ready_validation_refuses_extent_and_pending_tampering_before_com
             );
             let mut b = ManagedBudget::new(1 << 26);
             let mut p = root(4, c, &mut b);
+            let scope_charge =
+                DeliveryScope::<Cursor<Vec<u8>>, Producer<'_>>::control_bytes().unwrap();
+            let mut scope = DeliveryScope::admit(
+                &mut s.reader,
+                &mut s.buf,
+                &mut p,
+                (Some(3), Some(9)),
+                &mut b,
+            )
+            .unwrap();
             for _ in 0..2 {
-                s.packet(|r| {
-                    dispatch(&mut p, r, &mut b, 4, 1);
-                });
+                let access = scope.read_access().unwrap();
+                let actual = access
+                    .reader
+                    .next_packet_into(access.packet, Instant::now() + Duration::from_secs(10));
+                let mut pending = scope.project(&actual).unwrap();
+                pending.try_dispatch(&mut b, &mut Work::default()).unwrap();
             }
-            s.packet(|raw| {
-                let before = snapshot(&p, &b);
-                let ledger = (b.limit(), b.charged());
-                let ordinal = raw.observation().origin.packet_ordinal;
-                let info = raw.source().info() as *const _;
-                for mode in [3, 4] {
-                    for _ in 0..2 {
-                        let guard = strict::fault::Guard::set(mode);
-                        let result = p.dispatch(raw, &mut b, &mut Work::default());
-                        drop(guard);
-                        assert!(
-                            matches!(
-                                result,
-                                Err(PhaseError::Admission(AdmissionError::InconsistentBuild))
-                            ),
-                            "fresh={fresh}, mode={mode}, result={result:?}"
-                        );
-                        assert_eq!(snapshot(&p, &b), before);
-                        assert_eq!((b.limit(), b.charged()), ledger);
-                        assert_eq!(inventory(&p), b.charged());
-                        assert_eq!(raw.observation().origin.packet_ordinal, ordinal);
-                        assert_eq!(raw.source().info() as *const _, info);
-                    }
+            let access = scope.read_access().unwrap();
+            assert_eq!(access.kind, ReadKind::Next);
+            let actual = access
+                .reader
+                .next_packet_into(access.packet, Instant::now() + Duration::from_secs(10));
+            assert!(matches!(actual, Ok(Some(WholeEvent::Packet))));
+            let mut pending = scope.project(&actual).unwrap();
+            let before = snapshot(pending.bank(), &b);
+            let ledger = (b.limit(), b.charged());
+            let result_ptr = pending.actual() as *const _;
+            let info = CorePacketSource::new(pending.packet()).unwrap().info() as *const _;
+            let ordinal = match pending.observation().unwrap() {
+                Observation::Packet(raw) => raw.observation().origin.packet_ordinal.unwrap(),
+                _ => panic!("expected actual pending packet"),
+            };
+            for mode in [3, 4] {
+                for _ in 0..2 {
+                    let guard = strict::fault::Guard::set(mode);
+                    let result = pending.try_dispatch(&mut b, &mut Work::default());
+                    drop(guard);
+                    assert!(
+                        matches!(
+                            result,
+                            Err(DeliveryError::Phase(PhaseError::Admission(
+                                AdmissionError::InconsistentBuild
+                            )))
+                        ),
+                        "fresh={fresh}, mode={mode}, result={result:?}"
+                    );
+                    assert_eq!(snapshot(pending.bank(), &b), before);
+                    assert_eq!((b.limit(), b.charged()), ledger);
+                    assert_eq!(inventory(pending.bank()) + scope_charge, b.charged());
+                    assert!(pending.events().is_none());
+                    assert_eq!(pending.actual() as *const _, result_ptr);
+                    assert_eq!(
+                        CorePacketSource::new(pending.packet()).unwrap().info() as *const _,
+                        info
+                    );
+                    let Observation::Packet(raw) = pending.observation().unwrap() else {
+                        panic!()
+                    };
+                    assert_eq!(raw.observation().origin.packet_ordinal, Some(ordinal));
+                    // No reservation or exclusive budget borrow survives a
+                    // refused reduction, even while this SAME Pending lives.
+                    b.try_set_limit(ledger.1).unwrap();
+                    b.try_set_limit(ledger.0).unwrap();
                 }
-                dispatch(&mut p, raw, &mut b, 4, 1);
-                assert_eq!(p.owner_count(), if fresh { 3 } else { 2 });
-                assert_eq!(p.next_ordinal, ordinal.unwrap() + 1);
-                assert_eq!(
-                    get(&p.owners, if fresh { 2 } else { 0 })
-                        .unwrap()
-                        .mapped
-                        .receipt_count(),
-                    if fresh { 1 } else { 2 }
-                );
-                assert_eq!(inventory(&p), b.charged());
-                let committed = snapshot(&p, &b);
-                assert!(matches!(
-                    p.dispatch(raw, &mut b, &mut Work::default()),
-                    Err(PhaseError::SourceOrder)
-                ));
-                assert_eq!(snapshot(&p, &b), committed);
-            });
+            }
+            pending.try_dispatch(&mut b, &mut Work::default()).unwrap();
+            assert_eq!(pending.bank().owner_count(), if fresh { 3 } else { 2 });
+            assert_eq!(pending.bank().next_ordinal, ordinal + 1);
+            assert_eq!(
+                get(&pending.bank().owners, if fresh { 2 } else { 0 })
+                    .unwrap()
+                    .mapped
+                    .receipt_count(),
+                if fresh { 1 } else { 2 }
+            );
+            assert_eq!(inventory(pending.bank()) + scope_charge, b.charged());
+            let committed = snapshot(pending.bank(), &b);
+            assert!(matches!(
+                pending.try_dispatch(&mut b, &mut Work::default()),
+                Err(DeliveryError::AlreadyAccepted)
+            ));
+            assert_eq!(snapshot(pending.bank(), &b), committed);
+            assert_eq!(
+                pending.events().unwrap().count(),
+                pending.bank().owner_count()
+            );
+            assert_eq!(pending.actual() as *const _, result_ptr);
+            assert_eq!(
+                CorePacketSource::new(pending.packet()).unwrap().info() as *const _,
+                info
+            );
         }
     });
 }

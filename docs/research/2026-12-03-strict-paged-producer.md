@@ -239,11 +239,12 @@ non-test instruction, field, layout, public item or accounting term.
   same derived raw/page/phase bounds while the OTHER owner's receipt history
   grows. Both owners retain 3,000 pairs, receipts and frames; the final physical
   inventory equals the ledger.
-- `activation_after_another_owners_long_history_stays_bounded` grows 4,000
-  receipts on channel 7 before activating channel 8. The activation is measured
-  under the unchanged A-dependent bound; the old receipt interval closes once,
-  and the final receipt counts are 4,000 and 1. Thus append and activation target
-  loops are each tested against other-owner history walks, not only A=1 floods.
+- `activation_after_two_owners_long_histories_stays_bounded` grows 4,000
+  receipts EACH on channels 7 and 8 before activating channel 9. The activation
+  is measured under the unchanged A-dependent bound with BOTH long histories
+  present. The final receipt counts are 4,000/4,000/1 and both old intervals are
+  closed. Thus append and activation target loops are each tested against
+  other-owner history walks, not only A=1 floods.
 - `continuation_routes_to_the_newest_owner_on_the_same_channel` uses real
   sequence 0,2,3,4 on channel 7. Owner counts MUST be 1,2,2,2, receipt counts
   MUST be 1,3, and the newest owner's text must be `C:d;E:f;G:h;`. Exactly-once
@@ -255,9 +256,13 @@ non-test instruction, field, layout, public item or accounting term.
   validation. Earlier checks therefore cannot mask deletion of that final call
   or of its pending check. Each fault is refused twice with InconsistentBuild,
   identical full receiver/page/payload/summary/P/relation/scratch/cursor snapshot
-  and ledger; the SAME reader projection then succeeds once. Double acceptance
-  is refused. No published receiver or actual core source is modified by the
-  seam; it is unavailable in non-test builds.
+  and ledger. This is now driven through the real `DeliveryScope::Pending`:
+  the SAME live guard retains its original Result, PacketInfo pointer and
+  projected ordinal through every refusal, permits budget-limit relief between
+  attempts (no retained reservation/ledger borrow), succeeds once and rejects
+  double acceptance with AlreadyAccepted. No read/reprojection occurs on retry.
+  No published receiver or actual core source is modified by the seam; it is
+  unavailable in non-test builds.
 
 The strict adapter's always-empty `pending` field is retained in this test-only
 follow-up to preserve the reviewed layout/charge; actual P inheritance comes
@@ -267,7 +272,8 @@ claimed load-bearing. Final aggregate extent/pages/pending validation is now
 independently exercised by the staged-corruption seam. No retirement/reuse,
 public host, trust decision or whole-binary allocator acceptance is introduced.
 
-Focused mutation reruns: SIX separate, unfiltered `cargo test --lib` invocations,
+Initial focused mutation reruns at 4c3de03c (before the coordinator-relay
+refinement above): SIX separate, unfiltered `cargo test --lib` invocations,
 389 tests each. Each run had 388 passes and one failure in its new test:
 
 | Reviewer mutant | New-test result |
@@ -281,3 +287,24 @@ Focused mutation reruns: SIX separate, unfiltered `cargo test --lib` invocations
 
 All mutated sources were restored. This focused delta does not claim a rerun
 of every earlier mutant or public-route mutation coverage.
+
+### Coordinator relay refinement and separate test targets
+
+The stronger two-long-owner activation and actual Pending-guard tests follow
+the coordinator's delayed relay. This follow-up changes only the private test
+file and documentation; the existing cfg(test)-only R3 hook is unchanged.
+Every requested mutant is recompiled independently and run with THREE separate
+Cargo invocations: unfiltered --lib; explicit integration targets
+public_setup_candidate/setup_stream/setup_sequence/admitted_setup_frames/
+owned_setup/sequence_framing; and --doc. The integration targets and doctests
+exercise existing public routes, so their passing with a strict-only mutant
+is expected and does not establish strict-route mutation coverage. All sources
+are restored before repeating BASE targets separately.
+
+The reviewer subsequently APPROVED #274 at 4c3de03c. The coordinator-relay
+refinement is saved separately so that approved head is not moved. On the
+refined tests, six independent runs each kill their mutant in the unfiltered
+389-test library suite (388 pass, one fails); EACH mutant separately passes the
+41 explicit integration tests and 16 doctests. P1 fails at pages 3,827/3,826;
+P5 with BOTH 4,000-receipt histories fails at 32,607/4,910. After restoration,
+separate BASE runs pass 389 library tests, 41 integration tests and 16 doctests.
