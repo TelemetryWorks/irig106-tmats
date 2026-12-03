@@ -6018,3 +6018,15 @@ uses the original owner store, and SplitLinks preserves that same identity.
 Queue mutation/cleanup pass the zero-sized capability; no accounting/layout,
 validation order or public surface changes. Existing positive composed controls,
 foreign-identity/tamper tests and the R1 counter flood remain required.
+
+### Strict paged membership retirement (2b)
+
+The [private retirement implementation](research/2026-12-03-strict-paged-membership-retirement.md) adds the ordered A/changed-Q/S
+merge, sealed/terminal membership removal, free-first reuse with fresh scoped
+logical identity, generation-qualified output and the exact #274 reporting-cut
+oracle. It pins final Owner K on native/i686, R=0 independent inventory, the
+4,096-Q/65,536-delivery end-to-end counter flood with Q>A, and two long histories
+with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
+#278's non-retiring head. This slice awaits implementation review; the public
+host API and its same-PR whole-binary allocator gate remain separate. #241 and
+#256 are unchanged.

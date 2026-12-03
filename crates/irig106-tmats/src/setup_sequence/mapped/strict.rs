@@ -487,6 +487,11 @@ impl producer_port::Proof for Ready<'_, '_> {
 }
 
 #[cfg(test)]
+pub(super) struct ObservationCut {
+    state: JoinState,
+    witnesses: String,
+}
+#[cfg(test)]
 impl Candidate {
     pub(super) fn independent_heap(&self) -> usize {
         let mut n = crate::paged_slots::tests::inventory(&self.pairs)
@@ -512,7 +517,16 @@ impl Candidate {
     }
     /// Complete semantic snapshot: omit addresses ONLY, retaining every byte,
     /// CSDW, original map, frame/cache, receipt/PacketInfo and witness reading.
+    pub(super) fn observation_cut(&self) -> ObservationCut {
+        ObservationCut {
+            state: self.state,
+            witnesses: format!("{:?}", self.witnesses),
+        }
+    }
     pub(super) fn canonical_snapshot(&self) -> String {
+        self.canonical_with_cut(None)
+    }
+    pub(super) fn canonical_with_cut(&self, cut: Option<&ObservationCut>) -> String {
         let pairs = (0..self.pairs.len())
             .map(|i| {
                 let p = self.pair(i).unwrap();
@@ -530,12 +544,19 @@ impl Candidate {
             .collect::<Vec<_>>();
         format!(
             "{:?} {:?} {:?} {:?} {:?} {:?}",
-            self.state,
+            (
+                self.state.channel(),
+                self.state.first(),
+                self.state.last(),
+                cut.map_or(self.state, |c| c.state).first_stop(),
+                cut.map_or(self.state, |c| c.state).first_unavailable(),
+                cut.map_or(self.state, |c| c.state).unavailable_join()
+            ),
             self.pending,
             self.frames.canonical_snapshot(),
             pairs,
             entries,
-            self.witnesses
+            cut.map_or_else(|| format!("{:?}", self.witnesses), |c| c.witnesses.clone())
         )
     }
     pub(super) fn snapshot(&self) -> String {

@@ -1,5 +1,5 @@
 use super::super::tests::{
-    IntervalView, Stream, TraceFact, check_real_intervals, frame, in_context, setup, time,
+    IntervalView, Stream, TraceFact, check_real_intervals, frame, header, in_context, setup, time,
 };
 use super::*;
 use crate::producer_delivery::{DeliveryError, DeliveryScope, ReadKind};
@@ -33,7 +33,11 @@ fn controls() -> usize {
         + size_of::<Input<'_, '_, '_>>()
         + size_of::<IncomingGuard<'_>>()
         + size_of::<Stage<'_>>()
-        + size_of::<RestStage<'_, '_>>()
+        + size_of::<targeting::Cursor>()
+        + size_of::<targeting::Merge<'_>>()
+        + size_of::<targeting::Changes<'_>>()
+        + size_of::<&Producer<'_>>()
+        + size_of::<LateChange<'_, '_>>()
         + size_of::<crate::paged_slots::split::Split<'_, Owner>>()
         + size_of::<Before<'_, '_>>()
         + size_of::<After<'_, '_>>()
@@ -49,6 +53,12 @@ fn inventory(p: &Producer<'_>) -> usize {
     for i in 0..p.owner_count() {
         n += get(&p.owners, i).unwrap().mapped.independent_heap();
     }
+    let sealed = (0..p.owner_count())
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count();
+    assert!(p.catalog.pending() <= sealed);
+    assert!(sealed <= p.owner_count());
+    assert!(p.owner_count() <= n / size_of::<Owner>());
     n
 }
 fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
@@ -57,7 +67,7 @@ fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
         b.charged(),
         p.owners.identity(),
         crate::active_index::tests::snapshot_text(&p.index),
-        (&p.prefix, p.catalog.snapshot()),
+        (&p.prefix, p.catalog.snapshot(), p.output),
         p.recipient,
         p.terminal,
         p.next_ordinal,
@@ -73,7 +83,13 @@ fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
                     o.phase,
                     o.event,
                     o.cause,
-                    (o.staged.is_some(), o.links)
+                    (
+                        o.staged.is_some(),
+                        o.links,
+                        o.membership,
+                        o.target,
+                        o.output
+                    )
                 )
             })
             .collect::<Vec<_>>()
@@ -121,14 +137,25 @@ fn dispatch(
     m: usize,
     t: usize,
 ) -> Option<SetupStreamEvent> {
-    let a = p.owner_count();
-    let old_receipts = (0..a)
+    let a = p.active_count();
+    let old_n = p.owner_count();
+    let mut generic: Vec<_> = p
+        .index
+        .iter(&mut PageWork::default())
+        .map(|k| k.unwrap().owner())
+        .collect();
+    if let Some(link) = p.recipient.destination() {
+        if !generic.contains(&link.owner) {
+            generic.push(link.owner);
+        }
+    }
+    let old_receipts = (0..old_n)
         .map(|i| get(&p.owners, i).unwrap().mapped.receipt_count())
         .sum::<usize>();
     // Independent source-state oracle OUTSIDE the counter window. No catalog
     // walk determines its own allowance, and no history enters this bound.
     let channel = r.source().packet_facts().channel_id();
-    let changed = (0..a)
+    let changed = (0..old_n)
         .filter(|&id| {
             get(&p.owners, id).unwrap().phase.recent.is_some_and(|q| {
                 q.resolution.is_none()
@@ -136,7 +163,7 @@ fn dispatch(
             })
         })
         .count();
-    let sealed_before = (0..a)
+    let sealed_before = (0..old_n)
         .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
         .count();
     let raw = crate::work_counter::raw_count();
@@ -145,11 +172,14 @@ fn dispatch(
     let mut w = Work::default();
     let event = p.dispatch(r, b, &mut w).unwrap();
     // Return-side bookkeeping is part of the window, without collecting a Vec.
-    assert_eq!(p.events().count(), p.owner_count());
+    assert_eq!(
+        p.events().count(),
+        generic.len() + usize::from(p.owner_count() > old_n)
+    );
     let raw = crate::work_counter::raw_count() - raw;
     let pages = crate::work_counter::page_count() - pages;
     let catalog_work = crate::work_counter::catalog_count() - catalog_before;
-    let fresh = p.owner_count() > a;
+    let fresh = p.owner_count() > old_n;
     let text = event.is_some();
     let d = r.source().data_spans().count();
     let mut skip = 4;
@@ -163,9 +193,9 @@ fn dispatch(
         })
         .count();
     assert!(
-        raw <= raw_bound(m, d, pieces, a, 1, fresh),
+        raw <= raw_bound(m, d, pieces, a + changed + 1, 1, fresh),
         "raw={raw} bound={} old_receipts={old_receipts}",
-        raw_bound(m, d, pieces, a, 1, fresh)
+        raw_bound(m, d, pieces, a + changed + 1, 1, fresh)
     );
     let armed = (0..p.owner_count())
         .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
@@ -179,11 +209,11 @@ fn dispatch(
         "catalog_work={catalog_work} bound={catalog} changed={changed} armed={armed} fresh={fresh}"
     );
     assert!(
-        pages <= page_bound(t, a, text, fresh) + (l + 1) * a + catalog,
+        pages <= page_bound(t, a + changed + 1, text, fresh) + (12 * l + 20) * a + catalog,
         "pages={pages} old_receipts={old_receipts} changed={changed} armed={armed}"
     );
     let aux = w.targets + w.roles + w.validations + w.captures + w.publications;
-    assert!(aux <= 20 * (a + 2), "phase work {aux}");
+    assert!(aux <= 20 * (a + changed + 3), "phase work {aux}");
     event
 }
 #[test]
@@ -202,10 +232,10 @@ fn complete_named_controls_and_paged_backings_are_charged_once() {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(
         sizes,
-        (46944, 29120, 8304, 12400, 1312, 29968, 1816, 102472)
+        (47072, 29200, 8304, 12400, 1312, 29968, 1816, 103008)
     );
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(sizes, (33148, 20812, 6156, 4212, 888, 16496, 524, 67232));
+    assert_eq!(sizes, (33220, 20856, 6156, 4212, 888, 16496, 524, 67512));
     println!(
         "strict {}-bit root={} Owner={} Payload={} Ready={} Plan={} Activation={} Split={} controls={}",
         usize::BITS,
@@ -224,6 +254,10 @@ fn complete_named_controls_and_paged_backings_are_charged_once() {
         assert_eq!(b.charged(), 0);
         b.try_set_limit(1 << 24).unwrap();
         let mut p = root(4, c, &mut b);
+        assert_eq!(
+            std::mem::size_of_val(&p.late_changes()),
+            size_of::<targeting::Changes<'_>>() + size_of::<&Producer<'_>>()
+        );
         assert_eq!(inventory(&p), b.charged());
         let mut s = Stream::new(
             [
@@ -1340,15 +1374,86 @@ fn strict_final_ready_validation_refuses_extent_and_pending_tampering_before_com
     });
 }
 
+#[derive(Default)]
+struct CutOracle {
+    cuts: Vec<Option<PayloadCut>>,
+    generic: Vec<bool>,
+    terminals: Vec<Option<Terminal>>,
+}
+struct ObservationScope {
+    generic: Vec<bool>,
+    targeted: Vec<bool>,
+    terminal: bool,
+}
+impl CutOracle {
+    fn before(
+        &self,
+        r: &super::reference::Producer<'_>,
+        selection: retirement::Selection,
+    ) -> ObservationScope {
+        let q = r.expected_q(selection);
+        let generic = (0..r.owner_count())
+            .map(|id| r.expected_active(id) || r.destination_owner() == Some(id))
+            .collect::<Vec<_>>();
+        let targeted = (0..r.owner_count())
+            .map(|id| generic[id] || q.contains(&id))
+            .collect();
+        ObservationScope {
+            generic,
+            targeted,
+            terminal: matches!(selection, retirement::Selection::Terminal),
+        }
+    }
+    fn accepted(&mut self, r: &super::reference::Producer<'_>, mut scope: ObservationScope) {
+        scope.generic.resize(r.owner_count(), true); // actual newly committed receipt owner
+        self.generic = scope.generic;
+        self.cuts.resize_with(r.owner_count(), || None);
+        self.terminals.resize(r.owner_count(), None);
+        if scope.terminal {
+            for (id, target) in scope.targeted.into_iter().enumerate() {
+                if target {
+                    self.terminals[id] = r.owner_terminal(id);
+                }
+            }
+        }
+        for (id, cut) in self.cuts.iter_mut().enumerate() {
+            // Capture the REFERENCE prefix at the first exact post-observation
+            // cut, never values read from the implementation under test.
+            if cut.is_none()
+                && !r.expected_active(id)
+                && r.resolved(id)
+                && r.destination_owner() != Some(id)
+            {
+                *cut = Some(r.cut(id));
+            }
+        }
+    }
+}
 fn assert_reference(
     p: &Producer<'_>,
-    reference: &super::reference::Producer<'_>,
+    r: &super::reference::Producer<'_>,
     b: &ManagedBudget,
     rb: &ManagedBudget,
+    oracle: &CutOracle,
 ) {
-    assert_eq!(p.canonical(), reference.canonical());
+    assert_eq!(
+        p.canonical(),
+        r.canonical_retirement(&oracle.cuts, &oracle.generic, &oracle.terminals)
+    );
     assert_eq!(b.charged(), inventory(p));
-    assert_eq!(rb.charged(), reference.independent_inventory());
+    assert_eq!(rb.charged(), r.independent_inventory());
+    assert_eq!(
+        p.active_count(),
+        (0..r.owner_count())
+            .filter(|&id| r.expected_active(id))
+            .count()
+    );
+    for id in 0..r.owner_count() {
+        assert_eq!(
+            get(&p.owners, id).unwrap().membership.is_some(),
+            r.expected_active(id)
+        );
+    }
     for kind in [
         retirement::Selection::Channel(7),
         retirement::Selection::Channel(8),
@@ -1356,32 +1461,39 @@ fn assert_reference(
         retirement::Selection::Unknown,
         retirement::Selection::Terminal,
     ] {
-        assert_eq!(
-            p.catalog.selected(&p.owners, kind),
-            reference.expected_q(kind)
-        );
+        assert_eq!(p.catalog.selected(&p.owners, kind), r.expected_q(kind));
     }
     assert_eq!(
         p.catalog.pending(),
-        reference.expected_q(retirement::Selection::Terminal).len()
+        r.expected_q(retirement::Selection::Terminal).len()
     );
     assert!(p.catalog.pending() <= p.owner_count());
     assert!(p.owner_count() <= b.charged() / size_of::<Owner>());
 }
 #[test]
-fn catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly() {
+fn retirement_source_traces_match_the_nonretiring_reference_at_exact_cuts() {
     in_context(ExactSetupLayout::V24R1, |c| {
-        // All length-four traces over 8 real delivery/reduction actions. Nonempty
+        // All length-four traces plus 1,500 fixed longer real-source traces. Nonempty
         // channel-8 text first refuses at zero headroom, then retries using
         // the SAME original ingress projection on each side. No normalize-all-
-        // retired exclusion is permitted: retirement is disabled in this slice.
-        for encoding in 0usize..8usize.pow(4) {
-            let mut word = encoding;
+        // retired exclusion is permitted: only the three reviewed narrow cuts apply.
+        for encoding in 0usize..8usize.pow(4) + 1500 {
+            let long = encoding >= 8usize.pow(4);
+            let mut word = encoding + usize::from(long);
+            let depth = if long { 9 } else { 4 };
             let mut actions = Vec::new();
             let mut bytes = Vec::new();
-            for i in 0..4 {
+            for i in 0..depth {
+                if long {
+                    // Fixed xorshift corpus, independent of reducer/catalog state.
+                    word ^= word << 13;
+                    word ^= word >> 7;
+                    word ^= word << 17;
+                }
                 let a = word % 8;
-                word /= 8;
+                if !long {
+                    word /= 8;
+                }
                 actions.push(a);
                 if a == 7 {
                     break;
@@ -1398,23 +1510,26 @@ fn catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly() {
             let mut source = Stream::new(bytes, true);
             let mut b = ManagedBudget::new(1 << 27);
             let mut rb = ManagedBudget::new(1 << 27);
-            let mut p = root(4, c, &mut b);
+            let mut p = root(depth, c, &mut b);
             let mut r = super::reference::Producer::admit(
                 c,
                 SessionStart {
                     label: Some("caller start"),
                 },
-                4,
+                depth,
                 &mut rb,
             )
             .unwrap();
+            let mut oracle = CutOracle::default();
             for a in actions {
                 match a {
                     2 => {
+                        let scope = oracle.before(&r, retirement::Selection::Unknown);
                         p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
                             .unwrap();
                         r.observe_unavailable_unknown(unknown(), &mut rb, &mut Work::default())
                             .unwrap();
+                        oracle.accepted(&r, scope);
                     }
                     6 => {
                         // Pause: neither source frontier nor recipient/Q changes.
@@ -1432,15 +1547,23 @@ fn catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly() {
                             .observe(&source.reader, &source.buf, &result)
                             .unwrap();
                         assert!(matches!(terminal, Observation::Terminal { .. }));
+                        let scope = oracle.before(&r, retirement::Selection::Terminal);
                         p.terminal(&terminal, &mut b, &mut Work::default()).unwrap();
                         r.terminal(&terminal, &mut rb, &mut Work::default())
                             .unwrap();
-                        assert_reference(&p, &r, &b, &rb);
+                        oracle.accepted(&r, scope);
+                        assert_reference(&p, &r, &b, &rb, &oracle);
                         break;
                     }
                     _ => {
                         let mut accepted = false;
                         source.packet(|raw| {
+                            let scope = oracle.before(
+                                &r,
+                                retirement::Selection::Channel(
+                                    raw.source().packet_facts().channel_id(),
+                                ),
+                            );
                             if a == 4 {
                                 b.try_set_limit(b.charged()).unwrap();
                                 rb.try_set_limit(rb.charged()).unwrap();
@@ -1470,14 +1593,17 @@ fn catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly() {
                             let old_result = r.dispatch(raw, &mut rb, &mut Work::default());
                             assert_eq!(format!("{result:?}"), format!("{old_result:?}"));
                             accepted = result.is_ok();
+                            if accepted {
+                                oracle.accepted(&r, scope);
+                            }
                         });
-                        assert_reference(&p, &r, &b, &rb);
+                        assert_reference(&p, &r, &b, &rb, &oracle);
                         if !accepted {
                             break;
                         }
                     }
                 }
-                assert_reference(&p, &r, &b, &rb);
+                assert_reference(&p, &r, &b, &rb, &oracle);
             }
             // Observe actual source EOF only when the trace consumed all bytes.
             // A terminal action is last; it does not stand in for pause/refusal.
@@ -1879,5 +2005,873 @@ fn catalog_attributed_work_is_q_independent_across_real_producer_paths() {
             );
             println!("catalog static q={q}, 3000 ordinary + 3000 unknown: zero-change {samples:?}");
         }
+    });
+}
+
+/// Interpretations: INT-011, INT-045, INT-046
+#[test]
+fn retirement_cut_freezes_only_post_resolution_post_handoff_observation_facets() {
+    for layout in [ExactSetupLayout::V24R1, ExactSetupLayout::V07] {
+        for before_unknown in [false, true] {
+            for contrary_first in [false, true] {
+                in_context(layout, |c| {
+                    let mut marker = time(9, 0);
+                    if layout == ExactSetupLayout::V07 {
+                        marker[12] = 3;
+                        header(&mut marker);
+                    }
+                    let mut bytes =
+                        [setup(7, 0, 1, b"A:b;"), setup(7, 2, 1, b"C:d;"), marker].concat();
+                    if contrary_first {
+                        bytes.extend(frame(7, 3, 2, &[], false, false));
+                    }
+                    bytes.extend(setup(7, 3, 1, b"E:f;"));
+                    if layout == ExactSetupLayout::V07 {
+                        // FRMT is unavailable under this actual legacy premise;
+                        // another text append has no authoritative membership.
+                        bytes.extend(frame(7, 4, 2, &[], false, false));
+                    } else {
+                        bytes.extend(setup(7, 4, 1, b"G:h;"));
+                    }
+                    let mut s = Stream::new(bytes, true);
+                    let mut b = ManagedBudget::new(1 << 27);
+                    let mut rb = ManagedBudget::new(1 << 27);
+                    let mut p = root(2, c, &mut b);
+                    let mut r = super::reference::Producer::admit(
+                        c,
+                        SessionStart {
+                            label: Some("caller start"),
+                        },
+                        8,
+                        &mut rb,
+                    )
+                    .unwrap();
+                    let mut oracle = CutOracle::default();
+                    let packet = |p: &mut Producer<'_>,
+                                  r: &mut super::reference::Producer<'_>,
+                                  oracle: &mut CutOracle,
+                                  s: &mut Stream,
+                                  b: &mut ManagedBudget,
+                                  rb: &mut ManagedBudget| {
+                        s.packet(|raw| {
+                            let scope = oracle.before(
+                                r,
+                                retirement::Selection::Channel(
+                                    raw.source().packet_facts().channel_id(),
+                                ),
+                            );
+                            let a = p.dispatch(raw, b, &mut Work::default()).unwrap_or_else(|e|panic!("layout={layout:?} before={before_unknown} contrary={contrary_first} ordinal={:?} error={e:?}",raw.observation().origin.packet_ordinal));
+                            let old = r.dispatch(raw, rb, &mut Work::default()).unwrap();
+                            assert_eq!(a, old);
+                            oracle.accepted(r, scope);
+                            assert_reference(p, r, b, rb, oracle);
+                        });
+                    };
+                    packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    let stale = p.active_coordinate(1).unwrap();
+                    assert!(p.current_coordinate(stale));
+                    packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    assert_eq!(p.active_count(), 0);
+                    assert_eq!(p.catalog.pending(), 2);
+                    assert!(!p.current_coordinate(stale));
+                    if before_unknown {
+                        let scope = oracle.before(&r, retirement::Selection::Unknown);
+                        p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                            .unwrap();
+                        r.observe_unavailable_unknown(unknown(), &mut rb, &mut Work::default())
+                            .unwrap();
+                        oracle.accepted(&r, scope);
+                        assert_reference(&p, &r, &b, &rb, &oracle);
+                        assert!(
+                            get(&p.owners, 1)
+                                .unwrap()
+                                .phase
+                                .recent
+                                .unwrap()
+                                .join
+                                .first_unavailable()
+                                .is_some()
+                        );
+                    }
+                    if contrary_first {
+                        packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    }
+                    packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    assert_eq!(p.owner_count(), 3);
+                    assert_eq!(p.active_count(), 1);
+                    let newest = p.active_coordinate(2).unwrap();
+                    assert_eq!(newest.key.slot(), stale.key.slot());
+                    assert_eq!(newest.key.owner(), 2);
+                    assert!(!p.current_coordinate(stale));
+                    assert!(p.current_coordinate(newest));
+                    assert!(oracle.cuts[0].is_some() && oracle.cuts[1].is_some());
+                    assert_eq!(p.catalog.pending(), 0);
+                    for late in p.late_changes() {
+                        assert_eq!(late.scope(), "producer context / late continuity evidence");
+                        assert!(late.owner() < 2);
+                        assert!(std::ptr::eq(late.state(), p.state(late.owner()).unwrap()));
+                        assert!(std::ptr::eq(
+                            late.packet_info().unwrap(),
+                            p.continuity_packet_info(late.owner()).unwrap()
+                        ));
+                    }
+                    let old0 = get(&p.owners, 0).unwrap();
+                    assert!(old0.mapped.state().first_stop().is_some());
+                    let first_resolution = canonical_phase(p.state(1).unwrap(), None);
+                    let saved_source = p.continuity_packet_info(1).unwrap().offset;
+                    let scope = oracle.before(&r, retirement::Selection::Unknown);
+                    p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                        .unwrap();
+                    r.observe_unavailable_unknown(unknown(), &mut rb, &mut Work::default())
+                        .unwrap();
+                    oracle.accepted(&r, scope);
+                    assert_reference(&p, &r, &b, &rb, &oracle);
+                    assert_eq!(
+                        get(&p.owners, 0)
+                            .unwrap()
+                            .mapped
+                            .state()
+                            .first_unavailable()
+                            .is_some(),
+                        before_unknown
+                    );
+                    assert!(r.join_state(0).first_unavailable().is_some());
+                    assert_eq!(
+                        p.summary(2, 0)
+                            .unwrap()
+                            .data
+                            .ordinary(super::super::super::summary::OrdinaryClass::UnknownChannel)
+                            .count(),
+                        Some(1)
+                    );
+                    assert!(p.current_event(0).is_none());
+                    assert!(p.current_event(1).is_none());
+                    assert_eq!(p.events().count(), 1);
+                    assert_eq!(p.late_changes().count(), 0);
+                    packet(&mut p, &mut r, &mut oracle, &mut s, &mut b, &mut rb);
+                    assert_eq!(canonical_phase(p.state(1).unwrap(), None), first_resolution);
+                    assert_eq!(p.continuity_packet_info(1).unwrap().offset, saved_source);
+                    assert_eq!(
+                        p.state(1).unwrap().has(Role::FirstContinuousFollower),
+                        !contrary_first && layout == ExactSetupLayout::V24R1
+                    );
+                    if layout == ExactSetupLayout::V07 && !contrary_first {
+                        assert!(matches!(p.state(1).unwrap().recent.unwrap().resolution,
+                            Some(Resolution::Packet{event,..}) if event.kind()==SetupStreamEventKind::Unavailable));
+                    }
+                    drop(s);
+                    assert_eq!(p.continuity_packet_info(1).unwrap().offset, saved_source);
+                    assert_eq!(inventory(&p), b.charged());
+                });
+            }
+        }
+    }
+}
+
+// Whole delivery window: real read -> ingress -> reduction -> generic AND
+// qualified late return enumeration. Expected r/k come from the source trace,
+// never from a visited count; inventories/oracle scans stay outside this window.
+#[allow(clippy::too_many_arguments)]
+fn scoped_counted_packet<'ctx>(
+    scope: &mut DeliveryScope<'_, 'ctx, Cursor<Vec<u8>>, Producer<'ctx>>,
+    b: &mut ManagedBudget,
+    m: usize,
+    t: usize,
+    r: usize,
+    k: usize,
+    fresh: bool,
+    generic: usize,
+) -> (usize, usize, usize) {
+    let a = scope.bank().active_count();
+    let raw_before = crate::work_counter::raw_count();
+    let page_before = crate::work_counter::page_count();
+    let cat_before = crate::work_counter::catalog_count();
+    let access = scope.read_access().unwrap();
+    let actual = access
+        .reader
+        .next_packet_into(access.packet, Instant::now() + Duration::from_secs(10));
+    assert!(matches!(actual, Ok(Some(WholeEvent::Packet))));
+    let mut pending = scope.project(&actual).unwrap();
+    let (d, pieces) = match pending.observation().unwrap() {
+        Observation::Packet(raw) => {
+            let mut skip = 4;
+            (
+                raw.source().data_spans().count(),
+                raw.source()
+                    .data_spans()
+                    .filter(|span| {
+                        let n = skip.min(span.len());
+                        skip -= n;
+                        span.len() > n
+                    })
+                    .count(),
+            )
+        }
+        _ => panic!("packet projection required"),
+    };
+    let mut work = Work::default();
+    pending.try_dispatch(b, &mut work).unwrap();
+    let aux = work.targets + work.roles + work.validations + work.captures + work.publications;
+    assert!(aux <= 20 * (a + r + 3), "whole phase work={aux}");
+    assert_eq!(pending.events().unwrap().count(), generic);
+    assert_eq!(pending.bank().late_changes().count(), r);
+    let raw = crate::work_counter::raw_count() - raw_before;
+    let pages = crate::work_counter::page_count() - page_before;
+    let catalog = crate::work_counter::catalog_count() - cat_before;
+    let cb = catalog_bound(r, k, fresh);
+    let pb = page_bound(t, a + r + 1, m != 0 || fresh, fresh)
+        + (12 * (usize::BITS as usize / 4 + 1) + 20) * a
+        + cb;
+    assert!(
+        raw <= raw_bound(m, d, pieces, a + r + 1, 1, fresh) + 8,
+        "raw={raw}"
+    );
+    assert!(
+        pages <= pb,
+        "whole pages={pages} bound={pb} a={a} r={r} k={k}"
+    );
+    assert!(catalog <= cb, "catalog={catalog} bound={cb} r={r} k={k}");
+    (raw, pages, catalog)
+}
+fn scoped_counted_unknown<'ctx>(
+    scope: &mut DeliveryScope<'_, 'ctx, Cursor<Vec<u8>>, Producer<'ctx>>,
+    b: &mut ManagedBudget,
+    r: usize,
+) -> (usize, usize, usize) {
+    let a = scope.bank().active_count();
+    let raw = crate::work_counter::raw_count();
+    let pages = crate::work_counter::page_count();
+    let cat = crate::work_counter::catalog_count();
+    let mut work = Work::default();
+    scope
+        .unavailable_unknown_for_test(unknown(), b, &mut work)
+        .unwrap();
+    let aux = work.targets + work.roles + work.validations + work.captures + work.publications;
+    assert!(aux <= 20 * (a + r + 3));
+    assert_eq!(scope.bank().events().count(), 1);
+    assert_eq!(scope.bank().late_changes().count(), r);
+    let measured = (
+        crate::work_counter::raw_count() - raw,
+        crate::work_counter::page_count() - pages,
+        crate::work_counter::catalog_count() - cat,
+    );
+    assert!(measured.0 <= raw_bound(0, 0, 0, a + r + 1, 1, false) + 8);
+    assert!(
+        measured.1
+            <= page_bound(0, a + r + 1, false, false)
+                + (12 * (usize::BITS as usize / 4 + 1) + 20) * a
+                + catalog_bound(r, 0, false)
+    );
+    assert!(measured.2 <= catalog_bound(r, 0, false));
+    measured
+}
+#[test]
+#[allow(clippy::drop_non_drop)] // Explicit borrowed delivery/scope boundary.
+fn retirement_end_to_end_4096_silent_links_and_65536_deliveries_have_no_archive_work() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let q = 4096usize;
+        let deliveries = 65_536usize;
+        let mut bytes = Vec::new();
+        for id in 0..q {
+            bytes.extend(setup(id as u16, 0, 1, b"A:b;"));
+            bytes.extend(time(0xfffd, id as u8));
+        }
+        for i in 0..deliveries {
+            bytes.extend(frame(0xfffe, i as u8, 2, &[], false, false));
+        }
+        bytes.extend(setup(0xfffc, 0, 1, b"C:d;"));
+        bytes.extend(time(0xfffd, 1));
+        bytes.extend(frame(0xfffe, 0, 2, &[], false, false));
+        bytes.extend(frame(7, 1, 2, &[], false, false));
+        bytes.extend(frame(7, 2, 2, &[], false, false));
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(512 << 20);
+        let mut p = root(1, c, &mut b);
+        let sc = DeliveryScope::<Cursor<Vec<u8>>, Producer<'_>>::control_bytes().unwrap();
+        let mut scope = DeliveryScope::admit(
+            &mut s.reader,
+            &mut s.buf,
+            &mut p,
+            (Some(3), Some(9)),
+            &mut b,
+        )
+        .unwrap();
+        for id in 0..q {
+            b.try_set_limit(512 << 20).unwrap();
+            scoped_counted_packet(
+                &mut scope,
+                &mut b,
+                4,
+                1,
+                0,
+                0,
+                true,
+                if id == 0 { 1 } else { 2 },
+            );
+            b.try_set_limit(b.charged()).unwrap();
+            scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 1, false, 1);
+            assert_eq!(scope.bank().active_count(), 0);
+            assert_eq!(scope.bank().catalog.pending(), id + 1);
+        }
+        assert_eq!(scope.bank().active_count(), 0);
+        assert_eq!(scope.bank().catalog.pending(), q);
+        assert_eq!(scope.bank().owner_count(), q);
+        assert_eq!(inventory(scope.bank()) + sc, b.charged());
+        let paid = b.charged();
+        let identity = scope.bank().owners.identity();
+        let mut other_max = (0, 0, 0);
+        let mut unknown_max = (0, 0, 0);
+        let mut catalog_zero = None;
+        for i in 0..deliveries {
+            let measured = scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 0, false, 1);
+            other_max = (
+                other_max.0.max(measured.0),
+                other_max.1.max(measured.1),
+                other_max.2.max(measured.2),
+            );
+            assert_eq!(*catalog_zero.get_or_insert(measured.2), measured.2);
+            let measured = scoped_counted_unknown(&mut scope, &mut b, if i == 0 { q } else { 0 });
+            if i > 0 {
+                unknown_max = (
+                    unknown_max.0.max(measured.0),
+                    unknown_max.1.max(measured.1),
+                    unknown_max.2.max(measured.2),
+                );
+            }
+            assert_eq!(scope.bank().active_count(), 0);
+            assert_eq!(scope.bank().catalog.pending(), q);
+            assert_eq!(b.charged(), paid);
+        }
+        assert_eq!(scope.bank().owners.identity(), identity);
+        assert_eq!(inventory(scope.bank()) + sc, b.charged());
+        // A small fresh batch among the unchanged, already-uncertain 4096.
+        b.try_set_limit(512 << 20).unwrap();
+        scoped_counted_packet(&mut scope, &mut b, 4, 1, 0, 0, true, 2);
+        b.try_set_limit(b.charged()).unwrap();
+        scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 1, false, 1);
+        assert_eq!(scope.bank().active_count(), 0);
+        assert_eq!(scope.bank().catalog.pending(), q + 1);
+        scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 0, false, 1); // immediately after arm
+        scoped_counted_unknown(&mut scope, &mut b, 1);
+        scoped_counted_unknown(&mut scope, &mut b, 0); // no deferred old-Q pass
+        scoped_counted_packet(&mut scope, &mut b, 0, 0, 1, 0, false, 1);
+        assert_eq!(scope.bank().catalog.pending(), q);
+        scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 0, false, 1); // immediately after channel drain
+        // Include terminal publication and late output enumeration in its window.
+        let pages = crate::work_counter::page_count();
+        let cat = crate::work_counter::catalog_count();
+        let access = scope.read_access().unwrap();
+        let actual = access
+            .reader
+            .next_packet_into(access.packet, Instant::now() + Duration::from_secs(10));
+        let mut pending = scope.project(&actual).unwrap();
+        assert!(matches!(
+            pending.observation().unwrap(),
+            Observation::Terminal { .. }
+        ));
+        pending.try_terminal(&mut b, &mut Work::default()).unwrap();
+        assert!(pending.events().is_none());
+        assert_eq!(pending.bank().events().count(), 0);
+        assert_eq!(pending.bank().late_changes().count(), q);
+        let cp = crate::work_counter::catalog_count() - cat;
+        let pp = crate::work_counter::page_count() - pages;
+        assert!(cp <= catalog_bound(q, 0, false));
+        assert!(pp <= page_bound(0, q + 1, false, false) + catalog_bound(q, 0, false));
+        assert_eq!(pending.bank().catalog.pending(), 0);
+        assert_eq!(pending.bank().active_count(), 0);
+        let qualified = pending.bank().context_terminal().unwrap();
+        assert_eq!(qualified.cause(), pending.bank().terminal.unwrap());
+        assert_eq!(
+            qualified.scope(),
+            "producer context; not individual owner replay"
+        );
+        drop(pending);
+        let before = crate::work_counter::input_count();
+        let before_pages = crate::work_counter::page_count();
+        let before_catalog = crate::work_counter::catalog_count();
+        let access = scope.read_access().unwrap();
+        let actual = access
+            .reader
+            .next_packet_into(access.packet, Instant::now() + Duration::from_secs(10));
+        let mut pending = scope.project(&actual).unwrap();
+        assert!(matches!(
+            pending.observation().unwrap(),
+            Observation::Fused(_)
+        ));
+        pending.try_terminal(&mut b, &mut Work::default()).unwrap();
+        assert!(pending.events().is_none());
+        assert_eq!(pending.bank().events().count(), 0);
+        assert_eq!(pending.bank().late_changes().count(), 0);
+        assert!(crate::work_counter::input_count() - before <= 8);
+        assert!(crate::work_counter::page_count() - before_pages <= 8);
+        assert!(crate::work_counter::catalog_count() - before_catalog <= 8);
+        assert_eq!(inventory(pending.bank()) + sc, b.charged());
+        println!(
+            "retirement q={q}, a=0, {deliveries} ordinary + {deliveries} unknown: maxima raw/pages/catalog {other_max:?} / {unknown_max:?}; terminal {pp}/{cp}"
+        );
+    });
+}
+
+#[test]
+fn retirement_reuse_is_free_first_at_live_tail_with_fresh_scoped_coordinates() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let bytes = [
+            setup(7, 0, 1, b"A:b;"),
+            time(9, 0),
+            setup(7, 0, 1, b"A:b;"),
+            setup(8, 0, 0, b"A:b;"),
+            time(9, 1),
+            setup(7, 0, 1, b"A:b;"),
+        ]
+        .concat();
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(3, c, &mut b);
+        let mut fb = ManagedBudget::new(1 << 27);
+        let mut foreign = root(3, c, &mut fb);
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+            dispatch(&mut foreign, raw, &mut fb, 4, 1);
+        });
+        let local = p.active_coordinate(0).unwrap();
+        let other = foreign.active_coordinate(0).unwrap();
+        assert_eq!(local.key, other.key);
+        assert!(p.current_coordinate(local));
+        assert!(!p.current_coordinate(other));
+        // Root moves preserve the actual owner-leaf identity, unlike a self ptr.
+        let mut p = std::convert::identity(p);
+        assert!(p.current_coordinate(local));
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(p.active_count(), 0);
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        let old = p.active_coordinate(1).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        assert_eq!(p.active_count(), 2);
+        let saved_plan = p.index.plan_append(&mut PageWork::default()).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(p.active_count(), 1);
+        assert!(p.active_coordinate(1).is_none());
+        assert!(!p.current_coordinate(old));
+        assert!(p.active_coordinate(2).is_some());
+        let before = snapshot(&p, &b);
+        let r = b.reserve(saved_plan.planned_peak()).unwrap();
+        assert!(
+            p.index
+                .prepare(saved_plan, &r, &mut PageWork::default())
+                .is_err()
+        );
+        drop(r);
+        assert_eq!(snapshot(&p, &b), before);
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        let new = p.active_coordinate(3).unwrap();
+        assert_eq!(new.key.slot(), old.key.slot());
+        assert_ne!(new.key.owner(), old.key.owner());
+        let live = p
+            .index
+            .iter(&mut PageWork::default())
+            .map(|x| x.unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(live.iter().map(|c| c.owner()).collect::<Vec<_>>(), [2, 3]);
+        assert_eq!(live.iter().map(|c| c.slot()).collect::<Vec<_>>(), [1, 0]);
+        assert_eq!(
+            get(&p.owners, 1)
+                .unwrap()
+                .mapped
+                .pair(0)
+                .unwrap()
+                .fragment()
+                .text_bytes(),
+            get(&p.owners, 3)
+                .unwrap()
+                .mapped
+                .pair(0)
+                .unwrap()
+                .fragment()
+                .text_bytes()
+        );
+        assert_eq!(
+            get(&p.owners, 1).unwrap().mapped.state().channel(),
+            get(&p.owners, 3).unwrap().mapped.state().channel()
+        );
+        assert_eq!(p.active_count(), 2);
+        assert!(p.current_coordinate(new));
+        assert!(!p.current_coordinate(old));
+        assert!(!p.current_coordinate(local));
+        assert_eq!(inventory(&p), b.charged());
+        assert_eq!(inventory(&foreign), fb.charged());
+    });
+}
+
+#[test]
+#[allow(clippy::drop_non_drop)] // Explicit borrowed delivery/scope boundary.
+fn retirement_4096_reuses_after_two_long_histories_keep_work_and_storage_qualified() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let history = 2048usize;
+        let cycles = 4096usize;
+        let mut bytes = Vec::new();
+        for i in 0..history {
+            bytes.extend(setup(7, i as u8, 1, b"A:b;"));
+            bytes.extend(setup(8, i as u8, 1, b"C:d;"));
+        }
+        bytes.extend(time(9, 0));
+        for i in 0..cycles {
+            let ch = 7 + (i % 2) as u16;
+            let seq = (history + 2 * (i / 2)) as u8;
+            bytes.extend(setup(ch, seq, 1, b"A:b;"));
+            bytes.extend(setup(ch, seq.wrapping_add(1), 1, b"A:b;"));
+            bytes.extend(time(9, i as u8));
+        }
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(512 << 20);
+        let mut p = root(2, c, &mut b);
+        let sc = DeliveryScope::<Cursor<Vec<u8>>, Producer<'_>>::control_bytes().unwrap();
+        let mut scope = DeliveryScope::admit(
+            &mut s.reader,
+            &mut s.buf,
+            &mut p,
+            (Some(3), Some(9)),
+            &mut b,
+        )
+        .unwrap();
+        for i in 0..2 * history {
+            scoped_counted_packet(
+                &mut scope,
+                &mut b,
+                4,
+                1,
+                0,
+                0,
+                i < 2,
+                if i == 0 { 1 } else { 2 },
+            );
+        }
+        assert_eq!(
+            get(&scope.bank().owners, 0).unwrap().mapped.receipt_count(),
+            history
+        );
+        assert_eq!(
+            get(&scope.bank().owners, 1).unwrap().mapped.receipt_count(),
+            history
+        );
+        let old0 = scope.bank().active_coordinate(0).unwrap();
+        let old1 = scope.bank().active_coordinate(1).unwrap();
+        b.try_set_limit(b.charged()).unwrap();
+        scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 2, false, 2);
+        assert_eq!(scope.bank().active_count(), 0);
+        assert_eq!(scope.bank().catalog.pending(), 2);
+        let slot_count = scope.bank().index.slot_count();
+        assert_eq!(slot_count, 2);
+        let mut handles = vec![old0, old1];
+        for i in 0..cycles {
+            let id = i + 2;
+            let ch = 7 + (i % 2) as u16;
+            b.try_set_limit(512 << 20).unwrap();
+            scoped_counted_packet(&mut scope, &mut b, 4, 1, 1, 0, true, 2);
+            let handle = scope.bank().active_coordinate(id).unwrap();
+            assert_eq!(handle.key.owner(), id);
+            assert_eq!(handle.key.slot(), old1.key.slot());
+            assert!(scope.bank().current_coordinate(handle));
+            assert!(!scope.bank().current_coordinate(old0));
+            assert!(!scope.bank().current_coordinate(old1));
+            if let Some(old) = handles.last() {
+                assert!(!scope.bank().current_coordinate(*old));
+            }
+            handles.push(handle);
+            assert_eq!(scope.bank().catalog.newest(ch).unwrap(), Some(id));
+            scoped_counted_packet(&mut scope, &mut b, 4, 1, 0, 0, false, 1);
+            b.try_set_limit(b.charged()).unwrap();
+            if i % 17 == 0 {
+                scoped_counted_unknown(&mut scope, &mut b, 1);
+            }
+            scoped_counted_packet(&mut scope, &mut b, 0, 0, 0, 1, false, 1);
+            assert_eq!(scope.bank().active_count(), 0);
+            assert_eq!(scope.bank().owner_count(), id + 1);
+            assert_eq!(scope.bank().index.next_owner(), id + 1);
+            assert_eq!(scope.bank().index.slot_count(), slot_count);
+            assert_eq!(scope.bank().catalog.pending(), 2);
+            assert!(!scope.bank().current_coordinate(handle));
+            if [15, 16, 255, 256, 4095, 4096].contains(&id) {
+                assert_eq!(inventory(scope.bank()) + sc, b.charged());
+            }
+        }
+        assert!(scope.bank().owner_count() > scope.bank().maximum);
+        for h in handles {
+            assert!(!scope.bank().current_coordinate(h));
+        }
+        assert_eq!(
+            get(&scope.bank().owners, 0).unwrap().mapped.receipt_count(),
+            history
+        );
+        assert_eq!(
+            get(&scope.bank().owners, 1).unwrap().mapped.receipt_count(),
+            history
+        );
+        assert!(
+            scope
+                .bank()
+                .summary(0, history - 1)
+                .unwrap()
+                .interval_closed()
+        );
+        assert!(
+            scope
+                .bank()
+                .summary(1, history - 1)
+                .unwrap()
+                .interval_closed()
+        );
+        assert_eq!(inventory(scope.bank()) + sc, b.charged());
+        let source = scope.bank().continuity_packet_info(0).unwrap().offset;
+        drop(scope);
+        drop(s);
+        assert_eq!(p.continuity_packet_info(0).unwrap().offset, source);
+        assert_eq!(inventory(&p) + sc, b.charged());
+        println!(
+            "retirement two histories={history}, reuses={cycles}, retained={}, live={}, Q={}, slots={slot_count}",
+            p.owner_count(),
+            p.active_count(),
+            p.catalog.pending()
+        );
+    });
+}
+
+/// Interpretations: INT-045
+#[test]
+fn retirement_marker_resolves_old_channel_and_arms_multiple_new_seals_atomically() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new(
+            [
+                setup(9, 0, 1, b"A:b;"),
+                time(8, 0),
+                setup(7, 0, 1, b"C:d;"),
+                setup(6, 0, 1, b"E:f;"),
+                time(9, 0),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(2, c, &mut b);
+        for (m, t) in [(4, 1), (0, 0), (4, 1), (4, 1)] {
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, m, t);
+            });
+        }
+        assert_eq!((p.active_count(), p.catalog.pending()), (2, 1));
+        b.try_set_limit(b.charged()).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!((p.active_count(), p.catalog.pending()), (0, 2));
+        assert!(p.state(0).unwrap().recent.unwrap().resolution.is_some());
+        for id in [1, 2] {
+            assert!(p.state(id).unwrap().recent.unwrap().resolution.is_none());
+            assert!(p.active_coordinate(id).is_none());
+        }
+        assert_eq!(p.late_changes().map(|v| v.owner()).collect::<Vec<_>>(), [0]);
+        assert_eq!(inventory(&p), b.charged());
+    });
+}
+
+#[test]
+fn retirement_real_terminal_retires_unsealed_owners_but_pause_and_abandon_do_not() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        for noise in [0, 40] {
+            let mut bytes = [setup(7, 0, 0, b"A:b;"), setup(8, 0, 0, b"C:d;")].concat();
+            bytes.extend(vec![0; noise]);
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(1 << 27);
+            let mut p = root(2, c, &mut b);
+            for _ in 0..2 {
+                s.packet(|raw| {
+                    dispatch(&mut p, raw, &mut b, 4, 1);
+                });
+            }
+            assert_eq!(p.active_count(), 2);
+            let before = snapshot(&p, &b);
+            // Pause performs no reduction and cannot synthesize a terminal.
+            assert_eq!(snapshot(&p, &b), before);
+            assert!(p.context_terminal().is_none());
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let terminal = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            assert!(matches!(terminal, Observation::Terminal { .. }));
+            let charged = b.charged();
+            b.try_set_limit(charged).unwrap();
+            p.terminal(&terminal, &mut b, &mut Work::default()).unwrap();
+            assert_eq!(p.active_count(), 0);
+            let Observation::Terminal { evidence, .. } = &terminal else {
+                panic!("actual terminal required")
+            };
+            assert_eq!(p.context_terminal().unwrap().cause(), *evidence);
+            assert_eq!(matches!(evidence, Terminal::Clean { .. }), noise == 0);
+            assert_eq!(b.charged(), charged);
+            assert_eq!(inventory(&p), charged);
+            for id in 0..2 {
+                assert!(p.active_coordinate(id).is_none());
+                assert_eq!(
+                    p.state(id).unwrap().has(Role::SourceInventoryUnavailable),
+                    noise != 0
+                );
+            }
+        }
+    });
+}
+
+#[test]
+fn retirement_positioned_core_refusal_preserves_all_memberships_and_summaries() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new(setup(7, 0, 0, b"A:b;"), true);
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(1, c, &mut b);
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        // A genuine resource refusal, not a synthetic terminal or packet.
+        let mut refused = Stream::new(setup(7, 1, 0, b"C:d;"), true);
+        refused.reader = irig106_core::WholePacketReader::stream(
+            Cursor::new(setup(7, 1, 0, b"C:d;")),
+            irig106_core::WholePolicy::new()
+                .with_stream_opt_in(true)
+                .with_hard_limit(28),
+            refused.pool.clone(),
+        )
+        .unwrap();
+        let actual = refused
+            .reader
+            .next_packet_into(&mut refused.buf, Instant::now() + Duration::from_secs(10));
+        let observation = refused
+            .ingress
+            .observe(&refused.reader, &refused.buf, &actual)
+            .unwrap();
+        assert!(matches!(observation, Observation::Refused { .. }));
+        let before = snapshot(&p, &b);
+        p.terminal(&observation, &mut b, &mut Work::default())
+            .unwrap();
+        assert_eq!(snapshot(&p, &b), before);
+        assert_eq!(p.active_count(), 1);
+        assert!(p.context_terminal().is_none());
+        assert_eq!(inventory(&p), b.charged());
+    });
+}
+
+#[test]
+#[allow(clippy::drop_non_drop)] // Explicit borrowed delivery/scope boundary.
+fn retirement_abandoned_pending_marker_never_publishes_membership_removal() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new([setup(7, 0, 1, b"A:b;"), time(9, 0)].concat(), true);
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(1, c, &mut b);
+        let mut scope = DeliveryScope::admit(
+            &mut s.reader,
+            &mut s.buf,
+            &mut p,
+            (Some(3), Some(9)),
+            &mut b,
+        )
+        .unwrap();
+        let a = scope.read_access().unwrap();
+        let first = a
+            .reader
+            .next_packet_into(a.packet, Instant::now() + Duration::from_secs(10));
+        scope
+            .project(&first)
+            .unwrap()
+            .try_dispatch(&mut b, &mut Work::default())
+            .unwrap();
+        let before = snapshot(scope.bank(), &b);
+        let a = scope.read_access().unwrap();
+        let marker = a
+            .reader
+            .next_packet_into(a.packet, Instant::now() + Duration::from_secs(10));
+        let pending = scope.project(&marker).unwrap();
+        assert!(matches!(
+            pending.observation().unwrap(),
+            Observation::Packet(_)
+        ));
+        drop(pending);
+        assert!(matches!(
+            scope.read_access(),
+            Err(DeliveryError::UnfinishedDelivery)
+        ));
+        assert_eq!(snapshot(scope.bank(), &b), before);
+        drop(scope);
+        assert_eq!(snapshot(&p, &b), before);
+        assert_eq!(p.active_count(), 1);
+        assert!(p.context_terminal().is_none());
+        assert!(p.state(0).unwrap().seal.is_none());
+    });
+}
+
+#[test]
+fn retirement_newest_logical_owner_routes_past_an_older_still_active_same_channel_owner() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new(
+            [
+                time(9, 0),
+                setup(7, 0, 0, b"A:b;"),
+                setup(7, 2, 1, b"C:d;"),
+                time(9, 1),
+                setup(7, 3, 1, b"E:f;"),
+                setup(7, 4, 1, b"G:h;"),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(2, c, &mut b);
+        for (m, t) in [(0, 0), (4, 1), (4, 1)] {
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, m, t);
+            });
+        }
+        let survivor = p.active_coordinate(0).unwrap();
+        let retiring = p.active_coordinate(1).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(p.active_count(), 1);
+        assert!(p.current_coordinate(survivor));
+        assert!(!p.current_coordinate(retiring));
+        assert_eq!(p.catalog.newest(7).unwrap(), Some(1));
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        assert!(matches!(
+            get(&p.owners, 2).unwrap().cause,
+            Cause::TimeSeal { owner: 1, .. }
+        ));
+        let incoming = p.active_coordinate(2).unwrap();
+        assert_eq!(incoming.key.slot(), retiring.key.slot());
+        assert_eq!(p.owner_count(), 3);
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        assert_eq!(p.owner_count(), 3);
+        assert_eq!(get(&p.owners, 2).unwrap().mapped.receipt_count(), 2);
+        assert_eq!(p.catalog.newest(7).unwrap(), Some(2));
+        assert!(p.current_coordinate(survivor));
+        assert!(p.current_coordinate(incoming));
+        assert!(!p.current_coordinate(retiring));
+        let live = p
+            .index
+            .iter(&mut PageWork::default())
+            .map(|k| k.unwrap().owner())
+            .collect::<Vec<_>>();
+        assert_eq!(live, [0, 2]);
+        assert_eq!(inventory(&p), b.charged());
     });
 }

@@ -402,3 +402,7 @@ dated record.
   — first private producer integration: source-derived locator/Q publication
   under one commit, exact non-retiring reference and independent inventory;
   membership removal/reuse/reporting cutoff and public host stay open.
+
+- [2026-12-03: strict paged membership retirement](2026-12-03-strict-paged-membership-retirement.md)
+  — private 2b producer removal/reuse, changed-only targets, exact reporting cut,
+  final memory-derived Q bound and end-to-end archive-independent counters.

@@ -96,6 +96,9 @@ impl Context {
             pretext: None,
         }
     }
+    pub(super) fn destination(&self) -> Option<ReceiptLink> {
+        self.destination
+    }
     pub(super) fn pending(&self) -> Option<&Summary> {
         self.destination.is_none().then_some(&self.pending)
     }

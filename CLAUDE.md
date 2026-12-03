@@ -1303,3 +1303,15 @@ producer acceptance, final Owner K or retirement reporting cutoff is enabled.
 The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
 reporting-cutoff differential are named gates; the first public host and its
 whole-binary allocator test remain later. #241 and #256 are unchanged.
+
+### Strict paged membership retirement (2b)
+
+The [private retirement implementation](docs/research/2026-12-03-strict-paged-membership-retirement.md) adds the ordered A/changed-Q/S
+merge, sealed/terminal membership removal, free-first reuse with fresh scoped
+logical identity, generation-qualified output and the exact #274 reporting-cut
+oracle. It pins final Owner K on native/i686, R=0 independent inventory, the
+4,096-Q/65,536-delivery end-to-end counter flood with Q>A, and two long histories
+with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
+#278's non-retiring head. This slice awaits implementation review; the public
+host API and its same-PR whole-binary allocator gate remain separate. #241 and
+#256 are unchanged.

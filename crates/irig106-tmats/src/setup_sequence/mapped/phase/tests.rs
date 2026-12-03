@@ -9,7 +9,7 @@ use std::{
 
 // Synthetic headers/CSDWs: same hash-verified sources and byte orientation as
 // phase_trust/guide_examples.rs; no alternate reader or semantic time decoder.
-fn header(b: &mut [u8]) {
+pub(super) fn header(b: &mut [u8]) {
     let sum = b[..22].chunks_exact(2).fold(0u16, |s, w| {
         s.wrapping_add(u16::from_le_bytes([w[0], w[1]]))
     });

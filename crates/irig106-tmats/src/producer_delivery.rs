@@ -437,3 +437,25 @@ impl<'ctx, R: Read, B: DeliveryTarget<'ctx>> Pending<'_, 'ctx, R, B> {
 #[cfg(test)]
 // Crate-private test fixture sharing keeps ledger fault injection in budget tests.
 pub(crate) mod tests;
+
+// The core complete-packet path always has a readable header channel. Exercise
+// the existing fully-unavailable sideband seam while retaining the real scope
+// fence; this is not a public/production injection or a completed packet claim.
+#[cfg(test)]
+impl<'ctx, R: Read>
+    DeliveryScope<'_, 'ctx, R, crate::setup_sequence::mapped::phase::paged::Producer<'ctx>>
+{
+    pub(crate) fn unavailable_unknown_for_test(
+        &mut self,
+        o: crate::SetupPacketObservation,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), DeliveryError> {
+        if !matches!(self.gate, Gate::Ready(_)) {
+            return Err(DeliveryError::UnfinishedDelivery);
+        }
+        self.bank
+            .observe_unavailable_unknown(o, b, w)
+            .map_err(DeliveryError::Phase)
+    }
+}
