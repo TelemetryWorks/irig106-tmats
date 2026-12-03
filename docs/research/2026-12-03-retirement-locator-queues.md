@@ -243,12 +243,73 @@ composed arm builder (660,283 steps against its 16,588 bound). No output
 mismatch or compile failure is counted as a counter kill.
 
 Restored-source BASEs pass separately: unfiltered `--lib` (415 tests),
-`--test '*'` (533 tests across 93 targets), and doctests (14 locally). The workspace suite, Clippy,
+`--test '*'` (533 tests across 93 targets), and doctests (16: 2 compile-fail and 14 merged). The workspace suite, Clippy,
 formatting, trace matrix and changed-document links are also checked.
 
 The unchanged public integration and doc targets are regression BASEs, not
 mutation coverage for an unreachable private component. Whole-path retirement
 mutants and the producer's exact reporting differential remain required below.
+
+## Expanded matrix and R3 install-channel guard
+
+At production source head **7cfebf394927e83765ed827710a85142f235cf28**, the
+original 17 mutants plus the reviewer's six survivors A5/A6/A7/A8/A9/A13 were
+rerun as **23 separate three-invocation matrices**. Each mutation stayed applied
+through its unfiltered library, all-integration and doc run, and was restored
+before the next mutation. All 23 compiled library mutants are killed; each
+integration/doc run passes. No compile error is counted as a kill. Separate
+BASEs are 415 library tests, 533 integration tests/93 targets, and 16 doctests
+(2 compile-fail plus 14 merged). Earlier local summaries that counted only the
+last 14-test result are corrected here. Public BASEs are not private mutation
+coverage.
+
+```text
+cargo test -p irig106-tmats --lib -- --test-threads=2
+cargo test -p irig106-tmats --test '*' -- --test-threads=2
+cargo test -p irig106-tmats --doc
+```
+
+| Mutant | Unfiltered lib (415 total) | Integration | Doc |
+| --- | --- | --- | --- |
+| L1 | Killed (22 failed) | 533 pass | 16 pass |
+| L2 | Killed (3 failed) | 533 pass | 16 pass |
+| L3 | Killed (1 failed) | 533 pass | 16 pass |
+| L4 | Killed (1 failed) | 533 pass | 16 pass |
+| L5 | Killed (1 failed) | 533 pass | 16 pass |
+| L6 | Killed (19 failed) | 533 pass | 16 pass |
+| L7 | Killed (4 failed) | 533 pass | 16 pass |
+| Q1 | Killed (5 failed) | 533 pass | 16 pass |
+| Q2 | Killed (2 failed) | 533 pass | 16 pass |
+| Q3 | Killed (4 failed) | 533 pass | 16 pass |
+| Q4 | Killed (4 failed) | 533 pass | 16 pass |
+| Q5 | Killed (3 failed) | 533 pass | 16 pass |
+| Q6 | Killed (4 failed) | 533 pass | 16 pass |
+| Q7 | Killed (1 failed) | 533 pass | 16 pass |
+| Q8 | Killed (1 failed) | 533 pass | 16 pass |
+| Q9 | Killed (4 failed) | 533 pass | 16 pass |
+| Q10 | Killed (5 failed) | 533 pass | 16 pass |
+| A5 | Killed (2 failed) | 533 pass | 16 pass |
+| A6 | Killed (3 failed) | 533 pass | 16 pass |
+| A7 | Killed (1 failed) | 533 pass | 16 pass |
+| A8 | Killed (1 failed) | 533 pass | 16 pass |
+| A9 | Killed (1 failed) | 533 pass | 16 pass |
+| A13 | Killed (1 failed) | 533 pass | 16 pass |
+
+The R3 delta adds ONLY test code and this evidence: non-test instructions and
+layouts remain byte-identical to 7cfebf39. One fixture gives channel Y=7 a
+larger newest ID than an unarmed owner on X=0x5555. It covers both missing X
+and an existing X cell with newest<id. Staging must refuse before any scratch
+write; a separate cfg(test)-only scratch injection bypasses staging so FINAL
+seal validation is independently exercised. Both refuse before commit and
+restore the full snapshot, including scratch and ledger. No apply is attempted
+on invalid metadata, so the fixture does not rely on a post-commit panic/abort.
+
+The new library BASE has 417 tests. C6 (removing the install's same-channel
+filter) is KILLED in a separate unfiltered library run: 415 pass, the two new
+tests fail. Its separate integration run passes all 533 tests/93 targets and
+its doc run passes all 16 tests. Sources were restored and the eight queue
+guard tests then passed; Clippy also passes. This is storage binding evidence,
+not a source/phase eligibility change or complete Owner K.
 
 ## Still required before enabling retirement
 

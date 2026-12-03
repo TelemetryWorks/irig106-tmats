@@ -41,7 +41,7 @@ impl Driver {
             budget,
         }
     }
-    fn retain_links(&mut self, c: u16) -> usize {
+    pub(super) fn retain_links(&mut self, c: u16) -> usize {
         let id = self.store.len();
         let mut w = Work::default();
         let p = self.store.plan_append(&mut w).unwrap();

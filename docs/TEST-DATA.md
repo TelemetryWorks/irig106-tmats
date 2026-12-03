@@ -5964,3 +5964,11 @@ Separate corruption fixtures isolate ALL/FRESH prev/next, reverse neighbours,
 fresh-without-membership, each arm tail and newest/count guards. Exact terminal
 application Store counts reject a redundant selected-run pass. See the
 [composed-loan evidence](research/2026-12-03-retirement-locator-queues.md#r1-one-staged-delivery-loan).
+
+#277 R3: channel-Y install/newest cannot authorize an arm on X with no locator
+cell or stale newest. Separate staging/final-seal tests require pre-commit
+refusal, exact snapshots and cleared scratch. The final test uses only private
+cfg(test) scratch injection; no production hook or instruction changes. The
+[expanded matrix](research/2026-12-03-retirement-locator-queues.md#expanded-matrix-and-r3-install-channel-guard)
+records all original 17 plus six survivor mutants with separate unfiltered
+library, all-integration and doc invocations.

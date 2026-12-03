@@ -781,4 +781,71 @@ mod tests {
             }
         }
     }
+    // A prepared install is authority for its own channel only. Keep Y's
+    // newest > victim so a lost channel filter would accept both bad X cases.
+    fn other_channel_install_fixture(known: bool) -> (super::super::tests::Driver, usize, usize) {
+        let mut d = super::super::tests::Driver::new();
+        d.retain(7);
+        if known {
+            d.retain(0x5555);
+        }
+        let victim = d.retain_links(0x5555);
+        let newest = d.retain(7);
+        assert!(newest > victim);
+        if known {
+            assert!(d.map.cell(0x5555).unwrap().unwrap().newest.unwrap() < victim);
+        } else {
+            assert!(d.map.cell(0x5555).unwrap().is_none());
+        }
+        (d, victim, newest)
+    }
+    #[test]
+    fn another_channel_install_cannot_authorize_an_arm_with_missing_or_stale_newest() {
+        for known in [false, true] {
+            let (mut d, victim, newest) = other_channel_install_fixture(known);
+            let before = d.snapshot();
+            let r = d.budget.reserve(0).unwrap();
+            let path = d.map.prepare(d.map.plan(7).unwrap(), &r).unwrap();
+            let mut tx =
+                d.q.transaction(&mut d.map, &mut d.store, None, Some((path, newest)));
+            assert!(
+                matches!(tx.arm(victim, true), Err(Error::Inconsistent)),
+                "known {known}"
+            );
+            drop(tx);
+            drop(r);
+            assert_eq!(d.snapshot(), before);
+        }
+    }
+    #[test]
+    fn final_seal_rechecks_the_arm_channel_and_clears_unpublished_scratch() {
+        for known in [false, true] {
+            let (mut d, victim, newest) = other_channel_install_fixture(known);
+            let before = d.snapshot();
+            let r = d.budget.reserve(0).unwrap();
+            let path = d.map.prepare(d.map.plan(7).unwrap(), &r).unwrap();
+            let mut tx =
+                d.q.transaction(&mut d.map, &mut d.store, None, Some((path, newest)));
+            // cfg(test)-only corruption seam: bypass staging validation to pin
+            // the FINAL check independently. Only transient arm scratch changes;
+            // the real locator/primary memberships remain exactly as observed.
+            let mut l = tx.store.links(victim).unwrap();
+            l.staged_arm = Some(StagedArm {
+                next: None,
+                fresh: true,
+            });
+            tx.store.write(victim, l);
+            tx.arms = List {
+                head: Some(victim),
+                tail: Some(victim),
+                len: 1,
+            };
+            assert!(
+                matches!(tx.seal(), Err(Error::Inconsistent)),
+                "known {known}"
+            );
+            drop(r);
+            assert_eq!(d.snapshot(), before); // includes scratch and ledger
+        }
+    }
 }
