@@ -181,3 +181,11 @@ Final local verification: 926 workspace tests pass (372 library, 16 library
 doctests), as do clippy with `-D warnings`, formatting, Rust 1.85 workspace
 check, trace matrix, relative links/anchors and `git diff --check`. The unchanged
 CI matrix must verify the same final head, including macOS/i686, before delivery.
+
+## Follow-on whole-path composition
+
+The [strict producer integration](2026-12-03-strict-paged-producer.md) consumes
+this stage with actual pair/receipt/owner/index/recipient publication. It removes
+the redundant original/copy parallel scan and generated drain (F7/F13); fresh
+descriptor/cache and original-source validation remain. Its whole-path derived
+byte/radix bounds supersede the component 128x envelope for D1 acceptance.

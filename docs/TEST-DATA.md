@@ -5911,3 +5911,15 @@ refusal. Explicit retained inventories and native/i686 controls are pinned.
 The test's flat comparator is outside counted work; no production flat mirror,
 strict pair/receipt store, no-text dispatch, whole-producer/allocator or D1
 acceptance is claimed by this component evidence.
+
+## Strict whole-path paged producer
+
+[Implementation and bounds](research/2026-12-03-strict-paged-producer.md):
+private real-reader tests perform five 65,536-successful-append floods including
+empty text, a 65,536-event no-text/unknown flood, a 16,385-frame root-wrap packet,
+96 flat/strict copy-map-join differentials, the shared offline interval oracle,
+actual source/outer radix boundaries, full-peak refusal and actual input slack,
+last-target refusal/unwind, identical pending-delivery retry, independent
+retained inventories and native/i686 layout pins. Counter-only mutations and
+their exact results are recorded in the implementation note. No public host
+or whole-binary allocator acceptance is claimed.

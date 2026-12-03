@@ -2142,3 +2142,9 @@ Joined append with ActiveIndex and the ADR-0043 recipient. Only the integrated
 whole-path oracle/counter/mutant evidence closes D1. The frame component's
 65,536-success floods and multi-root packet are prerequisites, not substitutes.
 Retirement and public host exposure remain later slices.
+
+D1 whole-path implementation: [strict paged producer](research/2026-12-03-strict-paged-producer.md)
+composes #272/#273 with shared source/phase/recipient mechanics and derived
+per-append counters. Review/merge of that production evidence is still the D1
+gate; retirement with reuse/Q re-pin and the first public-host API plus whole-
+binary allocator tests remain subsequent gates.

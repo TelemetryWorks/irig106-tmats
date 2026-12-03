@@ -30,12 +30,19 @@ fn disjoint_target_and_rest_are_the_actual_items_across_every_boundary() {
             assert_eq!(std::ptr::from_ref(item), pointers[target]);
             assert_eq!(rest.association(), expected);
             assert!(rest.used <= 2 * LEVELS + 2);
+            assert!(rest.get(target, &mut w).is_none());
+            assert!(rest.get(pointers.len(), &mut w).is_none());
             assert!(rest.get_mut(target, &mut w).is_none());
             assert!(rest.get_mut(pointers.len(), &mut w).is_none());
             *item += 100_000;
             // The target stays borrowed while every other lookup occurs. Returned
             // references cannot be held across a second Rest::get_mut call.
             for index in (0..pointers.len()).rev().filter(|i| *i != target) {
+                let before = w.steps;
+                let other = rest.get(index, &mut w).unwrap();
+                assert_eq!(std::ptr::from_ref(other), pointers[index]);
+                assert_eq!(*other, index);
+                assert!(w.steps - before <= 3 * LEVELS + 5);
                 let before = w.steps;
                 let other = rest.get_mut(index, &mut w).unwrap();
                 assert_eq!(std::ptr::from_ref(other), pointers[index]);
