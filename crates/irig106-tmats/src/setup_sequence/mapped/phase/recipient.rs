@@ -101,7 +101,7 @@ impl Context {
     }
     pub(super) fn validate_destination(
         &self,
-        owners: &(impl CandidateLookup + ?Sized),
+        owners: &(impl ReceiptLookup + ?Sized),
     ) -> Result<(), PhaseError> {
         // Called before E3b reservation/build: generation exhaustion is not a
         // late allocation/copy failure, and cannot wrap a stale plan back alive.
@@ -120,12 +120,11 @@ impl Context {
         Ok(())
     }
     fn validate_link(
-        owners: &(impl CandidateLookup + ?Sized),
+        owners: &(impl ReceiptLookup + ?Sized),
         link: ReceiptLink,
     ) -> Result<&Entry<ProducerPayload>, PhaseError> {
         let entry = owners
-            .candidate(link.owner)
-            .and_then(|c| c.mapped.receipts.get(link.ordinal))
+            .entry(link.owner, link.ordinal)
             .ok_or(PhaseError::Inconsistent)?;
         if entry.receipt != link.receipt {
             return Err(PhaseError::Inconsistent);
@@ -135,24 +134,27 @@ impl Context {
     pub(super) fn text(
         &self,
         owner: usize,
-        mapped: &ProducerCandidate,
-        ready: &ValidatedText<'_, ProducerPayload>,
+        mapped: &dyn ProducerRead,
+        ready: &dyn TextProof,
         packet: CorePacketSource<'_>,
     ) -> Result<Change, PhaseError> {
-        if !std::ptr::eq(mapped, ready.receiver)
+        if ready.validate(mapped).is_err()
             || !std::ptr::eq(
                 packet.info(),
-                ready.packet.ok_or(PhaseError::Inconsistent)?.info(),
+                ready.packet().ok_or(PhaseError::Inconsistent)?.info(),
             )
         {
             return Err(PhaseError::Inconsistent);
         }
         let link = ReceiptLink {
             owner,
-            ordinal: ready.receipt.pair_ordinal.ok_or(PhaseError::Inconsistent)?,
-            receipt: ready.receipt,
+            ordinal: ready
+                .receipt()
+                .pair_ordinal
+                .ok_or(PhaseError::Inconsistent)?,
+            receipt: ready.receipt(),
         };
-        if link.ordinal != mapped.receipts.len() {
+        if link.ordinal != mapped.receipt_count() {
             return Err(PhaseError::Inconsistent);
         }
         crate::work_counter::input(1);
@@ -161,9 +163,12 @@ impl Context {
             summary.data = self.pending;
             summary.pretext = self.pretext;
         }
-        summary
-            .data
-            .record(mapped.state, ready.state, ready.receipt.event, Some(packet));
+        summary.data.record(
+            mapped.state(),
+            ready.after_state(),
+            ready.receipt().event,
+            Some(packet),
+        );
         Ok(Change {
             receiver: self,
             before: *self,
@@ -182,7 +187,7 @@ impl Context {
     }
     pub(super) fn observe(
         &self,
-        owners: &impl CandidateLookup,
+        owners: &impl ReceiptLookup,
         plans: &[Option<Plan>],
         observation: SetupPacketObservation,
         packet: Option<CorePacketSource<'_>>,
@@ -196,7 +201,7 @@ impl Context {
     }
     pub(super) fn observe_with(
         &self,
-        owners: &(impl CandidateLookup + ?Sized),
+        owners: &(impl ReceiptLookup + ?Sized),
         join: impl Fn(usize) -> Option<NoTextPlan>,
         observation: SetupPacketObservation,
         packet: Option<CorePacketSource<'_>>,
@@ -253,23 +258,19 @@ impl Change {
     }
     // All destination/source/receipt shapes were checked before the ONE enclosing
     // commit. No allocation, user callback, lookup failure or debit follows it.
-    pub(super) fn apply(self, context: &mut Context, owners: &mut impl CandidateLookup) {
+    pub(super) fn apply(self, context: &mut Context, owners: &mut impl ReceiptLookupMut) {
         crate::work_counter::input(1);
         if let Some(old) = self.close {
             owners
-                .candidate_mut(old.owner)
+                .entry_mut(old.owner, old.ordinal)
                 .expect("validated summary owner")
-                .mapped
-                .receipts[old.ordinal]
                 .summary
                 .closed_by = self.after.destination;
         }
         if let Some((link, summary)) = self.write {
             owners
-                .candidate_mut(link.owner)
+                .entry_mut(link.owner, link.ordinal)
                 .expect("validated summary owner")
-                .mapped
-                .receipts[link.ordinal]
                 .summary = summary;
         }
         #[cfg(test)]

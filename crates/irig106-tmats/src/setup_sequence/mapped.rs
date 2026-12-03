@@ -13,8 +13,12 @@ use std::{collections::TryReserveError, mem::size_of, ops::Deref};
 #[cfg_attr(not(test), allow(dead_code))]
 mod framed;
 mod inputs;
+mod kernel;
 mod payload;
 pub(crate) mod phase;
+mod producer_port;
+#[cfg_attr(not(test), allow(dead_code))]
+pub(super) mod strict;
 pub(crate) use payload::CorePayload;
 use payload::{Mode, PacketMode};
 pub(crate) mod public;
@@ -575,35 +579,7 @@ impl<E: Mode> MappedCandidate<E> {
         Ok(())
     }
     fn prepare_no_text(&self, preview: JoinPreview) -> Result<NoTextPlan, AdmissionError> {
-        if preview.appends_text() {
-            return Err(AdmissionError::InconsistentBuild);
-        }
-        let next = preview.state();
-        let witness = if next == self.state {
-            None
-        } else {
-            let changed = [
-                self.state.first_stop().is_none() && next.first_stop().is_some(),
-                self.state.first_unavailable().is_none() && next.first_unavailable().is_some(),
-                !self.state.unavailable_join() && next.unavailable_join(),
-            ];
-            if !changed.contains(&true) {
-                return Err(AdmissionError::InconsistentBuild);
-            }
-            Some((
-                self.witnesses
-                    .iter()
-                    .inspect(|_| crate::work_counter::input(1))
-                    .position(Option::is_none)
-                    .ok_or(AdmissionError::InconsistentBuild)?,
-                changed,
-            ))
-        };
-        Ok(NoTextPlan {
-            before: self.state,
-            preview,
-            witness,
-        })
+        kernel::no_text(self.state, &self.witnesses, preview)
     }
     // Used by the closed aggregate phase transaction before its ONE commit.
     fn validate_no_text(&self, plan: NoTextPlan) -> Result<(), AdmissionError> {
@@ -621,24 +597,14 @@ impl<E: Mode> MappedCandidate<E> {
         scope: Option<SetupJoinScope>,
     ) -> SetupStreamEvent {
         let event = plan.preview.event();
-        if let Some((index, changed)) = plan.witness {
-            let payload = payload.expect("validated prepaid witness payload");
-            self.witnesses[index] = Some(TransitionWitness {
-                receipt: Entry {
-                    receipt: Receipt {
-                        event,
-                        scope,
-                        before: self.sequence.text_len,
-                        after: self.sequence.text_len,
-                        pair_ordinal: None,
-                    },
-                    payload,
-                    summary: E::empty_summary(),
-                },
-                pair_count: self.sequence.pairs.len(),
-                changed,
-            });
-        }
+        kernel::witness(
+            &mut self.witnesses,
+            plan,
+            payload,
+            scope,
+            self.sequence.text_len,
+            self.sequence.pairs.len(),
+        );
         self.record_returned(event, packet, plan.preview.state());
         self.state = plan.preview.state();
         event
@@ -677,23 +643,19 @@ impl<E: Mode> MappedCandidate<E> {
         }
         self.sequence.pairs.push(ready.pair);
         self.sequence.text_len = p.text_len;
-        let mut summary = if self.receipts.is_empty() {
+        let summary = if self.receipts.is_empty() {
             std::mem::replace(&mut self.pending_summary, E::empty_summary())
         } else {
             E::empty_summary()
         };
-        E::record_summary(
-            &mut summary,
+        self.receipts.push(kernel::text_entry(
+            ready.pending,
+            summary,
             self.state,
             ready.state,
-            ready.receipt.event,
+            ready.receipt,
             ready.packet,
-        );
-        self.receipts.push(Entry {
-            receipt: ready.receipt,
-            payload: E::finish(ready.pending),
-            summary,
-        });
+        ));
         self.state = ready.state;
         debug_assert_eq!(self.sequence.pairs.len(), p.pair_count);
         debug_assert_eq!(self.receipts.len(), p.receipt_count);

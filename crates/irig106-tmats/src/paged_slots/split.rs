@@ -207,3 +207,57 @@ fn descend<'a, T>(
 }
 #[cfg(test)]
 mod tests;
+
+impl<T> Rest<'_, T> {
+    pub(crate) fn get(&self, index: usize, w: &mut Work) -> Option<&T> {
+        w.step();
+        if index >= *self.len || index == self.selected {
+            return None;
+        }
+        for range in self.ranges[..self.used].iter().flatten() {
+            w.step();
+            match range {
+                Range::Items { start, values } => {
+                    if let Some(offset) = index.checked_sub(*start) {
+                        if offset < values.len() {
+                            return values.get(offset);
+                        }
+                    }
+                }
+                Range::Nodes {
+                    start,
+                    span,
+                    height,
+                    nodes,
+                } => {
+                    if let Some(offset) = index.checked_sub(*start) {
+                        if let Some(node) = nodes.get(offset / *span) {
+                            return read_rest(node, *height, offset % *span, w);
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+fn read_rest<'a, T>(
+    mut node: &'a Node<T>,
+    mut height: usize,
+    mut index: usize,
+    w: &mut Work,
+) -> Option<&'a T> {
+    loop {
+        w.step();
+        match node {
+            Node::Leaf(v) if height == 0 => return v.get(index),
+            Node::Branch(v) if height > 0 => {
+                let span = capacity(height - 1)?;
+                node = v.get(index / span)?;
+                index %= span;
+                height -= 1
+            }
+            _ => return None,
+        }
+    }
+}

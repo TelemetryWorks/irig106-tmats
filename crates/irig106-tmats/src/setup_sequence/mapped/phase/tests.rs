@@ -1129,8 +1129,9 @@ fn constant_phase_work_and_total_linear_real_slot_moves_hold_as_text_grows() {
                 }
             });
             let w = observe(&mut s, &mut c, &mut b);
-            // Three additional fixed recipient prepare/validate/apply visits.
-            assert_eq!(w.total(), 9);
+            // Nine original phase/recipient visits plus TWO literal 12-row
+            // profile lookups, now counted inside read and receiver validation.
+            assert_eq!(w.total(), 9 + 2 * 12);
             let counts = crate::setup_sequence::SLOT_MOVES.with(|m| m.get());
             assert!(counts[SlotStore::MappedPair as usize] < 2 * (i + 1));
             assert!(counts[SlotStore::MappedReceipt as usize] < 2 * (i + 1));

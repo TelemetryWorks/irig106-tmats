@@ -12,7 +12,7 @@ pub(crate) const PREFIX_ROLES: usize = 32;
 pub(crate) const RECENT_PER_OWNER: usize = 1;
 pub(crate) const ROUTING_FANOUT: usize = 16;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Cause {
+pub(super) enum Cause {
     FirstObserved,
     KnownStop {
         owner: usize,
@@ -31,7 +31,7 @@ struct Owner {
 }
 fn page_work(w: &PageWork) {
     #[cfg(test)]
-    crate::work_counter::input(w.steps);
+    crate::work_counter::pages(w.steps);
     #[cfg(not(test))]
     let _ = w;
 }
@@ -73,9 +73,71 @@ fn actual_error(e: crate::BudgetExhausted) -> PhaseError {
     PhaseError::Admission(refusal(e, AdmissionPhase::ActualCapacity))
 }
 
+pub(super) fn joining_scope(
+    mapped: &dyn ProducerRead,
+    packet: &Packet<'_, '_, '_>,
+) -> SetupJoinScope {
+    let bound = packet.readings.setup.is_some_and(|r| r.is_ok());
+    let old = mapped
+        .entry(0)
+        .and_then(|e| e.receipt.scope)
+        .is_some_and(|s| s.same_reviewed_binding == Some(true));
+    SetupJoinScope {
+        same_reviewed_binding: (bound && old).then_some(true),
+        same_candidate_phase: Some(true),
+    }
+}
+type DerivedRun = (Kind, Cause, Option<(usize, SetupJoinScope)>);
+pub(super) fn run_seed(
+    prefix: &State,
+    current: Option<(usize, &State, &dyn ProducerRead)>,
+    packet: &Packet<'_, '_, '_>,
+) -> Result<DerivedRun, PhaseError> {
+    let mut routed = None;
+    let cause = if let Some((id, phase, mapped)) = current {
+        if let Some(seal) = phase.seal {
+            Cause::TimeSeal {
+                owner: id,
+                boundary: seal,
+            }
+        } else {
+            // An unsealed initial run past its first candidate has no
+            // reviewed new-phase proof. Never relabel it as Update.
+            if phase.kind == Kind::Initial && prefix.first_time.is_some() {
+                return Err(PhaseError::UnavailableSeed);
+            }
+            let scope = joining_scope(mapped, packet);
+            let preview = mapped.state().preview_fragment(packet.observation, scope);
+            if preview.appends_text() {
+                return Err(PhaseError::ExistingAppendUnavailable);
+            }
+            if preview.state().first_stop().is_none() {
+                return Err(PhaseError::UnavailableMembership);
+            }
+            routed = Some((id, scope));
+            Cause::KnownStop {
+                owner: id,
+                first_stop: preview
+                    .state()
+                    .first_stop()
+                    .ok_or(PhaseError::UnavailableMembership)?,
+            }
+        }
+    } else {
+        Cause::FirstObserved
+    };
+    let kind = if prefix.first_time.is_none() {
+        Kind::Initial
+    } else if prefix.has(Role::InitialFirstCandidateUntrusted) {
+        return Err(PhaseError::UnavailableSeed);
+    } else {
+        Kind::Update
+    };
+    Ok((kind, cause, routed))
+}
 // Immutable P sources never move semantically: coordinates are first-occurrence
 // slot ordinals, and adding new roles never overwrites an earlier source.
-fn inherit(prefix: &State, kind: Kind) -> State {
+pub(super) fn inherit(prefix: &State, kind: Kind) -> State {
     let mut seed = State::empty(kind);
     if kind == Kind::Initial {
         seed.mask = prefix.mask;
@@ -129,57 +191,14 @@ impl Seed<'_, '_, '_, '_> {
                 current = Some(key.owner());
             }
         }
-        let bound = packet.readings.setup.is_some_and(|r| r.is_ok());
-        let mut routed = None;
-        let cause = if let Some(id) = current {
-            let c = &owner(owners, id, w)?.candidate;
-            if let Some(seal) = c.phase.seal {
-                Cause::TimeSeal {
-                    owner: id,
-                    boundary: seal,
-                }
-            } else {
-                // An unsealed initial run past its first candidate has no
-                // reviewed new-phase proof. Never relabel it as Update.
-                if c.phase.kind == Kind::Initial && prefix.first_time.is_some() {
-                    return Err(PhaseError::UnavailableSeed);
-                }
-                let old_bound = c
-                    .mapped
-                    .receipts
-                    .first()
-                    .and_then(|e| e.receipt.scope)
-                    .is_some_and(|s| s.same_reviewed_binding == Some(true));
-                let scope = SetupJoinScope {
-                    same_reviewed_binding: (bound && old_bound).then_some(true),
-                    same_candidate_phase: Some(true),
-                };
-                let preview = c.mapped.state.preview_fragment(packet.observation, scope);
-                if preview.appends_text() {
-                    return Err(PhaseError::ExistingAppendUnavailable);
-                }
-                if preview.state().first_stop().is_none() {
-                    return Err(PhaseError::UnavailableMembership);
-                }
-                routed = Some((id, scope));
-                Cause::KnownStop {
-                    owner: id,
-                    first_stop: preview
-                        .state()
-                        .first_stop()
-                        .ok_or(PhaseError::UnavailableMembership)?,
-                }
+        let selected = match current {
+            Some(id) => {
+                let c = &owner(owners, id, w)?.candidate;
+                Some((id, &c.phase, &c.mapped as &dyn ProducerRead))
             }
-        } else {
-            Cause::FirstObserved
+            None => None,
         };
-        let kind = if prefix.first_time.is_none() {
-            Kind::Initial
-        } else if prefix.has(Role::InitialFirstCandidateUntrusted) {
-            return Err(PhaseError::UnavailableSeed);
-        } else {
-            Kind::Update
-        };
+        let (kind, cause, routed) = run_seed(prefix, selected, packet)?;
         Ok(Seed {
             prefix,
             raw,
@@ -970,7 +989,7 @@ impl<'c> Producer<'c> {
         }
     }
 }
-struct Tracked(PageWork);
+pub(super) struct Tracked(pub(super) PageWork);
 impl std::ops::Deref for Tracked {
     type Target = PageWork;
     fn deref(&self) -> &PageWork {
@@ -989,33 +1008,33 @@ impl Drop for Tracked {
 }
 // This source is prepaid inline. Boxing would allocate on a no-text packet.
 #[allow(clippy::large_enum_variant)]
-enum Input<'r, 'p, 'c> {
+pub(super) enum Input<'r, 'p, 'c> {
     Packet(Packet<'r, 'p, 'c>),
     Unknown(SetupPacketObservation),
     Terminal(Terminal),
 }
 impl Input<'_, '_, '_> {
-    fn observation(&self) -> Option<SetupPacketObservation> {
+    pub(super) fn observation(&self) -> Option<SetupPacketObservation> {
         match self {
             Self::Packet(p) => Some(p.raw.observation()),
             Self::Unknown(o) => Some(*o),
             _ => None,
         }
     }
-    fn source(&self) -> Option<CorePacketSource<'_>> {
+    pub(super) fn source(&self) -> Option<CorePacketSource<'_>> {
         match self {
             Self::Packet(p) => Some(p.raw.source()),
             _ => None,
         }
     }
-    fn plan(&self, s: &State, start: bool, w: &mut Work) -> Result<Plan, PhaseError> {
+    pub(super) fn plan(&self, s: &State, start: bool, w: &mut Work) -> Result<Plan, PhaseError> {
         match self {
             Self::Packet(p) => Plan::packet(s, p, start, w),
             Self::Unknown(o) => Ok(unavailable_plan(s, *o, start)),
             Self::Terminal(t) => Ok(terminal_plan(s, *t)),
         }
     }
-    fn owned_source(&self, c: Option<&BoundCoreEvidence<'_>>) -> WitnessSource {
+    pub(super) fn owned_source(&self, c: Option<&BoundCoreEvidence<'_>>) -> WitnessSource {
         match self {
             Self::Packet(_) => WitnessSource::Packet(
                 c.expect("validated capture")

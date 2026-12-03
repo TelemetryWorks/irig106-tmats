@@ -55,6 +55,7 @@ mod sealed {
     pub trait Sealed {}
     impl Sealed for super::Bank<'_> {}
     impl Sealed for crate::setup_sequence::mapped::phase::dynamic::Producer<'_> {}
+    impl Sealed for crate::setup_sequence::mapped::phase::paged::Producer<'_> {}
 }
 pub(crate) trait DeliveryTarget<'c>: sealed::Sealed {
     fn check_scope(&self) -> Result<(), PhaseError> {
@@ -121,6 +122,53 @@ impl<'c> DeliveryTarget<'c> for Bank<'c> {
     }
 }
 impl<'c> DeliveryTarget<'c> for crate::setup_sequence::mapped::phase::dynamic::Producer<'c> {
+    fn check_scope(&self) -> Result<(), PhaseError> {
+        self.check_delivery_scope()
+    }
+    fn attach_scope_after_commit(&mut self) {
+        self.attach_delivery_scope_after_commit();
+    }
+    fn append(
+        &mut self,
+        _i: usize,
+        _r: &crate::source_observation::CoreSetupObservation<'_>,
+        _b: &mut ManagedBudget,
+        _w: &mut Work,
+    ) -> Result<SetupStreamEvent, PhaseError> {
+        Err(PhaseError::Inconsistent)
+    }
+    fn observe(
+        &mut self,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        if r.source().packet_facts().data_type() == 1 {
+            return Err(PhaseError::UnavailableMembership);
+        }
+        self.dispatch(r, b, w).map(|_| ())
+    }
+    fn terminal(
+        &mut self,
+        o: &Observation<'_, '_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        Self::terminal(self, o, b, w)
+    }
+    fn events(&self) -> impl Iterator<Item = SetupStreamEvent> + '_ {
+        Self::events(self)
+    }
+    fn dispatch(
+        &mut self,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<Option<SetupStreamEvent>, PhaseError> {
+        Self::dispatch(self, r, b, w)
+    }
+}
+impl<'c> DeliveryTarget<'c> for crate::setup_sequence::mapped::phase::paged::Producer<'c> {
     fn check_scope(&self) -> Result<(), PhaseError> {
         self.check_delivery_scope()
     }

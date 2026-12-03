@@ -78,6 +78,9 @@ impl InputCounts {
             prefix,
         })
     }
+    pub(super) fn text_len(self) -> usize {
+        self.text
+    }
     pub(super) fn heap(self) -> Option<usize> {
         heap_bytes_for_counts(1, self.text_spans)?.checked_add(self.text)
     }
@@ -141,9 +144,48 @@ impl<'p> TemporaryInputs<'p> {
         }
         Ok(Self { spans, pieces })
     }
-    fn actual(&self) -> Option<usize> {
+    pub(super) fn actual(&self) -> Option<usize> {
         temporary_charge(self.spans.capacity(), self.pieces.capacity())
     }
+}
+
+// ONE shared original-source copy/map/capture builder for flat and paged
+// storage. No reservation/commit, no receiver or storage policy here.
+pub(super) fn build_incoming<'p, E: PacketMode>(
+    packet: CorePacketSource<'p>,
+    obs: SetupPacketObservation,
+    counts: InputCounts,
+    reserved: &BudgetReservation<'_>,
+    build_inputs: impl FnOnce(
+        CorePacketSource<'p>,
+        InputCounts,
+        &BudgetReservation<'_>,
+    ) -> Result<TemporaryInputs<'p>, AdmissionError>,
+) -> Result<
+    (
+        TemporaryInputs<'p>,
+        E::Pending<'p>,
+        ProvenancedSetupFragment,
+    ),
+    AdmissionError,
+> {
+    let inputs = build_inputs(packet, counts, reserved)?;
+    if inputs.spans.len() != counts.data_spans || inputs.pieces.len() != counts.text_spans {
+        return Err(AdmissionError::InconsistentBuild);
+    }
+    let data = Format1Data::new(&inputs.spans).map_err(AdmissionError::Data)?;
+    let input = [SetupProvenanceInput {
+        observation: obs,
+        text_len: data.text_len(),
+        pieces: &inputs.pieces,
+    }];
+    let prepared = PreparedSetupFragment::new(&data, &input).map_err(AdmissionError::Pair)?;
+    if prepared.planned_heap_bytes() != counts.heap() {
+        return Err(AdmissionError::InconsistentBuild);
+    }
+    let pending = E::capture(Some(packet), reserved)?;
+    let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
+    Ok((inputs, pending, pair))
 }
 pub(super) type Buffers<E> = (Vec<ProvenancedSetupFragment>, Vec<Entry<E>>);
 pub(super) fn default_buffers<E: Mode>(p: Plan) -> Result<Buffers<E>, AdmissionError> {
@@ -204,22 +246,9 @@ impl<'s, 'p, E: PacketMode> CoreTextPlan<'s, 'p, E> {
             planned,
             ..
         } = self;
-        let inputs = build_inputs(packet, counts, reserved)?;
-        if inputs.spans.len() != counts.data_spans || inputs.pieces.len() != counts.text_spans {
-            return Err(AdmissionError::InconsistentBuild);
-        }
+        let (inputs, pending, pair) =
+            build_incoming::<E>(packet, obs, counts, reserved, build_inputs)?;
         let data = Format1Data::new(&inputs.spans).map_err(AdmissionError::Data)?;
-        let input = [SetupProvenanceInput {
-            observation: obs,
-            text_len: data.text_len(),
-            pieces: &inputs.pieces,
-        }];
-        let prepared = PreparedSetupFragment::new(&data, &input).map_err(AdmissionError::Pair)?;
-        if prepared.planned_heap_bytes() != counts.heap() {
-            return Err(AdmissionError::InconsistentBuild);
-        }
-        let pending = E::capture(Some(packet), reserved)?;
-        let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
         let (pairs, receipts) = build_buffers(planned)?;
         let output = Built {
             source: Some(&data),

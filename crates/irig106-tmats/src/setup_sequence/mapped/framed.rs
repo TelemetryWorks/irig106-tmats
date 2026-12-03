@@ -156,6 +156,47 @@ impl Frames {
         before_budget: (usize, usize),
         w: &mut Work,
     ) -> Result<FramePlan<'s, 'd, 'a, 'p>, AdmissionError> {
+        let core = self.plan_bytes(
+            source.data.text_spans().flatten().copied(),
+            source.data.text_len(),
+            before_budget,
+            w,
+        )?;
+        Ok(core.with_source(source, observation))
+    }
+}
+
+pub(super) struct CoreFramePlan<'s> {
+    receiver: &'s mut Frames,
+    before: Cache,
+    after: Cache,
+    generation: usize,
+    pages: BatchPlan,
+    planned: usize,
+}
+impl Frames {
+    pub(super) fn plan_core<'s>(
+        &'s mut self,
+        packet: CorePacketSource<'_>,
+        text_len: usize,
+        before_budget: (usize, usize),
+        w: &mut Work,
+    ) -> Result<CoreFramePlan<'s>, AdmissionError> {
+        let bytes = packet
+            .data_spans()
+            .inspect(|_| crate::work_counter::input(1))
+            .flatten()
+            .skip(4)
+            .copied();
+        self.plan_bytes(bytes, text_len, before_budget, w)
+    }
+    fn plan_bytes(
+        &mut self,
+        bytes: impl Iterator<Item = u8>,
+        text_len: usize,
+        before_budget: (usize, usize),
+        w: &mut Work,
+    ) -> Result<CoreFramePlan<'_>, AdmissionError> {
         if self.cache.frames != self.completed.len() {
             return Err(AdmissionError::InconsistentBuild);
         }
@@ -165,11 +206,11 @@ impl Frames {
             .ok_or_else(|| overflow(AdmissionPhase::Preflight, before_budget))?;
         let end = self
             .extent()
-            .checked_add(source.data.text_len())
+            .checked_add(text_len)
             .ok_or_else(|| overflow(AdmissionPhase::Preflight, before_budget))?;
         let mut scan = Scan {
             cache: self.cache,
-            bytes: source.data.text_spans().flatten().copied(),
+            bytes,
             end,
         };
         while scan.next()?.is_some() {}
@@ -187,16 +228,35 @@ impl Frames {
             .checked_sub(size_of::<Batch<FramedRegion>>())
             .and_then(|n| n.checked_add(size_of::<PreparedFrames<'_, '_, '_, '_, '_>>()))
             .ok_or_else(|| overflow(AdmissionPhase::Preflight, before_budget))?;
-        Ok(FramePlan {
+        Ok(CoreFramePlan {
             before: self.cache,
             receiver: self,
-            source,
-            observation,
             after,
             generation,
             pages,
             planned,
         })
+    }
+}
+impl<'s> CoreFramePlan<'s> {
+    pub(super) fn planned_peak(&self) -> usize {
+        self.planned
+    }
+    pub(super) fn with_source<'d, 'a, 'p>(
+        self,
+        source: Source<'d, 'a, 'p>,
+        observation: SetupPacketObservation,
+    ) -> FramePlan<'s, 'd, 'a, 'p> {
+        FramePlan {
+            receiver: self.receiver,
+            source,
+            observation,
+            before: self.before,
+            after: self.after,
+            generation: self.generation,
+            pages: self.pages,
+            planned: self.planned,
+        }
     }
 }
 impl<'s, 'd, 'a, 'p> FramePlan<'s, 'd, 'a, 'p> {
@@ -230,16 +290,13 @@ impl<'s, 'd, 'a, 'p> FramePlan<'s, 'd, 'a, 'p> {
         )
         .map_err(AdmissionError::Pair)?;
         validate_source(pair, self.source, self.observation)?;
-        let mut original = Scan {
-            cache: self.before,
-            bytes: self.source.data.text_spans().flatten().copied(),
-            end: self.after.scan.end(),
-        };
         let mut copied = Scan {
             cache: self.before,
             bytes: pair.fragment().text_bytes().iter().copied(),
             end: self.after.scan.end(),
         };
+        #[cfg(test)]
+        super::strict::fault::factory();
         let pages = self
             .receiver
             .completed
@@ -247,12 +304,6 @@ impl<'s, 'd, 'a, 'p> FramePlan<'s, 'd, 'a, 'p> {
                 let actual = copied
                     .next()
                     .map_err(|_| crate::paged_slots::Error::Inconsistent)?;
-                let expected = original
-                    .next()
-                    .map_err(|_| crate::paged_slots::Error::Inconsistent)?;
-                if actual != expected {
-                    return Err(crate::paged_slots::Error::Inconsistent);
-                }
                 let frame = actual.ok_or(crate::paged_slots::Error::Inconsistent)?;
                 build_frame(frame).map_err(|_| crate::paged_slots::Error::Inconsistent)
             })
@@ -263,13 +314,7 @@ impl<'s, 'd, 'a, 'p> FramePlan<'s, 'd, 'a, 'p> {
                     reservation.before_state(),
                 )
             })?;
-        if copied.next()?.is_some()
-            || original.next()?.is_some()
-            || copied.cache != self.after
-            || original.cache != self.after
-        {
-            return Err(AdmissionError::InconsistentBuild);
-        }
+        // Source equality was proved; fresh validation below checks all descriptors/cache.
         // Fresh scan of ONLY the privately copied new pair, checking the actual
         // new retained descriptors (full syntax), not a count or span checksum.
         let mut fresh = Scan {
@@ -338,6 +383,12 @@ impl<'s> PreparedFrames<'s, '_, '_, '_, '_> {
     }
 }
 impl ReadyFrames<'_> {
+    pub(super) fn before(&self) -> &Frames {
+        self.receiver
+    }
+    pub(super) fn after_extent(&self) -> usize {
+        self.after.scan.end()
+    }
     pub(super) fn retained_bytes(&self) -> usize {
         self.pages.retained_bytes()
     }
@@ -349,3 +400,19 @@ impl ReadyFrames<'_> {
 }
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+impl Frames {
+    pub(super) fn independent_heap(&self) -> usize {
+        crate::paged_slots::tests::inventory(&self.completed)
+            - size_of::<PagedSlots<FramedRegion>>()
+    }
+    pub(super) fn snapshot(&self) -> String {
+        format!(
+            "{:?} {:?} {}",
+            self.completed.identity(),
+            self.cache,
+            self.generation
+        )
+    }
+}
