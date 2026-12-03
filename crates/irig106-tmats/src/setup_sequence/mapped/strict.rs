@@ -562,6 +562,18 @@ pub(in crate::setup_sequence::mapped) mod fault {
             MODE.with(|c| c.set(0));
         }
     }
+    // Modes 3/4 corrupt ONLY privately staged data after the other proof
+    // consumers ran. Published receiver fields and the actual source stay intact.
+    pub(in crate::setup_sequence::mapped) fn before_validate<'s, 'p>(
+        mut ready: Ready<'s, 'p>,
+    ) -> Ready<'s, 'p> {
+        MODE.with(|c| match c.get() {
+            3 => ready.receipt.after = ready.receipt.after.checked_add(1).unwrap(),
+            4 => ready.pending = payload::PendingCore::NoPacketInfo,
+            _ => {}
+        });
+        ready
+    }
     pub(in crate::setup_sequence::mapped) fn factory() {
         MODE.with(|c| assert_ne!(c.get(), 1, "factory reached before preflight credit"));
     }

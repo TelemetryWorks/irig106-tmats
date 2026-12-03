@@ -1073,3 +1073,166 @@ fn no_text_last_target_refusal_and_unwind_preserve_recipient_and_all_controls() 
         });
     });
 }
+
+#[test]
+fn two_owner_alternating_appends_stay_bounded_as_other_histories_grow() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let n = 3000usize;
+        let bytes = (0..2 * n)
+            .flat_map(|i| setup(7 + (i % 2) as u16, (i / 2) as u8, 1, b"A:b;"))
+            .collect();
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(512 << 20);
+        let mut p = root(2, c, &mut b);
+        for _ in 0..2 * n {
+            s.packet(|r| {
+                dispatch(&mut p, r, &mut b, 4, 1);
+            });
+        }
+        assert_eq!(p.owner_count(), 2);
+        for id in 0..2 {
+            let m = &get(&p.owners, id).unwrap().mapped;
+            assert_eq!(m.receipt_count(), n);
+            assert_eq!(m.pair_count(), n);
+            assert_eq!(m.frames().frame_count(), n);
+        }
+        assert_eq!(inventory(&p), b.charged());
+    });
+}
+#[test]
+fn activation_after_another_owners_long_history_stays_bounded() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let n = 4000usize;
+        let mut bytes: Vec<u8> = (0..n).flat_map(|i| setup(7, i as u8, 1, b"A:b;")).collect();
+        bytes.extend(setup(8, 0, 1, b"C:d;"));
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(512 << 20);
+        let mut p = root(2, c, &mut b);
+        for _ in 0..=n {
+            s.packet(|r| {
+                dispatch(&mut p, r, &mut b, 4, 1);
+            });
+        }
+        assert_eq!(p.owner_count(), 2);
+        assert_eq!(get(&p.owners, 0).unwrap().mapped.receipt_count(), n);
+        assert_eq!(get(&p.owners, 1).unwrap().mapped.receipt_count(), 1);
+        assert!(p.summary(0, n - 1).unwrap().interval_closed());
+        assert_eq!(inventory(&p), b.charged());
+    });
+}
+#[test]
+fn continuation_routes_to_the_newest_owner_on_the_same_channel() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let bytes = [
+            setup(7, 0, 1, b"A:b;"),
+            setup(7, 2, 1, b"C:d;"),
+            setup(7, 3, 1, b"E:f;"),
+            setup(7, 4, 1, b"G:h;"),
+        ]
+        .concat();
+        let mut s = Stream::new(bytes, true);
+        let mut b = ManagedBudget::new(1 << 26);
+        let mut p = root(4, c, &mut b);
+        let mut counts = Vec::new();
+        for _ in 0..4 {
+            s.packet(|r| {
+                dispatch(&mut p, r, &mut b, 4, 1);
+            });
+            counts.push(p.owner_count());
+        }
+        let receipts: Vec<_> = (0..p.owner_count())
+            .map(|i| get(&p.owners, i).unwrap().mapped.receipt_count())
+            .collect();
+        assert_eq!(counts, vec![1, 2, 2, 2]);
+        assert_eq!(receipts, vec![1, 3]);
+        assert_eq!(
+            get(&p.owners, 0)
+                .unwrap()
+                .mapped
+                .pair(0)
+                .unwrap()
+                .fragment()
+                .text_bytes(),
+            b"A:b;"
+        );
+        let newest = &get(&p.owners, 1).unwrap().mapped;
+        let text: Vec<_> = (0..newest.pair_count())
+            .flat_map(|i| {
+                newest
+                    .pair(i)
+                    .unwrap()
+                    .fragment()
+                    .text_bytes()
+                    .iter()
+                    .copied()
+            })
+            .collect();
+        assert_eq!(text, b"C:d;E:f;G:h;");
+        assert_eq!(inventory(&p), b.charged());
+    });
+}
+#[test]
+fn strict_final_ready_validation_refuses_extent_and_pending_tampering_before_commit() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        for fresh in [false, true] {
+            let last = if fresh {
+                setup(9, 0, 1, b"G:h;")
+            } else {
+                setup(7, 1, 1, b"G:h;")
+            };
+            let mut s = Stream::new(
+                [setup(7, 0, 1, b"A:b;"), setup(8, 0, 1, b"C:d;"), last].concat(),
+                true,
+            );
+            let mut b = ManagedBudget::new(1 << 26);
+            let mut p = root(4, c, &mut b);
+            for _ in 0..2 {
+                s.packet(|r| {
+                    dispatch(&mut p, r, &mut b, 4, 1);
+                });
+            }
+            s.packet(|raw| {
+                let before = snapshot(&p, &b);
+                let ledger = (b.limit(), b.charged());
+                let ordinal = raw.observation().origin.packet_ordinal;
+                let info = raw.source().info() as *const _;
+                for mode in [3, 4] {
+                    for _ in 0..2 {
+                        let guard = strict::fault::Guard::set(mode);
+                        let result = p.dispatch(raw, &mut b, &mut Work::default());
+                        drop(guard);
+                        assert!(
+                            matches!(
+                                result,
+                                Err(PhaseError::Admission(AdmissionError::InconsistentBuild))
+                            ),
+                            "fresh={fresh}, mode={mode}, result={result:?}"
+                        );
+                        assert_eq!(snapshot(&p, &b), before);
+                        assert_eq!((b.limit(), b.charged()), ledger);
+                        assert_eq!(inventory(&p), b.charged());
+                        assert_eq!(raw.observation().origin.packet_ordinal, ordinal);
+                        assert_eq!(raw.source().info() as *const _, info);
+                    }
+                }
+                dispatch(&mut p, raw, &mut b, 4, 1);
+                assert_eq!(p.owner_count(), if fresh { 3 } else { 2 });
+                assert_eq!(p.next_ordinal, ordinal.unwrap() + 1);
+                assert_eq!(
+                    get(&p.owners, if fresh { 2 } else { 0 })
+                        .unwrap()
+                        .mapped
+                        .receipt_count(),
+                    if fresh { 1 } else { 2 }
+                );
+                assert_eq!(inventory(&p), b.charged());
+                let committed = snapshot(&p, &b);
+                assert!(matches!(
+                    p.dispatch(raw, &mut b, &mut Work::default()),
+                    Err(PhaseError::SourceOrder)
+                ));
+                assert_eq!(snapshot(&p, &b), committed);
+            });
+        }
+    });
+}

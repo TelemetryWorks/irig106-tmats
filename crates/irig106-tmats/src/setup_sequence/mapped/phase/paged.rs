@@ -356,6 +356,12 @@ impl<'c> Producer<'c> {
             o.staged = Some(p);
             w.target();
         }
+        // Inject only AFTER reducer/recipient proof checks, so the final
+        // aggregate receiver/pending check is independently load-bearing.
+        #[cfg(test)]
+        let ready = strict::fault::before_validate(ready);
+        #[cfg(test)]
+        let view = ready.view();
         ready.validate(&mut pw)?;
         target.phase.validate(&phase)?;
         validate(id, &phase)?;
@@ -570,6 +576,8 @@ impl<'c> Producer<'c> {
         index
             .validate_receiver(&self.index, &mut pw)
             .map_err(storage)?;
+        #[cfg(test)]
+        let ready = strict::fault::before_validate(ready);
         ready.validate(&mut pw)?;
         incoming.phase.validate(&phase)?;
         validate(id, &phase)?;

@@ -228,3 +228,56 @@ otherwise agree with the oracles. Each run failed a `raw=… bound=…` or
 `pages=… bound=…` assertion, so this evidence is specifically about the claimed
 whole-path work gate. It is not an unfiltered mutation-coverage percentage,
 allocator proof, or acceptance of a public host.
+
+## #274 focused review follow-up: other histories, routing and final ready
+
+The delta adds tests and cfg(test)-only fault injection, without changing any
+non-test instruction, field, layout, public item or accounting term.
+
+- `two_owner_alternating_appends_stay_bounded_as_other_histories_grow` performs
+  3,000 appends per owner, alternating channels 7/8. EVERY dispatch checks the
+  same derived raw/page/phase bounds while the OTHER owner's receipt history
+  grows. Both owners retain 3,000 pairs, receipts and frames; the final physical
+  inventory equals the ledger.
+- `activation_after_another_owners_long_history_stays_bounded` grows 4,000
+  receipts on channel 7 before activating channel 8. The activation is measured
+  under the unchanged A-dependent bound; the old receipt interval closes once,
+  and the final receipt counts are 4,000 and 1. Thus append and activation target
+  loops are each tested against other-owner history walks, not only A=1 floods.
+- `continuation_routes_to_the_newest_owner_on_the_same_channel` uses real
+  sequence 0,2,3,4 on channel 7. Owner counts MUST be 1,2,2,2, receipt counts
+  MUST be 1,3, and the newest owner's text must be `C:d;E:f;G:h;`. Exactly-once
+  interval tiling alone would not detect the wrong owner assignment.
+- `strict_final_ready_validation_refuses_extent_and_pending_tampering_before_commit`
+  corrupts the privately staged prospective extent or removes its pending
+  PacketInfo capture, on BOTH append and activation. Injection occurs AFTER
+  phase/recipient ready-proof consumers and immediately BEFORE final aggregate
+  validation. Earlier checks therefore cannot mask deletion of that final call
+  or of its pending check. Each fault is refused twice with InconsistentBuild,
+  identical full receiver/page/payload/summary/P/relation/scratch/cursor snapshot
+  and ledger; the SAME reader projection then succeeds once. Double acceptance
+  is refused. No published receiver or actual core source is modified by the
+  seam; it is unavailable in non-test builds.
+
+The strict adapter's always-empty `pending` field is retained in this test-only
+follow-up to preserve the reviewed layout/charge; actual P inheritance comes
+ONLY from the producer's ADR-0043 context. The strict Proof identity comparison
+is a redundant defence under the actual typed ready/view loan, not separately
+claimed load-bearing. Final aggregate extent/pages/pending validation is now
+independently exercised by the staged-corruption seam. No retirement/reuse,
+public host, trust decision or whole-binary allocator acceptance is introduced.
+
+Focused mutation reruns: SIX separate, unfiltered `cargo test --lib` invocations,
+389 tests each. Each run had 388 passes and one failure in its new test:
+
+| Reviewer mutant | New-test result |
+| --- | --- |
+| P1: other-owner receipt history walk in append target loop | COUNTER killed, pages 3,827 > 3,826 |
+| P5: other-owner receipt history walk in activation target loop | COUNTER killed, pages 16,575 > 4,318 |
+| A11: oldest rather than newest same-channel owner | Owner/receipt assignment killed |
+| A5: omit final append ready validation | Extent-tamper refusal assertion killed |
+| A5b: omit final activation ready validation | Extent-tamper refusal assertion killed |
+| A6b: omit final ready pending-capture check | Pending-tamper refusal assertion killed |
+
+All mutated sources were restored. This focused delta does not claim a rerun
+of every earlier mutant or public-route mutation coverage.
