@@ -2119,3 +2119,11 @@ handoff with the actual delivery fence. Next integrate existing-owner append
 under strict paged whole-append D1 and reviewed retirement/archive exclusion;
 unavailable-membership retention still needs its own policy review. The first
 public host exposure remains inseparable from its whole-host allocator test.
+
+After #270, the remaining R2d path is: review/implement the
+[concrete strict framed append interfaces](research/2026-12-03-strict-framed-append-integration-contract.md)
+and merge the complete private production D1 proof; review retirement with
+bounded recipients/archive exclusion and re-pin actual slot reuse; review the
+public host API, then expose it WITH the whole-host tests/-crate allocator gate
+in that SAME implementation PR. The earlier scanner/page models and #270's
+new-run-only producer do not close those gates.

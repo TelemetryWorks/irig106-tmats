@@ -702,3 +702,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
   delivery retry/abandonment and actual work-counter cases.
 - `docs/research/2026-12-03-dynamic-owner-activation.md`: implementation scope,
   numeric bounds, transaction/source reasoning, evidence and remaining gates.
+
+- `docs/research/2026-12-03-strict-framed-append-integration-contract.md`:
+  concrete private flat/strict storage ports, batch frontier, disjoint owner
+  lease, source/framing transaction and acceptance before R2d public exposure.

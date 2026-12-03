@@ -370,3 +370,7 @@ dated record.
 - [2026-12-03: source-bound dynamic paged-owner activation](2026-12-03-dynamic-owner-activation.md)
   — private new-run source factory, finite P/Q, shared E3b/page transaction,
   recipient/late evidence and real delivery/oracle/work tests.
+
+- [2026-12-03: strict framed append integration contract](2026-12-03-strict-framed-append-integration-contract.md)
+  — concrete shared storage/source, batch and split-loan interfaces after #270;
+  production D1, retirement/reuse and first-public allocator gates stay open.

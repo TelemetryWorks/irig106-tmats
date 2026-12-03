@@ -1229,3 +1229,11 @@ all owners remain bounded live obligations. Existing-run append/unavailable
 membership retain the pending delivery; abandonment cannot reset its ingress
 through a fresh scope. Public API, whole-host allocator and strict framed D1
 remain hard gates; #241 is untouched.
+
+#270 was APPROVED at e74b269b and merged 6a722370. Next review the
+[concrete strict framed integration contract](docs/research/2026-12-03-strict-framed-append-integration-contract.md):
+shared sealed storage/source ports, fixed-frontier multi-frame batch staging,
+disjoint current-owner/rest loans and whole-transaction D1 evidence. Keep #241's
+flat public items unchanged. Retirement needs its own recipient/routing review
+and actual slot-reuse re-pin; first public host API exposure and the tests/-crate
+whole-host allocator gate MUST land together. Docs/model approval is not D1.

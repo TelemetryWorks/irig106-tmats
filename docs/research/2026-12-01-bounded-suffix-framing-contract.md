@@ -319,3 +319,12 @@ acceptance obligation, not a claim that either repair is implemented.
 
 N5 headroom cost and N6 receipt-only coverage are carried into the
 [public growth implementation note](2026-12-01-public-setup-growth-repair.md).
+
+## Concrete integration follow-up after #270
+
+The [strict framed integration contract](2026-12-03-strict-framed-append-integration-contract.md)
+addresses this design's still-open sealed storage/source abstraction, safe
+multi-owner borrow and multi-frame batch ownership. It keeps this cached-scan
+algorithm, strict per-append bound and whole-path HARD gate. Its separate strict
+enclosure/shared ports refine the earlier mechanical generic-parameter sketch;
+no production implementation or public API change is supplied by those docs.
