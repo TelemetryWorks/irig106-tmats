@@ -10,6 +10,8 @@ use crate::{
     SetupStreamEventKind, Span,
 };
 use std::{collections::TryReserveError, mem::size_of, ops::Deref};
+#[cfg_attr(not(test), allow(dead_code))]
+mod framed;
 mod inputs;
 mod payload;
 pub(crate) mod phase;

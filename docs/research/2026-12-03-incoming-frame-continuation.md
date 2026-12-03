@@ -115,8 +115,8 @@ source/frame preflight, copied build, fresh staged-descriptor validation,
 source/cached receiver finish and page/cache publication. Page Work counts
 radix reads/writes, slot requests/header/item moves; the existing input counter
 counts actual new-byte/map/source passes. The ceiling is
-`128 * (m + d + (t+1)*L)`, L=usize::BITS/4+1, for incoming bytes, incoming piece
-count and newly terminated frames. It is per operation, NOT amortized. The
+`128 * (m + d + (t+1)*L)`, L=usize::BITS/4+1, for incoming bytes, original DATA-span PLUS map-piece
+descriptors (including empty/CSDW-only spans), and newly terminated frames. It is per operation, NOT amortized. The
 independent expected peak, whole-source/original-map/report oracles, reader
 I/O and caller-owned input admission are OUTSIDE this component window.
 Consequently this is NOT the whole-host or whole-producer counter gate.
@@ -134,7 +134,7 @@ Evidence exercises the ACTUAL production frame stage, not the earlier model:
   new frames, wrapping several root levels under the same stage/reservation.
 - 96 REAL-reader flat/continuation differentials after each copy. The flat
   comparator is also checked against a separate pre-refactor byte loop and
-  unchanged contiguous scanning; original maps/copies survive reader/pool drop.
+  unchanged contiguous scanning; maps are checked at publication and flat copies survive reader/pool drop.
 - Independently counted planned-minus-one refusal before a PANICKING pair
   factory at leaf/root boundaries; retained-fit/combined-peak-refused actual
   spare-capacity injection with exact rollback/retry and retained inventory.
@@ -159,3 +159,25 @@ Evidence exercises the ACTUAL production frame stage, not the earlier model:
 Retirement/actual slot-reuse re-pin and the first public host API WITH its
 whole-binary tests/-crate alloc/alloc_zeroed/realloc gate stay later slices.
 The #271 release gates are unchanged. No public reachability is authorised.
+
+### Component mutation discrimination
+
+Separate focused library-target runs (`--lib setup_sequence::mapped::framed`,
+no individual-test filter) start from twelve passing tests. Nine compiled
+production mutations are killed. Three fail the explicit per-operation work
+assertions: a full old-frame rescan in planning; an old-suffix-length work loop;
+and a copy/read of every old frame header before apply. The suffix-sized
+injection is honestly a WORK analogue: this interface has no old byte source to
+replay. Actual producer old-byte/old-map replay injections remain in the OPEN
+whole-path gate above; no component result substitutes for them.
+
+The other six are: skipping fresh staged syntax comparison; omitting original
+pair/source validation; omitting the actual prepared-control peak; skipping
+finish's cache/generation validation; choosing the last colon; and resetting the
+cached marker prefix. Each fails the source/shape/peak/association or independent
+oracle assertions. All mutations are restored before final verification.
+
+Final local verification: 926 workspace tests pass (372 library, 16 library
+doctests), as do clippy with `-D warnings`, formatting, Rust 1.85 workspace
+check, trace matrix, relative links/anchors and `git diff --check`. The unchanged
+CI matrix must verify the same final head, including macOS/i686, before delivery.

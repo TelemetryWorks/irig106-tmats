@@ -249,7 +249,7 @@ fn sixty_five_thousand_tiny_appends_bound_each_actual_frame_transaction() {
                 &mut w,
             );
             assert!(
-                work <= 128 * (1 + pieces.len() + 2 * L),
+                work <= 128 * (1 + spans.len() + pieces.len() + 2 * L),
                 "pattern {pattern:?} append {i} work {work}"
             );
             release_pair(pair, &mut budget);
@@ -280,7 +280,8 @@ fn sixty_five_thousand_tiny_appends_bound_each_actual_frame_transaction() {
 fn one_incoming_source_builds_many_frames_across_several_root_levels() {
     let (mut frames, mut budget) = fixture();
     let mut w = Work::default();
-    append_bytes(&mut frames, b"A:b", &mut budget, &mut w);
+    append_bytes(&mut frames, b"OLD:x;A:b", &mut budget, &mut w);
+    let old_pointer = std::ptr::from_ref(frames.frame(0, &mut Work::default()).unwrap());
     let text = b":c;BROKEN:v;".repeat(65_537);
     let mut raw = vec![14, 0, 0, 0];
     raw.extend_from_slice(&text);
@@ -297,12 +298,16 @@ fn one_incoming_source_builds_many_frames_across_several_root_levels() {
         &mut w,
     );
     let t = text.iter().filter(|b| **b == b';').count();
-    assert!(measured <= 128 * (text.len() + pieces.len() + (t + 1) * L));
+    assert!(measured <= 128 * (text.len() + spans.len() + pieces.len() + (t + 1) * L));
     release_pair(pair, &mut budget);
-    let mut whole = b"A:b".to_vec();
+    let mut whole = b"OLD:x;A:b".to_vec();
     whole.extend_from_slice(&text);
     assert_oracle(&frames, &whole);
-    assert_eq!(frames.frame_count(), 131_074);
+    assert_eq!(frames.frame_count(), 131_075);
+    assert_eq!(
+        std::ptr::from_ref(frames.frame(0, &mut Work::default()).unwrap()),
+        old_pointer
+    );
     assert_eq!(inventory(&frames), budget.charged());
     let charged = budget.charged();
     drop(frames);
@@ -323,7 +328,11 @@ fn real_reader_new_sources_and_many_frame_packet_use_the_same_paged_stage() {
             Vec::new()
         };
         let bytes = if many {
-            [frame(0, 1, b"BROKEN", false), frame(1, 1, &payload, true)].concat()
+            [
+                frame(0, 1, b"OLD:x;BROKEN", false),
+                frame(1, 1, &payload, true),
+            ]
+            .concat()
         } else {
             (0..65_536)
                 .flat_map(|i| frame(i as u8, 1, &[b":::;"[i % 4]], false))
@@ -379,9 +388,12 @@ fn real_reader_new_sources_and_many_frame_packet_use_the_same_paged_stage() {
             )
             .unwrap();
             let t = data.text_spans().flatten().filter(|b| **b == b';').count(); // Oracle outside work.
+            let source_spans = packet.data_spans().count(); // Oracle outside component window.
             let (pair, measured) =
                 copy_and_frame_measured(&mut frames, &data, obs, &pieces, &mut budget, &mut w);
-            assert!(measured <= 128 * (data.text_len() + pieces.len() + (t + 1) * L));
+            assert!(
+                measured <= 128 * (data.text_len() + source_spans + pieces.len() + (t + 1) * L)
+            );
             // Returned standalone copy is the SAME shared copy/map builder. It
             // survives input disposal; the future strict candidate will retain
             // it in pages instead of this driver explicitly releasing it.
@@ -406,7 +418,7 @@ fn real_reader_new_sources_and_many_frame_packet_use_the_same_paged_stage() {
         assert_oracle(&frames, &whole);
         assert_eq!(frames.contributions(), if many { 2 } else { 65_536 });
         if many {
-            assert_eq!(frames.frame_count(), 65_537);
+            assert_eq!(frames.frame_count(), 65_538);
             assert!(whole.len() > BLOCK_BYTES / 4);
         }
         assert_eq!(inventory(&frames), budget.charged());
@@ -996,5 +1008,29 @@ fn combined_actual_peak_can_refuse_even_when_retained_output_would_fit() {
     );
     release_pair(pair, &mut budget);
     assert_oracle(&frames, b"OLD:;A:;");
+    assert_eq!(budget.charged(), inventory(&frames));
+}
+
+#[test]
+fn source_descriptor_term_includes_empty_and_csdw_only_spans() {
+    let (mut frames, mut budget) = fixture();
+    let mut w = Work::default();
+    let mut spans: Vec<&[u8]> = vec![b""; 8192];
+    spans.extend_from_slice(&[b"\x0e", b"\0", b"\0", b"\0", b"A:", b"b;"]);
+    let data = Format1Data::new(&spans).unwrap();
+    let pieces = input_pieces(&data);
+    let observation = obs(&data, 0);
+    let (pair, work) = copy_and_frame_measured(
+        &mut frames,
+        &data,
+        observation,
+        &pieces,
+        &mut budget,
+        &mut w,
+    );
+    assert!(work <= 128 * (data.text_len() + spans.len() + pieces.len() + 2 * L));
+    assert!(work > spans.len()); // Real descriptor visits, not a byte-only proxy.
+    release_pair(pair, &mut budget);
+    assert_oracle(&frames, b"A:b;");
     assert_eq!(budget.charged(), inventory(&frames));
 }

@@ -395,3 +395,66 @@ fn install<T>(
 }
 #[cfg(test)]
 mod tests;
+
+impl<T> Batch<T> {
+    pub(crate) fn generated(&self, index: usize, w: &mut Work) -> Option<&T> {
+        w.step();
+        if index < self.plan.old_len || index >= self.plan.new_len {
+            return None;
+        }
+        if let Some(root) = &self.fresh {
+            return read(root, self.plan.height, index, w);
+        }
+        let tail_end = self.plan.old_len.checked_add(self.tail_len)?;
+        if index < tail_end {
+            return self.tail[index - self.plan.old_len].as_ref();
+        }
+        for (height, edge) in self.edges.iter().enumerate() {
+            w.step();
+            match edge {
+                Edge::Empty => {}
+                Edge::Existing(nodes) => {
+                    let span = capacity(height.checked_sub(1)?)?;
+                    let base =
+                        capacity(height).map_or(0, |width| (self.plan.old_len - 1) / width * width);
+                    let first = (self.plan.old_len - 1 - base) / span + 1;
+                    let start = base.checked_add(first.checked_mul(span)?)?;
+                    if let Some(offset) = index.checked_sub(start) {
+                        if let Some(node) = nodes.get(offset / span).and_then(Option::as_ref) {
+                            return read(node, height - 1, offset % span, w);
+                        }
+                    }
+                }
+                Edge::Wrap(nodes) => {
+                    let span = capacity(height.checked_sub(1)?)?;
+                    if let Some(offset) = index.checked_sub(span) {
+                        if let Some(node) = nodes.get(offset / span) {
+                            return read(node, height - 1, offset % span, w);
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+fn read<'a, T>(
+    mut node: &'a Node<T>,
+    mut height: usize,
+    mut index: usize,
+    w: &mut Work,
+) -> Option<&'a T> {
+    loop {
+        w.step();
+        match node {
+            Node::Leaf(v) if height == 0 => return v.get(index),
+            Node::Branch(v) if height > 0 => {
+                let span = capacity(height - 1)?;
+                node = v.get(index / span)?;
+                index %= span;
+                height -= 1;
+            }
+            _ => return None,
+        }
+    }
+}
