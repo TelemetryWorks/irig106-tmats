@@ -222,3 +222,11 @@ The [recipient integration contract](2026-12-03-recipient-integration-contract.m
 summary destination and independent recent-seal links. This does not turn the
 storage selection closure into retirement authority; concrete P/role-31/source
 and aggregate publication gates still apply.
+
+## Concrete activation follow-on
+
+After #267 merged 1c146ceb, the [activation integration contract](2026-12-03-dynamic-owner-activation-contract.md)
+defines the still-unimplemented E3b prepare-under-token boundary, stable borrowed
+incoming owner, prepaid operation layout, concrete coordinate checks and one
+owner/index/recipient/P publication. The earlier storage/oracle approval does
+not by itself supply that source/lifetime/peak proof.

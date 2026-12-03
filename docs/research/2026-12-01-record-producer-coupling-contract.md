@@ -235,3 +235,8 @@ Its logical test model is not production storage or source/allocator/D1
 acceptance. Source-coupled admission and the still-required summary/follower
 recipient mapping remain integration gates; a storage removal is not a seal
 or authority to stop provenance updates.
+
+The [dynamic activation follow-on](2026-12-03-dynamic-owner-activation-contract.md) defines a concrete private
+source/storage boundary after the recipient implementation, before any growing
+producer/public host claim. The existing semver, allocator and complete-input/
+source-factory gates in this contract remain unchanged.

@@ -685,3 +685,5 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/phase/recipient.rs`: closed private producer mode, one context destination/P accumulator, source-ready staging and prepaid recipient change/rollback.
 - [Production recipient context](research/2026-12-03-production-recipient-context.md): configured-bank summary/P/recent-seal integration and remaining dynamic/source/host gates.
+
+- [Dynamic owner activation contract](research/2026-12-03-dynamic-owner-activation-contract.md): concrete source/P seed, stable incoming-slot lifetime, private E3b preparation, owner/index/routing peak and one-commit publication with acceptance gates.
