@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Input {
+pub(crate) enum Input {
     Packet {
         channel: Option<u16>,
         text_owner: Option<u8>,
@@ -16,10 +16,10 @@ enum Input {
     Pause,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct Evidence {
-    id: usize,
-    channel: Option<u16>,
-    loss: bool,
+pub(crate) struct Evidence {
+    pub(crate) id: usize,
+    pub(crate) channel: Option<u16>,
+    pub(crate) loss: bool,
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Receipt {
@@ -144,17 +144,24 @@ fn ordinary(channel: Option<u16>, loss: bool) -> Input {
         loss,
     }
 }
-// Independent OFFLINE interval oracle: find boundaries in the accepted log,
-// then assign each packet by ranges, rather than running the destination reducer.
-fn check_partition(context: &Context, accepted: &[(usize, Input)]) {
+// Shared OFFLINE range oracle. It derives boundaries from the accepted log,
+// independently of both the model reducer and the production recipient code.
+#[derive(Debug)]
+pub(crate) struct OfflineInterval {
+    pub(crate) receipt: Option<(usize, u16, u8)>,
+    pub(crate) closed_by: Option<usize>,
+    pub(crate) inherited: usize,
+    pub(crate) events: Vec<Evidence>,
+}
+pub(crate) fn offline_intervals(accepted: &[(usize, Input)]) -> Vec<OfflineInterval> {
     let text: Vec<_> = accepted
         .iter()
         .filter_map(|&(id, input)| match input {
             Input::Packet {
-                channel: Some(channel),
+                channel: Some(ch),
                 text_owner: Some(owner),
                 ..
-            } => Some((id, channel, owner)),
+            } => Some((id, ch, owner)),
             _ => None,
         })
         .collect();
@@ -165,34 +172,53 @@ fn check_partition(context: &Context, accepted: &[(usize, Input)]) {
             _ => None,
         })
         .collect();
-    assert_eq!(context.receipts.len(), text.len());
     if text.is_empty() {
-        assert_eq!(context.pending, packets);
-    } else {
-        assert!(context.pending.is_empty());
-        for (i, &(id, channel, owner)) in text.iter().enumerate() {
-            let start = if i == 0 { 0 } else { id };
+        return vec![OfflineInterval {
+            receipt: None,
+            closed_by: None,
+            inherited: 0,
+            events: packets,
+        }];
+    }
+    text.iter()
+        .enumerate()
+        .map(|(i, &receipt)| {
+            let start = if i == 0 { 0 } else { receipt.0 };
             let end = text.get(i + 1).map_or(usize::MAX, |t| t.0);
-            let expected: Vec<_> = packets
-                .iter()
-                .copied()
-                .filter(|e| start <= e.id && e.id < end)
-                .collect();
-            let actual = &context.receipts[i];
-            assert_eq!(
-                (actual.id, actual.channel, actual.owner),
-                (id, channel, owner)
-            );
-            assert_eq!(actual.events, expected);
-            assert_eq!(actual.closed_by, text.get(i + 1).map(|t| t.0));
-            assert_eq!(
-                actual.inherited,
-                if i == 0 {
-                    packets.iter().filter(|e| e.id < id).count()
+            OfflineInterval {
+                receipt: Some(receipt),
+                closed_by: text.get(i + 1).map(|t| t.0),
+                inherited: if i == 0 {
+                    packets.iter().filter(|e| e.id < receipt.0).count()
                 } else {
                     0
-                }
+                },
+                events: packets
+                    .iter()
+                    .copied()
+                    .filter(|e| start <= e.id && e.id < end)
+                    .collect(),
+            }
+        })
+        .collect()
+}
+fn check_partition(context: &Context, accepted: &[(usize, Input)]) {
+    let intervals = offline_intervals(accepted);
+    if context.receipts.is_empty() {
+        assert_eq!(intervals.len(), 1);
+        assert!(intervals[0].receipt.is_none());
+        assert_eq!(context.pending, intervals[0].events);
+    } else {
+        assert!(context.pending.is_empty());
+        assert_eq!(context.receipts.len(), intervals.len());
+        for (actual, expected) in context.receipts.iter().zip(&intervals) {
+            assert_eq!(
+                Some((actual.id, actual.channel, actual.owner)),
+                expected.receipt
             );
+            assert_eq!(actual.events, expected.events);
+            assert_eq!(actual.closed_by, expected.closed_by);
+            assert_eq!(actual.inherited, expected.inherited);
         }
     }
     let assigned: Vec<_> = context
@@ -201,24 +227,19 @@ fn check_partition(context: &Context, accepted: &[(usize, Input)]) {
         .chain(context.receipts.iter().flat_map(|r| r.events.iter()))
         .copied()
         .collect();
-    assert_eq!(assigned, packets, "no gap or double assignment");
+    let packets: Vec<_> = accepted
+        .iter()
+        .filter_map(|&(id, input)| match input {
+            Input::Packet { channel, loss, .. } => Some(Evidence { id, channel, loss }),
+            _ => None,
+        })
+        .collect();
     assert_eq!(
-        assigned.iter().filter(|e| e.channel.is_none()).count(),
-        packets.iter().filter(|e| e.channel.is_none()).count()
-    );
-    assert_eq!(
-        assigned
-            .iter()
-            .filter(|e| e.loss)
-            .map(|e| e.id)
-            .collect::<Vec<_>>(),
-        packets
-            .iter()
-            .filter(|e| e.loss)
-            .map(|e| e.id)
-            .collect::<Vec<_>>()
+        assigned, packets,
+        "no gap or double assignment, including unknown/loss flags"
     );
 }
+
 #[test]
 fn recipient_intervals_match_offline_ranges_after_every_short_trace_and_refused_retry() {
     let alphabet = [

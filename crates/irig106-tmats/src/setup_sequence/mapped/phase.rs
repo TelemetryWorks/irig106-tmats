@@ -1,6 +1,6 @@
 //! R2c private fixed-capacity phase bank. R2d owns dynamic routing/real I/O coupling.
 //! Authority: reviewed phase-role-inventory §1–5, INT-045 and ADR-0042.
-use super::summary::{HostCandidate, HostPayload};
+pub(super) mod recipient;
 use super::*;
 use crate::{
     SetupPacketOrigin,
@@ -17,6 +17,7 @@ use crate::{
     traversal_ingress::{Observation, Terminal},
 };
 use irig106_core::DataChecksumState;
+use recipient::{ProducerCandidate as HostCandidate, ProducerPayload as HostPayload};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
@@ -52,7 +53,7 @@ pub(crate) enum Role {
     RecoveryBeforePacket,
     InitialSealBoundary,
     UpdateSealBoundary,
-    // Population requires R2d/R5's actual old/new ready-source association.
+    // Populated only by the actual old/new ready-source association below.
     FirstContinuousFollower,
 }
 impl Role {
@@ -180,6 +181,7 @@ struct Packet<'r, 'p, 'c> {
     raw: &'r CoreSetupObservation<'p>,
     context: &'c SetupLayoutContext<'c>,
     readings: Readings,
+    observation: SetupPacketObservation,
     marker: Result<BoundMarkerTrust<'p, 'c>, InputError>,
 }
 impl<'r, 'p, 'c> Packet<'r, 'p, 'c> {
@@ -190,13 +192,23 @@ impl<'r, 'p, 'c> Packet<'r, 'p, 'c> {
         raw.validate_receiver(raw.source())
             .map_err(|_| PhaseError::Inconsistent)?;
         let source = raw.source();
-        let setup = (source.packet_facts().data_type() == 1)
-            .then(|| BoundSetupFields::bind(raw, source, Some(context)).map(|b| b.fields()));
+        let binding = (source.packet_facts().data_type() == 1)
+            .then(|| BoundSetupFields::bind(raw, source, Some(context)));
+        let setup = binding
+            .as_ref()
+            .map(|r| r.as_ref().map(|b| b.fields()).map_err(|e| *e));
+        // Project once per packet, not once per pending relation/owner. The
+        // final Packet validation freshly re-projects this cache before commit.
+        let observation = match &binding {
+            Some(Ok(b)) => BoundJoinOperands::project(b, source, context)?.observation(),
+            _ => raw.observation(),
+        };
         let marker = BoundMarkerTrust::read(source, context);
         let marker_readings = marker.as_ref().map(|v| v.readings()).map_err(|e| *e);
         Ok(Self {
             raw,
             context,
+            observation,
             readings: Readings {
                 framing: FramingTrust::read(source),
                 setup,
@@ -218,7 +230,7 @@ impl<'r, 'p, 'c> Packet<'r, 'p, 'c> {
             .validate_receiver(receiver)
             .map_err(|_| PhaseError::Inconsistent)?;
         let fresh = Self::read(self.raw, self.context)?;
-        if fresh.readings != self.readings {
+        if fresh.readings != self.readings || fresh.observation != self.observation {
             return Err(PhaseError::Inconsistent);
         }
         Ok(())
@@ -255,6 +267,7 @@ enum WitnessSource {
     Packet(crate::core_evidence::OwnedCoreEvidence),
     Receipt(ReceiptLink),
     Ingress(Terminal),
+    Unavailable(SetupPacketObservation),
 }
 #[derive(Debug)]
 pub(crate) struct Witness {
@@ -270,12 +283,38 @@ impl Witness {
     pub(crate) fn framing(&self) -> Option<FramingTrust> {
         self.readings.map(|r| r.framing)
     }
+    pub(crate) fn unavailable(&self) -> Option<SetupPacketObservation> {
+        match self.source {
+            WitnessSource::Unavailable(o) => Some(o),
+            _ => None,
+        }
+    }
     pub(crate) fn ingress(&self) -> Option<Terminal> {
         match self.source {
             WitnessSource::Ingress(t) => Some(t),
             _ => None,
         }
     }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct Recent {
+    last: ReceiptLink,
+    seal: Boundary,
+    join: JoinState,
+    context: *const (),
+    binding_known: bool,
+    resolution: Option<Resolution>,
+}
+// Both alternatives are prepaid in the enclosing phase. Boxing the packet
+// alternative would allocate on the first no-text resolution.
+#[allow(clippy::large_enum_variant)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Resolution {
+    Packet {
+        event: SetupStreamEvent,
+        text: Option<ReceiptLink>,
+    },
+    Terminal(Terminal),
 }
 #[derive(Debug)]
 pub(crate) struct State {
@@ -287,6 +326,8 @@ pub(crate) struct State {
     first_time: Option<SetupPacketOrigin>,
     seal: Option<Boundary>,
     terminal: Option<Terminal>,
+    recent: Option<Recent>,
+    late_source: Option<WitnessSource>,
 }
 impl State {
     fn empty(kind: Kind) -> Self {
@@ -299,6 +340,8 @@ impl State {
             first_time: None,
             seal: None,
             terminal: None,
+            recent: None,
+            late_source: None,
         }
     }
     pub(crate) fn has(&self, role: Role) -> bool {
@@ -345,6 +388,7 @@ impl State {
             || self.seal != p.before_seal
             || self.terminal != p.before_terminal
             || self.first_time != p.before_time
+            || self.recent != p.before_recent
             || p.new_roles & self.mask != 0
             || self.len > 32
             || (p.new_roles != 0 && self.len == 32)
@@ -353,7 +397,13 @@ impl State {
         }
         Ok(())
     }
-    fn publish(&mut self, p: Plan, source: Option<WitnessSource>, w: &mut Work) {
+    fn publish(
+        &mut self,
+        p: Plan,
+        source: Option<WitnessSource>,
+        late: Option<WitnessSource>,
+        w: &mut Work,
+    ) {
         if p.new_roles != 0 {
             self.witnesses[self.len] = Some(Witness {
                 mask: p.new_roles,
@@ -369,6 +419,10 @@ impl State {
         self.first_time = p.first_time;
         self.seal = p.seal;
         self.terminal = p.terminal;
+        self.recent = p.recent;
+        if p.new_resolution {
+            self.late_source = Some(late.expect("validated recent-seal source"));
+        }
     }
 }
 #[derive(Clone, Copy)]
@@ -380,6 +434,9 @@ struct Plan {
     before_seal: Option<Boundary>,
     before_terminal: Option<Terminal>,
     before_time: Option<SetupPacketOrigin>,
+    before_recent: Option<Recent>,
+    recent: Option<Recent>,
+    new_resolution: bool,
     new_roles: u32,
     first: Option<First>,
     first_time: Option<SetupPacketOrigin>,
@@ -401,6 +458,9 @@ impl Plan {
             before_seal: state.seal,
             before_terminal: state.terminal,
             before_time: state.first_time,
+            before_recent: state.recent,
+            recent: state.recent,
+            new_resolution: false,
             new_roles: 0,
             first: state.first,
             first_time: state.first_time,
@@ -577,6 +637,98 @@ impl Plan {
         }
         Ok(p)
     }
+    fn follow(
+        &mut self,
+        index: usize,
+        mapped: &HostCandidate,
+        packet: &Packet<'_, '_, '_>,
+        incoming: Option<ReceiptLink>,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        let Some(mut recent) = self.recent else {
+            return Ok(());
+        };
+        if recent.resolution.is_some() {
+            return Ok(());
+        }
+        let old = mapped
+            .receipts
+            .get(recent.last.ordinal)
+            .ok_or(PhaseError::Inconsistent)?;
+        if recent.last.owner != index
+            || old.receipt != recent.last.receipt
+            || recent.join.last() != Some(old.receipt.event.observation())
+        {
+            return Err(PhaseError::Inconsistent);
+        }
+        let raw = packet.raw;
+        if raw.observation().fields.channel != Some(recent.join.channel()) {
+            return Ok(());
+        }
+        let obs = packet.observation;
+        // Counterfactual INT-045 continuation comparison, NEVER an append into
+        // sealed text or a caller assertion that two candidates share a phase.
+        let scope = SetupJoinScope {
+            same_reviewed_binding: (recent.binding_known
+                && std::ptr::eq(
+                    recent.context,
+                    (packet.context as *const SetupLayoutContext<'_>).cast(),
+                ))
+            .then_some(packet.readings.setup.is_some_and(|r| r.is_ok()))
+            .filter(|v| *v),
+            same_candidate_phase: Some(true),
+        };
+        let preview = recent.join.preview_fragment(obs, scope);
+        if let Some(link) = incoming {
+            if link.receipt.event.observation() != obs {
+                return Err(PhaseError::Inconsistent);
+            }
+            if preview.event().kind() == SetupStreamEventKind::Joined {
+                self.add(Role::FirstContinuousFollower);
+            }
+        }
+        recent.resolution = Some(Resolution::Packet {
+            event: preview.event(),
+            text: incoming,
+        });
+        self.recent = Some(recent);
+        self.new_resolution = true;
+        w.validate();
+        Ok(())
+    }
+    fn retain_seal(
+        &mut self,
+        index: usize,
+        mapped: &HostCandidate,
+        context: &SetupLayoutContext<'_>,
+    ) -> Result<(), PhaseError> {
+        if self.before_seal.is_none() {
+            if let Some(seal) = self.seal {
+                let ordinal = mapped
+                    .receipts
+                    .len()
+                    .checked_sub(1)
+                    .ok_or(PhaseError::Inconsistent)?;
+                let receipt = mapped.receipts[ordinal].receipt;
+                let join = self.join.map_or(mapped.state, |j| j.preview.state());
+                self.recent = Some(Recent {
+                    last: ReceiptLink {
+                        owner: index,
+                        ordinal,
+                        receipt,
+                    },
+                    seal,
+                    join,
+                    context: (context as *const SetupLayoutContext<'_>).cast(),
+                    binding_known: receipt
+                        .scope
+                        .is_some_and(|s| s.same_reviewed_binding == Some(true)),
+                    resolution: None,
+                });
+            }
+        }
+        Ok(())
+    }
     fn text(
         &mut self,
         index: usize,
@@ -715,6 +867,8 @@ pub(crate) struct Bank<'c> {
     terminal: Option<Terminal>,
     order: Vec<Option<usize>>,
     text_owners: usize,
+    recipient: recipient::Context,
+    recipient_scratch: Option<recipient::Change>,
 }
 struct Controls {
     owners: Vec<Candidate>,
@@ -816,10 +970,27 @@ impl<'c> Bank<'c> {
             last_end: 0,
             terminal: None,
             text_owners: 0,
+            recipient: recipient::Context::new(),
+            recipient_scratch: None,
         };
         r.commit(actual)
             .map_err(|e| PhaseError::Admission(refusal(e, AdmissionPhase::ActualCapacity)))?;
         Ok(bank)
+    }
+    pub(crate) fn pending_summary(&self) -> Option<&super::summary::Summary> {
+        self.recipient.pending()
+    }
+    pub(crate) fn receipt_summary(
+        &self,
+        owner: usize,
+        ordinal: usize,
+    ) -> Option<&recipient::ReceiptSummary> {
+        self.owners
+            .get(owner)?
+            .mapped
+            .receipts
+            .get(ordinal)
+            .map(|e| &e.summary)
     }
     pub(crate) fn state(&self, index: usize) -> Option<&State> {
         self.owners.get(index).map(|c| &c.phase)
@@ -844,7 +1015,16 @@ impl<'c> Bank<'c> {
             .witnesses
             .get(witness)?
             .as_ref()?;
-        match &w.source {
+        self.resolve_source(&w.source)
+    }
+    pub(crate) fn continuity_packet_info(&self, index: usize) -> Option<&irig106_core::PacketInfo> {
+        self.resolve_source(self.owners.get(index)?.phase.late_source.as_ref()?)
+    }
+    fn resolve_source<'a>(
+        &'a self,
+        source: &'a WitnessSource,
+    ) -> Option<&'a irig106_core::PacketInfo> {
+        match source {
             WitnessSource::Packet(p) => Some(p.info()),
             WitnessSource::Receipt(link) => {
                 let entry = self
@@ -861,7 +1041,7 @@ impl<'c> Bank<'c> {
                     CorePayload::NoPacketInfo => None,
                 }
             }
-            WitnessSource::Ingress(_) => None,
+            WitnessSource::Ingress(_) | WitnessSource::Unavailable(_) => None,
         }
     }
     pub(crate) fn managed_bytes(&self) -> Option<usize> {
@@ -947,7 +1127,10 @@ impl<'c> Bank<'c> {
             self.observe_routed(raw, Some((index, obs, scope)), budget, w, |_, _| Ok(()))?;
             return Ok(self.events[index].expect("routed event"));
         }
+        self.recipient.validate_destination(&self.owners)?;
         let had_first = target.phase.first.is_some();
+        let recipient = &self.recipient;
+        let recipient_scratch = recipient::Scratch(&mut self.recipient_scratch);
         let start = self.start.label.is_some();
         let scratch = Scratch(&mut self.scratch);
         let (left, tail) = self.owners.split_at_mut(index);
@@ -990,6 +1173,8 @@ impl<'c> Bank<'c> {
                                 inner.state.preview_intervening(raw.observation()),
                             )?);
                     }
+                    p.follow(i, inner, &packet, Some(link), w)
+                        .map_err(|_| AdmissionError::InconsistentBuild)?;
                     phase
                         .validate(&p)
                         .map_err(|_| AdmissionError::InconsistentBuild)?;
@@ -1005,7 +1190,7 @@ impl<'c> Bank<'c> {
                     .iter()
                     .inspect(|_| crate::work_counter::input(1))
                     .flatten()
-                    .any(|p| p.join.is_some_and(|j| j.witness.is_some()))
+                    .any(|p| p.new_resolution || p.join.is_some_and(|j| j.witness.is_some()))
                 {
                     w.capture();
                     let bound = capture_bound(raw.source(), reserved)
@@ -1015,6 +1200,13 @@ impl<'c> Bank<'c> {
                         .map_err(|_| AdmissionError::InconsistentBuild)?;
                     capture = Some(bound);
                 }
+                let change = recipient
+                    .text(index, mapped, ready, raw.source())
+                    .map_err(|_| AdmissionError::InconsistentBuild)?;
+                change
+                    .validate(recipient)
+                    .map_err(|_| AdmissionError::InconsistentBuild)?;
+                *recipient_scratch.0 = Some(change);
                 packet
                     .validate(raw.source(), packet.context)
                     .map_err(|_| AdmissionError::InconsistentBuild)?;
@@ -1042,8 +1234,16 @@ impl<'c> Bank<'c> {
             }
             let source = (p.new_roles != 0)
                 .then(|| WitnessSource::Receipt(p.link.expect("validated ready link")));
-            c.phase.publish(p, source, w);
+            let late = p
+                .new_resolution
+                .then(|| WitnessSource::Receipt(p.link.expect("validated ready resolution")));
+            c.phase.publish(p, source, late, w);
         }
+        recipient_scratch
+            .0
+            .take()
+            .expect("validated recipient")
+            .apply(&mut self.recipient, &mut self.owners);
         if !had_first {
             self.order[self.text_owners] = Some(index);
             self.text_owners += 1;
@@ -1051,6 +1251,100 @@ impl<'c> Bank<'c> {
         self.next_ordinal = next;
         self.last_end = end;
         Ok(event)
+    }
+    /// Explicit unavailable-channel evidence in THIS admitted context; not a
+    /// completed reader packet, no fabricated source/offset/ordinal or cursor
+    /// advance. A future host must supply its actual unavailable-evidence path.
+    pub(crate) fn observe_unavailable_unknown(
+        &mut self,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        let before = crate::work_counter::input_count();
+        let result = self.observe_unavailable_checked(observation, budget, w);
+        w.inputs_since(before);
+        result
+    }
+    fn observe_unavailable_checked(
+        &mut self,
+        observation: SetupPacketObservation,
+        budget: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        if self.terminal.is_some()
+            || observation.fields
+                != (crate::SetupJoinFields {
+                    channel: None,
+                    data_type: None,
+                    sequence: None,
+                    format: None,
+                    rccver: None,
+                })
+            || observation.origin.packet_offset.is_some()
+            || observation.origin.packet_ordinal.is_some()
+            || observation.raw_csdw.is_some()
+            || observation.text_span.is_some()
+        {
+            return Err(PhaseError::Inconsistent);
+        }
+        let scratch = Scratch(&mut self.scratch);
+        let recipient_scratch = recipient::Scratch(&mut self.recipient_scratch);
+        let mut changes = false;
+        for (i, c) in self.owners.iter().enumerate() {
+            w.target();
+            let mut p = Plan::new(&c.phase);
+            p.origin = Some(observation.origin);
+            if c.phase.kind == Kind::Initial && self.start.label.is_none() {
+                p.add(Role::InitialStartUnavailable);
+            }
+            if c.phase.seal.is_none() && (c.phase.kind == Kind::Initial || c.phase.first.is_some())
+            {
+                p.add(Role::SourceInventoryUnavailable);
+            }
+            if let Some(mut recent) = p.recent {
+                if recent.resolution.is_none() {
+                    recent.join = recent.join.preview_intervening(observation).state();
+                    p.recent = Some(recent);
+                }
+            }
+            p.join = Some(
+                c.mapped
+                    .prepare_no_text(c.mapped.state.preview_intervening(observation))?,
+            );
+            changes |= p.new_roles != 0 || p.join.is_some_and(|j| j.witness.is_some());
+            c.phase.validate(&p)?;
+            c.mapped
+                .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
+            scratch.0[i] = Some(p);
+        }
+        let change = self
+            .recipient
+            .observe(&self.owners, scratch.0, observation, None)?;
+        self.recipient.validate_destination(&self.owners)?;
+        change.validate(&self.recipient)?;
+        *recipient_scratch.0 = Some(change);
+        if changes {
+            budget
+                .reserve(0)
+                .map_err(|e| PhaseError::Admission(refusal(e, AdmissionPhase::Preflight)))?
+                .commit(0)
+                .map_err(|e| PhaseError::Admission(refusal(e, AdmissionPhase::ActualCapacity)))?;
+        }
+        for (i, c) in self.owners.iter_mut().enumerate() {
+            let p = scratch.0[i].take().expect("validated unavailable targets");
+            let join = p.join.expect("validated unavailable join");
+            let payload = join.witness.map(|_| HostPayload(CorePayload::NoPacketInfo));
+            self.events[i] = Some(c.mapped.apply_no_text(join, payload, None, None));
+            let source = (p.new_roles != 0).then_some(WitnessSource::Unavailable(observation));
+            c.phase.publish(p, source, None, w);
+        }
+        recipient_scratch
+            .0
+            .take()
+            .expect("validated unavailable recipient")
+            .apply(&mut self.recipient, &mut self.owners);
+        Ok(())
     }
     pub(crate) fn observe(
         &mut self,
@@ -1086,9 +1380,19 @@ impl<'c> Bank<'c> {
                 _ => c.mapped.state.preview_intervening(raw.observation()),
             };
             p.join = Some(c.mapped.prepare_no_text(preview)?);
-            capture_needed |= p.new_roles != 0 || p.join.is_some_and(|j| j.witness.is_some());
+            p.follow(i, &c.mapped, &packet, None, w)?;
+            p.retain_seal(i, &c.mapped, self.context)?;
+            capture_needed |=
+                p.new_resolution || p.new_roles != 0 || p.join.is_some_and(|j| j.witness.is_some());
             scratch.0[i] = Some(p);
         }
+        let recipient_scratch = recipient::Scratch(&mut self.recipient_scratch);
+        *recipient_scratch.0 = Some(self.recipient.observe(
+            &self.owners,
+            scratch.0,
+            raw.observation(),
+            Some(raw.source()),
+        )?);
         let reservation = if capture_needed {
             Some(
                 budget
@@ -1117,6 +1421,12 @@ impl<'c> Bank<'c> {
             validate(i, p)?;
             w.validate();
         }
+        self.recipient.validate_destination(&self.owners)?;
+        recipient_scratch
+            .0
+            .as_ref()
+            .ok_or(PhaseError::Inconsistent)?
+            .validate(&self.recipient)?;
         if let Some(r) = reservation {
             r.commit(0)
                 .map_err(|e| PhaseError::Admission(refusal(e, AdmissionPhase::ActualCapacity)))?;
@@ -1148,8 +1458,21 @@ impl<'c> Bank<'c> {
                         .copy_for_prepaid_slot_after_commit(),
                 )
             });
-            c.phase.publish(p, source, w);
+            let late = p.new_resolution.then(|| {
+                WitnessSource::Packet(
+                    capture
+                        .as_ref()
+                        .expect("resolution capture")
+                        .copy_for_prepaid_slot_after_commit(),
+                )
+            });
+            c.phase.publish(p, source, late, w);
         }
+        recipient_scratch
+            .0
+            .take()
+            .expect("validated recipient")
+            .apply(&mut self.recipient, &mut self.owners);
         self.next_ordinal = next;
         self.last_end = end;
         Ok(())
@@ -1186,7 +1509,14 @@ impl<'c> Bank<'c> {
             {
                 p.add(Role::SourceInventoryUnavailable);
             }
-            changes |= p.new_roles != 0;
+            if let Some(mut recent) = p.recent {
+                if recent.resolution.is_none() {
+                    recent.resolution = Some(Resolution::Terminal(terminal));
+                    p.recent = Some(recent);
+                    p.new_resolution = true;
+                }
+            }
+            changes |= p.new_roles != 0 || p.new_resolution;
             c.phase.validate(&p)?;
             w.validate();
             scratch.0[i] = Some(p);
@@ -1207,7 +1537,8 @@ impl<'c> Bank<'c> {
         for (i, c) in self.owners.iter_mut().enumerate() {
             let p = scratch.0[i].take().expect("validated ingress plan");
             let source = (p.new_roles != 0).then_some(WitnessSource::Ingress(terminal));
-            c.phase.publish(p, source, w);
+            let late = p.new_resolution.then_some(WitnessSource::Ingress(terminal));
+            c.phase.publish(p, source, late, w);
         }
         self.terminal = Some(terminal);
         Ok(())

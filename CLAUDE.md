@@ -1196,3 +1196,11 @@ switching on every successful text receipt, not seal. Late continuity remains
 a separate derived link. Review the [recipient/P/role-31 contract](docs/research/2026-12-03-recipient-integration-contract.md)
 before production coupling. Pre-text source inheritance, actual old/new follower
 proof, atomic retirement and whole-host allocator/strict D1 stay hard gates.
+
+The [private recipient integration](docs/research/2026-12-03-production-recipient-context.md) applies ADR-0043
+to the admitted configured bank, using a closed no-broadcast mode, one pending
+summary, actual E3b destination handoff and separate first-readable recent-seal
+resolution. Only a joined comparison plus an actual new ready installs role 31.
+Dynamic paged-owner/P activation and archive exclusion remain the next source/
+storage gate, not acceptance supplied by the fixed bank. No public exposure;
+whole-host allocator and strict framed D1 stay hard.

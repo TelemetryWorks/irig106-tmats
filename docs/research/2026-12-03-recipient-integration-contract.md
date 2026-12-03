@@ -219,3 +219,8 @@ lost prelude, skipped unknown channel, unknown resolving the link, terminal
 keeping links, refused publication, missing closure boundary and rearming a
 consumed seal. All model source is restored. These distinguish the oracle;
 they are not production mutation, P/source, role-31 or allocator acceptance.
+
+The [first production coupling slice](2026-12-03-production-recipient-context.md) implements recipient/P and
+recent-seal transitions in the admitted configured bank. Dynamic paged owner
+construction/removal and shared pre-text inheritance for newly created targets
+remain separately reviewed before a real growing host uses these transitions.

@@ -2225,8 +2225,13 @@ including `initial_start_prefix_and_first_marker_are_independent_guards`,
 `a_terminal_before_first_update_text_keeps_the_role_mask_empty`.
 The binding test checks a local reducer preview with real source/context
 readings; it does not add context replacement to the fixed-context bank.
-This is not completeness/governing, continuous-follower or public whole-host
-acceptance. The broader originally planned scenarios remain:
+The private producer now also tests actual first-readable post-seal relation
+resolution in `actual_ready_follower_updates_old_sealed_owner_after_cross_channel_handoff_atomically`,
+`first_readable_same_channel_resolves_negatively_and_never_searches_for_a_better_follower`
+and `actual_legacy_unavailable_and_sticky_barrier_relations_resolve_without_role_31`.
+This is source/role-31 evidence, not R5 classification, completeness/governing,
+dynamic paged-owner routing or public whole-host acceptance. The broader
+originally planned scenarios remain:
 `initial_first_time_seals_before_dispatch`, `initial_time_type_is_edition_specific`, `non_time_timestamps_do_not_close_setup`, `initial_marker_requires_start_order_and_trust`, `initial_time_does_not_repair_incomplete_setup`, `no_initial_time_uses_eof_or_provisional`, `initial_runs_and_later_documents_do_not_mix`, `mid_session_time_seals_srcc_update`, `mid_session_cut_update_is_incomplete`, `post_boundary_plus_one_is_continuous_but_split`, `all_non_format1_initial_packets_violate_order`, `session_starts_are_asserted_and_independent`, `untrusted_first_time_cannot_be_replaced`, `channel_zero_time_has_conformance_finding`, `semicolon_seal_continuation_is_finally_ambiguous`, `verified_sha_keeps_sealed_candidate_complete`, `srcc_eligibility_comes_from_first_fragment`, `premature_seal_signals_do_not_replace_verified_sha`, `continuation_sha_is_diagnostic_only` (planned; not yet written)
 
 **Development**: intensive testing and deep analysis required · **Analysis**: [written development analysis](research/2026-11-28-assembly-governing-development-analysis.md) (independent analysis APPROVE: [#99 at `98d0b8a`](https://github.com/TelemetryWorks/irig106-tmats/pull/99/commits/98d0b8a359ecce27fac79786559d70d47e930642); owner analysis acceptance: Joey, 2026-11-28 (all 66 analyses); intensive tests pending)

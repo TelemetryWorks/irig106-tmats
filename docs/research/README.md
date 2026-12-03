@@ -358,3 +358,5 @@ dated record.
 - [Active-index production/oracle comparison](2026-12-01-active-index-production-oracle.md): bounded private storage, independent model fold-ins and named pre-text inheritance integration gate.
 
 - [Recipient integration contract](2026-12-03-recipient-integration-contract.md): accepted recipient-2 authority, precise coordinator mapping of routing context, P/source inheritance and separately derived recent-seal links with atomic publication gates.
+
+- [Private production recipient context](2026-12-03-production-recipient-context.md): actual E3b one-recipient handoff, scoped P inheritance, retained first-follower source resolution and remaining paged-host gates.

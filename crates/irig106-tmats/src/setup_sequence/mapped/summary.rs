@@ -141,6 +141,29 @@ impl Summary {
         } else {
             None
         };
+        self.record_parts(class, obs, packet);
+    }
+    pub(super) fn record_pending(
+        &mut self,
+        obs: SetupPacketObservation,
+        packet: Option<CorePacketSource<'_>>,
+    ) {
+        self.record_parts(
+            Some(if obs.fields.channel.is_none() {
+                OrdinaryClass::UnknownChannel
+            } else {
+                OrdinaryClass::PreStart
+            }),
+            obs,
+            packet,
+        );
+    }
+    fn record_parts(
+        &mut self,
+        class: Option<OrdinaryClass>,
+        obs: SetupPacketObservation,
+        packet: Option<CorePacketSource<'_>>,
+    ) {
         if let Some(class) = class {
             self.ordinary[class as usize].record(obs.origin);
         }

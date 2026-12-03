@@ -74,7 +74,7 @@ pub enum SetupStreamAdmissionError {
 
 // Prospective scalar transitions only. Host facts are not authenticated here.
 // Private fields prevent attaching a fabricated joined history to a source.
-#[derive(Clone, Copy, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct JoinState {
     channel: u16,
     first: Option<SetupPacketObservation>,
