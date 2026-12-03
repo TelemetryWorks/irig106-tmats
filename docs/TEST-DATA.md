@@ -5874,3 +5874,17 @@ when no earlier owner exists; and +1/+2 packets are routed against the NEWEST
 same-channel owner. The stop case pins NotJoinable, its scope/source and the
 correct cause owner, with older retained evidence unchanged. See
 [the review delta](research/2026-12-03-dynamic-owner-activation.md#270-review-delta-first-candidate-and-newest-owner-routing).
+
+### Strict D1 substrate: real paged batches and split loans
+
+The [private batch/split tests](research/2026-12-03-paged-batch-and-split.md)
+use ordinal values as an independent ordered storage oracle, not Chapter 10
+or framing evidence. Every old length 0..273 and zero/one/many new items, a
+65,537-item batch and 65,537 successful tiny batches pin order, stable old
+addresses, explicit storage work and independent planned/retained inventory.
+Panicking page factories at planned-minus-one, actual leaf/branch slack,
+shape/allocation/generation failures, unwind and stale/foreign receivers pin
+rollback/retry. Split tests check every rest coordinate and actual-module
+borrow-checker pass/fail programs, with no public hook or Miri requirement.
+Numeric Batch<FramedRegion>/frontier/Split control sizes are asserted and printed
+on native/i686. No source, scanner, whole-append D1 or allocator gate is claimed.

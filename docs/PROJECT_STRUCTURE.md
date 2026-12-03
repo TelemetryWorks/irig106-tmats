@@ -706,3 +706,12 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - `docs/research/2026-12-03-strict-framed-append-integration-contract.md`:
   concrete private flat/strict storage ports, batch frontier, disjoint owner
   lease, source/framing transaction and acceptance before R2d public exposure.
+
+- `crates/irig106-tmats/src/paged_slots/batch.rs` and `batch/tests.rs`:
+  private Copy-metadata multi-page stage, fixed edge/build frontiers, independent
+  peak/inventory and bounded storage-operation tests; not whole-append D1.
+- `crates/irig106-tmats/src/paged_slots/split.rs` and `split/tests.rs`:
+  safe disjoint target/rest slice loans, fixed directory and actual-module
+  compile-pass/fail borrow prototype before source/transaction integration.
+- [Paged batch and split implementation](research/2026-12-03-paged-batch-and-split.md):
+  ownership, measured native/i686 controls, evidence and remaining gates.

@@ -1237,3 +1237,11 @@ disjoint current-owner/rest loans and whole-transaction D1 evidence. Keep #241's
 flat public items unchanged. Retirement needs its own recipient/routing review
 and actual slot-reuse re-pin; first public host API exposure and the tests/-crate
 whole-host allocator gate MUST land together. Docs/model approval is not D1.
+
+#271 merged b22c749f. [Strict D1 substrate slice](docs/research/2026-12-03-paged-batch-and-split.md)
+implements private multi-page Copy-metadata staging and safe target/rest slice
+loans, with actual-module compile-fail borrow tests BEFORE transaction reliance
+(N1) and pinned native/i686 fixed frontier costs (N2). No current producer or
+public candidate path changes. Next factor the shared continuation/storage ports
+and integrate actual strict Joined append with WHOLE-path counters. Substrate
+bounds do not close D1; retirement/reuse and the public-host allocator stay gated.
