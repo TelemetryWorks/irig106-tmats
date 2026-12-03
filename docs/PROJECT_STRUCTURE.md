@@ -731,8 +731,8 @@ and its tests: original per-pair maps, actual ready loans, paged pair/receipt/
 frame publication, ActiveIndex routing and the shared recipient/phase engines.
 
 - [Strict paged retirement contract](research/2026-12-03-strict-paged-retirement-contract.md):
-  docs-only next gate after #274; proposed source/recipient/Q/routing/reuse and
-  retained-inventory protocol. No retirement code or test model yet.
+  accepted in #275 (42ae6ec0): source/recipient/Q/routing/reuse and retained
+  accounting protocol. Concrete storage review below precedes producer use.
 
 - `crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/retirement/`:
   private radix-u16 locator and channel/all/fresh queue prerequisites, with

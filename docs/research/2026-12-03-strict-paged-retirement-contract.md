@@ -315,5 +315,5 @@ post-approval tests at 629fe87d are not retirement evidence or part of this PR.
 After retirement implementation is independently reviewed/merged, review the
 public host surface separately; the FIRST PUBLIC HOST IMPLEMENTATION PR must carry the WHOLE-BINARY tests/ allocator
 gate (alloc, alloc_zeroed, realloc; actual read/refill/projection/dispatch/return,
-first transitions at zero headroom and setup/teardown pairs). This proposal
+first transitions at zero headroom and setup/teardown pairs). This contract
 provides neither that public exposure nor allocator acceptance.

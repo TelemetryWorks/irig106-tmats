@@ -1262,8 +1262,8 @@ remain separate hard gates. #241 and #256 public layouts/behaviour are unchanged
 
 #274 merged 19a24991 after APPROVE at 4c3de03c. Next gate is the
 [private strict retirement contract](docs/research/2026-12-03-strict-paged-retirement-contract.md):
-review source-derived removal, separate pending-Q/S/P/T recipients, post-reuse
-logical identity, locator and physical retained charges BEFORE implementation.
+accepted in #275 (42ae6ec0), covering source-derived removal, separate pending
+Q/S/P/T recipients, post-reuse logical identity, locator and retained charges.
 Do not assume Q<=A or refund retained archive/free-slot capacity. Public host
 and its same-PR whole-binary allocator gate remain subsequent work.
 
@@ -1274,7 +1274,8 @@ delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
 COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
 2026-12-03, reported to the owner, NOT owner-approved.
-Implementation waits for #275 approval and merge.
+#275 is approved and merged as 42ae6ec0; implementation acceptance remains
+open under the reviewed contract.
 
 Private retirement locator/Q prerequisite (2026-12-03):
 [component note](docs/research/2026-12-03-retirement-locator-queues.md).

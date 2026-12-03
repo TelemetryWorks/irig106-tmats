@@ -5945,7 +5945,8 @@ delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
 COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
 2026-12-03, reported to the owner, NOT owner-approved.
-Implementation waits for #275 approval and merge.
+#275 is approved and merged as 42ae6ec0; implementation acceptance remains
+open under the reviewed contract.
 
 ## Retirement locator/Q prerequisite (2026-12-03)
 
