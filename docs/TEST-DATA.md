@@ -5943,5 +5943,15 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
 Implementation waits for #275 approval and merge.
+
+## Retirement locator/Q prerequisite (2026-12-03)
+
+[Component evidence](research/2026-12-03-retirement-locator-queues.md): private
+`phase/paged/retirement/{locator,queues}.rs`, all 65,536 channel keys, 7,776
+set-oracle traces, 4,096 silent links / 65,536 zero-change deliveries, exact
+capacity/rollback/native-i686 pins and actual-source compile-fail loans.
+These are storage tests, not the required retirement producer differential,
+slot-reuse gate, real-reader flood or whole-host allocator acceptance.

@@ -733,3 +733,8 @@ frame publication, ActiveIndex routing and the shared recipient/phase engines.
 - [Strict paged retirement contract](research/2026-12-03-strict-paged-retirement-contract.md):
   docs-only next gate after #274; proposed source/recipient/Q/routing/reuse and
   retained-inventory protocol. No retirement code or test model yet.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/retirement/`:
+  private radix-u16 locator and channel/all/fresh queue prerequisites, with
+  independent storage oracles and exclusive plan/apply loans; no producer caller.
+  [Review boundary and evidence](research/2026-12-03-retirement-locator-queues.md).

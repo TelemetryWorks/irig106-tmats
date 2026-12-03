@@ -1272,5 +1272,14 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
 Implementation waits for #275 approval and merge.
+
+Private retirement locator/Q prerequisite (2026-12-03):
+[component note](docs/research/2026-12-03-retirement-locator-queues.md).
+The radix-u16 locator, exclusive checked loans and changed-only intrusive
+queue primitives are not called by the producer yet. Their static-Q flood and
+layout evidence do not close #275's real-reader retirement/reuse/differential
+gates. Review the concrete safe-Rust interface before reliance; #241/#256
+and the public-host allocator boundary stay unchanged.

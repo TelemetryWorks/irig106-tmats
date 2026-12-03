@@ -2161,5 +2161,13 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
 Implementation waits for #275 approval and merge.
+
+Retirement implementation begins with the
+[locator/Q concrete interface review](research/2026-12-03-retirement-locator-queues.md)
+required by #275. These private storage primitives do not enable retirement.
+Aggregate source/recipient/Q/index publication, actual slot reuse, the exact
+non-retiring differential and whole-path gates remain open before the separate
+public-host/allocator slice.

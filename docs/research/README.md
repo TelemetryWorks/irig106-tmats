@@ -393,3 +393,7 @@ dated record.
 - [2026-12-03: strict paged retirement contract](2026-12-03-strict-paged-retirement-contract.md)
   — proposal for review after #274: complete recipients, Q independent of active
   count, source-bound free-first reuse, logical identity and retained accounting.
+
+- [2026-12-03: retirement locator and changed-only Q primitives](2026-12-03-retirement-locator-queues.md)
+  — private prerequisite interface/layout review; all-key locator, static-Q
+  flood and exclusive loans, without enabling producer retirement.
