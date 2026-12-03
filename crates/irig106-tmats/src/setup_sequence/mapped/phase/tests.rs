@@ -15,7 +15,7 @@ fn header(b: &mut [u8]) {
     });
     b[22..24].copy_from_slice(&sum.to_le_bytes());
 }
-fn frame(
+pub(super) fn frame(
     channel: u16,
     seq: u8,
     kind: u8,
@@ -46,12 +46,12 @@ fn frame(
     header(&mut b);
     b
 }
-fn setup(ch: u16, seq: u8, srcc: u8, text: &[u8]) -> Vec<u8> {
+pub(super) fn setup(ch: u16, seq: u8, srcc: u8, text: &[u8]) -> Vec<u8> {
     let mut data = vec![14, srcc, 0, 0];
     data.extend(text);
     frame(ch, seq, 1, &data, false, false)
 }
-fn time(ch: u16, seq: u8) -> Vec<u8> {
+pub(super) fn time(ch: u16, seq: u8) -> Vec<u8> {
     frame(
         ch,
         seq,
@@ -61,14 +61,14 @@ fn time(ch: u16, seq: u8) -> Vec<u8> {
         false,
     )
 }
-struct Stream {
-    reader: WholePacketReader<Cursor<Vec<u8>>>,
-    buf: PacketBuf,
-    pool: BlockPool,
-    ingress: TraversalIngress,
+pub(super) struct Stream {
+    pub(super) reader: WholePacketReader<Cursor<Vec<u8>>>,
+    pub(super) buf: PacketBuf,
+    pub(super) pool: BlockPool,
+    pub(super) ingress: TraversalIngress,
 }
 impl Stream {
-    fn new(bytes: Vec<u8>, verify: bool) -> Self {
+    pub(super) fn new(bytes: Vec<u8>, verify: bool) -> Self {
         let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
         let reader = WholePacketReader::stream(
             Cursor::new(bytes),
@@ -86,7 +86,7 @@ impl Stream {
             ingress: TraversalIngress::new(Some(3), Some(9)),
         }
     }
-    fn packet<R>(&mut self, f: impl FnOnce(&CoreSetupObservation<'_>) -> R) -> R {
+    pub(super) fn packet<R>(&mut self, f: impl FnOnce(&CoreSetupObservation<'_>) -> R) -> R {
         self.buf.clear();
         let result = self
             .reader
@@ -101,7 +101,10 @@ impl Stream {
         }
     }
 }
-fn in_context<R>(edition: ExactSetupLayout, f: impl FnOnce(&SetupLayoutContext<'_>) -> R) -> R {
+pub(super) fn in_context<R>(
+    edition: ExactSetupLayout,
+    f: impl FnOnce(&SetupLayoutContext<'_>) -> R,
+) -> R {
     let p = [LayoutPremise::caller(
         LayoutRequest::Supported(edition),
         Some(9),
@@ -2327,15 +2330,27 @@ fn identical_labels_and_shared_layout_do_not_merge_independent_producer_recipien
 }
 
 #[derive(Clone, Copy)]
-struct TraceFact {
-    origin: SetupPacketOrigin,
-    recovered: u64,
+pub(super) struct TraceFact {
+    pub(super) origin: SetupPacketOrigin,
+    pub(super) recovered: u64,
 }
 // The model's OFFLINE range function supplies the intervals. Expected class/
 // loss origins below are literal rules over those intervals, not Summary::record
 // or the producer's current-destination reducer. All checking is after the call.
-fn check_real_intervals(
-    bank: &Bank<'_>,
+pub(super) trait IntervalView {
+    fn oracle_receipt(&self, id: usize, ordinal: usize) -> Option<&Entry<HostPayload>>;
+    fn oracle_pending(&self) -> Option<&super::super::summary::Summary>;
+}
+impl IntervalView for Bank<'_> {
+    fn oracle_receipt(&self, id: usize, ordinal: usize) -> Option<&Entry<HostPayload>> {
+        self.owners.get(id)?.mapped.receipts.get(ordinal)
+    }
+    fn oracle_pending(&self) -> Option<&super::super::summary::Summary> {
+        self.pending_summary()
+    }
+}
+pub(super) fn check_real_intervals(
+    bank: &impl IntervalView,
     accepted: &[(usize, crate::recipient_design_tests::Input)],
     facts: &[Option<TraceFact>],
     audit: &recipient::audit::Guard,
@@ -2357,7 +2372,7 @@ fn check_real_intervals(
             .map(|link| {
                 assert_eq!(link.ordinal, 0);
                 assert_eq!(
-                    bank.owners[link.owner].mapped.receipts[0].receipt,
+                    bank.oracle_receipt(link.owner, 0).unwrap().receipt,
                     link.receipt
                 );
                 link.owner
@@ -2376,8 +2391,8 @@ fn check_real_intervals(
             "per-receipt committed-origin sets must tile exactly once"
         );
         let summary = if let Some((id, _, owner)) = interval.receipt {
-            assert!(bank.pending_summary().is_none());
-            let receipt = bank.receipt_summary(usize::from(owner), 0).unwrap();
+            assert!(bank.oracle_pending().is_none());
+            let receipt = &bank.oracle_receipt(usize::from(owner), 0).unwrap().summary;
             let inherited = interval
                 .events
                 .iter()
@@ -2407,12 +2422,12 @@ fn check_real_intervals(
                 assert_eq!((link.owner, link.ordinal), (usize::from(expected.2), 0));
                 assert_eq!(
                     link.receipt,
-                    bank.owners[link.owner].mapped.receipts[0].receipt
+                    bank.oracle_receipt(link.owner, 0).unwrap().receipt
                 );
             }
             &receipt.data
         } else {
-            bank.pending_summary().unwrap()
+            bank.oracle_pending().unwrap()
         };
         let mut classes: [Vec<usize>; 5] = std::array::from_fn(|_| Vec::new());
         let mut same_channel_stop_seen = false;

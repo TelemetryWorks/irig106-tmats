@@ -5852,3 +5852,18 @@ input/page capacity excess, unwind/rollback, same-packet retry, retained ledger
 inventory, per-append work, stable body pointers and source survival. The driver
 is storage/text composition only: it has no source/P seed or dynamic recipient
 routing authority. See [the implementation scope](research/2026-12-03-activation-text-preparation.md).
+
+### Dynamic source-bound owner activation (R2d-c2)
+
+The private phase dynamic tests reuse #260/#267's synthetic, cited Chapter 10
+frame fixture and the REAL WholePacketReader/ingress. 257 new-run activations
+cover empty/multi-span text, recovered prefixes, wrap and both radix boundaries.
+Independent index and shared offline recipient oracles check ordering, tiling,
+origins, classes/loss and P inheritance. Independent peak arithmetic, panicking
+factories, each capacity surplus and last-target failure/unwind pin atomicity.
+Real delivery-scope calls pin same-projection retry, no-text refusal, abandonment
+and the prohibition on silently reattaching a fresh ingress. A deliberately
+non-conforming oversoft setup fixture follows guide example 10's stress scope.
+Numeric P/Q/fanout and actual native/i686 layouts print in the inventory test.
+No whole-host allocator or strict framed D1 acceptance is claimed; see
+[the implementation record](research/2026-12-03-dynamic-owner-activation.md).

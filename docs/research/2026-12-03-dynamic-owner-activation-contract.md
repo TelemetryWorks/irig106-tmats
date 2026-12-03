@@ -327,3 +327,10 @@ N2: at the private unavailable-membership/seed/inventory boundary, the caller's
 only next action is explicit scope abandonment. The pending delivery cannot
 be skipped, acknowledged, automatically drained or treated as EOF. Reviewed
 resource relief/retry remains separate from missing semantic composition.
+
+The [R2d-c2 implementation](2026-12-03-dynamic-owner-activation.md) supplies the
+private NEW-run source factory and aggregate publication. P=1/32 sources,
+Q<=A/one recent relation per live owner, fanout=16 and actual operation layouts
+are inventoried on native/i686. Semantic retirement/reused-membership activation,
+existing-owner append, complete unavailable retention and public host acceptance
+remain explicitly separate; no component oracle closes those gates.

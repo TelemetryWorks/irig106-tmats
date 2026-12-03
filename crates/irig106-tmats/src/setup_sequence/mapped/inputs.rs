@@ -81,6 +81,11 @@ impl InputCounts {
     pub(super) fn heap(self) -> Option<usize> {
         heap_bytes_for_counts(1, self.text_spans)?.checked_add(self.text)
     }
+    pub(super) fn new_owner_peak<E: Mode>(self) -> Option<usize> {
+        plan::<E>(0, 0, 0, 0, 0, Some(self.text), self.heap())?
+            .planned
+            .checked_add(self.temporary()?)
+    }
     pub(super) fn temporary(self) -> Option<usize> {
         temporary_charge(self.data_spans, self.text_spans)
     }
@@ -140,7 +145,7 @@ impl<'p> TemporaryInputs<'p> {
         temporary_charge(self.spans.capacity(), self.pieces.capacity())
     }
 }
-type Buffers<E> = (Vec<ProvenancedSetupFragment>, Vec<Entry<E>>);
+pub(super) type Buffers<E> = (Vec<ProvenancedSetupFragment>, Vec<Entry<E>>);
 pub(super) fn default_buffers<E: Mode>(p: Plan) -> Result<Buffers<E>, AdmissionError> {
     let built = built_for::<E>(p, None, None)?;
     Ok((built.pairs, built.receipts))
@@ -255,9 +260,27 @@ impl<'s, 'p, E: PacketMode> PreparedCoreText<'s, 'p, E> {
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reserved.before_state()))?;
         self.ready.check_peak(reserved, temporary)
     }
+    pub(super) fn views(&self) -> (&MappedCandidate<E>, &ValidatedText<'p, E>) {
+        (self.receiver, &self.ready)
+    }
     #[cfg(test)]
     pub(super) fn corrupt_receiver_for_test(&mut self) {
         self.ready.receiver = std::ptr::null();
+    }
+    // ActivationReady already prepays the embedded TemporaryInputs header.
+    // Reconcile its BUFFER capacities only, with other staged backings live.
+    pub(super) fn check_peak_prepaid_inputs(
+        &self,
+        reserved: &BudgetReservation<'_>,
+        other_actual: usize,
+    ) -> Result<(), AdmissionError> {
+        let temporary = self
+            .inputs
+            .actual()
+            .and_then(|n| n.checked_sub(size_of::<TemporaryInputs<'_>>()))
+            .and_then(|n| n.checked_add(other_actual))
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reserved.before_state()))?;
+        self.ready.check_peak(reserved, temporary)
     }
     // Called after the combined actual-peak check. Inputs end BEFORE the single
     // enclosing commit; ready/receiver controls must be prepaid by that owner.

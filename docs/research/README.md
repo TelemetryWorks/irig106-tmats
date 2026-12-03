@@ -366,3 +366,7 @@ dated record.
 - [2026-12-03: shared text preparation for aggregate activation](2026-12-03-activation-text-preparation.md)
   — private borrowed E3b kernel and page/index composition prerequisite;
   source-bound activation and public-host gates remain open.
+
+- [2026-12-03: source-bound dynamic paged-owner activation](2026-12-03-dynamic-owner-activation.md)
+  — private new-run source factory, finite P/Q, shared E3b/page transaction,
+  recipient/late evidence and real delivery/oracle/work tests.

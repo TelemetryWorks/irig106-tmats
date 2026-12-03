@@ -243,6 +243,19 @@ impl ActiveIndex {
     ) -> Result<Prepared, Error> {
         self.prepare_with(p, r, w, |s, p, r, w| s.prepare(p, r, w))
     }
+    #[cfg(test)]
+    pub(crate) fn prepare_with_capacities_for_test(
+        &self,
+        p: Plan,
+        r: &BudgetReservation<'_>,
+        w: &mut Work,
+        leaf: usize,
+        branch: usize,
+    ) -> Result<Prepared, Error> {
+        self.prepare_with(p, r, w, |s, p, r, w| {
+            s.prepare_with_capacities_for_test(p, r, w, leaf, branch)
+        })
+    }
     fn prepare_with(
         &self,
         p: Plan,
@@ -542,4 +555,4 @@ impl Drop for Batch<'_> {
     }
 }
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -693,3 +693,12 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
   activation reducer or public host acceptance.
 - `docs/research/2026-12-03-activation-text-preparation.md`: R2d-c1 borrowed
   shared E3b preparation, page/header composition, acceptance and open gates.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/phase/dynamic.rs`: private
+  source-derived new-run activation, paged owners/live routing, finite P/Q,
+  singleton ready controls and one text/page/recipient publication.
+- `crates/irig106-tmats/src/setup_sequence/mapped/phase/dynamic/tests.rs`: real
+  source/index/recipient oracles, independent inventory/peaks, failure/unwind,
+  delivery retry/abandonment and actual work-counter cases.
+- `docs/research/2026-12-03-dynamic-owner-activation.md`: implementation scope,
+  numeric bounds, transaction/source reasoning, evidence and remaining gates.

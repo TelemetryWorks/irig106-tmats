@@ -262,6 +262,13 @@ mod replacement_tests {
     }
 
     #[test]
+    fn dynamic_observe_refusal_keeps_the_same_pending_delivery() {
+        crate::setup_sequence::mapped::phase::dynamic::tests::overdrawn_observe_fixture(
+            |budget, limit| budget.limit = limit,
+        );
+    }
+
+    #[test]
     fn replacement_commits_retained_additions_after_separate_temporary_peak_check() {
         for retired in [0, 11, 37] {
             let before = 37;

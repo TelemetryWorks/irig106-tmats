@@ -49,6 +49,124 @@ impl From<PhaseError> for DeliveryError {
         Self::Phase(e)
     }
 }
+// Closed private endpoint set. Dispatch derives membership inside the dynamic
+// producer; an owner index cannot authorise dynamic activation.
+mod sealed {
+    pub trait Sealed {}
+    impl Sealed for super::Bank<'_> {}
+    impl Sealed for crate::setup_sequence::mapped::phase::dynamic::Producer<'_> {}
+}
+pub(crate) trait DeliveryTarget<'c>: sealed::Sealed {
+    fn check_scope(&self) -> Result<(), PhaseError> {
+        Ok(())
+    }
+    fn attach_scope_after_commit(&mut self) {}
+    fn append(
+        &mut self,
+        index: usize,
+        raw: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<SetupStreamEvent, PhaseError>;
+    fn observe(
+        &mut self,
+        raw: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError>;
+    fn terminal(
+        &mut self,
+        o: &Observation<'_, '_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError>;
+    fn events(&self) -> impl Iterator<Item = SetupStreamEvent> + '_;
+    fn dispatch(
+        &mut self,
+        _raw: &crate::source_observation::CoreSetupObservation<'_>,
+        _b: &mut ManagedBudget,
+        _w: &mut Work,
+    ) -> Result<Option<SetupStreamEvent>, PhaseError> {
+        Err(PhaseError::Inconsistent)
+    }
+}
+impl<'c> DeliveryTarget<'c> for Bank<'c> {
+    fn append(
+        &mut self,
+        i: usize,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<SetupStreamEvent, PhaseError> {
+        Bank::append(self, i, r, b, w)
+    }
+    fn observe(
+        &mut self,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        Bank::observe(self, r, b, w)
+    }
+    fn terminal(
+        &mut self,
+        o: &Observation<'_, '_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        Bank::terminal(self, o, b, w)
+    }
+    fn events(&self) -> impl Iterator<Item = SetupStreamEvent> + '_ {
+        Bank::events(self)
+    }
+}
+impl<'c> DeliveryTarget<'c> for crate::setup_sequence::mapped::phase::dynamic::Producer<'c> {
+    fn check_scope(&self) -> Result<(), PhaseError> {
+        self.check_delivery_scope()
+    }
+    fn attach_scope_after_commit(&mut self) {
+        self.attach_delivery_scope_after_commit();
+    }
+    fn append(
+        &mut self,
+        _i: usize,
+        _r: &crate::source_observation::CoreSetupObservation<'_>,
+        _b: &mut ManagedBudget,
+        _w: &mut Work,
+    ) -> Result<SetupStreamEvent, PhaseError> {
+        Err(PhaseError::Inconsistent)
+    }
+    fn observe(
+        &mut self,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        if r.source().packet_facts().data_type() == 1 {
+            return Err(PhaseError::UnavailableMembership);
+        }
+        self.dispatch(r, b, w).map(|_| ())
+    }
+    fn terminal(
+        &mut self,
+        o: &Observation<'_, '_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<(), PhaseError> {
+        Self::terminal(self, o, b, w)
+    }
+    fn events(&self) -> impl Iterator<Item = SetupStreamEvent> + '_ {
+        Self::events(self)
+    }
+    fn dispatch(
+        &mut self,
+        r: &crate::source_observation::CoreSetupObservation<'_>,
+        b: &mut ManagedBudget,
+        w: &mut Work,
+    ) -> Result<Option<SetupStreamEvent>, PhaseError> {
+        Self::dispatch(self, r, b, w)
+    }
+}
 /// Borrowed access to the SAME caller-owned objects; no read or clear occurs here.
 /// The host performs exactly one actual core call, then supplies its Result.
 /// This private access is not authentication against fabricated caller I/O.
@@ -61,31 +179,33 @@ pub(crate) struct ReadAccess<'a, R: Read> {
 /// The bank is already admitted and borrowed, never adopted or recharged.
 /// A fresh scope is an explicit input boundary, not proof of continuity with an
 /// abandoned scope. Dynamic source lifecycle belongs to R2d-b/c.
-pub(crate) struct DeliveryScope<'host, 'ctx, R: Read> {
+pub(crate) struct DeliveryScope<'host, 'ctx, R: Read, B: DeliveryTarget<'ctx> = Bank<'ctx>> {
     reader: &'host mut WholePacketReader<R>,
     packet: &'host mut PacketBuf,
-    bank: &'host mut Bank<'ctx>,
+    bank: &'host mut B,
+    _context: std::marker::PhantomData<&'ctx ()>,
     ingress: TraversalIngress,
     gate: Gate,
 }
 fn controls(scope: usize, access: usize, pending: usize) -> Option<usize> {
     scope.checked_add(access)?.checked_add(pending)
 }
-impl<'host, 'ctx, R: Read> DeliveryScope<'host, 'ctx, R> {
+impl<'host, 'ctx, R: Read, B: DeliveryTarget<'ctx>> DeliveryScope<'host, 'ctx, R, B> {
     pub(crate) fn control_bytes() -> Option<usize> {
         controls(
             size_of::<Self>(),
             size_of::<ReadAccess<'_, R>>(),
-            size_of::<Pending<'_, 'ctx, R>>(),
+            size_of::<Pending<'_, 'ctx, R, B>>(),
         )
     }
     pub(crate) fn admit(
         reader: &'host mut WholePacketReader<R>,
         packet: &'host mut PacketBuf,
-        bank: &'host mut Bank<'ctx>,
+        bank: &'host mut B,
         labels: (Option<u64>, Option<u64>),
         budget: &mut ManagedBudget,
     ) -> Result<Self, DeliveryError> {
+        bank.check_scope()?;
         let charge = Self::control_bytes().ok_or(DeliveryError::SizeOverflow)?;
         let reservation = budget.reserve(charge).map_err(DeliveryError::Budget)?;
         // No input-dependent stack owner, allocation, read, capture or bank edit.
@@ -93,13 +213,15 @@ impl<'host, 'ctx, R: Read> DeliveryScope<'host, 'ctx, R> {
             reader,
             packet,
             bank,
+            _context: std::marker::PhantomData,
             ingress: TraversalIngress::new(labels.0, labels.1),
             gate: Gate::Ready(ReadKind::Next),
         };
         reservation.commit(charge).map_err(DeliveryError::Budget)?;
+        scope.bank.attach_scope_after_commit();
         Ok(scope)
     }
-    pub(crate) fn bank(&self) -> &Bank<'ctx> {
+    pub(crate) fn bank(&self) -> &B {
         self.bank
     }
     pub(crate) fn read_access(&mut self) -> Result<ReadAccess<'_, R>, DeliveryError> {
@@ -119,7 +241,7 @@ impl<'host, 'ctx, R: Read> DeliveryScope<'host, 'ctx, R> {
     pub(crate) fn project<'d>(
         &'d mut self,
         actual: &'d ActualResult,
-    ) -> Result<Pending<'d, 'ctx, R>, DeliveryError> {
+    ) -> Result<Pending<'d, 'ctx, R, B>, DeliveryError> {
         crate::work_counter::input(1);
         let read_kind = match self.gate {
             Gate::AwaitingProjection(kind) => kind,
@@ -134,6 +256,7 @@ impl<'host, 'ctx, R: Read> DeliveryScope<'host, 'ctx, R> {
             _reader: self.reader,
             packet: self.packet,
             bank: self.bank,
+            _context: std::marker::PhantomData,
             ingress: &mut self.ingress,
             gate: &mut self.gate,
             actual,
@@ -145,17 +268,18 @@ impl<'host, 'ctx, R: Read> DeliveryScope<'host, 'ctx, R> {
 /// One projected delivery, tied to the same reader/packet/bank loans. No Clone,
 /// constructor, owned block/history or ManagedBudget reservation. Dropping an
 /// unaccepted guard leaves Gate::Pending, never silently permits a fresh read.
-pub(crate) struct Pending<'d, 'ctx, R: Read> {
+pub(crate) struct Pending<'d, 'ctx, R: Read, B: DeliveryTarget<'ctx> = Bank<'ctx>> {
     _reader: &'d mut WholePacketReader<R>,
     packet: &'d PacketBuf,
-    bank: &'d mut Bank<'ctx>,
+    bank: &'d mut B,
+    _context: std::marker::PhantomData<&'ctx ()>,
     ingress: &'d mut TraversalIngress,
     gate: &'d mut Gate,
     actual: &'d ActualResult,
     projected: Result<Observation<'d, 'd>, IngressError>,
     read_kind: ReadKind,
 }
-impl<'ctx, R: Read> Pending<'_, 'ctx, R> {
+impl<'ctx, R: Read, B: DeliveryTarget<'ctx>> Pending<'_, 'ctx, R, B> {
     pub(crate) fn actual(&self) -> &ActualResult {
         self.actual
     }
@@ -165,7 +289,7 @@ impl<'ctx, R: Read> Pending<'_, 'ctx, R> {
     pub(crate) fn observation(&self) -> Result<&Observation<'_, '_>, IngressError> {
         self.projected.as_ref().map_err(|e| *e)
     }
-    pub(crate) fn bank(&self) -> &Bank<'ctx> {
+    pub(crate) fn bank(&self) -> &B {
         self.bank
     }
     pub(crate) fn read_kind(&self) -> ReadKind {
@@ -186,6 +310,19 @@ impl<'ctx, R: Read> Pending<'_, 'ctx, R> {
             .as_ref()
             .map(|_| ())
             .map_err(|e| DeliveryError::Ingress(*e))
+    }
+    pub(crate) fn try_dispatch(
+        &mut self,
+        budget: &mut ManagedBudget,
+        work: &mut Work,
+    ) -> Result<Option<SetupStreamEvent>, DeliveryError> {
+        self.check_pending()?;
+        let Ok(Observation::Packet(raw)) = &self.projected else {
+            return Err(DeliveryError::WrongOutcome);
+        };
+        let event = self.bank.dispatch(raw, budget, work)?;
+        *self.gate = Gate::Ready(ReadKind::Next);
+        Ok(event)
     }
     pub(crate) fn try_append(
         &mut self,

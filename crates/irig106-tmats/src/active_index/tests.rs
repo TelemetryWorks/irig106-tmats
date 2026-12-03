@@ -13,7 +13,7 @@ fn fixture(maximum: usize) -> (ActiveIndex, ManagedBudget) {
     let index = ActiveIndex::admit(maximum, &mut b).unwrap();
     (index, b)
 }
-fn inventory(index: &ActiveIndex) -> usize {
+pub(crate) fn inventory(index: &ActiveIndex) -> usize {
     size_of::<ActiveIndex>() + size_of::<Batch<'_>>() + page_inventory(&index.slots)
         - size_of::<PagedSlots<Slot>>()
 }
@@ -25,7 +25,10 @@ fn snapshot(index: &ActiveIndex) -> (Snapshot, Vec<Slot>) {
             .collect(),
     )
 }
-fn planned(index: &ActiveIndex) -> usize {
+pub(crate) fn snapshot_text(index: &ActiveIndex) -> String {
+    format!("{:?}", snapshot(index))
+}
+pub(crate) fn planned(index: &ActiveIndex) -> usize {
     size_of::<Prepared>()
         + if index.free.is_some() {
             0
