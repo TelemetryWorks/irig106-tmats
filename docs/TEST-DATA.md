@@ -5925,7 +5925,8 @@ their exact results are recorded in the implementation note. No public host
 or whole-binary allocator acceptance is claimed.
 
 #274 focused strict-route follow-up adds counted 3,000-per-owner alternating
-appends and activation after another owner's 4,000 receipts; an explicit newest-
+appends and activation after TWO owners each retain 4,000 receipts; an explicit newest-
 owner assignment test; and cfg(test)-only prospective-extent/pending-capture
 corruption immediately before final append/activation validation. Full rollback
-and same-projection single retry are required. See the [follow-up evidence](research/2026-12-03-strict-paged-producer.md#274-focused-review-follow-up-other-histories-routing-and-final-ready).
+and single retry through the SAME actual Pending guard are required, including
+budget-limit relief while that guard lives and no re-read/reprojection. See the [follow-up evidence](research/2026-12-03-strict-paged-producer.md#274-focused-review-follow-up-other-histories-routing-and-final-ready).
