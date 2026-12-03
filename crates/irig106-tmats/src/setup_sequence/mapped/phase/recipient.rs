@@ -59,6 +59,10 @@ impl ReceiptSummary {
             pretext: None,
         }
     }
+    #[cfg(test)]
+    pub(super) fn closed_by_for_test(&self) -> Option<ReceiptLink> {
+        self.closed_by
+    }
     pub(crate) fn interval_closed(&self) -> bool {
         self.closed_by.is_some()
     }
@@ -246,6 +250,8 @@ impl Change {
         if let Some((link, summary)) = self.write {
             owners[link.owner].mapped.receipts[link.ordinal].summary = summary;
         }
+        #[cfg(test)]
+        audit::record(self.write.map(|(link, _)| link));
         *context = self.after;
     }
 }
@@ -291,5 +297,67 @@ mod tests {
             Err(PhaseError::SourceOrder)
         ));
         assert_eq!(context, before);
+    }
+}
+
+// Committed-destination instrumentation ONLY. No field/layout/public API change;
+// the integration-test library build contains neither this module nor its call.
+#[cfg(test)]
+pub(super) mod audit {
+    use super::*;
+    use std::{cell::RefCell, marker::PhantomData, rc::Rc};
+    #[derive(Clone, Copy, Debug)]
+    pub(in super::super) struct Dispatch {
+        pub(in super::super) id: usize,
+        pub(in super::super) origin: SetupPacketOrigin,
+        pub(in super::super) destination: Option<ReceiptLink>,
+    }
+    struct Window {
+        current: Option<(usize, SetupPacketOrigin)>,
+        entries: Vec<Dispatch>,
+    }
+    thread_local! { static WINDOW: RefCell<Option<Window>> = const { RefCell::new(None) }; }
+    pub(in super::super) struct Guard(PhantomData<Rc<()>>);
+    impl Guard {
+        pub(in super::super) fn start(capacity: usize) -> Self {
+            WINDOW.with(|slot| {
+                let mut slot = slot.borrow_mut();
+                assert!(slot.is_none());
+                *slot = Some(Window {
+                    current: None,
+                    entries: Vec::with_capacity(capacity),
+                });
+            });
+            Self(PhantomData)
+        }
+        pub(in super::super) fn event(&self, id: usize, origin: SetupPacketOrigin) {
+            WINDOW.with(|w| w.borrow_mut().as_mut().unwrap().current = Some((id, origin)));
+        }
+        pub(in super::super) fn entries(&self) -> Vec<Dispatch> {
+            WINDOW.with(|w| w.borrow().as_ref().unwrap().entries.clone())
+        }
+    }
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            WINDOW.with(|w| *w.borrow_mut() = None);
+        }
+    }
+    pub(super) fn record(destination: Option<ReceiptLink>) {
+        WINDOW.with(|w| {
+            if let Some(w) = w.borrow_mut().as_mut() {
+                let (id, origin) = w
+                    .current
+                    .expect("test event origin installed before reduction");
+                assert!(
+                    w.entries.len() < w.entries.capacity(),
+                    "audit must be prepaid outside the call"
+                );
+                w.entries.push(Dispatch {
+                    id,
+                    origin,
+                    destination,
+                });
+            }
+        });
     }
 }

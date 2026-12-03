@@ -140,3 +140,48 @@ mutants were repeated after sharing the once-per-packet operand projection;
 all were still killed. Source is restored after every run. No integration
 mutation, whole-host allocator, dynamic archive-exclusion or strict framed
 D1 acceptance is claimed.
+
+## #267 review follow-up: real-reader differential oracle and binding guards
+
+Tests-only delta. The #266 offline range function is factored into a shared
+cfg(test) oracle used by BOTH the original logical tests and the new actual
+reader/bank comparison. Every nine-action encoding through length four (7,381
+encodings, truncated at the first terminal) covers ordinary ch7/ch8, unknown,
+text ch7/ch8, a real supported time marker, actual terminal, a zero-headroom
+refused-then-retried text and pause. Text occurrences use fresh admitted owners;
+the prior directed tests continue to cover Joined/empty same-owner receipts.
+Some input streams include a seven-byte recovery prefix. Assertions run after
+every step, including initialization, outside production work counting.
+
+A cfg(test)-only thread-local audit records the actual committed destination
+and the harness's original packet origin. Its Vec is reserved before calls,
+it records nothing on refusal, and a guard clears it on unwind. No production
+field/layout or public hook is added. The observer call is compiled out of the
+non-test library and integration-crate library build; it supplies no allocator
+acceptance. Expected intervals are derived from the accepted input log, NOT
+from current producer destinations. The comparison pins per-receipt origin
+multisets/order, exact closed_by receiver/receipt origin, P range inheritance,
+all ordinary/loss counter counts/endpoints, recovered bytes and missing sideband.
+The audit is test instrumentation, not retained production packet history.
+
+R2 uses real old/sealing/follower packets and an identical-but-distinct explicit
+layout context. A cfg(test) private bank-context receiver substitution makes the
+unproved-binding case reachable; there is no context-replacement API. The wire
+operands and +1 would join if forced to same binding. The actual reducer stores
+Unavailable with the actual incoming receipt/source and never sets role 31.
+
+N1 asserts that an actual unknown-channel observation after seal is stored in
+the recent JoinState without resolving it or creating a known same-channel
+barrier. Exact +1 then installs role 31. Complete core headers always contain
+a sequence, so the unavailable-sequence half is explicitly a private scalar-
+loss reducer preview on a real reader packet: it yields Unavailable/no role 31,
+and final packet revalidation rejects the altered cache before publication.
+It is neither a fabricated E3b receipt nor a new partial-header input interface.
+
+Follow-up validation: 879 MSRV workspace/all-features tests pass, including
+325 library tests and 16 doctests. Strict Clippy/rustdoc, formatting, trace and
+links pass. In separate unfiltered 325-test library runs, Y10 (force the
+counterfactual binding guard to Some(true)) is KILLED by the real-reader
+binding-receiver fixture; Y14 (omit unknown evidence from the recent JoinState)
+is KILLED by the explicit retained-uncertainty assertion. Production source was
+restored after each mutation. Executable non-test production code is unchanged.
