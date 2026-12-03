@@ -255,6 +255,10 @@ impl<'s, 'p, E: PacketMode> PreparedCoreText<'s, 'p, E> {
             .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reserved.before_state()))?;
         self.ready.check_peak(reserved, temporary)
     }
+    #[cfg(test)]
+    pub(super) fn corrupt_receiver_for_test(&mut self) {
+        self.ready.receiver = std::ptr::null();
+    }
     // Called after the combined actual-peak check. Inputs end BEFORE the single
     // enclosing commit; ready/receiver controls must be prepaid by that owner.
     pub(super) fn finish(self) -> Result<ReadyCoreText<'s, 'p, E>, AdmissionError> {
@@ -266,6 +270,12 @@ impl<'s, 'p, E: PacketMode> PreparedCoreText<'s, 'p, E> {
         } = self;
         drop(inputs);
         Ok(ReadyCoreText { receiver, ready })
+    }
+}
+#[cfg(test)]
+impl PreparedCoreText<'_, '_, CorePayload> {
+    pub(super) fn corrupt_pending_for_test(&mut self) {
+        self.ready.pending = payload::PendingCore::NoPacketInfo;
     }
 }
 #[cfg_attr(not(test), allow(dead_code))]
