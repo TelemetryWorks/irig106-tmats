@@ -47,6 +47,8 @@ fn digits(c: u16) -> [usize; 4] {
     [12, 8, 4, 0].map(|shift| usize::from((c >> shift) & 15))
 }
 fn step() {
+    #[cfg(test)]
+    crate::work_counter::catalog(1);
     crate::work_counter::pages(1);
 }
 fn id<T>(v: &Vec<T>) -> PageId {

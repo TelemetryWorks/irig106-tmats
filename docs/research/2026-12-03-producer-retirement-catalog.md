@@ -98,28 +98,53 @@ survival tests remain required and unchanged.
 ## Evidence and work counters
 
 The original strict bounds and tiny-append/multi-owner counter floods still
-run on this integrated path. Locator work is a fixed four-nibble path; queue
-work is only the selected changed run plus newly armed IDs and constant
-neighbor link cells. In this non-retiring boundary those changed/armed IDs
-are still active. The counted dispatch helper extends the original phase/page
-bound with the composed-loop ledger, not a guessed multiplier:
+run on this integrated path. The catalog now has its OWN test-only subtotal:
+locator/queues `step()` visits, plus one visit for every catalog Store access
+and the actual counted radix/split lookup made by that access. The lookup
+bracket exists only inside the Store implementations; phase reads through
+`Transaction::source()` are not catalog work. Both subtotals are cumulative,
+thread-local and observed over each real delivery, including apply/cleanup.
+The existing pages subtotal still includes all those physical visits.
 
-`32 + 16*new_owner + (L+1)*A + r*(29*(3L+3)+16) + k*(28*(L+1)+14)`.
+The catalog ceiling is independently asserted for EVERY counted dispatch:
 
-Here r is computed independently from the pre-event phase relations and k
-from newly published seals, outside the counter window. The fixed term covers
-locator selection/planning/validation/install; the A term is the new readonly
-source-plan pass. The r/k lookup counts come from #277's measured validate/
-apply loops; a split lookup uses its documented descriptor-plus-radix bound
-of 3L+3, while an unsplit lookup costs at most L+1. Neither a receipt count nor
-a total-Q count sets the allowance. The original raw-byte and phase subtotals
-remain separate and unchanged.
+`32 + 16*new_owner + r*(29*(3L+4)+16) + k*(28*(L+2)+14)`.
 
-This is NOT a substitute for the next slice's q_changed producer proof with
-large static Q and a small or empty active set.
+There is NO A or total-Q term. The fixed term covers locator selection,
+planning, final validation and install. The r/k coefficients come from #277's
+composed-loop lookup counts; the extra one per Store access is explicit.
+A split lookup costs at most 3L+3, while an unsplit lookup costs at most L+1.
+r is derived from pre-event PHASE relations, and k from newly published seals,
+outside the measured window; a catalog traversal cannot set its own allowance.
+
+The existing phase/index ceiling receives the separate `(L+1)*A` source-plan
+pass. The total pages ceiling is its original bound plus that A pass and the
+catalog ceiling. The raw-byte and phase subtotals remain separate. An O(Q)
+walk can no longer hide inside the phase/index allowance when q <= a.
+
+The practical real-producer flood uses q=256 and q=512 silent channels, each
+sealed by one actual marker, followed by 3,000 other-channel packets and 3,000
+unknown reductions at zero headroom. First unknown touches q links ONCE;
+repeated unknown touches none. Activation and append on a new channel run
+while the old Q remains large. A small new arm batch, its first/repeated
+unknown, a one-channel resolution, real terminal and actual fused EOF are
+also checked. Heavy changes are immediately followed by zero-change calls,
+which cannot pay deferred catalog work. The observed zero-change tuples at
+BOTH Q sizes are `(5, 3, 9, 9, 0)` (absent channel, repeated unknown,
+post-install path, resolved channel, fused EOF). Each charge still matches
+independent inventory, with no no-text backing growth.
+
+This component attribution is NOT the final whole-producer proof with
+q > a: retirement is disabled here. The next slice still MUST run the real
+4,096-link / 65,536-delivery gate with a small or empty active set, and the
+archive-walk mutants must fail its WHOLE-path counters.
 
 New tests:
 
+- `catalog_attributed_work_is_q_independent_across_real_producer_paths`:
+  the static-Q flood and all three producer paths above. Every delivery has
+  an independent r/k ceiling, with no total-Q/active-count allowance in the
+  attributed counter; zero-change counts must match exactly at both Q sizes.
 - `catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly`:
   all 8^4 action encodings, truncated at a real terminal or an unavailable
   source/membership boundary. Actions include actual readable/other-channel
@@ -154,7 +179,8 @@ No reporting exclusions are permitted in this first differential.
 
 ## Mutation evidence at this boundary
 
-Each compiled mutant ran in a SEPARATE unfiltered `--lib` invocation against
+At original head `07483bb6`, each compiled mutant ran in a SEPARATE
+unfiltered `--lib` invocation against
 422 library tests; each source file was restored after the run. This is
 integration evidence, not a claim that the remaining #275 gate has closed.
 
@@ -201,3 +227,31 @@ not owner approval. This implementation introduces no further policy choice.
 The later first public host PR must include its whole-binary alloc,
 alloc_zeroed and realloc gate in a tests/ crate. #241's public items and #256's
 flat routes stay unchanged throughout this private split.
+
+## #278 R1 follow-up
+
+The initial head's aggregate pages allowance could hide a Q walk inside its
+per-active-owner phase work. The separately attributed counter and practical
+producer flood above close this gap before membership retirement. Instrumentation
+is cfg(test)-only: no production instruction, layout, ledger, source reducer,
+public item or validation ordering changes. The retained Owner K stays interim.
+
+The reviewed 4,096/65,536 WHOLE-producer gate remains mandatory in the next
+slice, where Q can exceed A; this smaller flood does not replace it.
+
+R1 validation: the full workspace BASE passes (423 library tests). Three
+separate compiled, unfiltered `--lib` runs each fail ONLY the new static-Q
+producer test (422 pass / 1 fail):
+
+| Mutation | Failing catalog subtotal / ceiling |
+| --- | ---: |
+| P1: no-text walks Terminal/all-Q before selecting its own run | 1,287 / 32 |
+| P2: every activation walks all-Q | 1,294 / 48 |
+| P3: every append walks all-Q | 1,550 / 32 |
+
+All three are COUNTER failures with r=k=0, not output differences or compile
+errors. Sources are restored after each. Separate integration/doc BASEs and
+Clippy are checked on the restored sources; native/i686 layout pins and the
+Memory A/Q9/Q22 tests remain unchanged. The optional private-Store write
+capability hardening is not part of this test-only correction; original-store
+identity and refusal on a foreign identity are preserved.

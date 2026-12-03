@@ -49,11 +49,15 @@ impl ReceiptLookupMut for PagedSlots<Owner> {
 }
 impl retirement::Store for PagedSlots<Owner> {
     fn links(&self, id: usize) -> Result<retirement::Links, crate::paged_slots::Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         get(self, id)
             .map(|o| o.links)
             .map_err(|_| crate::paged_slots::Error::Inconsistent)
     }
     fn write(&mut self, id: usize, links: retirement::Links) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         get_mut(self, id).expect("validated topology owner").links = links;
     }
 }
@@ -68,6 +72,8 @@ impl retirement::Store for SplitLinks<'_, '_> {
         self.identity
     }
     fn links(&self, id: usize) -> Result<retirement::Links, crate::paged_slots::Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         if id == self.current {
             Ok(*self.links)
         } else {
@@ -79,6 +85,8 @@ impl retirement::Store for SplitLinks<'_, '_> {
         }
     }
     fn write(&mut self, id: usize, links: retirement::Links) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         if id == self.current {
             *self.links = links;
         } else {

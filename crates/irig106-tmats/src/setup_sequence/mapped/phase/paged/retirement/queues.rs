@@ -65,6 +65,8 @@ pub(in super::super) trait Store {
 // implementation rather than retain a second mirror of these links.
 impl Store for PagedSlots<Links> {
     fn links(&self, id: usize) -> Result<Links, Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         let mut w = Work::default();
         let result = self
             .get_counted(id, &mut w)
@@ -75,6 +77,8 @@ impl Store for PagedSlots<Links> {
         result
     }
     fn write(&mut self, id: usize, links: Links) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         let mut w = Work::default();
         *self
             .get_mut_counted(id, &mut w)
@@ -113,6 +117,8 @@ const CHANNEL: usize = 0;
 const ALL: usize = 1;
 const FRESH: usize = 2;
 fn step() {
+    #[cfg(test)]
+    crate::work_counter::catalog(1);
     crate::work_counter::pages(1);
 }
 fn ordinal(s: Selection) -> usize {

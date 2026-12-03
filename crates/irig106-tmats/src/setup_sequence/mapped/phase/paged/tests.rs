@@ -106,6 +106,14 @@ impl IntervalView for Producer<'_> {
         self.pending_summary()
     }
 }
+// #277 loop ledger: <=29 link accesses for a changed entry, <=28 for
+// an arm. One attributed Store access adds 1; radix <=L+1, split <=3L+3.
+// Fixed locator selection/planning/validation/install contributes <=32+16new.
+// NO active-owner or total-pending-Q term is permitted in this subtotal.
+fn catalog_bound(changed: usize, armed: usize, fresh: bool) -> usize {
+    let l = usize::BITS as usize / 4 + 1;
+    32 + 16 * usize::from(fresh) + changed * (29 * (3 * l + 4) + 16) + armed * (28 * (l + 2) + 14)
+}
 fn dispatch(
     p: &mut Producer<'_>,
     r: &CoreSetupObservation<'_>,
@@ -133,12 +141,14 @@ fn dispatch(
         .count();
     let raw = crate::work_counter::raw_count();
     let pages = crate::work_counter::page_count();
+    let catalog_before = crate::work_counter::catalog_count();
     let mut w = Work::default();
     let event = p.dispatch(r, b, &mut w).unwrap();
     // Return-side bookkeeping is part of the window, without collecting a Vec.
     assert_eq!(p.events().count(), p.owner_count());
     let raw = crate::work_counter::raw_count() - raw;
     let pages = crate::work_counter::page_count() - pages;
+    let catalog_work = crate::work_counter::catalog_count() - catalog_before;
     let fresh = p.owner_count() > a;
     let text = event.is_some();
     let d = r.source().data_spans().count();
@@ -162,17 +172,15 @@ fn dispatch(
         .count()
         - sealed_before;
     let l = usize::BITS as usize / 4 + 1;
-    // #277's actual composed-loop coefficients, plus fixed locator planning,
-    // one source-plan pass over A, and the safe split's worst-case lookup.
-    let catalog = 32
-        + 16 * usize::from(fresh)
-        + (l + 1) * a
-        + changed * (29 * (3 * l + 3) + 16)
-        + armed * (28 * (l + 1) + 14);
+    // The source-plan pass over A is PHASE/index work, not catalog work.
+    let catalog = catalog_bound(changed, armed, fresh);
     assert!(
-        pages <= page_bound(t, a, text, fresh) + catalog,
-        "pages={pages} bound={} old_receipts={old_receipts} changed={changed} armed={armed}",
-        page_bound(t, a, text, fresh) + catalog
+        catalog_work <= catalog,
+        "catalog_work={catalog_work} bound={catalog} changed={changed} armed={armed} fresh={fresh}"
+    );
+    assert!(
+        pages <= page_bound(t, a, text, fresh) + (l + 1) * a + catalog,
+        "pages={pages} old_receipts={old_receipts} changed={changed} armed={armed}"
     );
     let aux = w.targets + w.roles + w.validations + w.captures + w.publications;
     assert!(aux <= 20 * (a + 2), "phase work {aux}");
@@ -1677,5 +1685,199 @@ fn catalog_locator_slack_is_in_the_live_text_peak_then_explicit_retry_succeeds()
             dispatch(&mut p, raw, &mut b, 4, 1);
             assert_eq!(b.charged(), inventory(&p));
         });
+    });
+}
+
+// Independent phase-relation oracle, outside the catalog counter window.
+// The catalog cannot enlarge its own allowance by selecting a longer run.
+fn checked_catalog_delivery<T>(
+    p: &mut Producer<'_>,
+    b: &mut ManagedBudget,
+    selection: retirement::Selection,
+    operation: impl FnOnce(&mut Producer<'_>, &mut ManagedBudget) -> T,
+) -> (T, usize) {
+    let old_n = p.owner_count();
+    let changed = (0..old_n)
+        .filter(|&id| {
+            let Some(q) = get(&p.owners, id).unwrap().phase.recent else {
+                return false;
+            };
+            q.resolution.is_none()
+                && match selection {
+                    retirement::Selection::Channel(c) => q.join.channel() == c,
+                    retirement::Selection::Unknown => q.join.first_unavailable().is_none(),
+                    retirement::Selection::Terminal => true,
+                }
+        })
+        .count();
+    let sealed_before = (0..old_n)
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count();
+    let before = crate::work_counter::catalog_count();
+    let result = operation(p, b);
+    let measured = crate::work_counter::catalog_count() - before;
+    let armed = (0..p.owner_count())
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count()
+        - sealed_before;
+    let bound = catalog_bound(changed, armed, p.owner_count() > old_n);
+    assert!(
+        measured <= bound,
+        "catalog_work={measured} bound={bound} r={changed} k={armed} selection={selection:?}"
+    );
+    assert!(
+        measured >= changed + armed,
+        "real catalog visits must be counted"
+    );
+    (result, measured)
+}
+
+#[test]
+fn catalog_attributed_work_is_q_independent_across_real_producer_paths() {
+    use retirement::Selection::{Channel, Terminal as All, Unknown};
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut zero_samples = None;
+        for q in [256usize, 512] {
+            let deliveries = 3000usize;
+            let mut bytes: Vec<_> = (0..q)
+                .flat_map(|i| setup(i as u16, 0, 1, b"A:b;"))
+                .collect();
+            bytes.extend(time(0xfffd, 0));
+            for i in 0..deliveries {
+                bytes.extend(frame(0xfffe, i as u8, 2, &[], false, false));
+            }
+            bytes.extend(setup(0xfffc, 0, 1, b"C:d;"));
+            bytes.extend(setup(0xfffc, 1, 1, b"E:f;"));
+            bytes.extend(time(0xfffd, 1));
+            bytes.extend(frame(0xfffe, 0, 2, &[], false, false));
+            bytes.extend(frame(0, 1, 2, &[], false, false));
+            bytes.extend(frame(0, 2, 2, &[], false, false));
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(512 << 20);
+            let mut p = root(q + 2, c, &mut b);
+            for _ in 0..q {
+                s.packet(|raw| {
+                    dispatch(&mut p, raw, &mut b, 4, 1);
+                });
+            }
+            b.try_set_limit(b.charged()).unwrap();
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q);
+            let charge = b.charged();
+            let identity = p.owners.identity();
+            let mut ordinary_zero = None;
+            let mut unknown_zero = None;
+            for i in 0..deliveries {
+                // Immediately after the heavy seal/first unknown, zero-change
+                // deliveries get the SAME constant budget, never deferred work.
+                s.packet(|raw| {
+                    let (_, work) =
+                        checked_catalog_delivery(&mut p, &mut b, Channel(0xfffe), |p, b| {
+                            dispatch(p, raw, b, 0, 0)
+                        });
+                    assert_eq!(*ordinary_zero.get_or_insert(work), work);
+                });
+                let (_, work) = checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                    p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                        .unwrap();
+                });
+                if i == 0 {
+                    assert!(work >= q);
+                } else {
+                    assert_eq!(*unknown_zero.get_or_insert(work), work);
+                }
+                assert_eq!(p.catalog.pending(), q);
+                assert_eq!(b.charged(), charge);
+            }
+            assert_eq!(p.owners.identity(), identity);
+            assert_eq!(b.charged(), inventory(&p));
+            // With Q still large and static, activation AND append each get
+            // r=0/k=0. A walk of old links cannot hide inside phase's A scans.
+            b.try_set_limit(512 << 20).unwrap();
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 4, 1);
+            });
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 4, 1);
+            });
+            assert_eq!(p.owner_count(), q + 1);
+            assert_eq!(get(&p.owners, q).unwrap().mapped.receipt_count(), 2);
+            assert_eq!(p.catalog.pending(), q);
+            b.try_set_limit(b.charged()).unwrap();
+            let charge = b.charged();
+            // Arm a SMALL fresh batch among many already uncertain links.
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q + 1);
+            let mut post_arm_zero = 0;
+            s.packet(|raw| {
+                (_, post_arm_zero) =
+                    checked_catalog_delivery(&mut p, &mut b, Channel(0xfffe), |p, b| {
+                        dispatch(p, raw, b, 0, 0)
+                    });
+            });
+            checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                    .unwrap();
+            });
+            let (_, repeated_unknown) =
+                checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                    p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                        .unwrap();
+                });
+            assert_eq!(Some(repeated_unknown), unknown_zero);
+            // A readable channel resolves ONLY that channel's one link.
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q);
+            let mut channel_zero = 0;
+            s.packet(|raw| {
+                (_, channel_zero) = checked_catalog_delivery(&mut p, &mut b, Channel(0), |p, b| {
+                    dispatch(p, raw, b, 0, 0)
+                });
+            });
+            assert_eq!(p.catalog.pending(), q);
+            // Real terminal closes the remaining links once; actual fused EOF
+            // immediately afterwards must do zero catalog work.
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let terminal = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            assert!(matches!(terminal, Observation::Terminal { .. }));
+            checked_catalog_delivery(&mut p, &mut b, All, |p, b| {
+                p.terminal(&terminal, b, &mut Work::default()).unwrap()
+            });
+            assert_eq!(p.catalog.pending(), 0);
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let fused = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            assert!(matches!(fused, Observation::Fused(_)));
+            let (_, fused_zero) = checked_catalog_delivery(&mut p, &mut b, All, |p, b| {
+                p.terminal(&fused, b, &mut Work::default()).unwrap()
+            });
+            assert_eq!(fused_zero, 0);
+            assert_eq!(b.charged(), charge);
+            assert_eq!(b.charged(), inventory(&p));
+            let samples = (
+                ordinary_zero.unwrap(),
+                unknown_zero.unwrap(),
+                post_arm_zero,
+                channel_zero,
+                fused_zero,
+            );
+            assert_eq!(
+                *zero_samples.get_or_insert(samples),
+                samples,
+                "zero-change work must be identical at q=256 and q=512"
+            );
+            println!("catalog static q={q}, 3000 ordinary + 3000 unknown: zero-change {samples:?}");
+        }
     });
 }
