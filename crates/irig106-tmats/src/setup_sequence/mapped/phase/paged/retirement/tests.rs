@@ -458,6 +458,21 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             "let token=crate::budget::BudgetReservation(&()); let p=map.prepare(map.plan(7).unwrap(),&token).unwrap(); let _=p.install(&mut map);",
             Some("E0599"),
         ),
+        (
+            "raw_channel_unavailable",
+            "let _=map.channel(7);",
+            Some("E0061"),
+        ),
+        (
+            "raw_apply_unavailable",
+            "let token=crate::budget::BudgetReservation(&()); let p=map.prepare(map.plan(7).unwrap(),&token).unwrap(); p.apply_validated(&mut map,0);",
+            Some("E0061"),
+        ),
+        (
+            "publication_token_private",
+            "let _=queues::Publication(());",
+            Some("E0603"),
+        ),
         ("composed_pass", "loan.apply();", None),
         (
             "composed_root",
@@ -492,7 +507,10 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             Some("E0499"),
         ),
     ] {
-        let setup = if name.starts_with("old_") {
+        let setup = if name.starts_with("old_")
+            || name.starts_with("raw_")
+            || name == "publication_token_private"
+        {
             unavailable_setup
         } else if name.starts_with("composed_") {
             composed_setup

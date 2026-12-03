@@ -510,6 +510,34 @@ impl Candidate {
             self.frames.snapshot()
         )
     }
+    /// Complete semantic snapshot: omit addresses ONLY, retaining every byte,
+    /// CSDW, original map, frame/cache, receipt/PacketInfo and witness reading.
+    pub(super) fn canonical_snapshot(&self) -> String {
+        let pairs = (0..self.pairs.len())
+            .map(|i| {
+                let p = self.pair(i).unwrap();
+                format!(
+                    "{:?} {:?} {:?} {:?}",
+                    p.fragment().csdw_bytes(),
+                    p.fragment().text_bytes(),
+                    p.provenance().fragments(),
+                    p.provenance().pieces()
+                )
+            })
+            .collect::<Vec<_>>();
+        let entries = (0..self.receipts.len())
+            .map(|i| format!("{:?}", self.entry(i)))
+            .collect::<Vec<_>>();
+        format!(
+            "{:?} {:?} {:?} {:?} {:?} {:?}",
+            self.state,
+            self.pending,
+            self.frames.canonical_snapshot(),
+            pairs,
+            entries,
+            self.witnesses
+        )
+    }
     pub(super) fn snapshot(&self) -> String {
         let pairs = (0..self.pairs.len())
             .map(|i| {

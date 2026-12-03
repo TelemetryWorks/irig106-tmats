@@ -1,6 +1,15 @@
 //! Storage mechanics only: source reducers choose arm/resolve/uncertain/terminal.
 //! No phase policy, owner eviction, archive scan or ledger operation lives here.
 use super::locator::{List, Locator};
+// Only this module can construct a production publication capability. The
+// producer sees the composed ready, never raw mutable locator access.
+pub(super) struct Publication(());
+impl Publication {
+    #[cfg(test)]
+    pub(in super::super) fn for_test() -> Self {
+        Self(())
+    }
+}
 use crate::paged_slots::{Error, PagedSlots, Work};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -9,7 +18,7 @@ struct Edge {
     next: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Links {
+pub(in super::super) struct Links {
     channel: u16,
     pending: bool,
     fresh: bool,
@@ -29,7 +38,7 @@ struct ArmSpec {
 impl Links {
     /// Inline with each retained owner. This initializes storage, not authority
     /// to arm a relation or infer a channel from unavailable source evidence.
-    pub(super) fn empty(channel: u16) -> Self {
+    pub(in super::super) fn empty(channel: u16) -> Self {
         Self {
             channel,
             pending: false,
@@ -41,9 +50,16 @@ impl Links {
 }
 /// Implement this over the inline Links of the append-only logical owner store.
 /// IDs must never be interpreted as reusable active-index slot coordinates.
-pub(super) trait Store {
+pub(in super::super) trait Store {
     fn links(&self, id: usize) -> Result<Links, Error>;
     fn write(&mut self, id: usize, links: Links);
+    /// Stable original owner-store identity across safe split adapters.
+    fn identity(&self) -> *const ()
+    where
+        Self: Sized,
+    {
+        std::ptr::from_ref(self).cast()
+    }
 }
 // Item-agnostic driver. The producer integration will supply its inline Owner
 // implementation rather than retain a second mirror of these links.
@@ -68,26 +84,26 @@ impl Store for PagedSlots<Links> {
     }
 }
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(super) struct Queues {
+pub(in super::super) struct Queues {
     all: List,
     fresh: List,
     last_armed: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Selection {
+pub(in super::super) enum Selection {
     Channel(u16),
     Unknown,
     Terminal,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Run {
+pub(in super::super) struct Run {
     kind: Selection,
     list: List,
     queues: *const Queues,
     locator: *const Locator,
     store: *const (),
 }
-pub(super) struct Cursor {
+pub(in super::super) struct Cursor {
     run: Run,
     next: Option<usize>,
     left: usize,
@@ -198,13 +214,13 @@ fn remove(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     s.write(id, l);
 }
 impl Queues {
-    pub(super) fn new() -> Self {
+    pub(in super::super) fn new() -> Self {
         Self::default()
     }
-    pub(super) fn len(&self) -> usize {
+    pub(in super::super) fn len(&self) -> usize {
         self.all.len
     }
-    pub(super) fn select(
+    pub(in super::super) fn select(
         &self,
         locator: &Locator,
         store: &impl Store,
@@ -225,14 +241,14 @@ impl Queues {
             list,
             queues: self,
             locator,
-            store: std::ptr::from_ref(store).cast(),
+            store: store.identity(),
         })
     }
     /// The watermark is an invariant of the shared reducers (#275 section 3),
     /// not a new refusal policy. If real source traces disprove it, integration
     /// stops for interface review; it must not reject an otherwise valid file.
     #[cfg(test)]
-    pub(super) fn arm<'a, S: Store>(
+    pub(in super::super) fn arm<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -249,7 +265,7 @@ impl Queues {
             self.last_armed,
             None,
         )?;
-        let cell = locator.channel(store.links(id)?.channel)?;
+        let cell = locator.channel(store.links(id)?.channel, Publication(()))?;
         Ok(Arm {
             queues: self,
             cell,
@@ -312,7 +328,7 @@ impl Queues {
     /// One loan for ALL topology publication in a delivery. Source reducers
     /// stage their own outcomes first. This builder stages only arm link cells;
     /// every refusal/unwind clears them. Seal validates the entire composition.
-    pub(super) fn transaction<'a, S: Store>(
+    pub(in super::super) fn transaction<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -332,7 +348,7 @@ impl Queues {
     /// the checked topology until the enclosing ONE commit and infallible apply.
     /// Error owns no caller item and changes no topology, scratch or ledger.
     #[cfg(test)]
-    pub(super) fn change<'a, S: Store>(
+    pub(in super::super) fn change<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -348,10 +364,10 @@ impl Queues {
     }
 }
 impl Run {
-    pub(super) fn len(self) -> usize {
+    pub(in super::super) fn len(self) -> usize {
         self.list.len
     }
-    pub(super) fn cursor(self) -> Cursor {
+    pub(in super::super) fn cursor(self) -> Cursor {
         Cursor {
             run: self,
             next: self.list.head,
@@ -361,9 +377,9 @@ impl Run {
     }
 }
 impl Cursor {
-    pub(super) fn next(&mut self, store: &impl Store) -> Result<Option<usize>, Error> {
+    pub(in super::super) fn next(&mut self, store: &impl Store) -> Result<Option<usize>, Error> {
         step();
-        if self.run.store != std::ptr::from_ref(store).cast() {
+        if self.run.store != store.identity() {
             return Err(Error::Inconsistent);
         }
         if self.left == 0 {
@@ -391,7 +407,7 @@ impl Cursor {
 /// No item T is moved into a staged operation; refusal cannot destroy it.
 /// These are exclusive split field loans, without self-reference or unsafe.
 #[cfg(test)]
-pub(super) struct Arm<'a, S> {
+pub(in super::super) struct Arm<'a, S> {
     queues: &'a mut Queues,
     cell: &'a mut super::locator::Cell,
     store: &'a mut S,
@@ -402,12 +418,12 @@ pub(super) struct Arm<'a, S> {
 impl<S: Store> Arm<'_, S> {
     /// Call ONLY after the enclosing source/phase/capture/peak validation and
     /// single budget commit. Arming never allocates, charges or frees anything.
-    pub(super) fn apply(self) {
+    pub(in super::super) fn apply(self) {
         apply_arm(self.queues, self.cell, self.store, self.id, self.fresh);
     }
 }
 #[cfg(test)]
-pub(super) struct Change<'a, S> {
+pub(in super::super) struct Change<'a, S> {
     queues: &'a mut Queues,
     locator: &'a mut Locator,
     store: &'a mut S,
@@ -418,7 +434,7 @@ impl<S: Store> Change<'_, S> {
     /// No scratch/Drop cleanup: dropping this exclusive loan leaves everything
     /// unchanged. The caller stages relation outcomes separately before this
     /// final validation. This primitive does not publish source/phase evidence.
-    pub(super) fn apply(self) {
+    pub(in super::super) fn apply(self) {
         apply_change(self.queues, self.locator, self.store, self.run);
     }
 }
@@ -457,7 +473,7 @@ fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Sto
             remove(
                 store,
                 &mut locator
-                    .channel(old.channel)
+                    .channel(old.channel, Publication(()))
                     .expect("validated channel")
                     .pending,
                 CHANNEL,
@@ -475,7 +491,7 @@ fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Sto
 
 /// Prepaid controls plus intrusive per-owner arm scratch: no Vec or bounded-by-Q
 /// array. The capacity is the admitted owner store, with O(k) staged cells.
-pub(super) struct Transaction<'a, S: Store> {
+pub(in super::super) struct Transaction<'a, S: Store> {
     queues: &'a mut Queues,
     locator: &'a mut Locator,
     store: &'a mut S,
@@ -484,7 +500,13 @@ pub(super) struct Transaction<'a, S: Store> {
     arms: List,
 }
 impl<'a, S: Store> Transaction<'a, S> {
-    pub(super) fn arm(&mut self, id: usize, fresh: bool) -> Result<(), Error> {
+    /// Read source-bound owner plans through the same exclusive store loan.
+    /// No mutable source/metadata escape can invalidate final validation.
+    pub(in super::super) fn source(&self) -> &S {
+        self.store
+    }
+
+    pub(in super::super) fn arm(&mut self, id: usize, fresh: bool) -> Result<(), Error> {
         let count = self.arms.len.checked_add(1).ok_or(Error::Overflow)?;
         self.queues
             .all
@@ -522,13 +544,32 @@ impl<'a, S: Store> Transaction<'a, S> {
         self.arms.len = count;
         Ok(())
     }
-    pub(super) fn retained(&self) -> usize {
+    pub(in super::super) fn retained(&self) -> usize {
         self.install.as_ref().map_or(0, |(p, _)| p.retained())
     }
     /// FINAL validation before the enclosing commit. Existing list tails are
     /// checked against PRE-change state: change only removes, so live tails
     /// remain valid for subsequent insertions. No post-commit validation occurs.
-    pub(super) fn seal(self) -> Result<Ready<'a, S>, Error> {
+    pub(in super::super) fn seal(self) -> Result<Ready<'a, S>, Error> {
+        #[cfg(test)]
+        let self_ = {
+            let mut staged = self;
+            match super::fault::mode() {
+                1 => {
+                    if let Some(run) = &mut staged.changed {
+                        run.store = std::ptr::null();
+                    }
+                }
+                2 => panic!("injected final catalog validation unwind"),
+                _ => (),
+            }
+            staged
+        };
+        #[cfg(not(test))]
+        let self_ = self;
+        self_.seal_validated()
+    }
+    fn seal_validated(self) -> Result<Ready<'a, S>, Error> {
         if let Some(run) = self.changed {
             self.queues.validate_run(self.locator, self.store, run)?;
         }
@@ -573,17 +614,17 @@ impl<S: Store> Drop for Transaction<'_, S> {
         }
     }
 }
-pub(super) struct Ready<'a, S: Store>(Transaction<'a, S>);
+pub(in super::super) struct Ready<'a, S: Store>(Transaction<'a, S>);
 impl<S: Store> Ready<'_, S> {
     /// Change, then install, then ascending arms; ONE preceding enclosing
     /// commit. Only prevalidated indexed reads/writes and moves remain.
-    pub(super) fn apply(mut self) {
+    pub(in super::super) fn apply(mut self) {
         let t = &mut self.0;
         if let Some(run) = t.changed.take() {
             apply_change(t.queues, t.locator, t.store, run);
         }
         if let Some((p, newest)) = t.install.take() {
-            p.apply_validated(t.locator, newest);
+            p.apply_validated(t.locator, newest, Publication(()));
         }
         // Scratch is consumed below. Disarm abort cleanup BEFORE taking any
         // cell, so an unexpected apply panic cannot make Drop take it twice.
@@ -599,7 +640,9 @@ impl<S: Store> Ready<'_, S> {
             t.store.write(current, l);
             apply_arm(
                 t.queues,
-                t.locator.channel(l.channel).expect("validated arm channel"),
+                t.locator
+                    .channel(l.channel, Publication(()))
+                    .expect("validated arm channel"),
                 t.store,
                 current,
                 arm.fresh,
@@ -717,11 +760,15 @@ mod tests {
                 tail.edges[fault].next = Some(0);
                 d.store.write(1, tail);
             } else if fault == 3 {
-                d.map.channel(7).unwrap().newest = Some(0);
+                d.map.channel(7, Publication::for_test()).unwrap().newest = Some(0);
             } else if fault == 4 {
                 d.q.fresh.len = d.q.all.len + 1;
             } else {
-                d.map.channel(7).unwrap().pending.len = d.q.all.len + 1;
+                d.map
+                    .channel(7, Publication::for_test())
+                    .unwrap()
+                    .pending
+                    .len = d.q.all.len + 1;
             }
 
             let before = d.snapshot();

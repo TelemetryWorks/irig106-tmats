@@ -5,15 +5,15 @@ use std::mem::size_of;
 
 const FANOUT: usize = 16;
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(super) struct List {
-    pub(super) head: Option<usize>,
-    pub(super) tail: Option<usize>,
-    pub(super) len: usize,
+pub(in super::super) struct List {
+    pub(in super::super) head: Option<usize>,
+    pub(in super::super) tail: Option<usize>,
+    pub(in super::super) len: usize,
 }
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(super) struct Cell {
-    pub(super) newest: Option<usize>,
-    pub(super) pending: List,
+pub(in super::super) struct Cell {
+    pub(in super::super) newest: Option<usize>,
+    pub(in super::super) pending: List,
 }
 #[derive(Debug)]
 enum Node {
@@ -21,7 +21,7 @@ enum Node {
     Leaf(Vec<Cell>),
 }
 #[derive(Debug)]
-pub(super) struct Locator {
+pub(in super::super) struct Locator {
     root: [Option<Node>; FANOUT],
     heap: usize,
 }
@@ -29,7 +29,7 @@ pub(super) struct Locator {
 // existing page BEFORE indexing, to forbid post-commit allocation or a panic.
 type PageId = (*const (), usize, usize);
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Plan {
+pub(in super::super) struct Plan {
     receiver: *const Locator,
     channel: u16,
     path: [Option<PageId>; 3],
@@ -38,7 +38,7 @@ pub(super) struct Plan {
     heap: usize,
     backing: usize,
 }
-pub(super) struct Prepared {
+pub(in super::super) struct Prepared {
     plan: Plan,
     subtree: Option<Node>,
     retained: usize,
@@ -65,7 +65,7 @@ fn empty<T>(n: usize) -> Result<Vec<T>, Error> {
     Ok(v)
 }
 impl Locator {
-    pub(super) fn new() -> Self {
+    pub(in super::super) fn new() -> Self {
         Self {
             root: std::array::from_fn(|_| None),
             heap: 0,
@@ -73,7 +73,7 @@ impl Locator {
     }
     /// Backing is separate from Prepared: the enclosing ready replaces its
     /// header exactly once. The root is paid as part of the enclosing control.
-    pub(super) fn plan(&self, channel: u16) -> Result<Plan, Error> {
+    pub(in super::super) fn plan(&self, channel: u16) -> Result<Plan, Error> {
         let d = digits(channel);
         let mut node = self.root[d[0]].as_ref();
         let mut path = [None; 3];
@@ -121,7 +121,15 @@ impl Locator {
             backing,
         })
     }
-    pub(super) fn prepare(&self, plan: Plan, r: &BudgetReservation<'_>) -> Result<Prepared, Error> {
+    pub(in super::super) fn prepare(
+        &self,
+        plan: Plan,
+        r: &BudgetReservation<'_>,
+    ) -> Result<Prepared, Error> {
+        #[cfg(test)]
+        if super::fault::mode() == 3 {
+            return self.prepare_with(plan, r, empty, |n| empty(n * 2));
+        }
         self.prepare_with(plan, r, empty, empty)
     }
     fn prepare_with(
@@ -165,7 +173,7 @@ impl Locator {
             retained,
         })
     }
-    pub(super) fn cell(&self, channel: u16) -> Result<Option<&Cell>, Error> {
+    pub(in super::super) fn cell(&self, channel: u16) -> Result<Option<&Cell>, Error> {
         let d = digits(channel);
         let Some(mut node) = self.root[d[0]].as_ref() else {
             step();
@@ -215,28 +223,32 @@ impl Locator {
         }
         Ok(&mut v[d[3]])
     }
-    pub(super) fn heap_bytes(&self) -> usize {
+    pub(in super::super) fn heap_bytes(&self) -> usize {
         self.heap
     }
     /// No topology mutation: the exclusive loan prevents reallocation/rebinding
     /// while the queue transaction reads and eventually updates this cell.
-    pub(super) fn channel(&mut self, channel: u16) -> Result<&mut Cell, Error> {
+    pub(super) fn channel(
+        &mut self,
+        channel: u16,
+        _permit: super::queues::Publication,
+    ) -> Result<&mut Cell, Error> {
         self.cell_mut(channel)
     }
 }
 impl Plan {
-    pub(super) fn backing(self) -> usize {
+    pub(in super::super) fn backing(self) -> usize {
         self.backing
     }
 }
 impl Prepared {
-    pub(super) fn channel(&self) -> u16 {
+    pub(in super::super) fn channel(&self) -> u16 {
         self.plan.channel
     }
-    pub(super) fn retained(&self) -> usize {
+    pub(in super::super) fn retained(&self) -> usize {
         self.retained
     }
-    pub(super) fn validate(&self, receiver: &Locator) -> Result<(), Error> {
+    pub(in super::super) fn validate(&self, receiver: &Locator) -> Result<(), Error> {
         if receiver.plan(self.plan.channel)? != self.plan {
             return Err(Error::Inconsistent);
         }
@@ -245,7 +257,7 @@ impl Prepared {
     /// Final validation seals an exclusive receiver loan across the enclosing
     /// commit. No caller can replace the locator between this check and apply.
     #[cfg(test)]
-    pub(super) fn install(self, receiver: &mut Locator) -> Result<Install<'_>, Error> {
+    pub(in super::super) fn install(self, receiver: &mut Locator) -> Result<Install<'_>, Error> {
         self.validate(receiver)?;
         Ok(Install {
             ready: self,
@@ -254,7 +266,12 @@ impl Prepared {
     }
     /// Validate before the enclosing commit, then only fixed indexed moves.
     /// Existing pages and their capacity remain paid; retirement R is zero.
-    pub(super) fn apply_validated(self, receiver: &mut Locator, newest: usize) {
+    pub(super) fn apply_validated(
+        self,
+        receiver: &mut Locator,
+        newest: usize,
+        _permit: super::queues::Publication,
+    ) {
         let d = digits(self.plan.channel);
         let mut place = &mut receiver.root[d[0]];
         for depth in 0..if self.plan.missing == 0 {
@@ -284,16 +301,20 @@ impl Prepared {
 }
 
 #[cfg(test)]
-pub(super) struct Install<'a> {
+pub(in super::super) struct Install<'a> {
     ready: Prepared,
     receiver: &'a mut Locator,
 }
 #[cfg(test)]
 impl Install<'_> {
-    pub(super) fn apply(self, newest: usize) {
-        self.ready.apply_validated(self.receiver, newest);
+    pub(in super::super) fn apply(self, newest: usize) {
+        self.ready.apply_validated(
+            self.receiver,
+            newest,
+            super::queues::Publication::for_test(),
+        );
     }
 }
 
 #[cfg(test)]
-pub(super) mod tests;
+pub(in super::super) mod tests;

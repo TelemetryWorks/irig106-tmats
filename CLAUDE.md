@@ -1291,3 +1291,15 @@ builder/ready, borrowing locator/queues/store ONCE for change -> optional instal
 them with fallible validation after commit. Arm scratch is inline and
 cleared on error/abort/unwind; source/phase integration and complete Owner K
 remain open under #275.
+
+### Private producer-backed retirement catalog, first split
+
+The [producer-backed catalog integration](docs/research/2026-12-03-producer-retirement-catalog.md) wires actual source-derived
+newest-owner lookup, changed-Q publication and multi-owner seal arms into the
+strict producer's one aggregate commit, with a frozen non-retiring real-reader
+differential, independent native/i686 inventory and same-Pending refusal/unwind
+tests. This is a private split after #277: no membership removal, reused-slot
+producer acceptance, final Owner K or retirement reporting cutoff is enabled.
+The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
+reporting-cutoff differential are named gates; the first public host and its
+whole-binary allocator test remain later. #241 and #256 are unchanged.

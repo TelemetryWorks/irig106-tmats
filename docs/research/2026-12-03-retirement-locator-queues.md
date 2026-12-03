@@ -345,7 +345,8 @@ mandatory next gates, not acceptance conferred by these storage changes.
 
 ## Still required before enabling retirement
 
-1. Integrate the locator with actual source-derived newest-owner routing and
+1. Review the [first producer integration](2026-12-03-producer-retirement-catalog.md),
+   which wires the locator with actual source-derived newest-owner routing and
    strict owner/index/text peak planning, using the composed loan for ALL
    newly sealed arm proofs under ONE commit. Do not sequentially commit the
    per-operation wrappers or perform fallible validation after commit.

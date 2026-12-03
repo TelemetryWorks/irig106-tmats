@@ -2172,3 +2172,15 @@ required by #275. These private storage primitives do not enable retirement.
 Aggregate source/recipient/Q/index publication, actual slot reuse, the exact
 non-retiring differential and whole-path gates remain open before the separate
 public-host/allocator slice.
+
+### Retirement integration: producer-backed catalog before membership removal
+
+The [producer-backed catalog integration](research/2026-12-03-producer-retirement-catalog.md) wires actual source-derived
+newest-owner lookup, changed-Q publication and multi-owner seal arms into the
+strict producer's one aggregate commit, with a frozen non-retiring real-reader
+differential, independent native/i686 inventory and same-Pending refusal/unwind
+tests. This is a private split after #277: no membership removal, reused-slot
+producer acceptance, final Owner K or retirement reporting cutoff is enabled.
+The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
+reporting-cutoff differential are named gates; the first public host and its
+whole-binary allocator test remain later. #241 and #256 are unchanged.

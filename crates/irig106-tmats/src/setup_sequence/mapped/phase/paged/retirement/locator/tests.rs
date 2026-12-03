@@ -194,7 +194,9 @@ fn existing_path_capacity_guards_refuse_before_any_factory_or_generation() {
 fn overwrite_newest_preserves_channel_pending_list_and_never_allocates() {
     let (mut l, mut b) = fixture();
     add(&mut l, &mut b, 7, 1);
-    l.channel(7).unwrap().pending = List {
+    l.channel(7, super::super::queues::Publication::for_test())
+        .unwrap()
+        .pending = List {
         head: Some(0),
         tail: Some(1),
         len: 2,
@@ -238,4 +240,11 @@ fn locator_layout_is_measured_and_pinned_on_native_and_i686() {
     assert_eq!(values, [520, 192, 232, 240, 56, 32]);
     #[cfg(target_pointer_width = "32")]
     assert_eq!(values, [260, 96, 116, 120, 28, 16]);
+}
+
+pub(crate) fn expected_backing(channel: u16, prior: &[u16]) -> usize {
+    let branches = usize::from(!prior.iter().any(|c| c >> 12 == channel >> 12))
+        + usize::from(!prior.iter().any(|c| c >> 8 == channel >> 8));
+    let leaf = usize::from(!prior.iter().any(|c| c >> 4 == channel >> 4));
+    branches * 16 * size_of::<Option<Node>>() + leaf * 16 * size_of::<Cell>()
 }

@@ -407,6 +407,16 @@ impl Frames {
         crate::paged_slots::tests::inventory(&self.completed)
             - size_of::<PagedSlots<FramedRegion>>()
     }
+    pub(super) fn canonical_snapshot(&self) -> String {
+        format!(
+            "{:?} {:?} {}",
+            (0..self.completed.len())
+                .map(|i| self.completed.get(i).copied())
+                .collect::<Vec<_>>(),
+            self.cache,
+            self.generation
+        )
+    }
     pub(super) fn snapshot(&self) -> String {
         format!(
             "{:?} {:?} {}",
