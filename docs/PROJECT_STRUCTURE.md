@@ -724,3 +724,8 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
   receipt/routing/summary/public integration yet.
 - [Incoming frame continuation](research/2026-12-03-incoming-frame-continuation.md):
   clean split, measured controls, source/peak/counter evidence and open D1 gates.
+
+The [strict paged producer](research/2026-12-03-strict-paged-producer.md) adds
+private mapped/strict.rs, producer_port.rs and kernel.rs plus phase/paged.rs
+and its tests: original per-pair maps, actual ready loans, paged pair/receipt/
+frame publication, ActiveIndex routing and the shared recipient/phase engines.

@@ -384,3 +384,8 @@ dated record.
   — shared flat/private scanner, source-checked frame-page staging, cached
   suffix/prefix and component counters; whole strict pair/receipt/routing and
   recipient integration remain explicit next boundaries, not D1 acceptance.
+
+- [2026-12-03: strict paged whole-path producer](2026-12-03-strict-paged-producer.md)
+  — private pair/map/receipt/frame and source-derived owner/index/recipient
+  integration, derived non-amortized counters and real-reader oracle/retry tests;
+  retirement/reuse and public allocator gates remain separate.

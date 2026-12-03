@@ -534,7 +534,9 @@ adds three non-substitutable gates: reviewed/merged production strict framed
 D1; source-derived retirement with actual slot-reuse re-pin and archive-size-
 independent work; and reviewed public host API exposure WITH the whole-host
 allocator tests/ crate in the SAME implementation PR. No private component or
-model evidence substitutes for those gates.
+model evidence substitutes for those gates. The [private whole-path implementation](research/2026-12-03-strict-paged-producer.md)
+submits concrete D1 counters for review; it enables neither retirement nor
+the public host/allocator gate.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/

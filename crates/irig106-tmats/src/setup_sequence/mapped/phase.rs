@@ -1,7 +1,12 @@
 //! R2c private fixed-capacity phase bank. R2d owns dynamic routing/real I/O coupling.
 //! Authority: reviewed phase-role-inventory §1–5, INT-045 and ADR-0042.
 pub(crate) mod dynamic;
+pub(crate) mod paged;
 pub(super) mod recipient;
+use super::producer_port::{
+    Proof as TextProof, Read as ProducerRead, Receipts as ReceiptLookup,
+    ReceiptsMut as ReceiptLookupMut,
+};
 use super::*;
 use crate::{
     SetupPacketOrigin,
@@ -658,7 +663,7 @@ impl Plan {
     fn follow(
         &mut self,
         index: usize,
-        mapped: &HostCandidate,
+        mapped: &dyn ProducerRead,
         packet: &Packet<'_, '_, '_>,
         incoming: Option<ReceiptLink>,
         w: &mut Work,
@@ -670,8 +675,7 @@ impl Plan {
             return Ok(());
         }
         let old = mapped
-            .receipts
-            .get(recent.last.ordinal)
+            .entry(recent.last.ordinal)
             .ok_or(PhaseError::Inconsistent)?;
         if recent.last.owner != index
             || old.receipt != recent.last.receipt
@@ -717,18 +721,20 @@ impl Plan {
     fn retain_seal(
         &mut self,
         index: usize,
-        mapped: &HostCandidate,
+        mapped: &dyn ProducerRead,
         context: &SetupLayoutContext<'_>,
     ) -> Result<(), PhaseError> {
         if self.before_seal.is_none() {
             if let Some(seal) = self.seal {
                 let ordinal = mapped
-                    .receipts
-                    .len()
+                    .receipt_count()
                     .checked_sub(1)
                     .ok_or(PhaseError::Inconsistent)?;
-                let receipt = mapped.receipts[ordinal].receipt;
-                let join = self.join.map_or(mapped.state, |j| j.preview.state());
+                let receipt = mapped
+                    .entry(ordinal)
+                    .ok_or(PhaseError::Inconsistent)?
+                    .receipt;
+                let join = self.join.map_or(mapped.state(), |j| j.preview.state());
                 self.recent = Some(Recent {
                     last: ReceiptLink {
                         owner: index,
@@ -750,18 +756,18 @@ impl Plan {
     fn text(
         &mut self,
         index: usize,
-        mapped: &HostCandidate,
-        ready: &ValidatedText<'_, HostPayload>,
+        mapped: &dyn ProducerRead,
+        ready: &dyn TextProof,
         packet: &Packet<'_, '_, '_>,
         w: &mut Work,
     ) -> Result<(), PhaseError> {
-        let receipt = ready.receipt;
+        let receipt = ready.receipt();
         let source = packet.raw.source();
         if self.seal.is_some()
-            || !std::ptr::eq(mapped, ready.receiver)
+            || ready.validate(mapped).is_err()
             || !std::ptr::eq(
                 source.info(),
-                ready.packet.ok_or(PhaseError::Inconsistent)?.info(),
+                ready.packet().ok_or(PhaseError::Inconsistent)?.info(),
             )
             || receipt.event.observation().origin != packet.raw.observation().origin
         {
@@ -777,7 +783,7 @@ impl Plan {
             return Err(PhaseError::Inconsistent);
         }
         let ordinal = receipt.pair_ordinal.ok_or(PhaseError::Inconsistent)?;
-        if ordinal != mapped.sequence.pairs.len() {
+        if ordinal != mapped.pair_count() {
             return Err(PhaseError::Inconsistent);
         }
         self.link = Some(ReceiptLink {
@@ -907,6 +913,16 @@ impl Candidate {
 trait CandidateLookup {
     fn candidate(&self, owner: usize) -> Option<&Candidate>;
     fn candidate_mut(&mut self, owner: usize) -> Option<&mut Candidate>;
+}
+impl<T: CandidateLookup + ?Sized> ReceiptLookup for T {
+    fn entry(&self, owner: usize, ordinal: usize) -> Option<&Entry<HostPayload>> {
+        self.candidate(owner)?.mapped.receipts.get(ordinal)
+    }
+}
+impl<T: CandidateLookup + ?Sized> ReceiptLookupMut for T {
+    fn entry_mut(&mut self, owner: usize, ordinal: usize) -> Option<&mut Entry<HostPayload>> {
+        self.candidate_mut(owner)?.mapped.receipts.get_mut(ordinal)
+    }
 }
 impl CandidateLookup for Vec<Candidate> {
     fn candidate(&self, owner: usize) -> Option<&Candidate> {

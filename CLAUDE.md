@@ -1253,3 +1253,9 @@ flat/public layouts unchanged. This clean component boundary has no strict pair/
 receipt store or producer caller yet. Next factor shared E3b ports, integrate
 paged pairs/receipts, then ActiveIndex/ADR-0043 and WHOLE-path counters/mutants.
 No component bound closes D1 or authorises retirement/public host exposure.
+
+The [private strict paged producer](docs/research/2026-12-03-strict-paged-producer.md) now composes original pairs/maps,
+paged receipts/frames, ActiveIndex and the shared ADR-0043/phase reducers.
+Its per-append byte/radix/phase bounds and successful tiny/empty floods are
+submitted for D1 review; retirement/reuse and public-host allocator acceptance
+remain separate hard gates. #241 and #256 public layouts/behaviour are unchanged.

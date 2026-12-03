@@ -267,7 +267,10 @@ static PROFILES: [MarkerProfile; 12] = [
     },
 ];
 fn profile(edition: E) -> Option<&'static MarkerProfile> {
-    PROFILES.iter().find(|p| p.edition == edition)
+    PROFILES
+        .iter()
+        .inspect(|_| crate::work_counter::input(1))
+        .find(|p| p.edition == edition)
 }
 /// No Clone/Default/from_parts. Every reading borrows its receiving packet;
 /// no time, composite trust, closure or source-prefix verdict is produced.

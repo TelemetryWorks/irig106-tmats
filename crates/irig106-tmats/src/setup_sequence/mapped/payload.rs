@@ -164,15 +164,16 @@ fn check_core_text(
     let len = end.checked_sub(start).ok_or_else(fail)?;
     if len < 4
         || source.data.data_len() != len
-        || packet
-            .data_spans()
-            .try_fold(0usize, |n, s| n.checked_add(s.len()))
-            != Some(len)
+        || packet.data_spans().try_fold(0usize, |n, s| {
+            crate::work_counter::input(1);
+            n.checked_add(s.len())
+        }) != Some(len)
     {
         return Err(fail());
     }
     let mut prefix = [0; 4];
     for (out, byte) in prefix.iter_mut().zip(packet.data_spans().flatten().take(4)) {
+        crate::work_counter::input(1);
         *out = *byte;
     }
     let text_start = start.checked_add(4).ok_or_else(fail)?;
@@ -186,6 +187,7 @@ fn check_core_text(
     }
     let mut skip = 4;
     let mut original = packet.data_spans().filter_map(move |s| {
+        crate::work_counter::input(1);
         let n = skip.min(s.len());
         skip -= n;
         let s = &s[n..];
@@ -194,6 +196,7 @@ fn check_core_text(
     let mut offset = text_start;
     let mut count = 0;
     for text in source.data.text_spans() {
+        crate::work_counter::input(1);
         let actual = original.next().ok_or_else(fail)?;
         if !std::ptr::eq(text, actual) {
             return Err(fail());
