@@ -2216,7 +2216,10 @@ in the #40 draft; neither the event nor a nearby 0x02 is guessed as an end.
 
 **Design**: approved (Joey, initial A and guarded mid-session extension, 2026-11-23) · **Review**: complete under ADR-0033; draft author: maintainer agent; initial owner sign-off: Joey, 2026-11-23, Option A, independent AI CONCURS on #40 at 93eb6e2; owner mid-session extension with premature-seal guard approved, 2026-11-23; independent AI recheck CONCURS on #41 at 79b94eb, resolving its prior narrow CONCERNS · **Origin**: owner question after #39 and owner extension after #40, 2026-11-23
 
-**Test**: implemented private phase coverage is in
+**Test**: Private paged activation tests additionally pin prefix-source inheritance,
+StreamOptIn initial veto, actual new-owner/continuous-follower association and
+source-derived construction boundaries (no public-host/completeness claim).
+ implemented private phase coverage is in
 [`mapped/phase/tests.rs`](../crates/irig106-tmats/src/setup_sequence/mapped/phase/tests.rs),
 including `initial_start_prefix_and_first_marker_are_independent_guards`,
 `first_proof_is_actual_ready_receipt_and_later_bits_never_repair_it`,

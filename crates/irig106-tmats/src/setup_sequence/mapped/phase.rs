@@ -1,5 +1,6 @@
 //! R2c private fixed-capacity phase bank. R2d owns dynamic routing/real I/O coupling.
 //! Authority: reviewed phase-role-inventory §1–5, INT-045 and ADR-0042.
+pub(crate) mod dynamic;
 pub(super) mod recipient;
 use super::*;
 use crate::{
@@ -84,6 +85,11 @@ pub(crate) enum PhaseError {
     Inconsistent,
     Sealed,
     SourceOrder,
+    UnavailableMembership,
+    UnavailableSeed,
+    ExistingAppendUnavailable,
+    Capacity,
+    Storage,
 }
 impl std::fmt::Display for PhaseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -93,6 +99,17 @@ impl std::fmt::Display for PhaseError {
             Self::Inconsistent => f.write_str("inconsistent phase source or stage"),
             Self::Sealed => f.write_str("phase already sealed"),
             Self::SourceOrder => f.write_str("phase source order mismatch"),
+            Self::UnavailableMembership => {
+                f.write_str("unavailable run membership; pending delivery retained")
+            }
+            Self::UnavailableSeed => {
+                f.write_str("unavailable phase seed; pending delivery retained")
+            }
+            Self::ExistingAppendUnavailable => {
+                f.write_str("existing-owner append awaits its integration slice")
+            }
+            Self::Capacity => f.write_str("active-owner logical capacity exhausted"),
+            Self::Storage => f.write_str("inconsistent or unavailable paged storage"),
         }
     }
 }
@@ -268,6 +285,7 @@ enum WitnessSource {
     Receipt(ReceiptLink),
     Ingress(Terminal),
     Unavailable(SetupPacketObservation),
+    Prefix(usize),
 }
 #[derive(Debug)]
 pub(crate) struct Witness {
@@ -822,6 +840,48 @@ impl Plan {
         Ok(())
     }
 }
+// Shared unavailable/terminal policy reducers used by both configured and
+// paged producers. Neither helper captures or publishes evidence.
+fn unavailable_plan(
+    state: &State,
+    observation: SetupPacketObservation,
+    asserted_start: bool,
+) -> Plan {
+    let mut p = Plan::new(state);
+    p.origin = Some(observation.origin);
+    if state.kind == Kind::Initial && !asserted_start {
+        p.add(Role::InitialStartUnavailable);
+    }
+    if state.seal.is_none() && (state.kind == Kind::Initial || state.first.is_some()) {
+        p.add(Role::SourceInventoryUnavailable);
+    }
+    if let Some(mut recent) = p.recent {
+        if recent.resolution.is_none() {
+            recent.join = recent.join.preview_intervening(observation).state();
+            p.recent = Some(recent);
+        }
+    }
+    p
+}
+fn terminal_plan(state: &State, terminal: Terminal) -> Plan {
+    let mut p = Plan::new(state);
+    p.terminal = Some(terminal);
+    p.ingress = Some(terminal);
+    if !matches!(terminal, Terminal::Clean { .. })
+        && state.seal.is_none()
+        && (state.kind == Kind::Initial || state.first.is_some())
+    {
+        p.add(Role::SourceInventoryUnavailable);
+    }
+    if let Some(mut recent) = p.recent {
+        if recent.resolution.is_none() {
+            recent.resolution = Some(Resolution::Terminal(terminal));
+            p.recent = Some(recent);
+            p.new_resolution = true;
+        }
+    }
+    p
+}
 struct Candidate {
     mapped: HostCandidate,
     phase: State,
@@ -841,6 +901,28 @@ impl Candidate {
             },
             phase: State::empty(spec.kind),
         }
+    }
+}
+// Private resolver only: no public owner construction/adoption or extension API.
+trait CandidateLookup {
+    fn candidate(&self, owner: usize) -> Option<&Candidate>;
+    fn candidate_mut(&mut self, owner: usize) -> Option<&mut Candidate>;
+}
+impl CandidateLookup for Vec<Candidate> {
+    fn candidate(&self, owner: usize) -> Option<&Candidate> {
+        self.get(owner)
+    }
+    fn candidate_mut(&mut self, owner: usize) -> Option<&mut Candidate> {
+        self.get_mut(owner)
+    }
+}
+#[cfg(test)]
+impl<const N: usize> CandidateLookup for [Candidate; N] {
+    fn candidate(&self, owner: usize) -> Option<&Candidate> {
+        self.get(owner)
+    }
+    fn candidate_mut(&mut self, owner: usize) -> Option<&mut Candidate> {
+        self.get_mut(owner)
     }
 }
 /// Scratch is prepaid in the owner. Every exit, including unwind, restores None.
@@ -1041,7 +1123,9 @@ impl<'c> Bank<'c> {
                     CorePayload::NoPacketInfo => None,
                 }
             }
-            WitnessSource::Ingress(_) | WitnessSource::Unavailable(_) => None,
+            WitnessSource::Ingress(_)
+            | WitnessSource::Unavailable(_)
+            | WitnessSource::Prefix(_) => None,
         }
     }
     pub(crate) fn managed_bytes(&self) -> Option<usize> {
@@ -1293,21 +1377,7 @@ impl<'c> Bank<'c> {
         let mut changes = false;
         for (i, c) in self.owners.iter().enumerate() {
             w.target();
-            let mut p = Plan::new(&c.phase);
-            p.origin = Some(observation.origin);
-            if c.phase.kind == Kind::Initial && self.start.label.is_none() {
-                p.add(Role::InitialStartUnavailable);
-            }
-            if c.phase.seal.is_none() && (c.phase.kind == Kind::Initial || c.phase.first.is_some())
-            {
-                p.add(Role::SourceInventoryUnavailable);
-            }
-            if let Some(mut recent) = p.recent {
-                if recent.resolution.is_none() {
-                    recent.join = recent.join.preview_intervening(observation).state();
-                    p.recent = Some(recent);
-                }
-            }
+            let mut p = unavailable_plan(&c.phase, observation, self.start.label.is_some());
             p.join = Some(
                 c.mapped
                     .prepare_no_text(c.mapped.state.preview_intervening(observation))?,
@@ -1500,22 +1570,7 @@ impl<'c> Bank<'c> {
         let mut changes = false;
         for (i, c) in self.owners.iter().enumerate() {
             w.target();
-            let mut p = Plan::new(&c.phase);
-            p.terminal = Some(terminal);
-            p.ingress = Some(terminal);
-            if !matches!(terminal, Terminal::Clean { .. })
-                && c.phase.seal.is_none()
-                && (c.phase.kind == Kind::Initial || c.phase.first.is_some())
-            {
-                p.add(Role::SourceInventoryUnavailable);
-            }
-            if let Some(mut recent) = p.recent {
-                if recent.resolution.is_none() {
-                    recent.resolution = Some(Resolution::Terminal(terminal));
-                    p.recent = Some(recent);
-                    p.new_resolution = true;
-                }
-            }
+            let p = terminal_plan(&c.phase, terminal);
             changes |= p.new_roles != 0 || p.new_resolution;
             c.phase.validate(&p)?;
             w.validate();

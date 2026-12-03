@@ -2112,3 +2112,10 @@ factories, numeric P/Q inventories, actual aggregate activation and its
 recipient/delivery differential oracles. Unavailable private membership keeps
 the delivery pending; explicit scope abandonment is the only way onward until
 a complete retention policy is reviewed. Public allocator and strict D1 stay open.
+
+[Private source-bound paged activation](research/2026-12-03-dynamic-owner-activation.md)
+now covers new runs, inherited prefix sources and atomic recipient/follower
+handoff with the actual delivery fence. Next integrate existing-owner append
+under strict paged whole-append D1 and reviewed retirement/archive exclusion;
+unavailable-membership retention still needs its own policy review. The first
+public host exposure remains inseparable from its whole-host allocator test.

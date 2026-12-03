@@ -1220,3 +1220,12 @@ receiver stable and exposes private page/index header-composition terms.
 Dynamic source/P/routing/recipient activation is not enabled by this refactor.
 Numeric P/Q/routing inventories (N1) remain mandatory before that integration;
 an unavailable private seed permits explicit scope abandonment only (N2).
+
+#269 merged 6d97badc. [Private dynamic activation](docs/research/2026-12-03-dynamic-owner-activation.md)
+implements source-derived NEW-run admission under one text/page/P/recipient
+commit, with P=1 (32 sources), Q<=A (one recent relation per live owner), paged
+fanout 16 and complete prepaid operation controls. No retirement is enabled;
+all owners remain bounded live obligations. Existing-run append/unavailable
+membership retain the pending delivery; abandonment cannot reset its ingress
+through a fresh scope. Public API, whole-host allocator and strict framed D1
+remain hard gates; #241 is untouched.

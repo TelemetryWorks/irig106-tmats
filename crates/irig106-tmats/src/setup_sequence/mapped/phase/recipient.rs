@@ -99,7 +99,10 @@ impl Context {
     pub(super) fn pending(&self) -> Option<&Summary> {
         self.destination.is_none().then_some(&self.pending)
     }
-    pub(super) fn validate_destination(&self, owners: &[Candidate]) -> Result<(), PhaseError> {
+    pub(super) fn validate_destination(
+        &self,
+        owners: &(impl CandidateLookup + ?Sized),
+    ) -> Result<(), PhaseError> {
         // Called before E3b reservation/build: generation exhaustion is not a
         // late allocation/copy failure, and cannot wrap a stale plan back alive.
         self.generation
@@ -117,11 +120,11 @@ impl Context {
         Ok(())
     }
     fn validate_link(
-        owners: &[Candidate],
+        owners: &(impl CandidateLookup + ?Sized),
         link: ReceiptLink,
     ) -> Result<&Entry<ProducerPayload>, PhaseError> {
         let entry = owners
-            .get(link.owner)
+            .candidate(link.owner)
             .and_then(|c| c.mapped.receipts.get(link.ordinal))
             .ok_or(PhaseError::Inconsistent)?;
         if entry.receipt != link.receipt {
@@ -179,8 +182,22 @@ impl Context {
     }
     pub(super) fn observe(
         &self,
-        owners: &[Candidate],
+        owners: &impl CandidateLookup,
         plans: &[Option<Plan>],
+        observation: SetupPacketObservation,
+        packet: Option<CorePacketSource<'_>>,
+    ) -> Result<Change, PhaseError> {
+        self.observe_with(
+            owners,
+            |id| plans.get(id).and_then(Option::as_ref).and_then(|p| p.join),
+            observation,
+            packet,
+        )
+    }
+    pub(super) fn observe_with(
+        &self,
+        owners: &(impl CandidateLookup + ?Sized),
+        join: impl Fn(usize) -> Option<NoTextPlan>,
         observation: SetupPacketObservation,
         packet: Option<CorePacketSource<'_>>,
     ) -> Result<Change, PhaseError> {
@@ -196,11 +213,7 @@ impl Context {
             if entry.summary.closed_by.is_some() {
                 return Err(PhaseError::Inconsistent);
             }
-            let p = plans
-                .get(link.owner)
-                .and_then(Option::as_ref)
-                .and_then(|p| p.join)
-                .ok_or(PhaseError::Inconsistent)?;
+            let p = join(link.owner).ok_or(PhaseError::Inconsistent)?;
             let mut s = entry.summary;
             s.data
                 .record(p.before, p.preview.state(), p.preview.event(), packet);
@@ -240,15 +253,24 @@ impl Change {
     }
     // All destination/source/receipt shapes were checked before the ONE enclosing
     // commit. No allocation, user callback, lookup failure or debit follows it.
-    pub(super) fn apply(self, context: &mut Context, owners: &mut [Candidate]) {
+    pub(super) fn apply(self, context: &mut Context, owners: &mut impl CandidateLookup) {
         crate::work_counter::input(1);
         if let Some(old) = self.close {
-            owners[old.owner].mapped.receipts[old.ordinal]
+            owners
+                .candidate_mut(old.owner)
+                .expect("validated summary owner")
+                .mapped
+                .receipts[old.ordinal]
                 .summary
                 .closed_by = self.after.destination;
         }
         if let Some((link, summary)) = self.write {
-            owners[link.owner].mapped.receipts[link.ordinal].summary = summary;
+            owners
+                .candidate_mut(link.owner)
+                .expect("validated summary owner")
+                .mapped
+                .receipts[link.ordinal]
+                .summary = summary;
         }
         #[cfg(test)]
         audit::record(self.write.map(|(link, _)| link));

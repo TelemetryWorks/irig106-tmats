@@ -300,3 +300,43 @@ fn composition_refuses_no_text_without_mutating_the_incoming_slot() {
     ));
     assert!(snapshot(&incoming, &b) == old);
 }
+
+#[test]
+fn aggregate_finish_rejects_tampered_receiver_and_pending_without_a_wrapper_commit() {
+    let (mut r, mut buf, _) = reader(frame(10, 1, b"A:b;", false));
+    r.next_packet_into(&mut buf, deadline()).unwrap();
+    let packet = CorePacketSource::new(&buf).unwrap();
+    let mut b = ManagedBudget::new(1 << 24);
+    let mut incoming = Owner::admit_core(7, &mut b).unwrap();
+    let before = snapshot(&incoming, &b);
+    for receiver in [true, false] {
+        let plan = incoming
+            .plan_core_text(
+                packet,
+                observation(packet),
+                scope(),
+                (b.limit(), b.charged()),
+            )
+            .unwrap();
+        let token = b.reserve(plan.planned_peak()).unwrap();
+        let mut staged = plan.prepare(&token).unwrap();
+        staged.check_peak(&token, 0).unwrap();
+        if receiver {
+            staged.corrupt_receiver_for_test();
+        } else {
+            staged.corrupt_pending_for_test();
+        }
+        // No commit_text wrapper will revalidate this path. finish itself MUST
+        // refuse before any enclosing commit or ReadyCoreText::apply is possible.
+        assert!(matches!(
+            staged.finish(),
+            Err(AdmissionError::InconsistentBuild)
+        ));
+        drop(token);
+        assert!(snapshot(&incoming, &b) == before);
+    }
+    incoming
+        .append_core_packet(packet, observation(packet), scope(), &mut b)
+        .unwrap();
+    assert_eq!(b.charged(), inventory(&incoming));
+}

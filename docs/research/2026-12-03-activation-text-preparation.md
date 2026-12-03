@@ -120,3 +120,12 @@ and subtract the index-ready header twice. All four were killed. These are
 component mutation results, not full dynamic activation or integration mutation
 coverage. The final clean targeted run also exercises stale backing-plan refusal
 and the free-slot/prospective-owner distinction after storage-only removal.
+
+### #269 review: finish is load-bearing without the standalone wrapper
+
+Before dynamic activation uses the aggregate path,
+`aggregate_finish_rejects_tampered_receiver_and_pending_without_a_wrapper_commit`
+uses cfg(test)-only tampering to corrupt the validated receiver and pending
+capture separately. Each `finish()` must refuse with exact slot/ledger rollback;
+there is no later `commit_text` wrapper to catch it. A clean same-packet retry
+then succeeds. No production mutation/capture hook is added.
