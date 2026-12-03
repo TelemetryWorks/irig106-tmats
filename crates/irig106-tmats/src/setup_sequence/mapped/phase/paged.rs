@@ -1,4 +1,6 @@
 //! Private strict paged producer. No retirement or public host surface.
+mod retirement;
+
 use super::super::strict::{self, Candidate as Payload};
 use super::dynamic::{Cause, Input, Tracked, inherit, joining_scope, run_seed};
 use super::*;

@@ -5943,5 +5943,39 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
-Implementation waits for #275 approval and merge.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
+#275 is approved and merged as 42ae6ec0; implementation acceptance remains
+open under the reviewed contract.
+
+## Retirement locator/Q prerequisite (2026-12-03)
+
+[Component evidence](research/2026-12-03-retirement-locator-queues.md): private
+`phase/paged/retirement/{locator,queues}.rs`, all 65,536 channel keys, 7,776
+set-oracle traces, 4,096 silent links / 65,536 zero-change deliveries, exact
+capacity/rollback/native-i686 pins and actual-source compile-fail loans.
+These are storage tests, not the required retirement producer differential,
+slot-reuse gate, real-reader flood or whole-host allocator acceptance.
+
+#277 R1/R2 follow-up: the actual-source compile harness now holds one composed
+change/install/multiple-arm loan. Runtime storage fixtures commit all three
+parts atomically, including a pre-change newest update and missing locator path.
+Separate corruption fixtures isolate ALL/FRESH prev/next, reverse neighbours,
+fresh-without-membership, each arm tail and newest/count guards. Exact terminal
+application Store counts reject a redundant selected-run pass. See the
+[composed-loan evidence](research/2026-12-03-retirement-locator-queues.md#r1-one-staged-delivery-loan).
+
+#277 R3: channel-Y install/newest cannot authorize an arm on X with no locator
+cell or stale newest. Separate staging/final-seal tests require pre-commit
+refusal, exact snapshots and cleared scratch. The final test uses only private
+cfg(test) scratch injection; no production hook or instruction changes. The
+[expanded matrix](research/2026-12-03-retirement-locator-queues.md#expanded-matrix-and-r3-install-channel-guard)
+records all original 17 plus six survivor mutants with separate unfiltered
+library, all-integration and doc invocations.
+
+#277 follow-up nits: a child-process Store-panic fixture proves apply unwinds
+without double-panic abort after scratch consumption. Production-mode compile
+controls reject the old install/change/arm helpers with E0599 while the single
+composed API remains available. Wrappers are cfg(test)-only, with unchanged
+component layout pins; see the
+[unwind/API evidence](research/2026-12-03-retirement-locator-queues.md#follow-up-nits-apply-unwind-and-production-only-composition).

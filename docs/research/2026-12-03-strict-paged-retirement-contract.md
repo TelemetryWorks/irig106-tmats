@@ -1,6 +1,9 @@
 # Strict paged retirement: recipient, reuse and accounting contract
 
-Status: **proposal for independent review; docs only; implement nothing yet**.
+Status: **accepted in #275, merged as 42ae6ec0; implementation in progress**.
+The [locator/Q prerequisite](2026-12-03-retirement-locator-queues.md) stops for
+the concrete safe-Rust interface/layout review required below; whole-path
+retirement acceptance remains open.
 #274 was APPROVED at 4c3de03c and merged 19a24991. Its whole-path D1 evidence
 covers a producer without retirement. [#271 §8](2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
 explicitly requires this additional ownership/Q review before removal.
@@ -24,7 +27,7 @@ and all page slack stay allocated and charged. Logical IDs never get reused.
 The first implementation does NOT compact archives, shrink pages or reclaim
 owner payload. This distinction is essential to memory A, not an exemption.
 
-The proposed conservative eligibility is an ACTUAL newly committed time seal,
+The reviewed conservative eligibility is an ACTUAL newly committed time seal,
 with every remaining recipient below established in that SAME transaction;
 or an actual terminal cause after all required terminal reductions. A seal
 ALONE, without that complete recipient proof, permits no removal. A known stop
@@ -33,8 +36,8 @@ marker/source findings. Such owners remain active in this slice. Pause,
 abandonment, positioned refusal and failed text admission never retire them.
 Expanding this predicate requires separate review, not an implicit age limit.
 
-These observation/retention scopes are proposals for this review, not a claim
-that #274 already implements them. If any requires a new interpretation rather
+These accepted observation/retention scopes are not a claim that #274
+already implements them. If any requires a new interpretation rather
 than the signed rules, send the exact gap/options to the coordinator under
 ADR-0033 before implementation; do not invent a terminal or drop findings.
 
@@ -58,9 +61,11 @@ a reused physical membership slot never resolves an archived receipt.
 
 ### Observation scope: coordinator derivation, not owner approval
 
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
 
-Coordination record (outside this repository): coordination-work/owner-decisions-2026-11-28.md.
+Coordination record (outside this repository):
+coordination-work/owner-decisions-2026-11-28.md.
 ADR-0043 authorizes late-link evidence after summary handoff and explicitly
 forbids per-event archive scans. No owner reply or approval is inferred.
 The #275 review at 173d0585 independently judged the scope covered. See the
@@ -300,13 +305,15 @@ exclusion for retired owners or permission to drop uncertainty/negative proof.
 
 ## 6. Review boundary and public gate
 
-This contract proposes the concrete recipient/catalog/locator/eligibility
-composition missing from #271. STOP for its independent review before any
-production/test-model implementation. Keep #256 flat public routes, #241 items,
+This contract supplies the reviewed recipient/catalog/locator/eligibility
+composition missing from #271. Its independent review is complete (#275).
+The concrete locator interface/layout review required in section 2 and the
+whole-path implementation acceptance in section 5 remain prerequisites to
+enabling retirement. Keep #256 flat public routes, #241 items,
 lib.rs, manifests, lock, registry and workflows unchanged. The supplemental
 post-approval tests at 629fe87d are not retirement evidence or part of this PR.
 After retirement implementation is independently reviewed/merged, review the
 public host surface separately; the FIRST PUBLIC HOST IMPLEMENTATION PR must carry the WHOLE-BINARY tests/ allocator
 gate (alloc, alloc_zeroed, realloc; actual read/refill/projection/dispatch/return,
-first transitions at zero headroom and setup/teardown pairs). This proposal
+first transitions at zero headroom and setup/teardown pairs). This contract
 provides neither that public exposure nor allocator acceptance.

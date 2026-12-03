@@ -1262,8 +1262,8 @@ remain separate hard gates. #241 and #256 public layouts/behaviour are unchanged
 
 #274 merged 19a24991 after APPROVE at 4c3de03c. Next gate is the
 [private strict retirement contract](docs/research/2026-12-03-strict-paged-retirement-contract.md):
-review source-derived removal, separate pending-Q/S/P/T recipients, post-reuse
-logical identity, locator and physical retained charges BEFORE implementation.
+accepted in #275 (42ae6ec0), covering source-derived removal, separate pending
+Q/S/P/T recipients, post-reuse logical identity, locator and retained charges.
 Do not assume Q<=A or refund retained archive/free-slot capacity. Public host
 and its same-PR whole-binary allocator gate remain subsequent work.
 
@@ -1272,5 +1272,22 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
-Implementation waits for #275 approval and merge.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
+#275 is approved and merged as 42ae6ec0; implementation acceptance remains
+open under the reviewed contract.
+
+Private retirement locator/Q prerequisite (2026-12-03):
+[component note](docs/research/2026-12-03-retirement-locator-queues.md).
+The radix-u16 locator, exclusive checked loans and changed-only intrusive
+queue primitives are not called by the producer yet. Their static-Q flood and
+layout evidence do not close #275's real-reader retirement/reuse/differential
+gates. Review the concrete safe-Rust interface before reliance; #241/#256
+and the public-host allocator boundary stay unchanged.
+
+#277 R1 composition: combined deliveries use the private `Queues::transaction`
+builder/ready, borrowing locator/queues/store ONCE for change -> optional install
+-> ascending arms under ONE commit. Single-operation wrappers are cfg(test)-only; production cannot sequence
+them with fallible validation after commit. Arm scratch is inline and
+cleared on error/abort/unwind; source/phase integration and complete Owner K
+remain open under #275.

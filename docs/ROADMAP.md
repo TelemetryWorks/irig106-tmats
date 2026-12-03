@@ -2151,8 +2151,8 @@ binary allocator tests remain subsequent gates.
 
 #274 whole-path strict D1 is APPROVED at 4c3de03c and merged 19a24991.
 The next [retirement contract](research/2026-12-03-strict-paged-retirement-contract.md)
-needs review before code: complete post-removal targets, q possibly greater
-than active count, source-derived eligibility, actual free-first/tail reuse,
+is accepted in #275 (42ae6ec0): complete post-removal targets, q possibly
+greater than active count, source-derived eligibility, free-first/tail reuse,
 stale-ID rejection, closed-archive-independent counters and no fictitious
 backing refund. Public host/whole-binary allocator remains the following gate.
 
@@ -2161,5 +2161,14 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
-Implementation waits for #275 approval and merge.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
+#275 is approved and merged as 42ae6ec0; implementation acceptance remains
+open under the reviewed contract.
+
+Retirement implementation begins with the
+[locator/Q concrete interface review](research/2026-12-03-retirement-locator-queues.md)
+required by #275. These private storage primitives do not enable retirement.
+Aggregate source/recipient/Q/index publication, actual slot reuse, the exact
+non-retiring differential and whole-path gates remain open before the separate
+public-host/allocator slice.
