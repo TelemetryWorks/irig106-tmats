@@ -2160,4 +2160,5 @@ backing refund. Public host/whole-binary allocator remains the following gate.
 only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
-oracle; its coordinator-derivation confirmation is pending, not owner approval.
+oracle. The scope is a coordinator derivation reported to the owner, NOT
+owner approval; implementation waits for #275 approval and merge.

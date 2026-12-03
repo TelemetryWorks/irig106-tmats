@@ -56,15 +56,15 @@ a reused physical membership slot never resolves an archived receipt.
 | T: one actual context terminal | Returned/reported actual cause, available to archived views with an explicit context scope; not fabricated per-owner EOF or Complete |
 | Channel locator | Newest logical text owner per ACTUAL readable header channel, whether active or retired, for source-derived continuation/new-run proof |
 
-### Observation scope: proposed coordinator derivation, not owner approval
+### Observation scope: coordinator derivation, not owner approval
 
 ADR-0043 authorizes late-link evidence after summary handoff and explicitly
-forbids per-event archive scans. Its consequence is proposed here as a
-COORDINATOR DERIVATION, not another owner decision. The #275 review at
-173d0585 independently judged it covered; coordinator confirmation of that
-interpretation is still required before implementation. No claim is made that
-the owner was shown or approved this additional wording. See the
-[ADR-0043 provenance note](../adr/0043-recording-receipt-summary-recipient.md#proposed-retirement-observation-scope-derivation).
+forbids per-event archive scans. The coordinator has recorded the reduced scope
+below as a COORDINATOR DERIVATION from that rule, reported to the owner, NOT
+owner approval. The coordinator relay supplied no owner reply/approval or time
+and zone for that report; none is inferred. The #275 review at 173d0585 also
+independently judged the scope covered. See the
+[ADR-0043 provenance note](../adr/0043-recording-receipt-summary-recipient.md#retirement-observation-scope-coordinator-derivation).
 
 Use PRE-EVENT membership/destination to define the scope exactly:
 
@@ -93,12 +93,9 @@ Complete/governing status nor a new trust reading. Original events are returned
 once under ADR-0041/0043. A/Q/S overlap uses one combined source plan/capture;
 summary accounting stays at ONE destination, not a broadcast to A or Q.
 
-If the coordinator considers the derivation outside signed scope, the exact
-owner question is: "After a sealed setup record's continuity check has resolved
-and its summary has handed off, should the library keep recording later
-per-record observations for that old record, or stop?" The proposed derivation
-is STOP; KEEP would require a separately reviewed bound/policy. Do not claim
-owner approval or implement either outcome while that confirmation is missing.
+This coordinator derivation resolves the earlier conditional owner question;
+it does not add owner approval or authorize implementation before #275 is
+independently approved and merged.
 
 The channel locator is a PRIVATE radix-16 map over the actual u16 header key:
 four nibble selections, prepaid root, at most two new branch pages plus one

@@ -77,23 +77,24 @@ result, per-event archive scan or lossless export is authorised. Concrete
 pre-text inheritance, role-31 source association, atomic publication and the
 whole-host allocator/whole-append work gates still require review and tests.
 
-## Proposed retirement observation-scope derivation
+## Retirement observation-scope coordinator derivation
 
-Status: proposed COORDINATOR DERIVATION, awaiting coordinator confirmation in
-[#275](https://github.com/TelemetryWorks/irig106-tmats/pull/275) review; NOT a new
-owner approval. The independent #275 review at 173d0585 judged it covered by
-this ADR's late-link-only/no-per-event-archive-scan scope. No claim is made that
-the owner was shown or approved this retirement-specific wording.
+Status: COORDINATOR DERIVATION from ADR-0043, reported to the owner; NOT owner
+approval. Recorded from the coordinator's #275 R2 relay (UTC relay; the time
+and zone of the report to the owner were not supplied). No owner reply or
+explicit approval was supplied or is inferred. The independent #275 review
+at 173d0585 also judged the scope covered by this ADR.
+
+After a sealed owner's late check resolves AND its summary hands off, stop
+later per-record no-text join facets/witnesses. Retired non-summary recipients
+also stop producing generic per-delivery join events. An archived owner still
+receives its required late-link uncertainty/resolution evidence, preserving
+positive, negative and unavailable results; it is not scanned on every event.
+Preserve every already retained fact, the one context summary and qualified
+actual terminal outcome.
 
 The [retirement contract §2](../research/2026-12-03-strict-paged-retirement-contract.md#2-complete-target-inventory-and-routing-after-removal)
-enumerates the proposed scope: no generic per-delivery join event for a retired
-non-summary recipient; after its late check resolves AND summary hands off,
-no later per-record no-text join facets/witnesses. Preserve every existing
-fact and required late uncertainty/negative/unavailable proof, one context
-summary and qualified actual terminal outcome. Its exact non-retiring
-real-reader differential is mandatory; an archive-wide ignore list is forbidden.
-
-If the coordinator judges that outside signed scope, use ADR-0033 with the
-exact owner question retained in the contract, rather than claiming acceptance
-or quietly keeping a per-event archive traversal. Implementation stays blocked
-on the contract review and this provenance confirmation.
+enumerates the exact observation scope and requires the non-retiring real-reader
+differential. This is a derivation from the accepted late-link-only/no-per-event-
+archive-scan rule, not another owner decision. Retirement implementation stays
+stopped until the contract is independently approved and merged.
