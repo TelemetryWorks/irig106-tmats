@@ -6006,3 +6006,15 @@ new-owner activation, existing append, terminal-once and actual fused EOF are
 covered, with zero-change calls immediately after heavy changes and independent
 inventory equality. The final 4,096/65,536 whole-producer retirement gate stays
 open. See the [counter ledger](research/2026-12-03-producer-retirement-catalog.md#evidence-and-work-counters).
+
+### #278: producer Store mutation and identity boundary
+
+The actual-source non-test compile harness now also rejects a direct
+`Store::write` without the private publication capability (E0061), a Store
+identity override (E0407), an unregistered adapter (E0277), and an external
+identity implementation outside the private module (E0603). Production
+identity registrations remain inside the retirement boundary: root identity
+uses the original owner store, and SplitLinks preserves that same identity.
+Queue mutation/cleanup pass the zero-sized capability; no accounting/layout,
+validation order or public surface changes. Existing positive composed controls,
+foreign-identity/tamper tests and the R1 counter flood remain required.

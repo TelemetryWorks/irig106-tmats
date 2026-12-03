@@ -252,6 +252,40 @@ producer test (422 pass / 1 fail):
 All three are COUNTER failures with r=k=0, not output differences or compile
 errors. Sources are restored after each. Separate integration/doc BASEs and
 Clippy are checked on the restored sources; native/i686 layout pins and the
-Memory A/Q9/Q22 tests remain unchanged. The optional private-Store write
-capability hardening is not part of this test-only correction; original-store
-identity and refusal on a foreign identity are preserved.
+Memory A/Q9/Q22 tests remain unchanged. Original-store identity and refusal
+on a foreign identity are preserved.
+
+## Coordinator follow-up: closed Store writes and identities
+
+The counter correction remains test-only. This additional small private
+interface hardening folds in both coordinator nits:
+
+- `Store::write` requires Publication, whose production constructor is private
+  to queues.rs. The producer can implement the method but cannot call it
+  without the capability. Queue mutation and cleanup supply the zero-sized
+  capability; no new fallible step, allocation, state field or ledger term is
+  introduced. This restricts the trait write entry point, not arbitrary bugs
+  that assign fields inside the crate's implementation.
+- Identity is no longer an overridable Store method. Store requires the sealed
+  Identity supertrait, with closed registrations for the whole owner store
+  and SplitLinks at the retirement-module boundary. The original-owner-store
+  pointer is preserved exactly. A new producer adapter requires an explicit
+  reviewed identity registration; it cannot define a Store override or
+  implement the private seal from producer code. Test-only counting/panic
+  wrappers register their original own-object identities inside queues.rs.
+
+The actual-source compile harness retains its composed positive controls and
+adds E0061 for a direct write without Publication, E0407 for a Store identity
+override, E0277 for an unregistered Store adapter, and E0603 for an identity
+implementation outside the private registration boundary. The existing E0603
+constructor control still proves the capability cannot be forged. Root and
+split source/tamper, unwind, foreign/stale binding, inventory and counter tests
+remain load-bearing; the native/i686 layouts and #241/#256 are unchanged.
+
+After this hardening, the workspace BASE still passes with 423 library tests.
+P1, P2 and P3 were each recompiled and rerun separately with unfiltered
+`--lib`: each fails only the static-Q producer flood (422 pass / 1 fail),
+with unchanged 1,287/32, 1,294/48 and 1,550/32 counter results. All sources
+were restored. The new external-identity privacy control is also run directly
+with the positive/negative actual-source harness, in addition to the mutant
+runs. Integration/doc BASEs, Clippy and the non-test build are checked again.

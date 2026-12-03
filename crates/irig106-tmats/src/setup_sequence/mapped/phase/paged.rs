@@ -55,7 +55,7 @@ impl retirement::Store for PagedSlots<Owner> {
             .map(|o| o.links)
             .map_err(|_| crate::paged_slots::Error::Inconsistent)
     }
-    fn write(&mut self, id: usize, links: retirement::Links) {
+    fn write(&mut self, id: usize, links: retirement::Links, _permit: retirement::Publication) {
         #[cfg(test)]
         let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         get_mut(self, id).expect("validated topology owner").links = links;
@@ -68,9 +68,6 @@ struct SplitLinks<'a, 'b> {
     identity: *const (),
 }
 impl retirement::Store for SplitLinks<'_, '_> {
-    fn identity(&self) -> *const () {
-        self.identity
-    }
     fn links(&self, id: usize) -> Result<retirement::Links, crate::paged_slots::Error> {
         #[cfg(test)]
         let _catalog_lookup = crate::work_counter::CatalogLookup::new();
@@ -84,7 +81,7 @@ impl retirement::Store for SplitLinks<'_, '_> {
                 .ok_or(crate::paged_slots::Error::Inconsistent)
         }
     }
-    fn write(&mut self, id: usize, links: retirement::Links) {
+    fn write(&mut self, id: usize, links: retirement::Links, _permit: retirement::Publication) {
         #[cfg(test)]
         let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         if id == self.current {

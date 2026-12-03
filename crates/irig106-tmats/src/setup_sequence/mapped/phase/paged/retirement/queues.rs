@@ -3,7 +3,7 @@
 use super::locator::{List, Locator};
 // Only this module can construct a production publication capability. The
 // producer sees the composed ready, never raw mutable locator access.
-pub(super) struct Publication(());
+pub(in super::super) struct Publication(());
 impl Publication {
     #[cfg(test)]
     pub(in super::super) fn for_test() -> Self {
@@ -50,14 +50,19 @@ impl Links {
 }
 /// Implement this over the inline Links of the append-only logical owner store.
 /// IDs must never be interpreted as reusable active-index slot coordinates.
-pub(in super::super) trait Store {
+pub(in super::super) trait Store: sealed::Identity {
     fn links(&self, id: usize) -> Result<Links, Error>;
-    fn write(&mut self, id: usize, links: Links);
-    /// Stable original owner-store identity across safe split adapters.
-    fn identity(&self) -> *const ()
-    where
-        Self: Sized,
-    {
+    fn write(&mut self, id: usize, links: Links, permit: Publication);
+}
+// Only this module and its parent registration boundary can implement identity.
+// A producer Store impl cannot override it or add an unreviewed adapter.
+pub(super) mod sealed {
+    pub trait Identity {
+        fn identity(&self) -> *const ();
+    }
+}
+impl sealed::Identity for PagedSlots<Links> {
+    fn identity(&self) -> *const () {
         std::ptr::from_ref(self).cast()
     }
 }
@@ -76,7 +81,7 @@ impl Store for PagedSlots<Links> {
         crate::work_counter::pages(w.steps);
         result
     }
-    fn write(&mut self, id: usize, links: Links) {
+    fn write(&mut self, id: usize, links: Links, _permit: Publication) {
         #[cfg(test)]
         let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         let mut w = Work::default();
@@ -189,13 +194,13 @@ fn insert(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     if let Some(tail) = list.tail {
         let mut t = s.links(tail).expect("validated tail");
         t.edges[which].next = Some(id);
-        s.write(tail, t);
+        s.write(tail, t, Publication(()));
     } else {
         list.head = Some(id);
     }
     list.tail = Some(id);
     list.len += 1;
-    s.write(id, l);
+    s.write(id, l, Publication(()));
 }
 fn remove(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     step();
@@ -204,20 +209,20 @@ fn remove(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     if let Some(prev) = e.prev {
         let mut t = s.links(prev).expect("validated previous neighbor");
         t.edges[which].next = e.next;
-        s.write(prev, t);
+        s.write(prev, t, Publication(()));
     } else {
         list.head = e.next;
     }
     if let Some(next) = e.next {
         let mut t = s.links(next).expect("validated next neighbor");
         t.edges[which].prev = e.prev;
-        s.write(next, t);
+        s.write(next, t, Publication(()));
     } else {
         list.tail = e.prev;
     }
     list.len -= 1;
     l.edges[which] = Edge::default();
-    s.write(id, l);
+    s.write(id, l, Publication(()));
 }
 impl Queues {
     pub(in super::super) fn new() -> Self {
@@ -455,7 +460,7 @@ fn apply_arm(
     let mut l = store.links(id).expect("validated incoming link");
     l.pending = true;
     l.fresh = fresh;
-    store.write(id, l);
+    store.write(id, l, Publication(()));
     insert(store, &mut cell.pending, CHANNEL, id);
     insert(store, &mut queues.all, ALL, id);
     if fresh {
@@ -491,7 +496,7 @@ fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Sto
         if !matches!(run.kind, Selection::Unknown) {
             l.pending = false;
         }
-        store.write(current, l);
+        store.write(current, l, Publication(()));
     }
 }
 
@@ -540,9 +545,9 @@ impl<'a, S: Store> Transaction<'a, S> {
             })
             .transpose()?;
         l.staged_arm = Some(StagedArm { next: None, fresh });
-        self.store.write(id, l);
+        self.store.write(id, l, Publication(()));
         if let Some((tail, p)) = previous {
-            self.store.write(tail, p);
+            self.store.write(tail, p, Publication(()));
         } else {
             self.arms.head = Some(id);
         }
@@ -616,7 +621,7 @@ impl<S: Store> Drop for Transaction<'_, S> {
             let current = id.expect("owned arm scratch");
             let mut l = self.store.links(current).expect("owned scratch owner");
             id = l.staged_arm.take().expect("owned scratch cell").next;
-            self.store.write(current, l);
+            self.store.write(current, l, Publication(()));
         }
     }
 }
@@ -643,7 +648,7 @@ impl<S: Store> Ready<'_, S> {
             let mut l = t.store.links(current).expect("validated arm owner");
             let arm = l.staged_arm.take().expect("validated arm scratch");
             id = arm.next;
-            t.store.write(current, l);
+            t.store.write(current, l, Publication(()));
             apply_arm(
                 t.queues,
                 t.locator
@@ -676,7 +681,7 @@ mod tests {
                 2 => l.pending = false,
                 _ => l.edges[CHANNEL].prev = None,
             }
-            d.store.write(1, l);
+            d.store.write(1, l, Publication(()));
             let before = d.snapshot();
             let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
             assert!(matches!(
@@ -700,7 +705,7 @@ mod tests {
                 } else {
                     l.edges[which].next = None;
                 }
-                d.store.write(1, l);
+                d.store.write(1, l, Publication(()));
                 let before = d.snapshot();
                 let run = d.q.select(&d.map, &d.store, Selection::Channel(8)).unwrap();
                 assert!(
@@ -726,7 +731,7 @@ mod tests {
             }
             let mut previous = d.store.links(0).unwrap();
             previous.edges[which].next = None;
-            d.store.write(0, previous);
+            d.store.write(0, previous, Publication(()));
             let before = d.snapshot();
             let kind = if which == FRESH {
                 Selection::Channel(8)
@@ -748,7 +753,7 @@ mod tests {
         d.add(8, true);
         let mut l = d.store.links(0).unwrap();
         l.fresh = true;
-        d.store.write(0, l);
+        d.store.write(0, l, Publication(()));
         let before = d.snapshot();
         let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
         assert!(d.q.change(&mut d.map, &mut d.store, run).is_err());
@@ -764,7 +769,7 @@ mod tests {
             if fault < 3 {
                 let mut tail = d.store.links(1).unwrap();
                 tail.edges[fault].next = Some(0);
-                d.store.write(1, tail);
+                d.store.write(1, tail, Publication(()));
             } else if fault == 3 {
                 d.map.channel(7, Publication::for_test()).unwrap().newest = Some(0);
             } else if fault == 4 {
@@ -797,14 +802,19 @@ mod tests {
             reads: &'a Cell<usize>,
             writes: &'a Cell<usize>,
         }
+        impl sealed::Identity for Counted<'_> {
+            fn identity(&self) -> *const () {
+                std::ptr::from_ref(self).cast()
+            }
+        }
         impl Store for Counted<'_> {
             fn links(&self, id: usize) -> Result<Links, Error> {
                 self.reads.set(self.reads.get() + 1);
                 self.store.links(id)
             }
-            fn write(&mut self, id: usize, l: Links) {
+            fn write(&mut self, id: usize, l: Links, permit: Publication) {
                 self.writes.set(self.writes.get() + 1);
-                self.store.write(id, l);
+                self.store.write(id, l, permit);
             }
         }
         for composed in [false, true] {
@@ -896,7 +906,7 @@ mod tests {
                 next: None,
                 fresh: true,
             });
-            tx.store.write(victim, l);
+            tx.store.write(victim, l, Publication(()));
             tx.arms = List {
                 head: Some(victim),
                 tail: Some(victim),
@@ -939,12 +949,17 @@ mod tests {
             inner: &'a mut PagedSlots<Links>,
             once: &'a std::cell::Cell<bool>,
         }
+        impl sealed::Identity for PanicStore<'_> {
+            fn identity(&self) -> *const () {
+                std::ptr::from_ref(self).cast()
+            }
+        }
         impl Store for PanicStore<'_> {
             fn links(&self, id: usize) -> Result<Links, Error> {
                 self.inner.links(id)
             }
-            fn write(&mut self, id: usize, l: Links) {
-                self.inner.write(id, l);
+            fn write(&mut self, id: usize, l: Links, permit: Publication) {
+                self.inner.write(id, l, permit);
                 if self.once.replace(false) {
                     panic!("injected after scratch consumption");
                 }
