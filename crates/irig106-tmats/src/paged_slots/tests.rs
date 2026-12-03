@@ -356,3 +356,7 @@ fn noncopy_payload_stays_with_caller_through_every_refusal_then_moves_once() {
         .sum();
     assert_eq!(b.charged(), inventory(&s) + nested);
 }
+
+pub(crate) fn node_size<T>() -> usize {
+    size_of::<Node<T>>()
+}

@@ -1245,3 +1245,11 @@ loans, with actual-module compile-fail borrow tests BEFORE transaction reliance
 public candidate path changes. Next factor the shared continuation/storage ports
 and integrate actual strict Joined append with WHOLE-path counters. Substrate
 bounds do not close D1; retirement/reuse and the public-host allocator stay gated.
+
+#272 merged 43286bf0. The [next D1 slice](docs/research/2026-12-03-incoming-frame-continuation.md)
+factors one checked byte transition and integrates incoming-only cached framing
+with actual new page staging and the shared pair/source validator. It keeps the
+flat/public layouts unchanged. This clean component boundary has no strict pair/
+receipt store or producer caller yet. Next factor shared E3b ports, integrate
+paged pairs/receipts, then ActiveIndex/ADR-0043 and WHOLE-path counters/mutants.
+No component bound closes D1 or authorises retirement/public host exposure.

@@ -2134,3 +2134,11 @@ Then integrate incoming-only continuation, the shared paged payload and actual
 Joined append; close strict D1 only with the whole source/transaction oracle
 and counters. Substrate-only bounds and measured controls are prerequisites,
 not acceptance of retirement or first-public host exposure.
+
+Split the remaining #271 implementation at the
+[shared continuation + source-checked frame-page stage](research/2026-12-03-incoming-frame-continuation.md).
+Then factor the E3b ports for paged pairs/receipts and integrate actual strict
+Joined append with ActiveIndex and the ADR-0043 recipient. Only the integrated
+whole-path oracle/counter/mutant evidence closes D1. The frame component's
+65,536-success floods and multi-root packet are prerequisites, not substitutes.
+Retirement and public host exposure remain later slices.

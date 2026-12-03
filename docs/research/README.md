@@ -379,3 +379,8 @@ dated record.
   — first #271 implementation slice: real Copy-metadata page forests,
   disjoint owner loans, native/i686 controls and bounded storage evidence;
   shared source/whole-append D1 integration remains open.
+
+- [2026-12-03: incoming-only frame continuation](2026-12-03-incoming-frame-continuation.md)
+  — shared flat/private scanner, source-checked frame-page staging, cached
+  suffix/prefix and component counters; whole strict pair/receipt/routing and
+  recipient integration remain explicit next boundaries, not D1 acceptance.

@@ -715,3 +715,12 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
   compile-pass/fail borrow prototype before source/transaction integration.
 - [Paged batch and split implementation](research/2026-12-03-paged-batch-and-split.md):
   ownership, measured native/i686 controls, evidence and remaining gates.
+
+- `crates/irig106-tmats/src/sequence_framing/kernel.rs`: shared private checked
+  literal byte transition for the flat sequence cursor and cached continuation.
+- `crates/irig106-tmats/src/setup_sequence/mapped/framed.rs` and `framed/tests.rs`:
+  incoming original/copied source validation, paged frame staging, owner-bound
+  cache, complete controls and real-reader component counters; no strict pair/
+  receipt/routing/summary/public integration yet.
+- [Incoming frame continuation](research/2026-12-03-incoming-frame-continuation.md):
+  clean split, measured controls, source/peak/counter evidence and open D1 gates.
