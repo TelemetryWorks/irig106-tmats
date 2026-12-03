@@ -458,6 +458,41 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             "let token=crate::budget::BudgetReservation(&()); let p=map.prepare(map.plan(7).unwrap(),&token).unwrap(); let _=p.install(&mut map);",
             Some("E0599"),
         ),
+        (
+            "raw_channel_unavailable",
+            "let _=map.channel(7);",
+            Some("E0061"),
+        ),
+        (
+            "raw_apply_unavailable",
+            "let token=crate::budget::BudgetReservation(&()); let p=map.prepare(map.plan(7).unwrap(),&token).unwrap(); p.apply_validated(&mut map,0);",
+            Some("E0061"),
+        ),
+        (
+            "publication_token_private",
+            "let _=queues::Publication(());",
+            Some("E0603"),
+        ),
+        (
+            "raw_store_write_unavailable",
+            "store.write(0, Links::empty(7));",
+            Some("E0061"),
+        ),
+        (
+            "raw_identity_override_unavailable",
+            "struct Forged; impl Store for Forged { fn links(&self,_:usize)->Result<Links,crate::paged_slots::Error>{Ok(Links::empty(7))} fn write(&mut self,_:usize,_:Links,_:Publication){} fn identity(&self)->*const(){std::ptr::null()} }",
+            Some("E0407"),
+        ),
+        (
+            "raw_unregistered_adapter_unavailable",
+            "struct Forged; impl Store for Forged { fn links(&self,_:usize)->Result<Links,crate::paged_slots::Error>{Ok(Links::empty(7))} fn write(&mut self,_:usize,_:Links,_:Publication){} }",
+            Some("E0277"),
+        ),
+        (
+            "external_identity_seal_private",
+            "fn outside_registration_boundary() { struct Forged; impl crate::retirement::queues::sealed::Identity for Forged { fn identity(&self)->*const(){std::ptr::null()} } }",
+            Some("E0603"),
+        ),
         ("composed_pass", "loan.apply();", None),
         (
             "composed_root",
@@ -492,7 +527,10 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             Some("E0499"),
         ),
     ] {
-        let setup = if name.starts_with("old_") {
+        let setup = if name.starts_with("old_")
+            || name.starts_with("raw_")
+            || name == "publication_token_private"
+        {
             unavailable_setup
         } else if name.starts_with("composed_") {
             composed_setup
@@ -501,9 +539,15 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
         } else {
             setup
         };
-        std::fs::write(dir.join("retirement/mod.rs"), format!("mod locator; mod queues; use locator::*; use queues::*; use crate::paged_slots::PagedSlots; pub(crate) fn exercise() {{ {setup} {body} }}")).unwrap();
+        let external = name.starts_with("external_");
+        let inside_body = if external { "" } else { body };
+        std::fs::write(dir.join("retirement/mod.rs"), format!("mod locator; mod queues; use locator::*; use queues::*; use crate::paged_slots::PagedSlots; pub(crate) fn exercise() {{ {setup} {inside_body} }}")).unwrap();
         let file = dir.join(format!("{name}.rs"));
-        std::fs::write(&file, prelude).unwrap();
+        std::fs::write(
+            &file,
+            format!("{prelude}\n{}", if external { body } else { "" }),
+        )
+        .unwrap();
         let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
         let out = std::process::Command::new(compiler)
             .args(["--edition=2024", "--emit=metadata", "--crate-type=bin"])

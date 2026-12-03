@@ -397,3 +397,8 @@ dated record.
 - [2026-12-03: retirement locator and changed-only Q primitives](2026-12-03-retirement-locator-queues.md)
   — private prerequisite interface/layout review; all-key locator, static-Q
   flood and exclusive loans, without enabling producer retirement.
+
+- [2026-12-03: producer-backed retirement catalog](2026-12-03-producer-retirement-catalog.md)
+  — first private producer integration: source-derived locator/Q publication
+  under one commit, exact non-retiring reference and independent inventory;
+  membership removal/reuse/reporting cutoff and public host stay open.

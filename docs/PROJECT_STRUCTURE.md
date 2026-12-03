@@ -738,3 +738,15 @@ frame publication, ActiveIndex routing and the shared recipient/phase engines.
   private radix-u16 locator and channel/all/fresh queue prerequisites, with
   independent storage oracles and exclusive plan/apply loans; no producer caller.
   [Review boundary and evidence](research/2026-12-03-retirement-locator-queues.md).
+
+### Producer-backed retirement catalog boundary
+
+The [producer-backed catalog integration](research/2026-12-03-producer-retirement-catalog.md) wires actual source-derived
+newest-owner lookup, changed-Q publication and multi-owner seal arms into the
+strict producer's one aggregate commit, with a frozen non-retiring real-reader
+differential, independent native/i686 inventory and same-Pending refusal/unwind
+tests. This is a private split after #277: no membership removal, reused-slot
+producer acceptance, final Owner K or retirement reporting cutoff is enabled.
+The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
+reporting-cutoff differential are named gates; the first public host and its
+whole-binary allocator test remain later. #241 and #256 are unchanged.

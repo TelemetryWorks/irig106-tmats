@@ -1,4 +1,7 @@
 //! Private strict paged producer. No retirement or public host surface.
+#[cfg(test)]
+#[allow(dead_code)] // Frozen pre-catalog reference retains the reviewed API verbatim.
+mod reference;
 mod retirement;
 
 use super::super::strict::{self, Candidate as Payload};
@@ -15,6 +18,7 @@ struct Owner {
     staged: Option<Plan>,
     event: Option<SetupStreamEvent>,
     cause: Cause,
+    links: retirement::Links,
 }
 fn get(s: &PagedSlots<Owner>, i: usize) -> Result<&Owner, PhaseError> {
     let mut w = Tracked(PageWork::default());
@@ -41,6 +45,54 @@ impl ReceiptLookup for PagedSlots<Owner> {
 impl ReceiptLookupMut for PagedSlots<Owner> {
     fn entry_mut(&mut self, id: usize, n: usize) -> Option<&mut Entry<HostPayload>> {
         get_mut(self, id).ok()?.mapped.entry_mut(n)
+    }
+}
+impl retirement::Store for PagedSlots<Owner> {
+    fn links(&self, id: usize) -> Result<retirement::Links, crate::paged_slots::Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
+        get(self, id)
+            .map(|o| o.links)
+            .map_err(|_| crate::paged_slots::Error::Inconsistent)
+    }
+    fn write(&mut self, id: usize, links: retirement::Links, _permit: retirement::Publication) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
+        get_mut(self, id).expect("validated topology owner").links = links;
+    }
+}
+struct SplitLinks<'a, 'b> {
+    current: usize,
+    links: &'a mut retirement::Links,
+    rest: &'a mut Rest<'b, Owner>,
+    identity: *const (),
+}
+impl retirement::Store for SplitLinks<'_, '_> {
+    fn links(&self, id: usize) -> Result<retirement::Links, crate::paged_slots::Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
+        if id == self.current {
+            Ok(*self.links)
+        } else {
+            let mut w = Tracked(PageWork::default());
+            self.rest
+                .get(id, &mut w)
+                .map(|o| o.links)
+                .ok_or(crate::paged_slots::Error::Inconsistent)
+        }
+    }
+    fn write(&mut self, id: usize, links: retirement::Links, _permit: retirement::Publication) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
+        if id == self.current {
+            *self.links = links;
+        } else {
+            let mut w = Tracked(PageWork::default());
+            self.rest
+                .get_mut(id, &mut w)
+                .expect("validated rest topology owner")
+                .links = links;
+        }
     }
 }
 struct Before<'a, 'b> {
@@ -131,10 +183,12 @@ struct Activation<'s, 'p> {
     prefix: Plan,
     recipient: recipient::Change,
     capture: BoundCoreEvidence<'p>,
+    topology: retirement::Ready<'s, PagedSlots<Owner>>,
 }
 pub(crate) struct Producer<'c> {
     owners: PagedSlots<Owner>,
     index: ActiveIndex,
+    catalog: retirement::Catalog,
     prefix: State,
     recipient: recipient::Context,
     incoming: Incoming,
@@ -151,6 +205,9 @@ impl<'c> Producer<'c> {
         size_of::<Self>()
             .checked_add(ActiveIndex::control_bytes()?.checked_sub(size_of::<ActiveIndex>())?)?
             .checked_add(size_of::<Activation<'_, '_>>())?
+            .checked_add(size_of::<retirement::LocatorPlan>())?
+            .checked_add(size_of::<retirement::Transaction<'_, PagedSlots<Owner>>>())?
+            .checked_add(size_of::<SplitLinks<'_, '_>>())?
             .checked_add(size_of::<strict::Plan<'_, '_>>())?
             .checked_add(size_of::<super::super::framed::FramePlan<'_, '_, '_, '_>>())?
             .checked_add(size_of::<Plan>() * 3)?
@@ -180,6 +237,7 @@ impl<'c> Producer<'c> {
         let out = Self {
             owners: PagedSlots::new(),
             index: ActiveIndex::new(&r, maximum),
+            catalog: retirement::Catalog::new(),
             prefix: State::empty(Kind::Initial),
             recipient: recipient::Context::new(),
             incoming: Incoming(None),
@@ -270,13 +328,15 @@ impl<'c> Producer<'c> {
                 .no_text(Input::Packet(packet), Some(cursor), b, w, |_, _| Ok(()))
                 .map(|_| None);
         }
-        let mut current = None;
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let current = self
+            .catalog
+            .newest(raw.source().packet_facts().channel_id())
+            .map_err(storage)?;
+        if let Some(id) = current {
             if get(&self.owners, id)?.mapped.state().channel()
-                == raw.source().packet_facts().channel_id()
+                != raw.source().packet_facts().channel_id()
             {
-                current = Some(id)
+                return Err(PhaseError::Inconsistent);
             }
         }
         if let Some(id) = current {
@@ -308,6 +368,14 @@ impl<'c> Producer<'c> {
         validate: impl Fn(usize, &Plan) -> Result<(), PhaseError>,
     ) -> Result<SetupStreamEvent, PhaseError> {
         let mut pw = Tracked(PageWork::default());
+        let run = self
+            .catalog
+            .select(
+                &self.owners,
+                retirement::Selection::Channel(packet.raw.source().packet_facts().channel_id()),
+            )
+            .map_err(storage)?;
+        let identity = std::ptr::from_ref(&self.owners).cast();
         let split = self.owners.split(id, &mut pw).map_err(storage)?;
         let target = split.target;
         let mut rest = split.rest;
@@ -395,11 +463,23 @@ impl<'c> Producer<'c> {
         capture
             .validate_receiver(packet.raw.source(), packet.raw.observation())
             .map_err(|_| PhaseError::Inconsistent)?;
+        let mut links = SplitLinks {
+            current: id,
+            links: &mut target.links,
+            rest: stage.rest,
+            identity,
+        };
+        let topology = self
+            .catalog
+            .transaction(&mut links, Some(run), None)
+            .seal()
+            .map_err(storage)?;
         r.commit_replacing(ready.retained_bytes(), 0)
             .map_err(|e| match e {
                 BudgetReplacementError::Budget(e) => actual_error(e),
                 _ => PhaseError::Inconsistent,
             })?;
+        topology.apply();
         let event = ready.apply(&mut pw);
         target.event = Some(event);
         target.phase.publish(
@@ -460,6 +540,12 @@ impl<'c> Producer<'c> {
             None => None,
         };
         let (kind, cause, routed) = run_seed(&self.prefix, selected, packet)?;
+        let channel = packet.raw.source().packet_facts().channel_id();
+        let run = self
+            .catalog
+            .select(&self.owners, retirement::Selection::Channel(channel))
+            .map_err(storage)?;
+        let lp = self.catalog.plan(channel).map_err(storage)?;
         let op = self.owners.plan_append(&mut pw).map_err(storage)?;
         let ip = self.index.plan_append(&mut pw).map_err(|e| {
             if matches!(e, crate::active_index::Error::Full) {
@@ -496,6 +582,7 @@ impl<'c> Producer<'c> {
             .map_err(storage)?
             .checked_add(ip.planned_backing().map_err(storage)?)
             .and_then(|n| n.checked_add(text_peak))
+            .and_then(|n| n.checked_add(lp.backing()))
             .ok_or(PhaseError::Capacity)?;
         let r = b.reserve(planned).map_err(reserve_error)?;
         #[cfg(test)]
@@ -513,6 +600,7 @@ impl<'c> Producer<'c> {
             staged: None,
             event: None,
             cause,
+            links: retirement::Links::empty(channel),
         });
         let incoming = slot.0.0.as_mut().expect("private incoming owner");
         let stage = Stage {
@@ -525,6 +613,10 @@ impl<'c> Producer<'c> {
         #[cfg(test)]
         strict::fault::factory();
         let index = self.index.prepare(ip, &r, &mut pw).map_err(storage)?;
+        #[cfg(test)]
+        strict::fault::factory();
+        let locator = self.catalog.prepare(lp, &r).map_err(storage)?;
+        let locator_actual = locator.retained();
         let plan = incoming.mapped.plan_core(
             packet.raw.source(),
             packet.observation,
@@ -540,6 +632,7 @@ impl<'c> Producer<'c> {
             pages
                 .retained_bytes()
                 .checked_add(index.retained_bytes())
+                .and_then(|n| n.checked_add(locator_actual))
                 .ok_or(PhaseError::Capacity)?,
             &mut pw,
         )?;
@@ -603,11 +696,18 @@ impl<'c> Producer<'c> {
             .retained_bytes()
             .checked_add(pages.retained_bytes())
             .and_then(|n| n.checked_add(index.retained_bytes()))
+            .and_then(|n| n.checked_add(locator_actual))
             .ok_or(PhaseError::Capacity)?;
+        let topology = self
+            .catalog
+            .transaction(stage.owners, Some(run), Some((locator, id)))
+            .seal()
+            .map_err(storage)?;
         r.commit_replacing(retained, 0).map_err(|e| match e {
             BudgetReplacementError::Budget(e) => actual_error(e),
             _ => PhaseError::Inconsistent,
         })?;
+        topology.apply();
         let event = ready.apply(&mut pw);
         incoming.event = Some(event);
         incoming.phase.publish(
@@ -656,6 +756,17 @@ impl<'c> Producer<'c> {
         if self.terminal.is_some() {
             return Err(PhaseError::SourceOrder);
         }
+        let selection = match &input {
+            Input::Packet(p) => {
+                retirement::Selection::Channel(p.raw.source().packet_facts().channel_id())
+            }
+            Input::Unknown(_) => retirement::Selection::Unknown,
+            Input::Terminal(_) => retirement::Selection::Terminal,
+        };
+        let run = self
+            .catalog
+            .select(&self.owners, selection)
+            .map_err(storage)?;
         let stage = Stage {
             owners: &mut self.owners,
             index: &self.index,
@@ -691,6 +802,7 @@ impl<'c> Producer<'c> {
         } else {
             None
         };
+        capture_needed |= run.len() != 0;
         let token = capture_needed
             .then(|| b.reserve(0).map_err(reserve_error))
             .transpose()?;
@@ -721,9 +833,30 @@ impl<'c> Producer<'c> {
                     .map_err(|_| PhaseError::Inconsistent)?
             }
         }
-        if let Some(r) = token {
-            r.commit(0).map_err(actual_error)?
+        let mut topology = self.catalog.transaction(stage.owners, Some(run), None);
+        for key in self.index.iter(&mut pw) {
+            let id = key.map_err(storage)?.owner();
+            let p = get(topology.source(), id)?
+                .staged
+                .ok_or(PhaseError::Inconsistent)?;
+            if p.before_seal.is_none() && p.seal.is_some() {
+                let fresh = p
+                    .recent
+                    .ok_or(PhaseError::Inconsistent)?
+                    .join
+                    .first_unavailable()
+                    .is_none();
+                topology.arm(id, fresh).map_err(storage)?;
+            }
         }
+        let topology = topology.seal().map_err(storage)?;
+        if let Some(r) = token {
+            r.commit_replacing(0, 0).map_err(|e| match e {
+                BudgetReplacementError::Budget(e) => actual_error(e),
+                _ => PhaseError::Inconsistent,
+            })?;
+        }
+        topology.apply();
         for key in self
             .index
             .iter(&mut pw)
@@ -838,6 +971,7 @@ impl<'c> Producer<'c> {
     }
     pub(crate) fn managed_bytes(&self) -> Option<usize> {
         let mut n = Self::control_bytes()?
+            .checked_add(self.catalog.heap_bytes())?
             .checked_add(self.owners.heap_bytes())?
             .checked_add(
                 self.index
@@ -962,4 +1096,30 @@ fn page_bound(t: usize, owners: usize, text: bool, new_owner: bool) -> usize {
     (32 * l + 48) * (owners + 1)
         + usize::from(text) * (112 * l + 104 + t * (2 * l + 8))
         + usize::from(new_owner) * (60 * l + 64)
+}
+
+#[cfg(test)]
+impl Producer<'_> {
+    fn canonical(&self) -> String {
+        format!(
+            "{:?} {:?} {:?} {} {} {:?}",
+            self.prefix,
+            self.recipient,
+            self.terminal,
+            self.next_ordinal,
+            self.last_end,
+            (0..self.owners.len())
+                .map(|i| {
+                    let o = get(&self.owners, i).unwrap();
+                    format!(
+                        "{} {:?} {:?} {:?}",
+                        o.mapped.canonical_snapshot(),
+                        o.phase,
+                        o.event,
+                        o.cause
+                    )
+                })
+                .collect::<Vec<_>>()
+        )
+    }
 }

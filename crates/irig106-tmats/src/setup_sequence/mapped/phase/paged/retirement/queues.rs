@@ -1,6 +1,15 @@
 //! Storage mechanics only: source reducers choose arm/resolve/uncertain/terminal.
 //! No phase policy, owner eviction, archive scan or ledger operation lives here.
 use super::locator::{List, Locator};
+// Only this module can construct a production publication capability. The
+// producer sees the composed ready, never raw mutable locator access.
+pub(in super::super) struct Publication(());
+impl Publication {
+    #[cfg(test)]
+    pub(in super::super) fn for_test() -> Self {
+        Self(())
+    }
+}
 use crate::paged_slots::{Error, PagedSlots, Work};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -9,7 +18,7 @@ struct Edge {
     next: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Links {
+pub(in super::super) struct Links {
     channel: u16,
     pending: bool,
     fresh: bool,
@@ -29,7 +38,7 @@ struct ArmSpec {
 impl Links {
     /// Inline with each retained owner. This initializes storage, not authority
     /// to arm a relation or infer a channel from unavailable source evidence.
-    pub(super) fn empty(channel: u16) -> Self {
+    pub(in super::super) fn empty(channel: u16) -> Self {
         Self {
             channel,
             pending: false,
@@ -41,14 +50,28 @@ impl Links {
 }
 /// Implement this over the inline Links of the append-only logical owner store.
 /// IDs must never be interpreted as reusable active-index slot coordinates.
-pub(super) trait Store {
+pub(in super::super) trait Store: sealed::Identity {
     fn links(&self, id: usize) -> Result<Links, Error>;
-    fn write(&mut self, id: usize, links: Links);
+    fn write(&mut self, id: usize, links: Links, permit: Publication);
+}
+// Only this module and its parent registration boundary can implement identity.
+// A producer Store impl cannot override it or add an unreviewed adapter.
+pub(super) mod sealed {
+    pub trait Identity {
+        fn identity(&self) -> *const ();
+    }
+}
+impl sealed::Identity for PagedSlots<Links> {
+    fn identity(&self) -> *const () {
+        std::ptr::from_ref(self).cast()
+    }
 }
 // Item-agnostic driver. The producer integration will supply its inline Owner
 // implementation rather than retain a second mirror of these links.
 impl Store for PagedSlots<Links> {
     fn links(&self, id: usize) -> Result<Links, Error> {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         let mut w = Work::default();
         let result = self
             .get_counted(id, &mut w)
@@ -58,7 +81,9 @@ impl Store for PagedSlots<Links> {
         crate::work_counter::pages(w.steps);
         result
     }
-    fn write(&mut self, id: usize, links: Links) {
+    fn write(&mut self, id: usize, links: Links, _permit: Publication) {
+        #[cfg(test)]
+        let _catalog_lookup = crate::work_counter::CatalogLookup::new();
         let mut w = Work::default();
         *self
             .get_mut_counted(id, &mut w)
@@ -68,26 +93,26 @@ impl Store for PagedSlots<Links> {
     }
 }
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub(super) struct Queues {
+pub(in super::super) struct Queues {
     all: List,
     fresh: List,
     last_armed: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Selection {
+pub(in super::super) enum Selection {
     Channel(u16),
     Unknown,
     Terminal,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Run {
+pub(in super::super) struct Run {
     kind: Selection,
     list: List,
     queues: *const Queues,
     locator: *const Locator,
     store: *const (),
 }
-pub(super) struct Cursor {
+pub(in super::super) struct Cursor {
     run: Run,
     next: Option<usize>,
     left: usize,
@@ -97,6 +122,8 @@ const CHANNEL: usize = 0;
 const ALL: usize = 1;
 const FRESH: usize = 2;
 fn step() {
+    #[cfg(test)]
+    crate::work_counter::catalog(1);
     crate::work_counter::pages(1);
 }
 fn ordinal(s: Selection) -> usize {
@@ -167,13 +194,13 @@ fn insert(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     if let Some(tail) = list.tail {
         let mut t = s.links(tail).expect("validated tail");
         t.edges[which].next = Some(id);
-        s.write(tail, t);
+        s.write(tail, t, Publication(()));
     } else {
         list.head = Some(id);
     }
     list.tail = Some(id);
     list.len += 1;
-    s.write(id, l);
+    s.write(id, l, Publication(()));
 }
 fn remove(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     step();
@@ -182,29 +209,29 @@ fn remove(s: &mut impl Store, list: &mut List, which: usize, id: usize) {
     if let Some(prev) = e.prev {
         let mut t = s.links(prev).expect("validated previous neighbor");
         t.edges[which].next = e.next;
-        s.write(prev, t);
+        s.write(prev, t, Publication(()));
     } else {
         list.head = e.next;
     }
     if let Some(next) = e.next {
         let mut t = s.links(next).expect("validated next neighbor");
         t.edges[which].prev = e.prev;
-        s.write(next, t);
+        s.write(next, t, Publication(()));
     } else {
         list.tail = e.prev;
     }
     list.len -= 1;
     l.edges[which] = Edge::default();
-    s.write(id, l);
+    s.write(id, l, Publication(()));
 }
 impl Queues {
-    pub(super) fn new() -> Self {
+    pub(in super::super) fn new() -> Self {
         Self::default()
     }
-    pub(super) fn len(&self) -> usize {
+    pub(in super::super) fn len(&self) -> usize {
         self.all.len
     }
-    pub(super) fn select(
+    pub(in super::super) fn select(
         &self,
         locator: &Locator,
         store: &impl Store,
@@ -225,14 +252,14 @@ impl Queues {
             list,
             queues: self,
             locator,
-            store: std::ptr::from_ref(store).cast(),
+            store: store.identity(),
         })
     }
     /// The watermark is an invariant of the shared reducers (#275 section 3),
     /// not a new refusal policy. If real source traces disprove it, integration
     /// stops for interface review; it must not reject an otherwise valid file.
     #[cfg(test)]
-    pub(super) fn arm<'a, S: Store>(
+    pub(in super::super) fn arm<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -249,7 +276,7 @@ impl Queues {
             self.last_armed,
             None,
         )?;
-        let cell = locator.channel(store.links(id)?.channel)?;
+        let cell = locator.channel(store.links(id)?.channel, Publication(()))?;
         Ok(Arm {
             queues: self,
             cell,
@@ -312,7 +339,7 @@ impl Queues {
     /// One loan for ALL topology publication in a delivery. Source reducers
     /// stage their own outcomes first. This builder stages only arm link cells;
     /// every refusal/unwind clears them. Seal validates the entire composition.
-    pub(super) fn transaction<'a, S: Store>(
+    pub(in super::super) fn transaction<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -332,7 +359,7 @@ impl Queues {
     /// the checked topology until the enclosing ONE commit and infallible apply.
     /// Error owns no caller item and changes no topology, scratch or ledger.
     #[cfg(test)]
-    pub(super) fn change<'a, S: Store>(
+    pub(in super::super) fn change<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
         store: &'a mut S,
@@ -348,10 +375,10 @@ impl Queues {
     }
 }
 impl Run {
-    pub(super) fn len(self) -> usize {
+    pub(in super::super) fn len(self) -> usize {
         self.list.len
     }
-    pub(super) fn cursor(self) -> Cursor {
+    pub(in super::super) fn cursor(self) -> Cursor {
         Cursor {
             run: self,
             next: self.list.head,
@@ -361,9 +388,9 @@ impl Run {
     }
 }
 impl Cursor {
-    pub(super) fn next(&mut self, store: &impl Store) -> Result<Option<usize>, Error> {
+    pub(in super::super) fn next(&mut self, store: &impl Store) -> Result<Option<usize>, Error> {
         step();
-        if self.run.store != std::ptr::from_ref(store).cast() {
+        if self.run.store != store.identity() {
             return Err(Error::Inconsistent);
         }
         if self.left == 0 {
@@ -391,7 +418,7 @@ impl Cursor {
 /// No item T is moved into a staged operation; refusal cannot destroy it.
 /// These are exclusive split field loans, without self-reference or unsafe.
 #[cfg(test)]
-pub(super) struct Arm<'a, S> {
+pub(in super::super) struct Arm<'a, S> {
     queues: &'a mut Queues,
     cell: &'a mut super::locator::Cell,
     store: &'a mut S,
@@ -402,12 +429,12 @@ pub(super) struct Arm<'a, S> {
 impl<S: Store> Arm<'_, S> {
     /// Call ONLY after the enclosing source/phase/capture/peak validation and
     /// single budget commit. Arming never allocates, charges or frees anything.
-    pub(super) fn apply(self) {
+    pub(in super::super) fn apply(self) {
         apply_arm(self.queues, self.cell, self.store, self.id, self.fresh);
     }
 }
 #[cfg(test)]
-pub(super) struct Change<'a, S> {
+pub(in super::super) struct Change<'a, S> {
     queues: &'a mut Queues,
     locator: &'a mut Locator,
     store: &'a mut S,
@@ -418,7 +445,7 @@ impl<S: Store> Change<'_, S> {
     /// No scratch/Drop cleanup: dropping this exclusive loan leaves everything
     /// unchanged. The caller stages relation outcomes separately before this
     /// final validation. This primitive does not publish source/phase evidence.
-    pub(super) fn apply(self) {
+    pub(in super::super) fn apply(self) {
         apply_change(self.queues, self.locator, self.store, self.run);
     }
 }
@@ -433,7 +460,7 @@ fn apply_arm(
     let mut l = store.links(id).expect("validated incoming link");
     l.pending = true;
     l.fresh = fresh;
-    store.write(id, l);
+    store.write(id, l, Publication(()));
     insert(store, &mut cell.pending, CHANNEL, id);
     insert(store, &mut queues.all, ALL, id);
     if fresh {
@@ -457,7 +484,7 @@ fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Sto
             remove(
                 store,
                 &mut locator
-                    .channel(old.channel)
+                    .channel(old.channel, Publication(()))
                     .expect("validated channel")
                     .pending,
                 CHANNEL,
@@ -469,13 +496,13 @@ fn apply_change(queues: &mut Queues, locator: &mut Locator, store: &mut impl Sto
         if !matches!(run.kind, Selection::Unknown) {
             l.pending = false;
         }
-        store.write(current, l);
+        store.write(current, l, Publication(()));
     }
 }
 
 /// Prepaid controls plus intrusive per-owner arm scratch: no Vec or bounded-by-Q
 /// array. The capacity is the admitted owner store, with O(k) staged cells.
-pub(super) struct Transaction<'a, S: Store> {
+pub(in super::super) struct Transaction<'a, S: Store> {
     queues: &'a mut Queues,
     locator: &'a mut Locator,
     store: &'a mut S,
@@ -484,7 +511,13 @@ pub(super) struct Transaction<'a, S: Store> {
     arms: List,
 }
 impl<'a, S: Store> Transaction<'a, S> {
-    pub(super) fn arm(&mut self, id: usize, fresh: bool) -> Result<(), Error> {
+    /// Read source-bound owner plans through the same exclusive store loan.
+    /// No mutable source/metadata escape can invalidate final validation.
+    pub(in super::super) fn source(&self) -> &S {
+        self.store
+    }
+
+    pub(in super::super) fn arm(&mut self, id: usize, fresh: bool) -> Result<(), Error> {
         let count = self.arms.len.checked_add(1).ok_or(Error::Overflow)?;
         self.queues
             .all
@@ -512,9 +545,9 @@ impl<'a, S: Store> Transaction<'a, S> {
             })
             .transpose()?;
         l.staged_arm = Some(StagedArm { next: None, fresh });
-        self.store.write(id, l);
+        self.store.write(id, l, Publication(()));
         if let Some((tail, p)) = previous {
-            self.store.write(tail, p);
+            self.store.write(tail, p, Publication(()));
         } else {
             self.arms.head = Some(id);
         }
@@ -522,13 +555,32 @@ impl<'a, S: Store> Transaction<'a, S> {
         self.arms.len = count;
         Ok(())
     }
-    pub(super) fn retained(&self) -> usize {
+    pub(in super::super) fn retained(&self) -> usize {
         self.install.as_ref().map_or(0, |(p, _)| p.retained())
     }
     /// FINAL validation before the enclosing commit. Existing list tails are
     /// checked against PRE-change state: change only removes, so live tails
     /// remain valid for subsequent insertions. No post-commit validation occurs.
-    pub(super) fn seal(self) -> Result<Ready<'a, S>, Error> {
+    pub(in super::super) fn seal(self) -> Result<Ready<'a, S>, Error> {
+        #[cfg(test)]
+        let self_ = {
+            let mut staged = self;
+            match super::fault::mode() {
+                1 => {
+                    if let Some(run) = &mut staged.changed {
+                        run.store = std::ptr::null();
+                    }
+                }
+                2 => panic!("injected final catalog validation unwind"),
+                _ => (),
+            }
+            staged
+        };
+        #[cfg(not(test))]
+        let self_ = self;
+        self_.seal_validated()
+    }
+    fn seal_validated(self) -> Result<Ready<'a, S>, Error> {
         if let Some(run) = self.changed {
             self.queues.validate_run(self.locator, self.store, run)?;
         }
@@ -569,21 +621,21 @@ impl<S: Store> Drop for Transaction<'_, S> {
             let current = id.expect("owned arm scratch");
             let mut l = self.store.links(current).expect("owned scratch owner");
             id = l.staged_arm.take().expect("owned scratch cell").next;
-            self.store.write(current, l);
+            self.store.write(current, l, Publication(()));
         }
     }
 }
-pub(super) struct Ready<'a, S: Store>(Transaction<'a, S>);
+pub(in super::super) struct Ready<'a, S: Store>(Transaction<'a, S>);
 impl<S: Store> Ready<'_, S> {
     /// Change, then install, then ascending arms; ONE preceding enclosing
     /// commit. Only prevalidated indexed reads/writes and moves remain.
-    pub(super) fn apply(mut self) {
+    pub(in super::super) fn apply(mut self) {
         let t = &mut self.0;
         if let Some(run) = t.changed.take() {
             apply_change(t.queues, t.locator, t.store, run);
         }
         if let Some((p, newest)) = t.install.take() {
-            p.apply_validated(t.locator, newest);
+            p.apply_validated(t.locator, newest, Publication(()));
         }
         // Scratch is consumed below. Disarm abort cleanup BEFORE taking any
         // cell, so an unexpected apply panic cannot make Drop take it twice.
@@ -596,10 +648,12 @@ impl<S: Store> Ready<'_, S> {
             let mut l = t.store.links(current).expect("validated arm owner");
             let arm = l.staged_arm.take().expect("validated arm scratch");
             id = arm.next;
-            t.store.write(current, l);
+            t.store.write(current, l, Publication(()));
             apply_arm(
                 t.queues,
-                t.locator.channel(l.channel).expect("validated arm channel"),
+                t.locator
+                    .channel(l.channel, Publication(()))
+                    .expect("validated arm channel"),
                 t.store,
                 current,
                 arm.fresh,
@@ -627,7 +681,7 @@ mod tests {
                 2 => l.pending = false,
                 _ => l.edges[CHANNEL].prev = None,
             }
-            d.store.write(1, l);
+            d.store.write(1, l, Publication(()));
             let before = d.snapshot();
             let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
             assert!(matches!(
@@ -651,7 +705,7 @@ mod tests {
                 } else {
                     l.edges[which].next = None;
                 }
-                d.store.write(1, l);
+                d.store.write(1, l, Publication(()));
                 let before = d.snapshot();
                 let run = d.q.select(&d.map, &d.store, Selection::Channel(8)).unwrap();
                 assert!(
@@ -677,7 +731,7 @@ mod tests {
             }
             let mut previous = d.store.links(0).unwrap();
             previous.edges[which].next = None;
-            d.store.write(0, previous);
+            d.store.write(0, previous, Publication(()));
             let before = d.snapshot();
             let kind = if which == FRESH {
                 Selection::Channel(8)
@@ -699,7 +753,7 @@ mod tests {
         d.add(8, true);
         let mut l = d.store.links(0).unwrap();
         l.fresh = true;
-        d.store.write(0, l);
+        d.store.write(0, l, Publication(()));
         let before = d.snapshot();
         let run = d.q.select(&d.map, &d.store, Selection::Channel(7)).unwrap();
         assert!(d.q.change(&mut d.map, &mut d.store, run).is_err());
@@ -715,13 +769,17 @@ mod tests {
             if fault < 3 {
                 let mut tail = d.store.links(1).unwrap();
                 tail.edges[fault].next = Some(0);
-                d.store.write(1, tail);
+                d.store.write(1, tail, Publication(()));
             } else if fault == 3 {
-                d.map.channel(7).unwrap().newest = Some(0);
+                d.map.channel(7, Publication::for_test()).unwrap().newest = Some(0);
             } else if fault == 4 {
                 d.q.fresh.len = d.q.all.len + 1;
             } else {
-                d.map.channel(7).unwrap().pending.len = d.q.all.len + 1;
+                d.map
+                    .channel(7, Publication::for_test())
+                    .unwrap()
+                    .pending
+                    .len = d.q.all.len + 1;
             }
 
             let before = d.snapshot();
@@ -744,14 +802,19 @@ mod tests {
             reads: &'a Cell<usize>,
             writes: &'a Cell<usize>,
         }
+        impl sealed::Identity for Counted<'_> {
+            fn identity(&self) -> *const () {
+                std::ptr::from_ref(self).cast()
+            }
+        }
         impl Store for Counted<'_> {
             fn links(&self, id: usize) -> Result<Links, Error> {
                 self.reads.set(self.reads.get() + 1);
                 self.store.links(id)
             }
-            fn write(&mut self, id: usize, l: Links) {
+            fn write(&mut self, id: usize, l: Links, permit: Publication) {
                 self.writes.set(self.writes.get() + 1);
-                self.store.write(id, l);
+                self.store.write(id, l, permit);
             }
         }
         for composed in [false, true] {
@@ -843,7 +906,7 @@ mod tests {
                 next: None,
                 fresh: true,
             });
-            tx.store.write(victim, l);
+            tx.store.write(victim, l, Publication(()));
             tx.arms = List {
                 head: Some(victim),
                 tail: Some(victim),
@@ -886,12 +949,17 @@ mod tests {
             inner: &'a mut PagedSlots<Links>,
             once: &'a std::cell::Cell<bool>,
         }
+        impl sealed::Identity for PanicStore<'_> {
+            fn identity(&self) -> *const () {
+                std::ptr::from_ref(self).cast()
+            }
+        }
         impl Store for PanicStore<'_> {
             fn links(&self, id: usize) -> Result<Links, Error> {
                 self.inner.links(id)
             }
-            fn write(&mut self, id: usize, l: Links) {
-                self.inner.write(id, l);
+            fn write(&mut self, id: usize, l: Links, permit: Publication) {
+                self.inner.write(id, l, permit);
                 if self.once.replace(false) {
                     panic!("injected after scratch consumption");
                 }

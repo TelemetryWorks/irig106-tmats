@@ -23,6 +23,9 @@ fn root<'c>(a: usize, c: &'c SetupLayoutContext<'c>, b: &mut ManagedBudget) -> P
 fn controls() -> usize {
     size_of::<Producer<'_>>() + ActiveIndex::control_bytes().unwrap() - size_of::<ActiveIndex>()
         + size_of::<Activation<'_, '_>>()
+        + size_of::<retirement::LocatorPlan>()
+        + size_of::<retirement::Transaction<'_, PagedSlots<Owner>>>()
+        + size_of::<SplitLinks<'_, '_>>()
         + size_of::<strict::Plan<'_, '_>>()
         + size_of::<super::super::super::framed::FramePlan<'_, '_, '_, '_>>()
         + 3 * size_of::<Plan>()
@@ -38,10 +41,11 @@ fn controls() -> usize {
         + size_of::<BoundCoreEvidence<'_>>()
 }
 fn inventory(p: &Producer<'_>) -> usize {
-    let mut n = controls() + crate::paged_slots::tests::inventory(&p.owners)
-        - std::mem::size_of_val(&p.owners)
-        + crate::active_index::tests::inventory(&p.index)
-        - ActiveIndex::control_bytes().unwrap();
+    let mut n =
+        controls() + p.catalog.independent_heap() + crate::paged_slots::tests::inventory(&p.owners)
+            - std::mem::size_of_val(&p.owners)
+            + crate::active_index::tests::inventory(&p.index)
+            - ActiveIndex::control_bytes().unwrap();
     for i in 0..p.owner_count() {
         n += get(&p.owners, i).unwrap().mapped.independent_heap();
     }
@@ -53,7 +57,7 @@ fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
         b.charged(),
         p.owners.identity(),
         crate::active_index::tests::snapshot_text(&p.index),
-        p.prefix,
+        (&p.prefix, p.catalog.snapshot()),
         p.recipient,
         p.terminal,
         p.next_ordinal,
@@ -64,12 +68,12 @@ fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
             .map(|i| {
                 let o = get(&p.owners, i).unwrap();
                 format!(
-                    "{} {:?} {:?} {:?} {}",
+                    "{} {:?} {:?} {:?} {:?}",
                     o.mapped.snapshot(),
                     o.phase,
                     o.event,
                     o.cause,
-                    o.staged.is_some()
+                    (o.staged.is_some(), o.links)
                 )
             })
             .collect::<Vec<_>>()
@@ -102,6 +106,14 @@ impl IntervalView for Producer<'_> {
         self.pending_summary()
     }
 }
+// #277 loop ledger: <=29 link accesses for a changed entry, <=28 for
+// an arm. One attributed Store access adds 1; radix <=L+1, split <=3L+3.
+// Fixed locator selection/planning/validation/install contributes <=32+16new.
+// NO active-owner or total-pending-Q term is permitted in this subtotal.
+fn catalog_bound(changed: usize, armed: usize, fresh: bool) -> usize {
+    let l = usize::BITS as usize / 4 + 1;
+    32 + 16 * usize::from(fresh) + changed * (29 * (3 * l + 4) + 16) + armed * (28 * (l + 2) + 14)
+}
 fn dispatch(
     p: &mut Producer<'_>,
     r: &CoreSetupObservation<'_>,
@@ -113,14 +125,30 @@ fn dispatch(
     let old_receipts = (0..a)
         .map(|i| get(&p.owners, i).unwrap().mapped.receipt_count())
         .sum::<usize>();
+    // Independent source-state oracle OUTSIDE the counter window. No catalog
+    // walk determines its own allowance, and no history enters this bound.
+    let channel = r.source().packet_facts().channel_id();
+    let changed = (0..a)
+        .filter(|&id| {
+            get(&p.owners, id).unwrap().phase.recent.is_some_and(|q| {
+                q.resolution.is_none()
+                    && get(&p.owners, id).unwrap().mapped.state().channel() == channel
+            })
+        })
+        .count();
+    let sealed_before = (0..a)
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count();
     let raw = crate::work_counter::raw_count();
     let pages = crate::work_counter::page_count();
+    let catalog_before = crate::work_counter::catalog_count();
     let mut w = Work::default();
     let event = p.dispatch(r, b, &mut w).unwrap();
     // Return-side bookkeeping is part of the window, without collecting a Vec.
     assert_eq!(p.events().count(), p.owner_count());
     let raw = crate::work_counter::raw_count() - raw;
     let pages = crate::work_counter::page_count() - pages;
+    let catalog_work = crate::work_counter::catalog_count() - catalog_before;
     let fresh = p.owner_count() > a;
     let text = event.is_some();
     let d = r.source().data_spans().count();
@@ -139,10 +167,20 @@ fn dispatch(
         "raw={raw} bound={} old_receipts={old_receipts}",
         raw_bound(m, d, pieces, a, 1, fresh)
     );
+    let armed = (0..p.owner_count())
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count()
+        - sealed_before;
+    let l = usize::BITS as usize / 4 + 1;
+    // The source-plan pass over A is PHASE/index work, not catalog work.
+    let catalog = catalog_bound(changed, armed, fresh);
     assert!(
-        pages <= page_bound(t, a, text, fresh),
-        "pages={pages} bound={} old_receipts={old_receipts}",
-        page_bound(t, a, text, fresh)
+        catalog_work <= catalog,
+        "catalog_work={catalog_work} bound={catalog} changed={changed} armed={armed} fresh={fresh}"
+    );
+    assert!(
+        pages <= page_bound(t, a, text, fresh) + (l + 1) * a + catalog,
+        "pages={pages} old_receipts={old_receipts} changed={changed} armed={armed}"
     );
     let aux = w.targets + w.roles + w.validations + w.captures + w.publications;
     assert!(aux <= 20 * (a + 2), "phase work {aux}");
@@ -164,10 +202,10 @@ fn complete_named_controls_and_paged_backings_are_charged_once() {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(
         sizes,
-        (46200, 28992, 8304, 12400, 1312, 29592, 1816, 100752)
+        (46944, 29120, 8304, 12400, 1312, 29968, 1816, 102472)
     );
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(sizes, (32776, 20748, 6156, 4212, 888, 16308, 524, 66372));
+    assert_eq!(sizes, (33148, 20812, 6156, 4212, 888, 16496, 524, 67232));
     println!(
         "strict {}-bit root={} Owner={} Payload={} Ready={} Plan={} Activation={} Split={} controls={}",
         usize::BITS,
@@ -859,6 +897,12 @@ fn expected_peak(
             - size_of::<PageReady<Owner>>()
             + crate::active_index::tests::planned(&p.index)
             - size_of::<IndexReady>()
+            + retirement::Catalog::expected_backing(
+                raw.source().packet_facts().channel_id(),
+                &(0..p.owner_count())
+                    .map(|i| get(&p.owners, i).unwrap().mapped.state().channel())
+                    .collect::<Vec<_>>(),
+            )
     } else {
         0
     };
@@ -1292,6 +1336,548 @@ fn strict_final_ready_validation_refuses_extent_and_pending_tampering_before_com
                 CorePacketSource::new(pending.packet()).unwrap().info() as *const _,
                 info
             );
+        }
+    });
+}
+
+fn assert_reference(
+    p: &Producer<'_>,
+    reference: &super::reference::Producer<'_>,
+    b: &ManagedBudget,
+    rb: &ManagedBudget,
+) {
+    assert_eq!(p.canonical(), reference.canonical());
+    assert_eq!(b.charged(), inventory(p));
+    assert_eq!(rb.charged(), reference.independent_inventory());
+    for kind in [
+        retirement::Selection::Channel(7),
+        retirement::Selection::Channel(8),
+        retirement::Selection::Channel(9),
+        retirement::Selection::Unknown,
+        retirement::Selection::Terminal,
+    ] {
+        assert_eq!(
+            p.catalog.selected(&p.owners, kind),
+            reference.expected_q(kind)
+        );
+    }
+    assert_eq!(
+        p.catalog.pending(),
+        reference.expected_q(retirement::Selection::Terminal).len()
+    );
+    assert!(p.catalog.pending() <= p.owner_count());
+    assert!(p.owner_count() <= b.charged() / size_of::<Owner>());
+}
+#[test]
+fn catalog_source_traces_preserve_the_frozen_nonretiring_producer_exactly() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        // All length-four traces over 8 real delivery/reduction actions. Nonempty
+        // channel-8 text first refuses at zero headroom, then retries using
+        // the SAME original ingress projection on each side. No normalize-all-
+        // retired exclusion is permitted: retirement is disabled in this slice.
+        for encoding in 0usize..8usize.pow(4) {
+            let mut word = encoding;
+            let mut actions = Vec::new();
+            let mut bytes = Vec::new();
+            for i in 0..4 {
+                let a = word % 8;
+                word /= 8;
+                actions.push(a);
+                if a == 7 {
+                    break;
+                }
+                match a {
+                    0 => bytes.extend(frame(7, i as u8, 2, &[], false, false)),
+                    1 => bytes.extend(frame(8, i as u8, 2, &[], false, false)),
+                    3 => bytes.extend(setup(7, i as u8, 1, if i % 2 == 0 { b"A:b;" } else { b"" })),
+                    4 => bytes.extend(setup(8, i as u8, 1, b"C:d;")),
+                    5 => bytes.extend(time(9, i as u8)),
+                    _ => {}
+                }
+            }
+            let mut source = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(1 << 27);
+            let mut rb = ManagedBudget::new(1 << 27);
+            let mut p = root(4, c, &mut b);
+            let mut r = super::reference::Producer::admit(
+                c,
+                SessionStart {
+                    label: Some("caller start"),
+                },
+                4,
+                &mut rb,
+            )
+            .unwrap();
+            for a in actions {
+                match a {
+                    2 => {
+                        p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                            .unwrap();
+                        r.observe_unavailable_unknown(unknown(), &mut rb, &mut Work::default())
+                            .unwrap();
+                    }
+                    6 => {
+                        // Pause: neither source frontier nor recipient/Q changes.
+                        let before = p.canonical();
+                        assert_eq!(before, p.canonical());
+                    }
+                    7 => {
+                        source.buf.clear();
+                        let result = source.reader.next_packet_into(
+                            &mut source.buf,
+                            Instant::now() + Duration::from_secs(10),
+                        );
+                        let terminal = source
+                            .ingress
+                            .observe(&source.reader, &source.buf, &result)
+                            .unwrap();
+                        assert!(matches!(terminal, Observation::Terminal { .. }));
+                        p.terminal(&terminal, &mut b, &mut Work::default()).unwrap();
+                        r.terminal(&terminal, &mut rb, &mut Work::default())
+                            .unwrap();
+                        assert_reference(&p, &r, &b, &rb);
+                        break;
+                    }
+                    _ => {
+                        let mut accepted = false;
+                        source.packet(|raw| {
+                            if a == 4 {
+                                b.try_set_limit(b.charged()).unwrap();
+                                rb.try_set_limit(rb.charged()).unwrap();
+                                let before = snapshot(&p, &b);
+                                let old = r.canonical();
+                                let rc = rb.charged();
+                                let refused = p.dispatch(raw, &mut b, &mut Work::default());
+                                let old_refused = r.dispatch(raw, &mut rb, &mut Work::default());
+                                assert!(refused.is_err());
+                                match (&refused, &old_refused) {
+                                    (
+                                        Err(PhaseError::Admission(_)),
+                                        Err(PhaseError::Admission(_)),
+                                    ) => (),
+                                    _ => assert_eq!(
+                                        format!("{refused:?}"),
+                                        format!("{old_refused:?}")
+                                    ),
+                                }
+                                assert_eq!(before, snapshot(&p, &b));
+                                assert_eq!(old, r.canonical());
+                                assert_eq!(rc, rb.charged());
+                                b.try_set_limit(1 << 27).unwrap();
+                                rb.try_set_limit(1 << 27).unwrap();
+                            }
+                            let result = p.dispatch(raw, &mut b, &mut Work::default());
+                            let old_result = r.dispatch(raw, &mut rb, &mut Work::default());
+                            assert_eq!(format!("{result:?}"), format!("{old_result:?}"));
+                            accepted = result.is_ok();
+                        });
+                        assert_reference(&p, &r, &b, &rb);
+                        if !accepted {
+                            break;
+                        }
+                    }
+                }
+                assert_reference(&p, &r, &b, &rb);
+            }
+            // Observe actual source EOF only when the trace consumed all bytes.
+            // A terminal action is last; it does not stand in for pause/refusal.
+        }
+    });
+}
+
+#[test]
+fn catalog_real_seals_resolve_only_preexisting_links_and_unknown_marks_once() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new(
+            [
+                setup(7, 0, 1, b"A:b;"),
+                setup(7, 2, 1, b"C:d;"),
+                time(9, 0),
+                frame(8, 0, 2, &[], false, false),
+                setup(7, 3, 1, b"E:f;"),
+                time(7, 4),
+                time(7, 5),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(4, c, &mut b);
+        for _ in 0..2 {
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 4, 1);
+            });
+        }
+        let charge = b.charged();
+        b.try_set_limit(charge).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(
+            p.catalog
+                .selected(&p.owners, retirement::Selection::Terminal),
+            [0, 1]
+        );
+        assert_eq!(
+            p.catalog
+                .selected(&p.owners, retirement::Selection::Unknown),
+            [0, 1]
+        );
+        let before_catalog = p.catalog.snapshot();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(p.catalog.snapshot(), before_catalog);
+        p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+            .unwrap();
+        assert!(
+            p.catalog
+                .selected(&p.owners, retirement::Selection::Unknown)
+                .is_empty()
+        );
+        assert_eq!(p.catalog.pending(), 2);
+        let once = p.catalog.snapshot();
+        for _ in 0..1024 {
+            p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                .unwrap();
+            assert_eq!(p.catalog.snapshot(), once);
+        }
+        assert_eq!(b.charged(), charge);
+        b.try_set_limit(1 << 27).unwrap();
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 4, 1);
+        });
+        assert_eq!(p.owner_count(), 3);
+        assert_eq!(p.catalog.newest(7).unwrap(), Some(2));
+        assert_eq!(p.catalog.pending(), 0);
+        assert!(p.state(1).unwrap().has(Role::FirstContinuousFollower));
+        assert!(!p.state(0).unwrap().has(Role::FirstContinuousFollower));
+        for id in [0, 1] {
+            assert!(
+                get(&p.owners, id)
+                    .unwrap()
+                    .phase
+                    .recent
+                    .unwrap()
+                    .resolution
+                    .is_some()
+            );
+        }
+        b.try_set_limit(b.charged()).unwrap();
+        // The same-channel marker seals owner 2 but must NOT resolve its NEW
+        // link: its changed run was selected before the arms were published.
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(
+            p.catalog
+                .selected(&p.owners, retirement::Selection::Channel(7)),
+            [2]
+        );
+        s.packet(|raw| {
+            dispatch(&mut p, raw, &mut b, 0, 0);
+        });
+        assert_eq!(p.catalog.pending(), 0);
+        assert_eq!(b.charged(), inventory(&p));
+    });
+}
+
+#[test]
+fn catalog_aggregate_final_refusal_and_unwind_keep_the_same_delivery_retryable() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    in_context(ExactSetupLayout::V24R1, |c| {
+        // Existing append, new-channel activation, and multi-owner marker arms.
+        for last in [setup(7, 1, 1, b"E:f;"), setup(9, 0, 1, b"E:f;"), time(9, 0)] {
+            let mut s = Stream::new(
+                [setup(7, 0, 1, b"A:b;"), setup(8, 0, 1, b"C:d;"), last].concat(),
+                true,
+            );
+            let mut b = ManagedBudget::new(1 << 27);
+            let mut p = root(4, c, &mut b);
+            let sc = DeliveryScope::<Cursor<Vec<u8>>, Producer<'_>>::control_bytes().unwrap();
+            let mut scope = DeliveryScope::admit(
+                &mut s.reader,
+                &mut s.buf,
+                &mut p,
+                (Some(3), Some(9)),
+                &mut b,
+            )
+            .unwrap();
+            for _ in 0..2 {
+                let a = scope.read_access().unwrap();
+                let result = a
+                    .reader
+                    .next_packet_into(a.packet, Instant::now() + Duration::from_secs(10));
+                scope
+                    .project(&result)
+                    .unwrap()
+                    .try_dispatch(&mut b, &mut Work::default())
+                    .unwrap();
+            }
+            let a = scope.read_access().unwrap();
+            let result = a
+                .reader
+                .next_packet_into(a.packet, Instant::now() + Duration::from_secs(10));
+            let mut pending = scope.project(&result).unwrap();
+            let before = snapshot(pending.bank(), &b);
+            let ledger = (b.limit(), b.charged());
+            let info = CorePacketSource::new(pending.packet()).unwrap().info() as *const _;
+            let ordinal = match pending.observation().unwrap() {
+                Observation::Packet(raw) => raw.observation().origin.packet_ordinal.unwrap(),
+                _ => panic!("packet required"),
+            };
+            for mode in [1, 2] {
+                let g = retirement::fault::Guard::set(mode);
+                if mode == 1 {
+                    assert!(pending.try_dispatch(&mut b, &mut Work::default()).is_err());
+                } else {
+                    assert!(
+                        catch_unwind(AssertUnwindSafe(
+                            || pending.try_dispatch(&mut b, &mut Work::default())
+                        ))
+                        .is_err()
+                    );
+                }
+                drop(g);
+                assert_eq!(snapshot(pending.bank(), &b), before);
+                assert_eq!((b.limit(), b.charged()), ledger);
+                assert_eq!(inventory(pending.bank()) + sc, b.charged());
+                assert!(pending.events().is_none());
+                assert_eq!(
+                    CorePacketSource::new(pending.packet()).unwrap().info() as *const _,
+                    info
+                );
+                b.try_set_limit(ledger.1).unwrap();
+                b.try_set_limit(ledger.0).unwrap();
+            }
+            pending.try_dispatch(&mut b, &mut Work::default()).unwrap();
+            assert_eq!(pending.bank().next_ordinal, ordinal + 1);
+            assert_eq!(inventory(pending.bank()) + sc, b.charged());
+            assert!(matches!(
+                pending.try_dispatch(&mut b, &mut Work::default()),
+                Err(DeliveryError::AlreadyAccepted)
+            ));
+        }
+    });
+}
+
+#[test]
+fn catalog_locator_slack_is_in_the_live_text_peak_then_explicit_retry_succeeds() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut s = Stream::new(setup(0x1234, 0, 1, b"A:b;"), true);
+        let mut b = ManagedBudget::new(1 << 27);
+        let mut p = root(1, c, &mut b);
+        s.packet(|raw| {
+            let peak = expected_peak(&p, raw, None, 1);
+            b.try_set_limit(b.charged() + peak).unwrap();
+            let before = snapshot(&p, &b);
+            let guard = retirement::fault::Guard::set(3);
+            assert!(matches!(
+                p.dispatch(raw, &mut b, &mut Work::default()),
+                Err(PhaseError::Admission(AdmissionError::BudgetExhausted {
+                    phase: AdmissionPhase::ActualCapacity,
+                    ..
+                }))
+            ));
+            drop(guard);
+            assert_eq!(snapshot(&p, &b), before);
+            assert_eq!(b.charged(), inventory(&p));
+            dispatch(&mut p, raw, &mut b, 4, 1);
+            assert_eq!(b.charged(), inventory(&p));
+        });
+    });
+}
+
+// Independent phase-relation oracle, outside the catalog counter window.
+// The catalog cannot enlarge its own allowance by selecting a longer run.
+fn checked_catalog_delivery<T>(
+    p: &mut Producer<'_>,
+    b: &mut ManagedBudget,
+    selection: retirement::Selection,
+    operation: impl FnOnce(&mut Producer<'_>, &mut ManagedBudget) -> T,
+) -> (T, usize) {
+    let old_n = p.owner_count();
+    let changed = (0..old_n)
+        .filter(|&id| {
+            let Some(q) = get(&p.owners, id).unwrap().phase.recent else {
+                return false;
+            };
+            q.resolution.is_none()
+                && match selection {
+                    retirement::Selection::Channel(c) => q.join.channel() == c,
+                    retirement::Selection::Unknown => q.join.first_unavailable().is_none(),
+                    retirement::Selection::Terminal => true,
+                }
+        })
+        .count();
+    let sealed_before = (0..old_n)
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count();
+    let before = crate::work_counter::catalog_count();
+    let result = operation(p, b);
+    let measured = crate::work_counter::catalog_count() - before;
+    let armed = (0..p.owner_count())
+        .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count()
+        - sealed_before;
+    let bound = catalog_bound(changed, armed, p.owner_count() > old_n);
+    assert!(
+        measured <= bound,
+        "catalog_work={measured} bound={bound} r={changed} k={armed} selection={selection:?}"
+    );
+    assert!(
+        measured >= changed + armed,
+        "real catalog visits must be counted"
+    );
+    (result, measured)
+}
+
+#[test]
+fn catalog_attributed_work_is_q_independent_across_real_producer_paths() {
+    use retirement::Selection::{Channel, Terminal as All, Unknown};
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut zero_samples = None;
+        for q in [256usize, 512] {
+            let deliveries = 3000usize;
+            let mut bytes: Vec<_> = (0..q)
+                .flat_map(|i| setup(i as u16, 0, 1, b"A:b;"))
+                .collect();
+            bytes.extend(time(0xfffd, 0));
+            for i in 0..deliveries {
+                bytes.extend(frame(0xfffe, i as u8, 2, &[], false, false));
+            }
+            bytes.extend(setup(0xfffc, 0, 1, b"C:d;"));
+            bytes.extend(setup(0xfffc, 1, 1, b"E:f;"));
+            bytes.extend(time(0xfffd, 1));
+            bytes.extend(frame(0xfffe, 0, 2, &[], false, false));
+            bytes.extend(frame(0, 1, 2, &[], false, false));
+            bytes.extend(frame(0, 2, 2, &[], false, false));
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(512 << 20);
+            let mut p = root(q + 2, c, &mut b);
+            for _ in 0..q {
+                s.packet(|raw| {
+                    dispatch(&mut p, raw, &mut b, 4, 1);
+                });
+            }
+            b.try_set_limit(b.charged()).unwrap();
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q);
+            let charge = b.charged();
+            let identity = p.owners.identity();
+            let mut ordinary_zero = None;
+            let mut unknown_zero = None;
+            for i in 0..deliveries {
+                // Immediately after the heavy seal/first unknown, zero-change
+                // deliveries get the SAME constant budget, never deferred work.
+                s.packet(|raw| {
+                    let (_, work) =
+                        checked_catalog_delivery(&mut p, &mut b, Channel(0xfffe), |p, b| {
+                            dispatch(p, raw, b, 0, 0)
+                        });
+                    assert_eq!(*ordinary_zero.get_or_insert(work), work);
+                });
+                let (_, work) = checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                    p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                        .unwrap();
+                });
+                if i == 0 {
+                    assert!(work >= q);
+                } else {
+                    assert_eq!(*unknown_zero.get_or_insert(work), work);
+                }
+                assert_eq!(p.catalog.pending(), q);
+                assert_eq!(b.charged(), charge);
+            }
+            assert_eq!(p.owners.identity(), identity);
+            assert_eq!(b.charged(), inventory(&p));
+            // With Q still large and static, activation AND append each get
+            // r=0/k=0. A walk of old links cannot hide inside phase's A scans.
+            b.try_set_limit(512 << 20).unwrap();
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 4, 1);
+            });
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 4, 1);
+            });
+            assert_eq!(p.owner_count(), q + 1);
+            assert_eq!(get(&p.owners, q).unwrap().mapped.receipt_count(), 2);
+            assert_eq!(p.catalog.pending(), q);
+            b.try_set_limit(b.charged()).unwrap();
+            let charge = b.charged();
+            // Arm a SMALL fresh batch among many already uncertain links.
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q + 1);
+            let mut post_arm_zero = 0;
+            s.packet(|raw| {
+                (_, post_arm_zero) =
+                    checked_catalog_delivery(&mut p, &mut b, Channel(0xfffe), |p, b| {
+                        dispatch(p, raw, b, 0, 0)
+                    });
+            });
+            checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                    .unwrap();
+            });
+            let (_, repeated_unknown) =
+                checked_catalog_delivery(&mut p, &mut b, Unknown, |p, b| {
+                    p.observe_unavailable_unknown(unknown(), b, &mut Work::default())
+                        .unwrap();
+                });
+            assert_eq!(Some(repeated_unknown), unknown_zero);
+            // A readable channel resolves ONLY that channel's one link.
+            s.packet(|raw| {
+                dispatch(&mut p, raw, &mut b, 0, 0);
+            });
+            assert_eq!(p.catalog.pending(), q);
+            let mut channel_zero = 0;
+            s.packet(|raw| {
+                (_, channel_zero) = checked_catalog_delivery(&mut p, &mut b, Channel(0), |p, b| {
+                    dispatch(p, raw, b, 0, 0)
+                });
+            });
+            assert_eq!(p.catalog.pending(), q);
+            // Real terminal closes the remaining links once; actual fused EOF
+            // immediately afterwards must do zero catalog work.
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let terminal = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            assert!(matches!(terminal, Observation::Terminal { .. }));
+            checked_catalog_delivery(&mut p, &mut b, All, |p, b| {
+                p.terminal(&terminal, b, &mut Work::default()).unwrap()
+            });
+            assert_eq!(p.catalog.pending(), 0);
+            s.buf.clear();
+            let actual = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let fused = s.ingress.observe(&s.reader, &s.buf, &actual).unwrap();
+            assert!(matches!(fused, Observation::Fused(_)));
+            let (_, fused_zero) = checked_catalog_delivery(&mut p, &mut b, All, |p, b| {
+                p.terminal(&fused, b, &mut Work::default()).unwrap()
+            });
+            assert_eq!(fused_zero, 0);
+            assert_eq!(b.charged(), charge);
+            assert_eq!(b.charged(), inventory(&p));
+            let samples = (
+                ordinary_zero.unwrap(),
+                unknown_zero.unwrap(),
+                post_arm_zero,
+                channel_zero,
+                fused_zero,
+            );
+            assert_eq!(
+                *zero_samples.get_or_insert(samples),
+                samples,
+                "zero-change work must be identical at q=256 and q=512"
+            );
+            println!("catalog static q={q}, 3000 ordinary + 3000 unknown: zero-change {samples:?}");
         }
     });
 }

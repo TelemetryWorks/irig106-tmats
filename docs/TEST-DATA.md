@@ -5979,3 +5979,42 @@ controls reject the old install/change/arm helpers with E0599 while the single
 composed API remains available. Wrappers are cfg(test)-only, with unchanged
 component layout pins; see the
 [unwind/API evidence](research/2026-12-03-retirement-locator-queues.md#follow-up-nits-apply-unwind-and-production-only-composition).
+
+### Producer-backed catalog source differential and rollback
+
+The [producer-backed catalog integration](research/2026-12-03-producer-retirement-catalog.md) wires actual source-derived
+newest-owner lookup, changed-Q publication and multi-owner seal arms into the
+strict producer's one aggregate commit, with a frozen non-retiring real-reader
+differential, independent native/i686 inventory and same-Pending refusal/unwind
+tests. This is a private split after #277: no membership removal, reused-slot
+producer acceptance, final Owner K or retirement reporting cutoff is enabled.
+The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
+reporting-cutoff differential are named gates; the first public host and its
+whole-binary allocator test remain later. #241 and #256 are unchanged.
+
+### #278: catalog-attributed Q-free producer work
+
+`catalog_attributed_work_is_q_independent_across_real_producer_paths` creates
+256 and 512 sealed silent-channel owners, then runs 3,000 real other-channel
+packets and 3,000 unknown reductions at zero headroom per case. A separate
+cfg(test) subtotal counts locator/queue steps and their actual Store link
+lookups, excluding phase/index scans over A. Every counted dispatch asserts
+`C0 + r*Cr + k*Ck` plus a fixed activation path, with r/k from independent
+phase state and NO A/Q allowance. Both Q sizes give identical zero-change
+counts `(5,3,9,9,0)`. First unknown, a small fresh batch, same-channel resolution,
+new-owner activation, existing append, terminal-once and actual fused EOF are
+covered, with zero-change calls immediately after heavy changes and independent
+inventory equality. The final 4,096/65,536 whole-producer retirement gate stays
+open. See the [counter ledger](research/2026-12-03-producer-retirement-catalog.md#evidence-and-work-counters).
+
+### #278: producer Store mutation and identity boundary
+
+The actual-source non-test compile harness now also rejects a direct
+`Store::write` without the private publication capability (E0061), a Store
+identity override (E0407), an unregistered adapter (E0277), and an external
+identity implementation outside the private module (E0603). Production
+identity registrations remain inside the retirement boundary: root identity
+uses the original owner store, and SplitLinks preserves that same identity.
+Queue mutation/cleanup pass the zero-sized capability; no accounting/layout,
+validation order or public surface changes. Existing positive composed controls,
+foreign-identity/tamper tests and the R1 counter flood remain required.
