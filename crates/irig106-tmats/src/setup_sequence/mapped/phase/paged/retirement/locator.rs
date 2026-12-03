@@ -244,6 +244,7 @@ impl Prepared {
     }
     /// Final validation seals an exclusive receiver loan across the enclosing
     /// commit. No caller can replace the locator between this check and apply.
+    #[cfg(test)]
     pub(super) fn install(self, receiver: &mut Locator) -> Result<Install<'_>, Error> {
         self.validate(receiver)?;
         Ok(Install {
@@ -282,10 +283,12 @@ impl Prepared {
     }
 }
 
+#[cfg(test)]
 pub(super) struct Install<'a> {
     ready: Prepared,
     receiver: &'a mut Locator,
 }
+#[cfg(test)]
 impl Install<'_> {
     pub(super) fn apply(self, newest: usize) {
         self.ready.apply_validated(self.receiver, newest);

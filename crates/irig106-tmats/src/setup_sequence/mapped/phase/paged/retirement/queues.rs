@@ -231,6 +231,7 @@ impl Queues {
     /// The watermark is an invariant of the shared reducers (#275 section 3),
     /// not a new refusal policy. If real source traces disprove it, integration
     /// stops for interface review; it must not reject an otherwise valid file.
+    #[cfg(test)]
     pub(super) fn arm<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
@@ -330,6 +331,7 @@ impl Queues {
     /// Acquire only after reducer staging/validation. The exclusive loans seal
     /// the checked topology until the enclosing ONE commit and infallible apply.
     /// Error owns no caller item and changes no topology, scratch or ledger.
+    #[cfg(test)]
     pub(super) fn change<'a, S: Store>(
         &'a mut self,
         locator: &'a mut Locator,
@@ -388,6 +390,7 @@ impl Cursor {
 }
 /// No item T is moved into a staged operation; refusal cannot destroy it.
 /// These are exclusive split field loans, without self-reference or unsafe.
+#[cfg(test)]
 pub(super) struct Arm<'a, S> {
     queues: &'a mut Queues,
     cell: &'a mut super::locator::Cell,
@@ -395,6 +398,7 @@ pub(super) struct Arm<'a, S> {
     id: usize,
     fresh: bool,
 }
+#[cfg(test)]
 impl<S: Store> Arm<'_, S> {
     /// Call ONLY after the enclosing source/phase/capture/peak validation and
     /// single budget commit. Arming never allocates, charges or frees anything.
@@ -402,12 +406,14 @@ impl<S: Store> Arm<'_, S> {
         apply_arm(self.queues, self.cell, self.store, self.id, self.fresh);
     }
 }
+#[cfg(test)]
 pub(super) struct Change<'a, S> {
     queues: &'a mut Queues,
     locator: &'a mut Locator,
     store: &'a mut S,
     run: Run,
 }
+#[cfg(test)]
 impl<S: Store> Change<'_, S> {
     /// No scratch/Drop cleanup: dropping this exclusive loan leaves everything
     /// unchanged. The caller stages relation outcomes separately before this
@@ -579,8 +585,12 @@ impl<S: Store> Ready<'_, S> {
         if let Some((p, newest)) = t.install.take() {
             p.apply_validated(t.locator, newest);
         }
-        let mut id = t.arms.head;
-        for _ in 0..t.arms.len {
+        // Scratch is consumed below. Disarm abort cleanup BEFORE taking any
+        // cell, so an unexpected apply panic cannot make Drop take it twice.
+        // A post-commit panic is not a retryable refusal or a rollback promise.
+        let arms = std::mem::take(&mut t.arms);
+        let mut id = arms.head;
+        for _ in 0..arms.len {
             step();
             let current = id.expect("validated arm run");
             let mut l = t.store.links(current).expect("validated arm owner");
@@ -595,7 +605,6 @@ impl<S: Store> Ready<'_, S> {
                 arm.fresh,
             );
         }
-        t.arms = List::default(); // No cleanup debt after success, including r=0.
     }
 }
 
@@ -847,5 +856,66 @@ mod tests {
             drop(r);
             assert_eq!(d.snapshot(), before); // includes scratch and ledger
         }
+    }
+    #[test]
+    fn unexpected_apply_panic_unwinds_without_a_second_cleanup_panic() {
+        const CHILD: &str = "TMATS_RETIREMENT_APPLY_PANIC_CHILD";
+        if std::env::var(CHILD).as_deref() != Ok("1") {
+            // Isolate the negative control: restoring the old cleanup order
+            // must fail this parent test, not abort the whole library suite.
+            let name = concat!(
+                module_path!(),
+                "::unexpected_apply_panic_unwinds_without_a_second_cleanup_panic"
+            );
+            let name = name
+                .strip_prefix(concat!(env!("CARGO_CRATE_NAME"), "::"))
+                .unwrap();
+            let child = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", name, "--test-threads=1", "--nocapture"])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            assert!(
+                child.status.success(),
+                "apply panic aborted child: {}",
+                String::from_utf8_lossy(&child.stderr)
+            );
+            return;
+        }
+        struct PanicStore<'a> {
+            inner: &'a mut PagedSlots<Links>,
+            once: &'a std::cell::Cell<bool>,
+        }
+        impl Store for PanicStore<'_> {
+            fn links(&self, id: usize) -> Result<Links, Error> {
+                self.inner.links(id)
+            }
+            fn write(&mut self, id: usize, l: Links) {
+                self.inner.write(id, l);
+                if self.once.replace(false) {
+                    panic!("injected after scratch consumption");
+                }
+            }
+        }
+        let mut d = super::super::tests::Driver::new();
+        let first = d.retain(7);
+        let second = d.retain(7);
+        let once = std::cell::Cell::new(false);
+        let mut store = PanicStore {
+            inner: &mut d.store,
+            once: &once,
+        };
+        let token = d.budget.reserve(0).unwrap();
+        let mut tx = d.q.transaction(&mut d.map, &mut store, None, None);
+        tx.arm(first, true).unwrap();
+        tx.arm(second, true).unwrap();
+        let ready = tx.seal().unwrap();
+        token.commit_replacing(0, 0).unwrap();
+        once.set(true);
+        let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ready.apply()));
+        assert!(panic.is_err());
+        assert!(!once.get());
+        // Deliberately no state/ledger rollback assertion after a committed
+        // internal bug. This test promises unwind, never retryable recovery.
     }
 }

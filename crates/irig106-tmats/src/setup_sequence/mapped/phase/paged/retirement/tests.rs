@@ -422,8 +422,9 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
         std::fs::copy(source.join(name), dir.join("retirement").join(name)).unwrap();
     }
     let prelude = "#![forbid(unsafe_code)]\n#![allow(dead_code)]\nmod budget { pub struct BudgetReservation<'a>(pub &'a ()); }\nmod paged_slots; mod work_counter; mod retirement; fn main() { retirement::exercise(); }";
-    let setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new(); let run=q.select(&map,&store,Selection::Unknown).unwrap(); let loan=q.change(&mut map,&mut store,run).unwrap();";
-    let install_setup = "let mut map=Locator::new(); let plan=map.plan(7).unwrap(); let token=crate::budget::BudgetReservation(&()); let ready=map.prepare(plan,&token).unwrap(); let loan=ready.install(&mut map).unwrap();";
+    let setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new(); let run=q.select(&map,&store,Selection::Unknown).unwrap(); let loan=q.transaction(&mut map,&mut store,Some(run),None).seal().unwrap();";
+    let install_setup = "let mut map=Locator::new(); let plan=map.plan(7).unwrap(); let token=crate::budget::BudgetReservation(&()); let ready=map.prepare(plan,&token).unwrap(); let mut q=Queues::new(); let mut store=PagedSlots::<Links>::new(); let loan=q.transaction(&mut map,&mut store,None,Some((ready,0))).seal().unwrap();";
+    let unavailable_setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new();";
     let composed_setup = "let mut q=Queues::new(); let mut map=Locator::new(); let mut store=PagedSlots::<Links>::new(); let token=crate::budget::BudgetReservation(&()); let path=map.prepare(map.plan(7).unwrap(),&token).unwrap(); let run=q.select(&map,&store,Selection::Channel(9)).unwrap(); let mut tx=q.transaction(&mut map,&mut store,Some(run),Some((path,1))); tx.arm(0,true).unwrap(); tx.arm(1,true).unwrap(); let loan=tx.seal().unwrap();";
     for (name, body, code) in [
         (
@@ -436,11 +437,26 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
             "std::mem::forget(loan); let _=q.select(&map,&store,Selection::Unknown);",
             None,
         ),
-        ("install_pass", "loan.apply(0); let _=map.cell(7);", None),
+        ("install_pass", "loan.apply(); let _=map.cell(7);", None),
         (
             "install_root",
-            "map=Locator::new(); loan.apply(0);",
+            "map=Locator::new(); loan.apply();",
             Some("E0506"),
+        ),
+        (
+            "old_arm_unavailable",
+            "let _=q.arm(&mut map,&mut store,0,true);",
+            Some("E0599"),
+        ),
+        (
+            "old_change_unavailable",
+            "let run=q.select(&map,&store,Selection::Unknown).unwrap(); let _=q.change(&mut map,&mut store,run);",
+            Some("E0599"),
+        ),
+        (
+            "old_install_unavailable",
+            "let token=crate::budget::BudgetReservation(&()); let p=map.prepare(map.plan(7).unwrap(),&token).unwrap(); let _=p.install(&mut map);",
+            Some("E0599"),
         ),
         ("composed_pass", "loan.apply();", None),
         (
@@ -472,11 +488,13 @@ fn actual_exclusive_queue_loan_shape_has_positive_and_targeted_compile_fail_cont
         ("store", "drop(store); loan.apply();", Some("E0505")),
         (
             "alias",
-            "let _other=q.change(&mut map,&mut store,run); loan.apply();",
+            "let _other=q.transaction(&mut map,&mut store,Some(run),None); loan.apply();",
             Some("E0499"),
         ),
     ] {
-        let setup = if name.starts_with("composed_") {
+        let setup = if name.starts_with("old_") {
+            unavailable_setup
+        } else if name.starts_with("composed_") {
             composed_setup
         } else if name.starts_with("install_") {
             install_setup

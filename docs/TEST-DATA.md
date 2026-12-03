@@ -5972,3 +5972,10 @@ cfg(test) scratch injection; no production hook or instruction changes. The
 [expanded matrix](research/2026-12-03-retirement-locator-queues.md#expanded-matrix-and-r3-install-channel-guard)
 records all original 17 plus six survivor mutants with separate unfiltered
 library, all-integration and doc invocations.
+
+#277 follow-up nits: a child-process Store-panic fixture proves apply unwinds
+without double-panic abort after scratch consumption. Production-mode compile
+controls reject the old install/change/arm helpers with E0599 while the single
+composed API remains available. Wrappers are cfg(test)-only, with unchanged
+component layout pins; see the
+[unwind/API evidence](research/2026-12-03-retirement-locator-queues.md#follow-up-nits-apply-unwind-and-production-only-composition).

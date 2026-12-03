@@ -66,7 +66,7 @@ SELECTED run. Final `change` validation visits that run and fixed neighbor LINK
 cells only. It never reduces or reads a neighbor's phase/receipt evidence.
 Its exclusive loans prevent changes to queues, locator or store until the
 per-operation commit and infallible apply. These single-operation wrappers
-do not compose separate loans; deliveries combining operations use the builder
+are now cfg(test)-only and do not exist in production; deliveries combining operations use the builder
 below. The wrappers have no staged scratch, so even forgetting one changes
 nothing. No topology loan holds a budget reservation.
 
@@ -76,7 +76,7 @@ selected-next before rewriting any links. Resolved cells and all page capacity
 remain allocated and charged. The watermark never resets on an empty Q.
 A run from another root, map or store refuses, even with equal IDs/counts.
 
-The single-arm primitive checks monotone insertion and constant tail metadata,
+The test-driver single-arm primitive checks monotone insertion and constant tail metadata,
 then holds exclusive field loans until apply. It never scans existing Q.
 It is storage-only: its `first_unknown_absent` argument must eventually come
 from the actual post-seal JoinState. It is NOT a caller policy input. The shared
@@ -125,15 +125,15 @@ future complete Owner K or whole-producer admission charge.
 | Locator root | 520 | 260 |
 | Locator plan | 192 | 96 |
 | Locator prepared backing | 232 | 116 |
-| Locator exclusive install | 240 | 120 |
+| Test-only locator install | 240 | 120 |
 | Channel cell | 56 | 28 |
 | Locator node / branch slot | 32 | 16 |
 | Q roots plus watermark | 96 | 48 |
 | Inline Links per owner (including arm scratch) | 128 | 64 |
 | Selected run | 72 | 36 |
 | Cursor | 112 | 56 |
-| Exclusive single-arm loan | 40 | 20 |
-| Exclusive change loan | 96 | 48 |
+| Test-only single-arm loan | 40 | 20 |
+| Test-only change loan | 96 | 48 |
 | Composed builder | 376 | 188 |
 | Composed ready | 376 | 188 |
 
@@ -295,8 +295,8 @@ cargo test -p irig106-tmats --doc
 | A9 | Killed (1 failed) | 533 pass | 16 pass |
 | A13 | Killed (1 failed) | 533 pass | 16 pass |
 
-The R3 delta adds ONLY test code and this evidence: non-test instructions and
-layouts remain byte-identical to 7cfebf39. One fixture gives channel Y=7 a
+The R3 delta at 3636f862 added ONLY test code and this evidence: at that head,
+non-test instructions and layouts remained byte-identical to 7cfebf39. One fixture gives channel Y=7 a
 larger newest ID than an unarmed owner on X=0x5555. It covers both missing X
 and an existing X cell with newest<id. Staging must refuse before any scratch
 write; a separate cfg(test)-only scratch injection bypasses staging so FINAL
@@ -310,6 +310,38 @@ tests fail. Its separate integration run passes all 533 tests/93 targets and
 its doc run passes all 16 tests. Sources were restored and the eight queue
 guard tests then passed; Clippy also passes. This is storage binding evidence,
 not a source/phase eligibility change or complete Owner K.
+
+## Follow-up nits: apply unwind and production-only composition
+
+`Ready::apply` now takes/clears its LOCAL staged-arm root before consuming the
+first scratch cell. An unexpected apply panic therefore cannot make Drop take
+an already-consumed cell and double-panic into an abort. The ordinary fallible
+staging/seal/abort guards still clear all scratch before commit. This is NOT a
+rollback or explicit-retry guarantee after an internal post-commit bug.
+
+The child-process test injects a one-shot Store panic immediately after the
+first scratch-clear write. Its catch_unwind succeeds; the parent requires a
+successful child exit. The child isolates a regressed double panic, so its
+SIGABRT fails ONE test rather than killing the whole library test binary. No
+production fault hook, unsafe code, dependency or ledger refund is introduced.
+
+The old `Queues::arm`, `Queues::change`, `Prepared::install` and their wrapper
+types/impls are cfg(test)-only. Production callers have the composed builder /
+ready API. The REAL-module compile harness builds without cfg(test): the
+composed positive controls compile, while each former single-step constructor
+is rejected with E0599. The standalone wrappers remain solely for component
+and layout tests; their table rows are not production admission controls.
+
+Validation at this follow-up: full workspace BASE 418 library tests; separate
+unfiltered mutant runs kill C6 (416 pass / 2 fail), restored late scratch disarm
+(417 pass / 1 fail), and re-enabled production single-step helpers (417 pass /
+1 fail). All three compile and complete as ordinary library test runs; the
+intentional child abort is contained. Source is restored after every mutant.
+The restored component tests, all integration targets, doctests and Clippy are
+checked before publication. Previous matrices remain labelled by source head.
+
+The complete Owner K and aggregate source/phase/recipient integration remain
+mandatory next gates, not acceptance conferred by these storage changes.
 
 ## Still required before enabling retirement
 

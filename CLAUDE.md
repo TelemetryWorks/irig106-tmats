@@ -1287,7 +1287,7 @@ and the public-host allocator boundary stay unchanged.
 
 #277 R1 composition: combined deliveries use the private `Queues::transaction`
 builder/ready, borrowing locator/queues/store ONCE for change -> optional install
--> ascending arms under ONE commit. Single-operation wrappers must not be
-sequenced with fallible validation after commit. Arm scratch is inline and
+-> ascending arms under ONE commit. Single-operation wrappers are cfg(test)-only; production cannot sequence
+them with fallible validation after commit. Arm scratch is inline and
 cleared on error/abort/unwind; source/phase integration and complete Owner K
 remain open under #275.
