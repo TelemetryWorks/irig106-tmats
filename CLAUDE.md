@@ -1213,3 +1213,10 @@ A text commit followed by page admission or a movable self-referential ready
 is forbidden. This contract adds no implementation/public host; source factories,
 uncertain-membership retention, archive exclusion, strict D1 and allocator gates
 remain explicitly separate.
+
+#268 merged 7a1b3371. [R2d-c1 shared text preparation](docs/research/2026-12-03-activation-text-preparation.md)
+factors E3b under an existing aggregate reservation, keeps a borrowed incoming
+receiver stable and exposes private page/index header-composition terms.
+Dynamic source/P/routing/recipient activation is not enabled by this refactor.
+Numeric P/Q/routing inventories (N1) remain mandatory before that integration;
+an unavailable private seed permits explicit scope abandonment only (N2).

@@ -312,3 +312,18 @@ Routing/phase/P source factories, complete unavailable-membership retention,
 semantic retirement/archive exclusion, strict framed D1, public API/whole-host
 allocation, R3/R4/R5 and the owner's registry export remain separate named
 gates. No publication or usable-record/requirement-marker claim is authorised.
+
+## Implementation sequence after #268
+
+The first private implementation slice is [shared text preparation](2026-12-03-activation-text-preparation.md):
+factor E3b under the enclosing token before introducing source-bound growing
+owners. It does not close this contract's source/P/recipient/delivery gates.
+
+N1 acceptance requires numeric P/Q bounds and routing fanout, plus complete
+native/i686 inventory assertions on the REAL producer controls. A component
+layout or configured bank inventory cannot substitute for those values.
+
+N2: at the private unavailable-membership/seed/inventory boundary, the caller's
+only next action is explicit scope abandonment. The pending delivery cannot
+be skipped, acknowledged, automatically drained or treated as EOF. Reviewed
+resource relief/retry remains separate from missing semantic composition.

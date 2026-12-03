@@ -687,3 +687,9 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 - [Production recipient context](research/2026-12-03-production-recipient-context.md): configured-bank summary/P/recent-seal integration and remaining dynamic/source/host gates.
 
 - [Dynamic owner activation contract](research/2026-12-03-dynamic-owner-activation-contract.md): concrete source/P seed, stable incoming-slot lifetime, private E3b preparation, owner/index/routing peak and one-commit publication with acceptance gates.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/core_tests/aggregate.rs`:
+  cfg(test) real-reader shared-text/paged-store composition tests; no P/source
+  activation reducer or public host acceptance.
+- `docs/research/2026-12-03-activation-text-preparation.md`: R2d-c1 borrowed
+  shared E3b preparation, page/header composition, acceptance and open gates.

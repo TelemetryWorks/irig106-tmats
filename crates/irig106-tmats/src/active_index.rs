@@ -85,6 +85,18 @@ impl Plan {
     pub(crate) fn planned_peak(self) -> usize {
         self.planned
     }
+    /// Already replaces the nested page header. Subtract ONLY this header.
+    pub(crate) fn planned_backing(self) -> Result<usize, Error> {
+        self.planned
+            .checked_sub(size_of::<Prepared>())
+            .ok_or(Error::Inconsistent)
+    }
+    pub(crate) fn coordinate(self) -> Coordinate {
+        self.key
+    }
+    pub(crate) fn owner_count_before(self) -> usize {
+        self.before.next_owner
+    }
 }
 pub(crate) struct Prepared {
     plan: Plan,
@@ -119,6 +131,9 @@ impl ActiveIndex {
     }
     pub(crate) fn slot_count(&self) -> usize {
         self.slots.len()
+    }
+    pub(crate) fn next_owner(&self) -> usize {
+        self.next_owner
     }
     pub(crate) fn active_count(&self) -> usize {
         self.live

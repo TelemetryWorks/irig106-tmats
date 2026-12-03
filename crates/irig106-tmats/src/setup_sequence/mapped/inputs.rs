@@ -145,6 +145,144 @@ pub(super) fn default_buffers<E: Mode>(p: Plan) -> Result<Buffers<E>, AdmissionE
     let built = built_for::<E>(p, None, None)?;
     Ok((built.pairs, built.receipts))
 }
+// The caller-held receiver stays exclusively borrowed from planning through
+// publication. No by-value candidate can contain a ready pointing into itself.
+pub(super) struct CoreTextPlan<'s, 'p, E: PacketMode> {
+    receiver: &'s mut MappedCandidate<E>,
+    packet: CorePacketSource<'p>,
+    obs: SetupPacketObservation,
+    scope: SetupJoinScope,
+    preview: JoinPreview,
+    counts: InputCounts,
+    planned: Plan,
+    peak: usize,
+}
+pub(super) struct PreparedCoreText<'s, 'p, E: PacketMode> {
+    receiver: &'s mut MappedCandidate<E>,
+    ready: ValidatedText<'p, E>,
+    inputs: TemporaryInputs<'p>,
+}
+pub(super) struct ReadyCoreText<'s, 'p, E: PacketMode> {
+    receiver: &'s mut MappedCandidate<E>,
+    ready: ValidatedText<'p, E>,
+}
+impl<'s, 'p, E: PacketMode> CoreTextPlan<'s, 'p, E> {
+    pub(super) fn planned_peak(&self) -> usize {
+        self.peak
+    }
+    // No reservation or commit here: the enclosing owner/index transaction owns
+    // the ONE token, and must include this peak before invoking any factory.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(super) fn prepare(
+        self,
+        reserved: &BudgetReservation<'_>,
+    ) -> Result<PreparedCoreText<'s, 'p, E>, AdmissionError> {
+        self.prepare_with(reserved, TemporaryInputs::build, default_buffers)
+    }
+    pub(super) fn prepare_with(
+        self,
+        reserved: &BudgetReservation<'_>,
+        build_inputs: impl FnOnce(
+            CorePacketSource<'p>,
+            InputCounts,
+            &BudgetReservation<'_>,
+        ) -> Result<TemporaryInputs<'p>, AdmissionError>,
+        build_buffers: impl FnOnce(Plan) -> Result<Buffers<E>, AdmissionError>,
+    ) -> Result<PreparedCoreText<'s, 'p, E>, AdmissionError> {
+        let Self {
+            receiver,
+            packet,
+            obs,
+            scope,
+            preview,
+            counts,
+            planned,
+            ..
+        } = self;
+        let inputs = build_inputs(packet, counts, reserved)?;
+        if inputs.spans.len() != counts.data_spans || inputs.pieces.len() != counts.text_spans {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        let data = Format1Data::new(&inputs.spans).map_err(AdmissionError::Data)?;
+        let input = [SetupProvenanceInput {
+            observation: obs,
+            text_len: data.text_len(),
+            pieces: &inputs.pieces,
+        }];
+        let prepared = PreparedSetupFragment::new(&data, &input).map_err(AdmissionError::Pair)?;
+        if prepared.planned_heap_bytes() != counts.heap() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        let pending = E::capture(Some(packet), reserved)?;
+        let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
+        let (pairs, receipts) = build_buffers(planned)?;
+        let output = Built {
+            source: Some(&data),
+            pair: Some(pair),
+            pairs,
+            receipts,
+        };
+        let op = Transition {
+            preview,
+            scope: Some(scope),
+            source: Some(Source {
+                data: &data,
+                pieces: &inputs.pieces,
+            }),
+            heap: counts.heap(),
+            packet: Some(packet),
+        };
+        let ready = receiver.validate_text_build(op, planned, pending, output, reserved)?;
+        // validate_text_build leaves no DATA/input-list loan in ready; moving
+        // inputs keeps their allocations live for the enclosing combined peak.
+        Ok(PreparedCoreText {
+            receiver,
+            ready,
+            inputs,
+        })
+    }
+}
+impl<'s, 'p, E: PacketMode> PreparedCoreText<'s, 'p, E> {
+    pub(super) fn check_peak(
+        &self,
+        reserved: &BudgetReservation<'_>,
+        other_actual: usize,
+    ) -> Result<(), AdmissionError> {
+        let temporary = self
+            .inputs
+            .actual()
+            .and_then(|n| n.checked_add(other_actual))
+            .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, reserved.before_state()))?;
+        self.ready.check_peak(reserved, temporary)
+    }
+    // Called after the combined actual-peak check. Inputs end BEFORE the single
+    // enclosing commit; ready/receiver controls must be prepaid by that owner.
+    pub(super) fn finish(self) -> Result<ReadyCoreText<'s, 'p, E>, AdmissionError> {
+        self.receiver.validate_text_receiver(&self.ready)?;
+        let Self {
+            receiver,
+            ready,
+            inputs,
+        } = self;
+        drop(inputs);
+        Ok(ReadyCoreText { receiver, ready })
+    }
+}
+#[cfg_attr(not(test), allow(dead_code))]
+impl<E: PacketMode> ReadyCoreText<'_, '_, E> {
+    pub(super) fn retained_bytes(&self) -> usize {
+        self.ready.actual
+    }
+    pub(super) fn retired_bytes(&self) -> usize {
+        self.ready.plan.retired
+    }
+    // Only after the enclosing commit and all-target validation. No source
+    // re-read, allocation, fallible callback, or second ledger operation.
+    pub(super) fn apply(self) -> SetupStreamEvent {
+        self.receiver.apply_text(self.ready)
+    }
+}
+
 impl<E: PacketMode> MappedCandidate<E> {
     /// Supplied observation remains unqualified; only physical inputs are derived.
     pub(crate) fn append_core_packet(
@@ -223,6 +361,28 @@ impl<E: PacketMode> MappedCandidate<E> {
             );
         }
         let before = (budget.limit(), budget.charged());
+        let plan = self.plan_core_text(packet, obs, scope, before)?;
+        let reserved = budget
+            .reserve(plan.planned_peak())
+            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
+        let prepared = plan.prepare_with(&reserved, build_inputs, build_buffers)?;
+        prepared.check_peak(&reserved, 0)?;
+        let ready = prepared.finish()?;
+        stage(ready.receiver, &ready.ready, &reserved)?;
+        ready.receiver.commit_text(ready.ready, reserved)
+    }
+    pub(super) fn plan_core_text<'s, 'p>(
+        &'s mut self,
+        packet: CorePacketSource<'p>,
+        obs: SetupPacketObservation,
+        scope: SetupJoinScope,
+        before: (usize, usize),
+    ) -> Result<CoreTextPlan<'s, 'p, E>, AdmissionError> {
+        E::preflight(Some(packet), obs, false)?;
+        let preview = self.state.preview_fragment(obs, scope);
+        if !preview.appends_text() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
         let counts = InputCounts::count(packet, obs, before)?;
         let planned = plan::<E>(
             self.sequence.pairs.len(),
@@ -238,53 +398,16 @@ impl<E: PacketMode> MappedCandidate<E> {
             .temporary()
             .and_then(|n| n.checked_add(planned.planned))
             .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
-        let reserved = budget
-            .reserve(peak)
-            .map_err(|e| refusal(e, AdmissionPhase::Preflight))?;
-        let ready = {
-            let inputs = build_inputs(packet, counts, &reserved)?;
-            if inputs.spans.len() != counts.data_spans || inputs.pieces.len() != counts.text_spans {
-                return Err(AdmissionError::InconsistentBuild);
-            }
-            let data = Format1Data::new(&inputs.spans).map_err(AdmissionError::Data)?;
-            let input = [SetupProvenanceInput {
-                observation: obs,
-                text_len: data.text_len(),
-                pieces: &inputs.pieces,
-            }];
-            let prepared =
-                PreparedSetupFragment::new(&data, &input).map_err(AdmissionError::Pair)?;
-            if prepared.planned_heap_bytes() != counts.heap() {
-                return Err(AdmissionError::InconsistentBuild);
-            }
-            let pending = E::capture(Some(packet), &reserved)?;
-            let pair = prepared.build(&data).map_err(AdmissionError::Pair)?;
-            let (pairs, receipts) = build_buffers(planned)?;
-            let output = Built {
-                source: Some(&data),
-                pair: Some(pair),
-                pairs,
-                receipts,
-            };
-            let op = Transition {
-                preview,
-                scope: Some(scope),
-                source: Some(Source {
-                    data: &data,
-                    pieces: &inputs.pieces,
-                }),
-                heap: counts.heap(),
-                packet: Some(packet),
-            };
-            let ready = self.validate_text_build(op, planned, pending, output, &reserved)?;
-            let actual = inputs
-                .actual()
-                .ok_or_else(|| overflow(AdmissionPhase::ActualCapacity, before))?;
-            ready.check_peak(&reserved, actual)?;
-            ready
-        }; // Original DATA views and both temporary owners end BEFORE the commit.
-        stage(self, &ready, &reserved)?;
-        self.commit_text(ready, reserved)
+        Ok(CoreTextPlan {
+            receiver: self,
+            packet,
+            obs,
+            scope,
+            preview,
+            counts,
+            planned,
+            peak,
+        })
     }
 }
 

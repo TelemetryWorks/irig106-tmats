@@ -2367,3 +2367,5 @@ fn staged_text_cannot_be_committed_to_an_equal_state_foreign_candidate() {
     assert_eq!(original.sequence.pairs().len(), 1);
     assert_eq!(foreign.sequence.pairs().len(), 0);
 }
+
+mod aggregate;

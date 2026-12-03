@@ -549,15 +549,7 @@ impl<E: Mode> MappedCandidate<E> {
         ready: ValidatedText<'p, E>,
         reserved: BudgetReservation<'_>,
     ) -> Result<SetupStreamEvent, AdmissionError> {
-        if !std::ptr::eq(self, ready.receiver) {
-            return Err(AdmissionError::InconsistentBuild);
-        }
-        E::validate(
-            &ready.pending,
-            ready.packet,
-            ready.receipt.event.observation(),
-            true,
-        )?;
+        self.validate_text_receiver(&ready)?;
         reserved
             .commit_replacing(ready.actual, ready.plan.retired)
             .map_err(|e| match e {
@@ -567,6 +559,18 @@ impl<E: Mode> MappedCandidate<E> {
                 }
             })?;
         Ok(self.apply_text(ready))
+    }
+    fn validate_text_receiver(&self, ready: &ValidatedText<'_, E>) -> Result<(), AdmissionError> {
+        if !std::ptr::eq(self, ready.receiver) {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        E::validate(
+            &ready.pending,
+            ready.packet,
+            ready.receipt.event.observation(),
+            true,
+        )?;
+        Ok(())
     }
     fn prepare_no_text(&self, preview: JoinPreview) -> Result<NoTextPlan, AdmissionError> {
         if preview.appends_text() {

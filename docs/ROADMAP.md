@@ -2104,3 +2104,11 @@ source/P-derived seed, stable incoming slot, prospective coordinates and one
 aggregate publication. Then implement and compare against the index/recipient
 oracles before semantic removal, growing-host archive exclusion and public
 allocator/whole-append D1 acceptance.
+
+Implement dynamic activation in reviewed slices. The [shared E3b preparation
+kernel](research/2026-12-03-activation-text-preparation.md) supplies the private
+one-token text/page composition prerequisite. Next supply source/P/routing
+factories, numeric P/Q inventories, actual aggregate activation and its
+recipient/delivery differential oracles. Unavailable private membership keeps
+the delivery pending; explicit scope abandonment is the only way onward until
+a complete retention policy is reviewed. Public allocator and strict D1 stay open.
