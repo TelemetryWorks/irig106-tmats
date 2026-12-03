@@ -192,3 +192,30 @@ and bookkeeping, with setup allocations and teardown pairs separated. #241's
 candidate gate and private model/work counters are not that gate. Q22 retains
 zero core credits; no dependencies, public hooks, library unsafe changes,
 registry activation or release/governing/usable-operand claim.
+
+
+## Executable logical oracle (contract review only)
+
+`recipient_design_tests.rs` is compiled ONLY under cfg(test). Six tests cover
+all seven-action traces through length five with an offline interval oracle,
+last-stage refusal before every retry and directed P/late-link cases. Repeated
+text events for the same model owner represent distinct receipts, irrespective
+of empty/Joined content; no text parser, actual source or allocation is involved.
+It records packet IDs (including text) to prove destination partition only,
+not production ordinary-class/witness counting. Its Vec/BTreeMap snapshots,
+abstract seal inputs and numeric owner tags are not the proposed host storage,
+proof of a trusted seal, context authentication or role-31 construction.
+
+Independent real-reader summary classification, P/source construction, finite
+relation inventory, controls/peak reconciliation and actual whole-append/host
+allocator gates in section 6 remain REQUIRED before production reachability.
+
+
+Local evidence: 866 MSRV workspace/all-features tests pass (312 library tests,
+including the six new logical-oracle tests, and 16 doctests). Formatting, strict
+Clippy, trace and relative-link checks pass. Eight compiled MODEL mutations
+are killed in separate unfiltered 312-test library invocations: wrong recipient,
+lost prelude, skipped unknown channel, unknown resolving the link, terminal
+keeping links, refused publication, missing closure boundary and rearming a
+consumed seal. All model source is restored. These distinguish the oracle;
+they are not production mutation, P/source, role-31 or allocator acceptance.
