@@ -176,7 +176,7 @@ fn bad_factories_generated_error_unwind_and_foreign_or_stale_receivers_are_atomi
     append_many(&mut s, 17, &mut budget, &mut w);
     let before = (s.identity(), budget.charged());
     let plan = s.plan_batch(5000, &mut w).unwrap();
-    for failure in 0..7 {
+    for failure in 0..8 {
         let reservation = budget.reserve(plan.planned_peak()).unwrap();
         let mut generated = 0;
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -205,6 +205,11 @@ fn bad_factories_generated_error_unwind_and_foreign_or_stale_receivers_are_atomi
                 |n| match failure {
                     5 => empty(usize::MAX),
                     6 => Ok(Vec::new()),
+                    7 => {
+                        let mut page = empty(n)?;
+                        page.push(Node::Leaf(Vec::new()));
+                        Ok(page)
+                    }
                     _ => empty(n),
                 },
             )
@@ -293,4 +298,22 @@ fn checked_batch_overflow_and_altered_plan_refuse_before_generation() {
         )),
         Err(Error::Inconsistent)
     ));
+}
+
+#[test]
+fn equal_empty_foreign_receiver_cannot_publish_a_generated_batch() {
+    let (store, mut budget) = fixture();
+    let foreign = PagedSlots::new();
+    let mut w = Work::default();
+    assert_eq!(store.identity(), foreign.identity());
+    let plan = store.plan_batch(257, &mut w).unwrap();
+    let reservation = budget.reserve(plan.planned_peak()).unwrap();
+    let ready = store
+        .prepare_generated(plan, &reservation, &mut w, Ok)
+        .unwrap();
+    assert!(matches!(
+        ready.validate_receiver(&foreign, &mut w),
+        Err(Error::Inconsistent)
+    ));
+    ready.validate_receiver(&store, &mut w).unwrap();
 }

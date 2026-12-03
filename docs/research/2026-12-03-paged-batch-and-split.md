@@ -143,3 +143,21 @@ WHOLE-path counter/oracle evidence. Retirement with actual slot reuse remains
 separate. The first public host API implementation and tests/-crate whole-host
 allocator gate remain inseparable. No integration or public acceptance is
 claimed by these substrate results.
+
+### Local mutation discrimination
+
+Separate library-target invocations (`--lib paged_slots`, no individual-test
+filter) start from a nonzero 17-test passing baseline. Ten compiled production
+mutants are killed: omitted planned branch backing; branch/leaf actual capacity
+replaced by requested 16; omitted boundary-tail publication; old root attached
+last; missing receiver identity; missing old-length check; counted old-item
+replay in planning; wrong sibling logical start; and inaccessible before-target
+siblings. The old-item replay fails the work ceiling, not a timing threshold.
+These are substrate mutations, not whole-append/source/allocator coverage.
+All mutations were restored before full verification.
+
+Local final verification: `cargo test --workspace --all-features` passes 908
+tests (354 library, 16 library doctests); focused substrate baseline is 17.
+Clippy with `-D warnings`, formatting, the Rust 1.85 workspace check, trace-matrix
+check, relative links/anchors and `git diff --check` pass. Cross-platform/i686
+runtime validation is delegated to the unchanged CI matrix at the PR head.

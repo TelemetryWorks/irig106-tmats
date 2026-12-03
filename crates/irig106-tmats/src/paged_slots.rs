@@ -429,3 +429,6 @@ fn insert<T>(
 }
 #[cfg(test)]
 pub(crate) mod tests;
+
+pub(crate) mod batch;
+pub(crate) mod split;

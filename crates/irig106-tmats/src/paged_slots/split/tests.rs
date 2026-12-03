@@ -131,6 +131,11 @@ use paged_slots::{{PagedSlots, Work}};
             Some("E0499"),
         ),
         (
+            "payload",
+            "fn main() { let s = PagedSlots::<Vec<u8>>::new(); let mut w = Work::default(); let plan = s.plan_batch(1, &mut w).unwrap(); let token = budget::BudgetReservation(&()); let _ = s.prepare_generated(plan, &token, &mut w, |_| Ok(Vec::new())); }",
+            Some("E0277"),
+        ),
+        (
             "escape",
             "fn escape() -> &'static mut usize { let mut s = PagedSlots::<usize>::new(); s.split(0, &mut Work::default()).unwrap().target } fn main() {}",
             Some("E0515"),
