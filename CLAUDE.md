@@ -1204,3 +1204,12 @@ resolution. Only a joined comparison plus an actual new ready installs role 31.
 Dynamic paged-owner/P activation and archive exclusion remain the next source/
 storage gate, not acceptance supplied by the fixed bank. No public exposure;
 whole-host allocator and strict framed D1 stay hard.
+
+#267 was APPROVED at 5f6de962 and merged 1c146ceb. Before new dynamic owner
+publication, review the [concrete activation transaction](docs/research/2026-12-03-dynamic-owner-activation-contract.md):
+shared E3b prepare-under-token, stable borrowed incoming slot, fully prepaid
+operation controls, owner/index page staging and P/recipient/late-source atomicity.
+A text commit followed by page admission or a movable self-referential ready
+is forbidden. This contract adds no implementation/public host; source factories,
+uncertain-membership retention, archive exclusion, strict D1 and allocator gates
+remain explicitly separate.

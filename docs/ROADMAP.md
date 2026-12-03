@@ -2097,3 +2097,10 @@ the admitted configured bank. Next integrate source-bound paged owners and
 complete P/continuity target inventories before active removal; then real-host
 API/allocation and strict framed whole-append gates. R5 classification and
 registry-owner export remain separate.
+
+Review the [concrete dynamic paged-owner activation contract](research/2026-12-03-dynamic-owner-activation-contract.md)
+before replacing configured storage: private preparation under one reservation,
+source/P-derived seed, stable incoming slot, prospective coordinates and one
+aggregate publication. Then implement and compare against the index/recipient
+oracles before semantic removal, growing-host archive exclusion and public
+allocator/whole-append D1 acceptance.

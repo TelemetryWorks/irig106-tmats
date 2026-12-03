@@ -185,3 +185,8 @@ counterfactual binding guard to Some(true)) is KILLED by the real-reader
 binding-receiver fixture; Y14 (omit unknown evidence from the recent JoinState)
 is KILLED by the explicit retained-uncertainty assertion. Production source was
 restored after each mutation. Executable non-test production code is unchanged.
+
+The [next activation contract](2026-12-03-dynamic-owner-activation-contract.md) makes the dynamic storage transaction
+concrete. It preserves this configured bank as the behaviour reference, without
+claiming that its fixed N-target iteration certifies a growing host or that a
+caller-provided phase seed can replace source/P-derived routing.

@@ -360,3 +360,5 @@ dated record.
 - [Recipient integration contract](2026-12-03-recipient-integration-contract.md): accepted recipient-2 authority, precise coordinator mapping of routing context, P/source inheritance and separately derived recent-seal links with atomic publication gates.
 
 - [Private production recipient context](2026-12-03-production-recipient-context.md): actual E3b one-recipient handoff, scoped P inheritance, retained first-follower source resolution and remaining paged-host gates.
+
+- [Dynamic paged-owner activation](2026-12-03-dynamic-owner-activation-contract.md): concrete aggregate source/storage transaction after #267, with prepaid operation layout, movement/receiver rules and actual implementation acceptance before public host exposure.
