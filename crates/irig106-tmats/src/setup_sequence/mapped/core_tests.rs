@@ -19,7 +19,7 @@ fn scope() -> SetupJoinScope {
         same_candidate_phase: Some(true),
     }
 }
-fn frame(seq: u8, kind: u8, text: &[u8], secondary: bool) -> Vec<u8> {
+pub(super) fn frame(seq: u8, kind: u8, text: &[u8], secondary: bool) -> Vec<u8> {
     let h = if secondary { 36 } else { 24 };
     let data = 4 + text.len();
     let len = (h + data + 1 + 3) & !3;
@@ -45,7 +45,7 @@ fn frame(seq: u8, kind: u8, text: &[u8], secondary: bool) -> Vec<u8> {
     b[22..24].copy_from_slice(&sum.to_le_bytes());
     b
 }
-fn reader(bytes: Vec<u8>) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, BlockPool) {
+pub(super) fn reader(bytes: Vec<u8>) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, BlockPool) {
     let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
     let buf = PacketBuf::new(pool.clone()).unwrap();
     (
@@ -59,7 +59,7 @@ fn reader(bytes: Vec<u8>) -> (WholePacketReader<Cursor<Vec<u8>>>, PacketBuf, Blo
         pool,
     )
 }
-fn observation(source: CorePacketSource<'_>) -> SetupPacketObservation {
+pub(super) fn observation(source: CorePacketSource<'_>) -> SetupPacketObservation {
     let f = source.packet_facts();
     let setup = f.data_type() == 1;
     SetupPacketObservation {

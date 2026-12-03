@@ -1,6 +1,7 @@
 //! Raw INT-035 framing of the actual borrowed owned sequence; no semantic use.
 use crate::{FramedRegion, SetupTextBytes, SetupTextSource, Span};
 use std::{fmt, iter::FusedIterator};
+pub(crate) mod kernel;
 
 /// Operational scan refusal, never a malformed-text or completeness verdict.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -42,34 +43,16 @@ impl<'a> SetupFramedRegions<'a> {
         }
     }
     fn scan(&mut self) -> Result<Option<FramedRegion>, SetupFramingError> {
-        let start = self.cursor;
-        let mut end = start;
-        let mut colon = None;
+        let mut state = kernel::State::at(self.cursor);
         for (offset, byte) in self.bytes.by_ref() {
-            end = advance(end, offset, self.source_len)?;
-            if *byte == b';' {
-                let region = region(start, end, colon, true, self.source_len)?;
-                self.cursor = end;
-                return Ok(Some(region));
-            }
-            if *byte == b':' && colon.is_none() {
-                colon = Some(
-                    offset
-                        .checked_sub(start)
-                        .ok_or(SetupFramingError::InconsistentSource)?,
-                );
+            if let Some(frame) = state.feed(offset, *byte, self.source_len)? {
+                self.cursor = state.end();
+                return Ok(Some(frame));
             }
         }
-        if end != self.source_len {
-            return Err(SetupFramingError::InconsistentSource);
-        }
-        if start == end {
-            return Ok(None);
-        }
-        // A colon in an EOF suffix does not fabricate framed components.
-        let region = region(start, end, None, false, self.source_len)?;
-        self.cursor = end;
-        Ok(Some(region))
+        let suffix = state.suffix(self.source_len)?;
+        self.cursor = state.end();
+        Ok(suffix)
     }
 }
 fn advance(

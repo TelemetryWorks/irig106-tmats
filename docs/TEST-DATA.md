@@ -5896,3 +5896,18 @@ before any generation, preserving identity, ledger, physical inventory, values
 and pointers. A generator-index audit requires exactly the new ascending range
 once (including empty batches), so old-suffix replay cannot hide in the constant
 work allowance. Production paged storage and public APIs are unchanged.
+
+### Strict D1 incoming-only frame stage
+
+The [shared scanner/frame-stage slice](research/2026-12-03-incoming-frame-continuation.md)
+checks actual original DATA and privately copied new pairs/maps against unchanged
+contiguous framing, across every small text partition and DATA/CSDW seam.
+Four 65,536-append adversaries, a 65,536 REAL-reader packet stream and multi-root
+many-frame source/packet cases bound EACH component operation with real byte/map/
+page counters. A 96-stream differential preserves flat framing behaviour.
+Faults cover last-frame failure/unwind, wrong built colon syntax, cache/generation/
+source/foreign associations, full preflight refusal and retained-fit actual-peak
+refusal. Explicit retained inventories and native/i686 controls are pinned.
+The test's flat comparator is outside counted work; no production flat mirror,
+strict pair/receipt store, no-text dispatch, whole-producer/allocator or D1
+acceptance is claimed by this component evidence.

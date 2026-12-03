@@ -424,3 +424,30 @@ fn generator_receives_only_new_indices_once_in_ascending_order() {
         }
     }
 }
+
+#[test]
+fn staged_generated_lookup_matches_every_new_item_without_touching_old_pages() {
+    for old in 0..=273 {
+        for n in [0, 1, 15, 16, 17, 257, 513] {
+            let (mut store, mut budget) = fixture();
+            let mut w = Work::default();
+            append_many(&mut store, old, &mut budget, &mut w);
+            let snapshot = store.identity();
+            let plan = store.plan_batch(n, &mut w).unwrap();
+            let reservation = budget.reserve(plan.planned_peak()).unwrap();
+            let ready = store
+                .prepare_generated(plan, &reservation, &mut w, Ok)
+                .unwrap();
+            for index in 0..old + n + 1 {
+                let before = w.steps;
+                assert_eq!(
+                    ready.generated(index, &mut w).copied(),
+                    (old..old + n).contains(&index).then_some(index)
+                );
+                assert!(w.steps - before <= 2 * LEVELS + 3);
+            }
+            assert_eq!(ready.generated(usize::MAX, &mut w), None);
+            assert_eq!(store.identity(), snapshot);
+        }
+    }
+}
