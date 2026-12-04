@@ -522,7 +522,7 @@ the read gate, and successful permission changes the retry gate.
 | Method | Possible ErrorKinds | State and supported next action |
 | --- | --- | --- |
 | Host::admit | BudgetExhausted, AllocationFailed, SizeOverflow | No Host published, exact pre-attempt ledger. Explicit relief/revised representable configuration, then new admission. Layout-unavailable results are cached, not errors; active_limit=0 is valid. |
-| Host::try_scope | ScopeAlreadyAttached, BudgetExhausted | Attachment flag unchanged on failure. Budget refusal of the zero-byte transaction permits relief and retry on the fresh Host. ScopeAlreadyAttached is permanent for this Host, including after abandonment; use a new Host for another scan. |
+| Host::try_scope | ScopeAlreadyAttached, BudgetExhausted | Attachment flag unchanged on failure. BudgetExhausted is conservative: reserve(0) can refuse only on an already-overdrawn ledger, unreachable through the public ManagedBudget API (test-only fixture below); explicit relief permits retry on the fresh Host. ScopeAlreadyAttached is permanent for this Host, including after abandonment; use a new Host for another scan. |
 | Scope::read_access | ProjectionOutstanding, UnfinishedDelivery | Gate unchanged. AwaitingProjection requires projecting the outstanding actual Result. Pending requires resolving that SAME Pending; dropping it cannot reopen reading. |
 | Scope::project | ReadRequired, UnfinishedDelivery | Protocol refusal leaves gate/ingress unchanged: obtain read_access first, or resolve the existing Pending. With an outstanding read it returns Ok(Pending), even when association/projection fails; that Pending retains the actual Result and stored error, never a fresh read opportunity. |
 | Pending::outcome | InconsistentEvidence, ProjectionUnavailable, SizeOverflow | Read-only; reports the stored projection error. Detected foreign/stale/replayed Result association is InconsistentEvidence, unsupported projection is ProjectionUnavailable, exhausted ingress ordinal is SizeOverflow. These are permanent for this delivery: inspect evidence and abandon; no re-projection. Otherwise returns the stored Outcome, including after acceptance. |
@@ -547,8 +547,18 @@ accepted. Recovery is explicit abandonment and a separate scan with a larger
 initial ceiling, never eviction or dropping the pending packet. Unavailable
 membership/seed likewise permits abandonment only. Resource retries alone may
 use the same Pending after relief; no smaller/exact fallback or implicit retry.
-The implementation must pin every matrix row, precedence, and terminal/retryable
-classification with public-path tests, including foreign/replayed Results,
+The public ManagedBudget invariant is charged <= limit: try_set_limit below
+live charge refuses with LimitBelowCharge, leaving the ledger unchanged. Thus
+try_scope's reserve(0) cannot produce BudgetExhausted through supported public
+calls, even at zero headroom. Pin that invariant and successful zero-headroom
+attachment in the public tests. Exercise the defensive refusal/relief path only
+with an existing cfg(test)-only overdrawn-ledger fixture inside budget's private
+test module, as in #262; add no public setter or fault hook and do not claim a
+publicly reachable refusal fixture.
+
+The implementation must pin every reachable matrix row, precedence, and
+terminal/retryable classification with public-path tests; the unreachable
+try_scope budget case uses the private fixture above. Include foreign/replayed Results,
 second attachment after abandonment, zero/overflowing active_limit and wrong
 core-retry outcomes.
 
