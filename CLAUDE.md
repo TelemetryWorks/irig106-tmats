@@ -1315,3 +1315,13 @@ with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
 #278's non-retiring head. This slice awaits implementation review; the public
 host API and its same-PR whole-binary allocator gate remain separate. #241 and
 #256 are unchanged.
+
+### Public host API: contract review before exposure
+
+#279 is merged as deff7e10 (APPROVE at 6974158e), closing this strict route's
+D1 and retirement gates. The [public core host contract](docs/research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
+and awaits review. It proposes one additive module with borrowed delivery and
+read-only paged evidence views; #241/#256 remain unchanged. Implementation is
+blocked until approval, merge and confirmation it was shown to the owner. The
+SAME implementation PR must ship the whole-binary tests/-crate alloc,
+alloc_zeroed and realloc gate; no earlier public stub or hidden hook.

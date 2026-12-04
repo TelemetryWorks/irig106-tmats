@@ -6039,3 +6039,13 @@ result remain required through handoff; later delivery must not replay S.
 Variants include unknown-before-append. The frozen-reference and inventory
 oracles remain exact. X4 (append omits S) is killed in an unfiltered lib run;
 production remains byte-identical to 9170fab4. Follow-up BASEs: 433/533/16.
+
+### Public host API: contract review before exposure
+
+#279 is merged as deff7e10 (APPROVE at 6974158e), closing this strict route's
+D1 and retirement gates. The [public core host contract](research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
+and awaits review. It proposes one additive module with borrowed delivery and
+read-only paged evidence views; #241/#256 remain unchanged. Implementation is
+blocked until approval, merge and confirmation it was shown to the owner. The
+SAME implementation PR must ship the whole-binary tests/-crate alloc,
+alloc_zeroed and realloc gate; no earlier public stub or hidden hook.

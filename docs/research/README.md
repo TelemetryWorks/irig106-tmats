@@ -406,3 +406,8 @@ dated record.
 - [2026-12-03: strict paged membership retirement](2026-12-03-strict-paged-membership-retirement.md)
   — private 2b producer removal/reuse, changed-only targets, exact reporting cut,
   final memory-derived Q bound and end-to-end archive-independent counters.
+
+- [2026-12-04: public core host API contract](2026-12-04-public-core-host-api-contract.md)
+  — docs-only additive signatures, source/retry/error and reporting views,
+  user guarantees and same-PR whole-host allocator acceptance. Implementation
+  waits for review, merge and showing the contract to the owner.
