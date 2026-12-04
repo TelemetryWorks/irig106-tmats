@@ -957,11 +957,25 @@ substitutes a default the library did not give, or picks a candidate
 
 ### 6.9 A recording in several files
 
-"A data recording can contain a single file … or multiple files, in which
-one or more types of data are recorded simultaneously in separate files",
-and each "recording file" must begin with its setup record (Chapter 10
-§10.5.1). Each file therefore has its own configuration timeline; joining
-the files of one recording is the caller's work.
+RCC 106-24R1 Chapter 10 §10.5.1 a–c, pp. 10-17–18, describes multiple files
+as recording data simultaneously in separate files: parallel recording, not a
+sequential setup-continuity chain. Each compliant file starts with its own
+Format 1 setup record and a time packet as its first dynamic packet.
+
+Chapter 10 §10.5.2 / Table 10-7, pp. 10-19–22, provides no previous/next-file
+or recording-membership field; item g denies presumed temporal ordering.
+The §10.11.4 naming convention, pp. 10-38–39, supplies no continuity signal.
+Chapter 11 §11.2.1.1 f, p. 11-8, defines per-channel session counters that need
+not start at zero; §11.2.7.4 e, p. 11-60, uses split-media file size for index
+offset recalculation, not setup carryover. See
+[ADR-0044's hash-verified source audit](adr/0044-public-core-host-thread-safety-and-input-scope.md#q-b-standard-audit-rcc-106-24r1)
+for exact quotations, field inventory, PDF links and pins.
+
+The standard defines neither a requirement for nor an in-band signal of setup
+continuity across files. Joining inputs is the caller's work; directory, names
+and times are hints at most. [INT-045](INTERPRETATIONS.md#int-045) never infers
+a session from a file boundary. Owner Q-B selects one input per Host for 0.1;
+a future additive multi-file API would require an explicit caller assertion.
 
 ### 6.10 Summary
 

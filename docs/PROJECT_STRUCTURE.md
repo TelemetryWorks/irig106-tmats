@@ -767,3 +767,14 @@ host API and its same-PR whole-binary allocator gate remain separate. #241 and
 contains the private fixed-control A/Q/S merge, intrusive scratch cleanup and
 generation-qualified output iterator. Owner payloads remain in PagedSlots;
 retirement removes ActiveIndex membership without reclaiming backing.
+
+### Public host API: contract review before exposure
+
+#279 is merged as deff7e10 (APPROVE at 6974158e), closing this strict route's
+D1 and retirement gates. The [public core host contract](research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
+and awaits review. It proposes one additive module with borrowed delivery and
+read-only paged evidence views; #241/#256 remain unchanged. Implementation is
+blocked until contract approval and merge. Owner choices dated 2026-12-04 select
+Send + Sync and one input per Host for 0.1 (ADR-0044); no wider approval is implied. The
+SAME implementation PR must ship the whole-binary tests/-crate alloc,
+alloc_zeroed and realloc gate; no earlier public stub or hidden hook.

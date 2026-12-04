@@ -529,17 +529,15 @@ No separate D2 gate is created. The checklist is:
   certify this gate or the pre-existing public paths.
 
 
-The [remaining R2d integration sequence](research/2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
-adds three non-substitutable gates: reviewed/merged production strict framed
-D1; source-derived retirement with actual slot-reuse re-pin and archive-size-
-independent work; and reviewed public host API exposure WITH the whole-host
-allocator tests/ crate in the SAME implementation PR. No private component or
-model evidence substitutes for those gates. The [private whole-path implementation](research/2026-12-03-strict-paged-producer.md)
-was APPROVED as #274 at 4c3de03c and merged 19a24991. It enables neither
-retirement nor the public host/allocator gate. Review the concrete
-[retirement contract](research/2026-12-03-strict-paged-retirement-contract.md)
-before that implementation; Q<=A and a membership-size refund are not valid
-post-removal assumptions.
+The [R2d route gates](research/2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
+are non-substitutable. Strict framed D1 and source-derived retirement/reuse
+are closed for this private route by #279, merged deff7e10 (APPROVE at 6974158e).
+The remaining route gate is the [public host API](research/2026-12-04-public-core-host-api-contract.md)
+and whole-binary tests/-crate allocator acceptance in the SAME implementation
+PR (alloc, alloc_zeroed AND realloc). The API contract is DOCS ONLY: implement
+only after approval, merge and confirmation it was shown to the owner. No
+private counter or model substitutes for this gate; no public preview before
+its allocator test. Other 0.1 release obligations remain open.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
@@ -620,7 +618,8 @@ only q_changed (channel-resolved, first-uncertain or terminal-closed relations).
 Unchanged Q is never a traversal allowance. Require the static-4,096-Q / 65,536-
 delivery counter gate and the explicitly normalized #274 observation-scope
 oracle.
-COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on 2026-12-03, reported to the owner, NOT owner-approved.
+COORDINATOR DERIVATION from ADR-0043, confirmed by the coordinator on
+2026-12-03, reported to the owner, NOT owner-approved.
 Implementation waits for #275 approval and merge.
 
 ### Retirement gate: first catalog integration does not close it
@@ -646,3 +645,15 @@ with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
 #278's non-retiring head. This slice awaits implementation review; the public
 host API and its same-PR whole-binary allocator gate remain separate. #241 and
 #256 are unchanged.
+
+### Current public-host stop point
+
+The [proposed public contract](research/2026-12-04-public-core-host-api-contract.md)
+authorizes no implementation or exports in this PR. #241 remains additive-only;
+first exposure must include source-bound delivery, borrowed records/findings,
+retirement/cutoff visibility and whole-host allocator evidence together.
+
+Owner choices dated 2026-12-04 select Send + Sync and one input per Host for 0.1
+([ADR-0044](adr/0044-public-core-host-thread-safety-and-input-scope.md)). They do
+not approve the wider contract. Contract approval and merge still block
+implementation; the same-PR whole-host allocator gate remains mandatory.

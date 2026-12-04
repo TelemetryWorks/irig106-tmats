@@ -63,5 +63,7 @@ status line points to the later record.
 
 | [0043](0043-recording-receipt-summary-recipient.md) | Owner recipient 2: one receipt-summary destination per reviewed routing context; separate derived recent-seal lifetime | accepted (owner 2026-12-02 local time; recorded 2026-12-03 UTC; owner UTC offset not confirmed; direct independent #265 input, no repository artifact) |
 
+| [0044](0044-public-core-host-thread-safety-and-input-scope.md) | Public core host: Send + Sync, one input per Host in 0.1; no cross-file continuity | accepted (owner choices dated 2026-12-04 as relayed; time zone not separately specified; wider #280 contract review still required) |
+
 New records take the next number and use the same front matter
 (`status`, `date`, `decision-makers`).
