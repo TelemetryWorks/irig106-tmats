@@ -48,24 +48,31 @@ Debug, Display and std::error::Error, but **not Clone, Copy, Eq or PartialEq**;
 allocation-failure evidence need not support them. Adding these traits later is
 additive; removing a promised trait after 0.1 is breaking.
 
-**Proposed auto-trait decision (owner question Q-A below): Send + Sync**, matching
-#241. Pin Host, Context, Premise, Error, all non-generic borrowed views and their
-returned opaque iterators as Send + Sync in the implementation. Pin Scope,
+**OPEN OWNER QUESTION Q-A: neither auto-trait option is selected.** The
+reviewer recommends A (Send + Sync, matching #241); B is single-threaded 0.1.
+The following are conditional implementation requirements, not an agent decision.
+
+If the owner chooses A, pin Host, Context, Premise, Error, all non-generic
+borrowed views and their returned opaque iterators as Send + Sync. Pin Scope,
 Pending and ReadAccess conditionally: Send when their reader/buffer/result and
 R are Send; Sync when those borrowed components and R are Sync. Include positive
 compile assertions with the pinned core reader over Cursor, and negative controls
-with a non-Send/non-Sync Read implementation. A mutable operation still needs
-exclusive access; Send/Sync neither performs I/O nor introduces concurrent mutation.
+with a non-Send/non-Sync Read implementation. Mutable operations still need
+exclusive access; Send/Sync does not introduce concurrent mutation or I/O.
 
 The current private Producer is !Send/!Sync because retained Recent/Plan identity
-fields contain raw pointers. Reusing that representation does not satisfy this
-proposal. Replace stored pointer identities with safe scoped identity tokens,
-preserving receiver/context binding, stale/foreign rejection and checked
-non-wrapping uniqueness. Require a safe-interface prototype and regression pins;
-no unsafe auto-trait implementation, lifetime erasure or weakened identity check.
-Q-A is a recommendation awaiting an owner answer, not an accepted decision.
-Choosing !Send/!Sync instead requires a revised contract with explicit rustdoc,
-CHANGELOG disclosure and negative auto-trait pins before implementation.
+fields contain raw pointers. Option A therefore requires replacing those stored
+pointer identities with safe scoped identity tokens, preserving receiver/context
+binding, stale/foreign rejection and checked non-wrapping uniqueness. Require a
+safe-interface prototype and regression pins. An unsafe impl of Send/Sync is
+**not an alternative** under the crate's forbid(unsafe_code) policy; no exception,
+lifetime erasure or weakened identity check is authorized by this contract.
+
+If the owner chooses B, retain !Send/!Sync for Host and its borrowing views for
+0.1, explicitly disclose the limitation in rustdoc and CHANGELOG, and pin it with
+negative compile tests. Adding Send/Sync later is additive; changing the existing
+#241 types to !Send/!Sync is not authorized. Either choice must be recorded in
+the reviewed contract before implementation. Section 6 carries both options.
 
 ## 2. Configuration and actual delivery
 
@@ -577,8 +584,11 @@ source/map descriptors, t new terminated frames, a current active phases, and
 q_changed only links actually changed by this delivery. P=S=1; L is fixed radix
 depth. Host admission alone costs O(B) for B caller-supplied premises;
 its cached supported/negative resolution makes per-delivery premise work O(1).
-The formula does not hide B in a constant or permit premise rescanning. A real terminal
-may close all pending Q once; unrelated/repeated traffic cannot visit them. No old byte/map/receipt/frame,
+Unlike #274's uncached `40(B+1)` byte/source allowance, this public route must
+replace premise selection with the admission cache. Derive and pin its fixed
+cached-binding coefficient in the public whole-path counters; do not merely
+rename B a constant. A real terminal may close all pending Q once;
+unrelated/repeated traffic cannot visit them. No old byte/map/receipt/frame,
 archive N or total-Q term; not an amortized promise. Explicit archive/range
 queries may walk retained fragments/archives and cost O(N*L + output); arbitrary
 host I/O time is also separate. Neither cost is hidden in apply/changes.
@@ -696,17 +706,19 @@ allocation mutants: each must fail the whole-host allocator test, separately.
 Private counters, #241's candidate-only gate and manual Result replay are not
 acceptance for this boundary.
 
-## 6. ADR-0033 questions for the owner
+## 6. Owner questions (ADR-0033)
 
 These are **options for review, not accepted policy or inferred approval**.
 The coordinator should put them to the owner alongside this contract and record
 the verbatim questions/options, reply and labelled owner-local/relay time bases
 under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
-The recommendations below are the proposed contract's baseline; owner answers
-must be recorded before the implementation surface is frozen. A different answer
-requires a revised reviewed contract, not an undocumented implementation choice.
+Q-A and Q-B are OPEN and pending the owner's answer. Their A recommendations
+are the reviewer's recommendations, not selected defaults. No option is inferred
+from showing the contract or from silence. Record the answers and update the
+reviewed surface before implementation; sequential inputs also require the new
+ADR-0043 decision described below.
 
-**Q-A — Thread safety for 0.1.**
+**Q-A — Thread safety for 0.1 (OPEN, pending).**
 
 - **A (recommended):** Host and borrowed views are Send + Sync, matching #241;
   generic reader-facing types have the conditional bounds in section 1. This
@@ -714,7 +726,7 @@ requires a revised reviewed contract, not an undocumented implementation choice.
 - **B:** Ship !Send/!Sync Host/views in 0.1, explicitly disclosed in rustdoc and
   CHANGELOG with negative pins. Send/Sync can be added later without a break.
 
-**Q-B — Reader attachment and split recordings.**
+**Q-B — Reader attachment and split recordings (OPEN, pending).**
 
 - **A (recommended):** One reader attachment per Host for 0.1; one Host per
   recording/input. A recording split across files has no cross-file continuity
