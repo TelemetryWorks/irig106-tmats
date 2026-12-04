@@ -652,3 +652,8 @@ The [proposed public contract](research/2026-12-04-public-core-host-api-contract
 authorizes no implementation or exports in this PR. #241 remains additive-only;
 first exposure must include source-bound delivery, borrowed records/findings,
 retirement/cutoff visibility and whole-host allocator evidence together.
+
+The contract's section 6 owner questions remain unanswered: proposed Send/Sync,
+one reader attachment, and explicit active capacity. Record the answers and
+reflect them in the approved surface before implementation; showing the contract
+alone is not approval of those options.

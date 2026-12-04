@@ -1322,6 +1322,7 @@ host API and its same-PR whole-binary allocator gate remain separate. #241 and
 D1 and retirement gates. The [public core host contract](docs/research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
 and awaits review. It proposes one additive module with borrowed delivery and
 read-only paged evidence views; #241/#256 remain unchanged. Implementation is
-blocked until approval, merge and confirmation it was shown to the owner. The
+blocked until approval, merge, showing it to the owner and recording the
+section 6 owner answers (thread safety, attachment and explicit capacity). The
 SAME implementation PR must ship the whole-binary tests/-crate alloc,
 alloc_zeroed and realloc gate; no earlier public stub or hidden hook.

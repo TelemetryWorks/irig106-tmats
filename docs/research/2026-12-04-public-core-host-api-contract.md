@@ -4,7 +4,8 @@ Status: **PROPOSED, docs only**, based on main `deff7e10` (#279).
 The coordinator closed strict-route D1 and retirement after #279 APPROVE at
 `6974158e`. This document selects a public surface for review; it exports
 nothing. Implementation must wait for independent approval, merge, **and the
-contract being shown to the owner**. Showing it is not inferred owner approval.
+contract being shown to the owner** and the section 6 questions being answered.
+Showing it is not inferred owner approval; no answers are recorded by this PR.
 The implementation PR must include the whole-host allocator test; no public
 stub, feature-gated preview or earlier exposure is authorized.
 
@@ -42,9 +43,29 @@ Enums implement Clone/Copy/Debug/Eq/PartialEq; all structs implement bounded
 Debug. Error additionally implements Display and std::error::Error. Host,
 Scope, Pending and read views have no Clone, Default, from_parts, Deserialize,
 owned-snapshot or public implementation trait. Iterators allocate nothing and
-are fused; their concrete types and internal storage are private. No Send/Sync
-implementation using unsafe is authorized; auto-trait compatibility is audited
-as part of the API review.
+are fused; their concrete types and internal storage are private. Error implements
+Debug, Display and std::error::Error, but **not Clone, Copy, Eq or PartialEq**;
+allocation-failure evidence need not support them. Adding these traits later is
+additive; removing a promised trait after 0.1 is breaking.
+
+**Proposed auto-trait decision (owner question Q-A below): Send + Sync**, matching
+#241. Pin Host, Context, Premise, Error, all non-generic borrowed views and their
+returned opaque iterators as Send + Sync in the implementation. Pin Scope,
+Pending and ReadAccess conditionally: Send when their reader/buffer/result and
+R are Send; Sync when those borrowed components and R are Sync. Include positive
+compile assertions with the pinned core reader over Cursor, and negative controls
+with a non-Send/non-Sync Read implementation. A mutable operation still needs
+exclusive access; Send/Sync neither performs I/O nor introduces concurrent mutation.
+
+The current private Producer is !Send/!Sync because retained Recent/Plan identity
+fields contain raw pointers. Reusing that representation does not satisfy this
+proposal. Replace stored pointer identities with safe scoped identity tokens,
+preserving receiver/context binding, stale/foreign rejection and checked
+non-wrapping uniqueness. Require a safe-interface prototype and regression pins;
+no unsafe auto-trait implementation, lifetime erasure or weakened identity check.
+Q-A is a recommendation awaiting an owner answer, not an accepted decision.
+Choosing !Send/!Sync instead requires a revised contract with explicit rustdoc,
+CHANGELOG disclosure and negative auto-trait pins before implementation.
 
 ## 2. Configuration and actual delivery
 
@@ -58,13 +79,13 @@ use irig106_tmats::{ManagedBudget, BudgetExhausted, AdmissionPhase,
     SetupTextRangeError, SetupProvenanceRangeError, SetupMappedRange};
 
 #[non_exhaustive]
-pub enum Layout { V04, V05, V07, V09, V11, V13, V15, V17, V19, V20,
+pub enum PacketLayout { V04, V05, V07, V09, V11, V13, V15, V17, V19, V20,
                   V22, V23, V24, V24R1 }
 pub struct Premise<'a> { /* private */ }
 impl<'a> Premise<'a> {
-    pub fn supported(layout: Layout, input: Option<u64>, label: &'a str) -> Self;
-    pub fn unavailable(raw: u32, input: Option<u64>, label: &'a str) -> Self;
-    pub fn layout(&self) -> Option<Layout>;
+    pub fn supported(layout: PacketLayout, input: Option<u64>, label: &'a str) -> Self;
+    pub fn unsupported(raw: u32, input: Option<u64>, label: &'a str) -> Self;
+    pub fn layout(&self) -> Option<PacketLayout>;
     pub fn unsupported_raw(&self) -> Option<u32>;
     pub fn input_key(&self) -> Option<u64>;
     pub fn label(&self) -> &'a str;
@@ -124,31 +145,57 @@ impl<'ctx, R: Read> Pending<'_, 'ctx, R> {
 }
 ```
 
-Layout is an explicit **physical packet-format premise**, not discovery from
+PacketLayout is an explicit **physical packet-format premise**, not discovery from
 RCCVER, header revision or size policy, and not a Chapter-9 rule basis. Its
 fourteen alternatives are precisely the inspected descriptor inventory in
 [the layout-binding contract](2026-12-01-setup-layout-binding-contract.md) and
 [hash-pinned source record](2026-11-27-historical-csdw-layout-sources.md).
-`unavailable.raw` is opaque caller provenance, not a standard edition code.
+`unsupported.raw` is opaque caller provenance, not a standard edition code.
 Empty, unsupported and conflicting premise sets stay available as such; there
 is no first-wins resolution. All premises apply to this context and must agree;
 input keys are provenance, not a per-channel selector. Context/Premise can be
 selectively re-exported audited internal types with only these methods public;
 no unsafe slice casts, self-reference or allocated context adapter is allowed.
 
+Host::admit resolves all B immutable premises **once**, in O(B) work, and stores
+the supported descriptor OR the Missing/Unsupported/Conflicting result (including
+its existing raw/index evidence). Negative results are cached too. It does not
+reject admission merely because the layout is unavailable, choose a first premise,
+or discard caller labels/premises. Per-delivery binding consumes this cached
+result in O(1), retaining packet/receiver qualification checks; it never calls
+the current B-scanning select() per packet. Cache controls belong to the complete
+admission inventory and are charged once. Test large agreeing and conflicting
+premise sets, missing/unsupported sets, and repeated setup dispatches: admission
+visits B premises, while delivery work is independent of B. A rescan mutant must
+fail the per-delivery counters.
+
 `asserted_start` is a labelled caller assertion. None does not mean lost bytes
 or initial eligibility. `active_limit` is an admitted logical index-slot ceiling,
 not a standard channel/record limit or an archive cap. It is immutable for this
 Host, does not eagerly allocate proportional storage, and may refuse a recording
 needing more simultaneous unsealed phases. Retired slots are reused; retained
-record count may exceed the ceiling. There is no age/eviction fallback.
+record count may exceed the ceiling. There is no age/eviction fallback. There is no default active_limit. Rustdoc must
+explain that the required ceiling counts simultaneous unsealed phases, including
+initial/update owners separately, not just distinct channels. SRCC=0 or untrusted
+initial phases can stay active until terminal; a channel count is not a safe
+sizing rule. Choose an explicit conservative ceiling within the managed budget;
+if it proves too small, abandon and rescan with a larger initial limit.
+
+Zero is allowed: pre-text/no-text processing remains available, but the first
+new-owner admission returns ActiveCapacityExceeded. A value exceeding the
+internal checked maximum returns SizeOverflow before factories: require checked
+`(active_limit + 1) * (64 * L)` to be representable, together with all fixed-control
+inventory arithmetic. This is a representation bound, not a standard limit.
+No eager active_limit-sized allocation is authorized.
 
 Host admission prepays its complete public/private fixed controls, including
 scope/access/pending/output/error/read-view controls, in ONE full-peak
 reservation/commit. Private constructor factoring must avoid double debits.
 `try_scope` validates a fresh Host and attaches the reader/buffer once through a
 zero-byte transaction using those prepaid controls. No per-packet scope admission.
-A second attachment, including after abandonment, refuses without mutation.
+A second attachment, including after abandonment, returns ScopeAlreadyAttached
+without mutation. The one-attachment design is proposed option Q-B(A), not an
+inferred owner decision.
 Context and its caller-owned premises outlive Host; no self-borrowed Host layout.
 
 `read_access` lends the same objects and marks AwaitingProjection. Caller makes
@@ -157,7 +204,9 @@ once. Source association is checked, not authentication of caller I/O: do not
 replace the reader/buffer, seek/reset, replay Results or make extra reads within
 a scope. Rust excludes their reuse while Pending/borrowed views remain live.
 A failed projection still yields a Pending retaining the actual input;
-`outcome`/`try_apply` report ProjectionUnavailable. Protocol misuse may make
+`outcome`/`try_apply` report the stored projection error: InconsistentEvidence
+for a detected foreign/stale/replayed source association, SizeOverflow for ingress
+ordinal exhaustion, or ProjectionUnavailable for an unsupported projection. Protocol misuse may make
 `project` itself refuse; it never takes ownership of the caller's Result.
 
 `try_apply` dispatches actual packets (Some event for text; None for no-text),
@@ -206,8 +255,6 @@ impl<'a> Record<'a> {
     pub fn seal(&self) -> Option<Seal<'a>>;
     pub fn continuity(&self) -> Option<Continuity<'a>>;
 }
-#[non_exhaustive]
-pub enum JoinFacet { FirstStop, FirstUnavailable, UnavailableBarrier }
 pub struct Receipt<'a> { /* private */ }
 impl<'a> Receipt<'a> {
     pub fn record_ordinal(&self) -> usize;
@@ -216,9 +263,11 @@ impl<'a> Receipt<'a> {
     pub fn scope(&self) -> Option<SetupJoinScope>;
     pub fn before(&self) -> usize;
     pub fn after(&self) -> usize;
-    pub fn fragment_ordinal(&self) -> Option<usize>;
+    pub fn pair_ordinal(&self) -> Option<usize>;
     pub fn packet_info(&self) -> Option<&'a irig106_core::PacketInfo>;
-    pub fn installed_join_facets(&self) -> impl FusedIterator<Item = JoinFacet> + 'a + use<'a>;
+    pub fn installs_first_stop(&self) -> bool;
+    pub fn installs_first_unavailable(&self) -> bool;
+    pub fn installs_unavailable_barrier(&self) -> bool;
     pub fn summary(&self) -> Option<SetupSummary<'a>>;
     pub fn closed_by(&self) -> Option<Receipt<'a>>;
     pub fn pretext(&self) -> Option<(SetupPacketOrigin, SetupPacketOrigin)>;
@@ -271,6 +320,11 @@ OwnedSetupSequence. Range/map spans are assembled-record coordinates; map output
 retains original packet coordinates and global fragment ordinals. Empty text
 has a real fragment and receipt; no-text witnesses have no fragment/receipt
 ordinal/summary. A combined witness reports all installed facets once.
+Receipt::pair_ordinal and the three installs_* predicates deliberately match
+#241. Host::pending_summary intentionally differs: Some is the pre-first-receipt
+P summary; after its transfer it is None, rather than #241's empty summary view.
+This exposes P's presence without duplicating the designated receipt's summary;
+#241's method and behavior are unchanged.
 
 Frames include the current unterminated suffix with hidden colon, using cached
 metadata, not a rescan. Raw chunks/maps remain byte-exact, including duplicates.
@@ -308,11 +362,14 @@ pub enum Finding {
     FramingUnsupportedFuture, MarkerChannelUseFinding,
     FirstSrccZero, FirstSrccUndefined,
     FirstSrccDataFailed, FirstSrccDataNotChecked,
-    FirstSrccDataUnsupportedFuture, FirstSrccFramingWithheld,
+    FirstSrccDataUnsupportedFuture,
+    /// Derived composition: coordinator ruling layered on generic owner Q1,
+    /// reported without objection, not explicitly owner-approved.
+    /// See ADR-0042, derived-first-srcc-framing-condition; guide example 10.
+    FirstSrccFramingWithheld,
     InitialStartUnavailable, BindingConflict,
     RecoveryBeforePacket, InitialSealBoundary,
     UpdateSealBoundary, FirstContinuousFollower,
-
 }
 #[non_exhaustive]
 pub enum ReadingKind {
@@ -331,7 +388,7 @@ impl Reading<'_> {
     pub fn kind(&self) -> ReadingKind;
     pub fn status(&self) -> ReadingStatus;
     pub fn label(&self) -> &'static str;
-    pub fn layout(&self) -> Option<Layout>;
+    pub fn layout(&self) -> Option<PacketLayout>;
     pub fn expected(&self) -> Option<u64>;
     pub fn actual(&self) -> Option<u64>;
     pub fn offset(&self) -> Option<u64>;
@@ -357,8 +414,9 @@ impl Terminal<'_> {
 #[non_exhaustive]
 pub enum ErrorKind {
     BudgetExhausted, AllocationFailed, SizeOverflow, ActiveCapacityExceeded,
-    ReadRequired, ProjectionOutstanding, UnfinishedDelivery, AlreadyAccepted,
-    WrongOutcome, CoreRetryRequired, SourceOrder, ProjectionUnavailable,
+    ScopeAlreadyAttached, ReadRequired, ProjectionOutstanding, UnfinishedDelivery,
+    AlreadyAccepted, WrongOutcome, CoreRetryRequired, SourceOrder,
+    ProjectionUnavailable,
     UnavailableMembership, UnavailableSeed, InconsistentEvidence,
 }
 pub struct Error { /* private, no retained core Result/credit */ }
@@ -383,7 +441,7 @@ Reading projects retained facts, never another decoder or Boolean seal override:
 | Kind | Status/value semantics |
 | --- | --- |
 | Layout | Supported with layout; Unavailable if missing; Unsupported with actual opaque raw premise; Conflicting with expected/actual premise indices |
-| Framing | Passed for WithinSoft/NextHeader/ExactEof; Withheld for StreamOptIn; Unsupported for future authorization; offset only for NextHeader; original authorization stays in PacketInfo |
+| Framing | Passed for WithinSoft/NextHeader; Supported for ExactEof, with label "unconfirmed, last packet"; Withheld for StreamOptIn; Unsupported for future authorization; offset only for NextHeader; original authorization stays in PacketInfo |
 | SetupVersion/Srcc/Format/Reserved | Present with actual raw byte/bit/mask, NotDefined under that layout, or Unavailable binding; label retains the actual version-field name |
 | MarkerEligibility | Supported recognised kind or NotApplicable/Unsupported; actual is the unchanged header data type |
 | MarkerRevision | Supported/Unsupported with expected/actual revision, or NotApplicable |
@@ -393,6 +451,17 @@ Reading projects retained facts, never another decoder or Boolean seal override:
 | SecondaryChecksum | Passed/Failed/Unavailable/NotApplicable from the core-selected reading; alternatives remain in PacketInfo |
 | DataChecksum | Passed/Failed/NotChecked/NotApplicable/Unsupported; never relabel NotChecked as Failed |
 | ChannelUse | Finding with offset, NoFinding, Unavailable historical scope, or NotApplicable; separate from marker support |
+
+ExactEof supports sealing under ADR-0042 but is not confirmed size admission.
+Its distinct Supported status and qualified label are mandatory; retain core's
+Unconfirmed(ExactEof) in PacketInfo and ADR-0041's unconfirmed-size possible-loss
+evidence in the summary. Public guide replay must assert these three together,
+separately from the Passed WithinSoft/NextHeader cases.
+
+FirstSrccFramingWithheld rustdoc must link
+[ADR-0042's derived composition](../adr/0042-phase-trust-c.md#derived-first-srcc-framing-condition)
+and guide example 10, and retain the coordinator-ruling/non-approval qualifier
+shown in the sketch. It must not call that composition owner-approved.
 
 Only applicable stored readings are enumerated. Missing source/readings yield
 no reading, not a fabricated pass/zero; unused scalar/span accessors return
@@ -416,13 +485,45 @@ changing #241. No legitimate resource refusal is InconsistentEvidence or
 malformed input. requested_additional is None on unrepresentable requests;
 budget() exists only when actual BudgetExhausted evidence is available.
 
-| Refusal | Supported next action |
-| --- | --- |
-| BudgetExhausted / allocation failure | Explicit relief and SAME Pending retry; no held credit, re-read, smaller/exact growth fallback or automatic retry |
-| CoreRetryRequired | Inspect original core refusal; explicitly permit core retry, then a new labelled core call, not tmats retry |
-| UnavailableMembership/Seed/Projection | Preserve evidence and block reads; abandon scope explicitly; no skip, caller target, forced record, fabricated EOF or text fallback |
-| ActiveCapacityExceeded / overflow | Refuse before factories; no eviction; larger initial admission/separate scan where applicable |
-| Protocol / source / inconsistent evidence | No publication, original evidence available; no recovery assertion inferred from matching labels |
+The method matrix is exhaustive for public ErrorKind results. Core I/O/admission
+errors stay in the original core Result and are not tmats allocation errors.
+Checks of protocol state precede projection/reduction checks; no variant below
+permits skipping a delivery. All failures leave the producer/ledger unchanged;
+only project creates the one ingress projection, successful read_access changes
+the read gate, and successful permission changes the retry gate.
+
+| Method | Possible ErrorKinds | State and supported next action |
+| --- | --- | --- |
+| Host::admit | BudgetExhausted, AllocationFailed, SizeOverflow | No Host published, exact pre-attempt ledger. Explicit relief/revised representable configuration, then new admission. Layout-unavailable results are cached, not errors; active_limit=0 is valid. |
+| Host::try_scope | ScopeAlreadyAttached, BudgetExhausted | Attachment flag unchanged on failure. Budget refusal of the zero-byte transaction permits relief and retry on the fresh Host. ScopeAlreadyAttached is permanent for this Host, including after abandonment; use a new Host for another scan. |
+| Scope::read_access | ProjectionOutstanding, UnfinishedDelivery | Gate unchanged. AwaitingProjection requires projecting the outstanding actual Result. Pending requires resolving that SAME Pending; dropping it cannot reopen reading. |
+| Scope::project | ReadRequired, UnfinishedDelivery | Protocol refusal leaves gate/ingress unchanged: obtain read_access first, or resolve the existing Pending. With an outstanding read it returns Ok(Pending), even when association/projection fails; that Pending retains the actual Result and stored error, never a fresh read opportunity. |
+| Pending::outcome | InconsistentEvidence, ProjectionUnavailable, SizeOverflow | Read-only; reports the stored projection error. Detected foreign/stale/replayed Result association is InconsistentEvidence, unsupported projection is ProjectionUnavailable, exhausted ingress ordinal is SizeOverflow. These are permanent for this delivery: inspect evidence and abandon; no re-projection. Otherwise returns the stored Outcome, including after acceptance. |
+| Pending::try_apply | AlreadyAccepted, CoreRetryRequired, BudgetExhausted, AllocationFailed, SizeOverflow, ActiveCapacityExceeded, SourceOrder, ProjectionUnavailable, UnavailableMembership, UnavailableSeed, InconsistentEvidence | On success accepts exactly once. AlreadyAccepted changes nothing. CoreRetryRequired requires explicit permit_core_retry. BudgetExhausted/AllocationFailed leave SAME Pending retryable after explicit relief, with no held reservation. All other errors are permanent for this scope: preserve evidence, abandon, and where applicable rescan with corrected initial configuration. Stored projection errors propagate unchanged. |
+| Pending::permit_core_retry | AlreadyAccepted, WrongOutcome, InconsistentEvidence, ProjectionUnavailable, SizeOverflow | Only an unaccepted actual CoreRefusal succeeds, reopening the gate as ExplicitCoreRetry without producer acceptance. A non-refusal is WrongOutcome; Pending remains usable by its proper operation. AlreadyAccepted includes a second permission. Stored projection errors propagate unchanged and require abandonment. |
+
+SizeOverflow occurs only at admit's checked controls/ceiling arithmetic, at
+project's stored ingress ordinal exhaustion (reported by outcome/try_apply/
+permit_core_retry), or at try_apply's checked page/text/map/frame/receipt counts,
+logical owner IDs, generations, extents and peak/retained inventory arithmetic.
+It never wraps, retries automatically or becomes AllocationFailed. Neither
+try_scope nor read_access performs a fallible size calculation after admission.
+Association checks are structural source checks, not a promise to authenticate
+indistinguishable fabricated Results; the original-result/one-read caller
+preconditions still apply. SourceOrder denotes producer cursor/terminal-order
+refusal after a valid projection; it does not replace a detected source mismatch.
+
+ActiveCapacityExceeded is **terminal for this scope**, even though its first
+refusal is atomic. The same Pending cannot succeed on retry: immutable capacity
+cannot grow, and later input cannot retire an owner before this delivery is
+accepted. Recovery is explicit abandonment and a separate scan with a larger
+initial ceiling, never eviction or dropping the pending packet. Unavailable
+membership/seed likewise permits abandonment only. Resource retries alone may
+use the same Pending after relief; no smaller/exact fallback or implicit retry.
+The implementation must pin every matrix row, precedence, and terminal/retryable
+classification with public-path tests, including foreign/replayed Results,
+second attachment after abandonment, zero/overflowing active_limit and wrong
+core-retry outcomes.
 
 One summary per context follows every committed text receipt, including Joined
 and empty text. Incoming packet/loss belongs to the new receipt; failed handoff
@@ -474,7 +575,9 @@ costs a fixed derived multiple of
 `m + d + (t + a + q_changed + P + S + 1)*L`: m new text bytes, d incoming
 source/map descriptors, t new terminated frames, a current active phases, and
 q_changed only links actually changed by this delivery. P=S=1; L is fixed radix
-depth, with immutable layout-premise work in the coefficient. A real terminal
+depth. Host admission alone costs O(B) for B caller-supplied premises;
+its cached supported/negative resolution makes per-delivery premise work O(1).
+The formula does not hide B in a constant or permit premise rescanning. A real terminal
 may close all pending Q once; unrelated/repeated traffic cannot visit them. No old byte/map/receipt/frame,
 archive N or total-Q term; not an amortized promise. Explicit archive/range
 queries may walk retained fragments/archives and cost O(N*L + output); arbitrary
@@ -593,7 +696,43 @@ allocation mutants: each must fail the whole-host allocator test, separately.
 Private counters, #241's candidate-only gate and manual Result replay are not
 acceptance for this boundary.
 
-## 6. Compatibility and stop point
+## 6. ADR-0033 questions for the owner
+
+These are **options for review, not accepted policy or inferred approval**.
+The coordinator should put them to the owner alongside this contract and record
+the verbatim questions/options, reply and labelled owner-local/relay time bases
+under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
+The recommendations below are the proposed contract's baseline; owner answers
+must be recorded before the implementation surface is frozen. A different answer
+requires a revised reviewed contract, not an undocumented implementation choice.
+
+**Q-A — Thread safety for 0.1.**
+
+- **A (recommended):** Host and borrowed views are Send + Sync, matching #241;
+  generic reader-facing types have the conditional bounds in section 1. This
+  requires a private safe identity refactor and compile pins, with no unsafe.
+- **B:** Ship !Send/!Sync Host/views in 0.1, explicitly disclosed in rustdoc and
+  CHANGELOG with negative pins. Send/Sync can be added later without a break.
+
+**Q-B — Reader attachment and split recordings.**
+
+- **A (recommended):** One reader attachment per Host for 0.1; one Host per
+  recording/input. A recording split across files has no cross-file continuity
+  in this API. A later additive continue-with-next-input API remains possible.
+- **B:** Allow sequential scopes now. This needs a new reviewed ADR-0043
+  context/continuity decision (including EOF versus file boundaries and abandoned
+  deliveries); it is not implied by matching recording/input labels.
+
+**Q-C — Explicit active capacity (confirmation requested).**
+
+- **A (recommended):** No default active_limit; the caller chooses using section
+  2's sizing guidance. Refusal is explicit; recovery is rescan with a larger
+  initial limit. The budget remains an independent admission constraint.
+- **B:** Request a default or a different recovery API. Its value, scope, memory
+  and refusal semantics need a revised reviewed contract before exposure; this
+  document does not invent a default or automatic rescan.
+
+## 7. Compatibility and stop point
 
 This contract is the separate public API review authorized by #261; it chooses
 an **additive-only** first exposure. No removal, rename, deprecation or behavior
@@ -613,7 +752,9 @@ fields, refusal atomicity, bounds or qualifiers. Borrowed types have no stable
 repr/size promise; their **actual** capacities/control sizes stay accounted.
 
 Next: independent contract review, merge, then coordinator confirmation that
-it was shown to the owner. **Stop implementation until all three are recorded.**
+it was shown to the owner, with the Q-A/Q-B/Q-C answers recorded under
+ADR-0033 and reflected in the approved surface. **Implementation stays stopped
+until these gates are recorded.**
 Only then may the public types, facade, rustdoc tests and whole-host allocator
 gate land together in one implementation PR. Other 0.1 semantic/release gates
 remain open; this route's acceptance does not declare tmats 0.1 release-ready.
