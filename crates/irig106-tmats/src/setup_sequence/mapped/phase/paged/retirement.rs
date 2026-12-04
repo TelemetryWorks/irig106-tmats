@@ -3,7 +3,7 @@ mod locator;
 mod queues;
 use crate::{budget::BudgetReservation, paged_slots::Error};
 pub(super) use locator::{Plan as LocatorPlan, Prepared as LocatorPrepared};
-pub(super) use queues::{Links, Publication, Ready, Run, Selection, Store, Transaction};
+pub(super) use queues::{Cursor, Links, Publication, Ready, Run, Selection, Store, Transaction};
 
 // Closed identity registrations. Producer adapters cannot override these
 // methods through Store. Split identity remains the ORIGINAL borrowed store.

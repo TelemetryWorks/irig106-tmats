@@ -1022,3 +1022,65 @@ impl Producer<'_> {
             .collect()
     }
 }
+
+#[cfg(test)]
+impl Producer<'_> {
+    pub(super) fn expected_active(&self, id: usize) -> bool {
+        self.terminal.is_none() && get(&self.owners, id).unwrap().phase.seal.is_none()
+    }
+    pub(super) fn destination_owner(&self) -> Option<usize> {
+        self.recipient.destination().map(|l| l.owner)
+    }
+    pub(super) fn cut(&self, id: usize) -> super::PayloadCut {
+        get(&self.owners, id).unwrap().mapped.observation_cut()
+    }
+    pub(super) fn resolved(&self, id: usize) -> bool {
+        get(&self.owners, id)
+            .unwrap()
+            .phase
+            .recent
+            .is_some_and(|q| q.resolution.is_some())
+    }
+    pub(super) fn owner_terminal(&self, id: usize) -> Option<Terminal> {
+        get(&self.owners, id).unwrap().phase.terminal
+    }
+    pub(super) fn canonical_retirement(
+        &self,
+        cuts: &[Option<super::PayloadCut>],
+        generic: &[bool],
+        terminals: &[Option<Terminal>],
+    ) -> String {
+        format!(
+            "{:?} {:?} {:?} {} {} {:?}",
+            self.prefix,
+            self.recipient,
+            self.terminal,
+            self.next_ordinal,
+            self.last_end,
+            (0..self.owners.len())
+                .map(|id| {
+                    let o = get(&self.owners, id).unwrap();
+                    format!(
+                        "{} {:?} {:?} {:?}",
+                        o.mapped.canonical_with_cut(cuts[id].as_ref()),
+                        super::canonical_phase(&o.phase, terminals[id]),
+                        generic
+                            .get(id)
+                            .copied()
+                            .unwrap_or(false)
+                            .then_some(o.event)
+                            .flatten(),
+                        o.cause
+                    )
+                })
+                .collect::<Vec<_>>()
+        )
+    }
+}
+
+#[cfg(test)]
+impl Producer<'_> {
+    pub(super) fn join_state(&self, id: usize) -> crate::setup_stream::JoinState {
+        get(&self.owners, id).unwrap().mapped.state()
+    }
+}

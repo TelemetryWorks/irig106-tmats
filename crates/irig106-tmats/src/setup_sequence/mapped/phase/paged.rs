@@ -1,8 +1,12 @@
-//! Private strict paged producer. No retirement or public host surface.
+//! Private strict paged producer with source-bound membership retirement.
+//! No payload reclamation or public host surface.
 #[cfg(test)]
 #[allow(dead_code)] // Frozen pre-catalog reference retains the reviewed API verbatim.
 mod reference;
 mod retirement;
+mod targeting;
+#[cfg(test)]
+type PayloadCut = super::super::strict::ObservationCut;
 
 use super::super::strict::{self, Candidate as Payload};
 use super::dynamic::{Cause, Input, Tracked, inherit, joining_scope, run_seed};
@@ -19,6 +23,9 @@ struct Owner {
     event: Option<SetupStreamEvent>,
     cause: Cause,
     links: retirement::Links,
+    membership: Option<crate::active_index::Coordinate>,
+    target: Option<targeting::Target>,
+    output: targeting::OutputCell,
 }
 fn get(s: &PagedSlots<Owner>, i: usize) -> Result<&Owner, PhaseError> {
     let mut w = Tracked(PageWork::default());
@@ -135,38 +142,7 @@ impl ReceiptLookupMut for After<'_, '_> {
         }
     }
 }
-struct Stage<'a> {
-    owners: &'a mut PagedSlots<Owner>,
-    index: &'a ActiveIndex,
-}
-impl Drop for Stage<'_> {
-    fn drop(&mut self) {
-        let mut w = Tracked(PageWork::default());
-        for key in self.index.iter(&mut w).flatten() {
-            if let Ok(o) = get_mut(self.owners, key.owner()) {
-                o.staged = None
-            }
-        }
-    }
-}
-struct RestStage<'a, 'b> {
-    rest: &'a mut Rest<'b, Owner>,
-    index: &'a ActiveIndex,
-    skip: usize,
-}
-impl Drop for RestStage<'_, '_> {
-    fn drop(&mut self) {
-        let mut w = Tracked(PageWork::default());
-        for key in self.index.iter(&mut w).flatten() {
-            if key.owner() != self.skip {
-                let mut p = Tracked(PageWork::default());
-                if let Some(o) = self.rest.get_mut(key.owner(), &mut p) {
-                    o.staged = None
-                }
-            }
-        }
-    }
-}
+use targeting::Stage;
 struct Incoming(Option<Owner>);
 struct IncomingGuard<'a>(&'a mut Incoming);
 impl Drop for IncomingGuard<'_> {
@@ -185,10 +161,54 @@ struct Activation<'s, 'p> {
     capture: BoundCoreEvidence<'p>,
     topology: retirement::Ready<'s, PagedSlots<Owner>>,
 }
+/// Private coordinate view, valid for its retained producer owner. Identity is
+/// compared only, never dereferenced; root moves do not move owner leaf items.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ActiveCoordinate {
+    key: crate::active_index::Coordinate,
+    owner: *const Owner,
+    context: *const (),
+}
+/// Shared actual cause; archived views must not call this per-owner EOF.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct QualifiedTerminal {
+    cause: Terminal,
+}
+impl QualifiedTerminal {
+    pub(crate) fn cause(self) -> Terminal {
+        self.cause
+    }
+    pub(crate) fn scope(self) -> &'static str {
+        "producer context; not individual owner replay"
+    }
+}
+/// Borrowed from this exact producer's retained evidence, never a generic
+/// event for a retired non-summary owner. Holding the view prevents rebinding.
+pub(crate) struct LateChange<'a, 'c> {
+    owner: usize,
+    producer: &'a Producer<'c>,
+}
+impl LateChange<'_, '_> {
+    pub(crate) fn owner(&self) -> usize {
+        self.owner
+    }
+    pub(crate) fn scope(&self) -> &'static str {
+        "producer context / late continuity evidence"
+    }
+    pub(crate) fn state(&self) -> &State {
+        self.producer
+            .state(self.owner)
+            .expect("published late owner")
+    }
+    pub(crate) fn packet_info(&self) -> Option<&irig106_core::PacketInfo> {
+        self.producer.continuity_packet_info(self.owner)
+    }
+}
 pub(crate) struct Producer<'c> {
     owners: PagedSlots<Owner>,
     index: ActiveIndex,
     catalog: retirement::Catalog,
+    output: targeting::Output,
     prefix: State,
     recipient: recipient::Context,
     incoming: Incoming,
@@ -215,7 +235,12 @@ impl<'c> Producer<'c> {
             .checked_add(size_of::<Input<'_, '_, '_>>())?
             .checked_add(size_of::<IncomingGuard<'_>>())?
             .checked_add(size_of::<Stage<'_>>())?
-            .checked_add(size_of::<RestStage<'_, '_>>())?
+            .checked_add(size_of::<targeting::Cursor>())?
+            .checked_add(size_of::<targeting::Merge<'_>>())?
+            .checked_add(size_of::<targeting::Changes<'_>>())?
+            // late_changes' FilterMap also retains this exact producer borrow.
+            .checked_add(size_of::<&Self>())?
+            .checked_add(size_of::<LateChange<'_, '_>>())?
             .checked_add(size_of::<crate::paged_slots::split::Split<'_, Owner>>())?
             .checked_add(size_of::<Before<'_, '_>>())?
             .checked_add(size_of::<After<'_, '_>>())?
@@ -238,6 +263,7 @@ impl<'c> Producer<'c> {
             owners: PagedSlots::new(),
             index: ActiveIndex::new(&r, maximum),
             catalog: retirement::Catalog::new(),
+            output: targeting::Output::default(),
             prefix: State::empty(Kind::Initial),
             recipient: recipient::Context::new(),
             incoming: Incoming(None),
@@ -288,15 +314,16 @@ impl<'c> Producer<'c> {
     }
     fn inventory(&self, w: &mut PageWork) -> Result<(), PhaseError> {
         if self.owners.len() != self.index.next_owner()
-            || self.index.active_count() != self.owners.len()
-            || self.owners.len() > self.maximum
+            || self.index.active_count() > self.index.slot_count()
+            || self.index.slot_count() > self.maximum
             || self.incoming.0.is_some()
         {
             return Err(PhaseError::Storage);
         }
         for key in self.index.iter(w) {
-            let o = get(&self.owners, key.map_err(storage)?.owner())?;
-            if o.staged.is_some() {
+            let key = key.map_err(storage)?;
+            let o = get(&self.owners, key.owner())?;
+            if o.staged.is_some() || o.target.is_some() || o.membership != Some(key) {
                 return Err(PhaseError::Storage);
             }
         }
@@ -343,6 +370,7 @@ impl<'c> Producer<'c> {
             let o = get(&self.owners, id)?;
             let scope = joining_scope(&o.mapped, &packet);
             if o.phase.seal.is_none()
+                && o.membership.is_some()
                 && o.mapped
                     .state()
                     .preview_fragment(packet.observation, scope)
@@ -375,15 +403,19 @@ impl<'c> Producer<'c> {
                 retirement::Selection::Channel(packet.raw.source().packet_facts().channel_id()),
             )
             .map_err(storage)?;
+        let generation = self.output.next_generation()?;
         let identity = std::ptr::from_ref(&self.owners).cast();
-        let split = self.owners.split(id, &mut pw).map_err(storage)?;
+        let stage = Stage::new(
+            &mut self.owners,
+            &self.index,
+            run,
+            self.recipient.destination().map(|l| l.owner),
+        )?;
+        let targets = stage.targets;
+        let split = stage.owners.split(id, &mut pw).map_err(storage)?;
         let target = split.target;
         let mut rest = split.rest;
-        let stage = RestStage {
-            rest: &mut rest,
-            index: &self.index,
-            skip: id,
-        };
+        let current_target = target.target;
         let plan = target.mapped.plan_core(
             packet.raw.source(),
             packet.observation,
@@ -403,15 +435,14 @@ impl<'c> Producer<'c> {
             .text(id, &view, &ready, packet.raw.source())?;
         let capture =
             capture_bound(packet.raw.source(), &r).map_err(|_| PhaseError::Inconsistent)?;
-        for key in self.index.iter(&mut pw) {
-            let key = key.map_err(storage)?;
-            if key.owner() == id {
+        let mut targets_cursor = targets.cursor();
+        while let Some((other, _flags)) = targets_cursor.split(id, current_target, &rest)? {
+            if other == id {
                 continue;
             }
             let mut access = Tracked(PageWork::default());
-            let o = stage
-                .rest
-                .get_mut(key.owner(), &mut access)
+            let o = rest
+                .get_mut(other, &mut access)
                 .ok_or(PhaseError::Storage)?;
             let mut p = Plan::packet(&o.phase, packet, self.start.label.is_some(), w)?;
             p.join = Some(
@@ -422,7 +453,7 @@ impl<'c> Producer<'c> {
                 )?,
             );
             p.link = Some(link);
-            p.follow(key.owner(), &o.mapped, packet, Some(link), w)?;
+            p.follow(other, &o.mapped, packet, Some(link), w)?;
             o.staged = Some(p);
             w.target();
         }
@@ -436,26 +467,23 @@ impl<'c> Producer<'c> {
         target.phase.validate(&phase)?;
         validate(id, &phase)?;
         self.prefix.validate(&prefix)?;
-        for key in self.index.iter(&mut pw) {
-            let key = key.map_err(storage)?;
-            if key.owner() == id {
+        let mut targets_cursor = targets.cursor();
+        while let Some((other, _flags)) = targets_cursor.split(id, current_target, &rest)? {
+            if other == id {
                 continue;
             }
             let mut access = Tracked(PageWork::default());
-            let o = stage
-                .rest
-                .get(key.owner(), &mut access)
-                .ok_or(PhaseError::Storage)?;
+            let o = rest.get(other, &mut access).ok_or(PhaseError::Storage)?;
             let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             o.phase.validate(p)?;
             o.mapped
                 .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
-            validate(key.owner(), p)?;
+            validate(other, p)?;
         }
         let before = Before {
             current: id,
             view: &view,
-            rest: stage.rest,
+            rest: &rest,
         };
         self.recipient.validate_destination(&before)?;
         recipient.validate(&self.recipient)?;
@@ -466,7 +494,7 @@ impl<'c> Producer<'c> {
         let mut links = SplitLinks {
             current: id,
             links: &mut target.links,
-            rest: stage.rest,
+            rest: &mut rest,
             identity,
         };
         let topology = self
@@ -488,27 +516,26 @@ impl<'c> Producer<'c> {
             None,
             w,
         );
-        for key in self
-            .index
-            .iter(&mut pw)
-            .map(|k| k.expect("validated index"))
+        let mut targets_cursor = targets.cursor();
+        while let Some((other, flags)) = targets_cursor
+            .split(id, current_target, &rest)
+            .expect("validated targets")
         {
-            if key.owner() == id {
+            if other == id {
+                target.output = output_cell(generation, flags, None);
                 continue;
             }
             let mut access = Tracked(PageWork::default());
-            let o = stage
-                .rest
-                .get_mut(key.owner(), &mut access)
-                .expect("validated owner");
-            publish_old(o, key.owner(), Some(link), &capture, None, w);
+            let o = rest.get_mut(other, &mut access).expect("validated owner");
+            publish_old(o, other, Some(link), &capture, None, w);
+            qualify_output(o, generation, flags, None);
         }
         recipient.apply(
             &mut self.recipient,
             &mut After {
                 current: id,
                 target,
-                rest: stage.rest,
+                rest: &mut rest,
             },
         );
         self.prefix.publish(
@@ -518,6 +545,10 @@ impl<'c> Producer<'c> {
             None,
             w,
         );
+        self.output = targeting::Output {
+            generation,
+            targets,
+        };
         self.next_ordinal = cursor.0;
         self.last_end = cursor.1;
         Ok(event)
@@ -545,6 +576,7 @@ impl<'c> Producer<'c> {
             .catalog
             .select(&self.owners, retirement::Selection::Channel(channel))
             .map_err(storage)?;
+        let generation = self.output.next_generation()?;
         let lp = self.catalog.plan(channel).map_err(storage)?;
         let op = self.owners.plan_append(&mut pw).map_err(storage)?;
         let ip = self.index.plan_append(&mut pw).map_err(|e| {
@@ -601,12 +633,18 @@ impl<'c> Producer<'c> {
             event: None,
             cause,
             links: retirement::Links::empty(channel),
+            membership: Some(ip.coordinate()),
+            target: None,
+            output: targeting::OutputCell::default(),
         });
         let incoming = slot.0.0.as_mut().expect("private incoming owner");
-        let stage = Stage {
-            owners: &mut self.owners,
-            index: &self.index,
-        };
+        let stage = Stage::new(
+            &mut self.owners,
+            &self.index,
+            run,
+            self.recipient.destination().map(|l| l.owner),
+        )?;
+        let targets = stage.targets;
         #[cfg(test)]
         strict::fault::factory();
         let pages = stage.owners.prepare(op, &r, &mut pw).map_err(storage)?;
@@ -646,8 +684,8 @@ impl<'c> Producer<'c> {
             .text(id, &view, &ready, packet.raw.source())?;
         let capture =
             capture_bound(packet.raw.source(), &r).map_err(|_| PhaseError::Inconsistent)?;
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
             let o = get_mut(stage.owners, id)?;
             w.target();
             let mut p = Plan::packet(&o.phase, packet, self.start.label.is_some(), w)?;
@@ -677,8 +715,8 @@ impl<'c> Producer<'c> {
         incoming.phase.validate(&phase)?;
         validate(id, &phase)?;
         self.prefix.validate(&prefix)?;
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
             let o = get(stage.owners, id)?;
             let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             o.phase.validate(p)?;
@@ -716,14 +754,21 @@ impl<'c> Producer<'c> {
             None,
             w,
         );
-        for key in self
-            .index
-            .iter(&mut pw)
-            .map(|k| k.expect("validated index"))
+        let mut targets_cursor = targets.cursor();
+        while let Some((old, flags)) = targets_cursor
+            .next(stage.owners)
+            .expect("validated targets")
         {
-            let o = get_mut(stage.owners, key.owner()).expect("validated owner");
-            publish_old(o, key.owner(), Some(link), &capture, routed, w);
+            let o = get_mut(stage.owners, old).expect("validated owner");
+            publish_old(o, old, Some(link), &capture, routed, w);
+            qualify_output(o, generation, flags, Some(id));
         }
+        incoming.output = targeting::OutputCell {
+            generation,
+            next: None,
+            generic: true,
+            late: false,
+        };
         pages.apply(
             stage.owners,
             slot.0.0.take().expect("completed private owner"),
@@ -739,6 +784,14 @@ impl<'c> Producer<'c> {
         );
         drop(stage);
         index.apply(&mut self.index, &mut pw);
+        let mut output_targets = targets;
+        output_targets.head = output_targets.head.or(Some(id));
+        output_targets.tail = Some(id);
+        output_targets.len += 1;
+        self.output = targeting::Output {
+            generation,
+            targets: output_targets,
+        };
         self.next_ordinal = cursor.0;
         self.last_end = cursor.1;
         Ok(event)
@@ -767,14 +820,19 @@ impl<'c> Producer<'c> {
             .catalog
             .select(&self.owners, selection)
             .map_err(storage)?;
-        let stage = Stage {
-            owners: &mut self.owners,
-            index: &self.index,
-        };
+        let generation = self.output.next_generation()?;
+        let terminal = matches!(input, Input::Terminal(_));
+        let stage = Stage::new(
+            &mut self.owners,
+            &self.index,
+            run,
+            self.recipient.destination().map(|l| l.owner),
+        )?;
+        let targets = stage.targets;
         let prefix = input.plan(&self.prefix, self.start.label.is_some(), w)?;
         let mut capture_needed = prefix.new_roles != 0;
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
             let o = get_mut(stage.owners, id)?;
             w.target();
             let mut p = input.plan(&o.phase, self.start.label.is_some(), w)?;
@@ -803,17 +861,15 @@ impl<'c> Producer<'c> {
             None
         };
         capture_needed |= run.len() != 0;
-        let token = capture_needed
-            .then(|| b.reserve(0).map_err(reserve_error))
-            .transpose()?;
+        let token = Some(b.reserve(0).map_err(reserve_error)?);
         let capture = match (&input, &token) {
-            (Input::Packet(packet), Some(r)) => {
+            (Input::Packet(packet), Some(r)) if capture_needed => {
                 Some(capture_bound(packet.raw.source(), r).map_err(|_| PhaseError::Inconsistent)?)
             }
             _ => None,
         };
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
             let o = get(stage.owners, id)?;
             let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             o.phase.validate(p)?;
@@ -833,9 +889,21 @@ impl<'c> Producer<'c> {
                     .map_err(|_| PhaseError::Inconsistent)?
             }
         }
+        let mut retire = self
+            .index
+            .batch(&mut pw, |key| {
+                let o = get(stage.owners, key.owner())
+                    .map_err(|_| crate::active_index::Error::Inconsistent)?;
+                let p = o.staged.ok_or(crate::active_index::Error::Inconsistent)?;
+                if o.membership != Some(key) {
+                    return Err(crate::active_index::Error::Inconsistent);
+                }
+                Ok(terminal || (p.before_seal.is_none() && p.seal.is_some()))
+            })
+            .map_err(storage)?;
         let mut topology = self.catalog.transaction(stage.owners, Some(run), None);
-        for key in self.index.iter(&mut pw) {
-            let id = key.map_err(storage)?.owner();
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, _flags)) = targets_cursor.next(topology.source())? {
             let p = get(topology.source(), id)?
                 .staged
                 .ok_or(PhaseError::Inconsistent)?;
@@ -850,6 +918,7 @@ impl<'c> Producer<'c> {
             }
         }
         let topology = topology.seal().map_err(storage)?;
+        retire.validate().map_err(storage)?;
         if let Some(r) = token {
             r.commit_replacing(0, 0).map_err(|e| match e {
                 BudgetReplacementError::Budget(e) => actual_error(e),
@@ -857,12 +926,12 @@ impl<'c> Producer<'c> {
             })?;
         }
         topology.apply();
-        for key in self
-            .index
-            .iter(&mut pw)
-            .map(|k| k.expect("validated index"))
+        let mut targets_cursor = targets.cursor();
+        while let Some((id, flags)) = targets_cursor
+            .next(stage.owners)
+            .expect("validated targets")
         {
-            let o = get_mut(stage.owners, key.owner()).expect("validated owner");
+            let o = get_mut(stage.owners, id).expect("validated owner");
             let p = o.staged.take().expect("validated no-text plan");
             o.event = p.join.map(|j| {
                 o.mapped.apply_no_text(
@@ -876,6 +945,10 @@ impl<'c> Producer<'c> {
                     None,
                 )
             });
+            if flags.active && (terminal || (p.before_seal.is_none() && p.seal.is_some())) {
+                o.membership = None;
+            }
+            qualify_output(o, generation, flags, None);
             o.phase.publish(
                 p,
                 (p.new_roles != 0).then(|| input.owned_source(capture.as_ref())),
@@ -884,6 +957,7 @@ impl<'c> Producer<'c> {
                 w,
             );
         }
+        retire.apply();
         if let Some(c) = change {
             c.apply(&mut self.recipient, stage.owners)
         }
@@ -893,6 +967,10 @@ impl<'c> Producer<'c> {
             None,
             w,
         );
+        self.output = targeting::Output {
+            generation,
+            targets,
+        };
         if let Some((next, end)) = cursor {
             self.next_ordinal = next;
             self.last_end = end
@@ -936,7 +1014,7 @@ impl<'c> Producer<'c> {
     ) -> Result<(), PhaseError> {
         let t = match actual {
             Observation::Refused { .. } => return Ok(()),
-            Observation::Fused(t) if self.terminal == Some(*t) => return Ok(()),
+            Observation::Fused(t) if self.terminal == Some(*t) => return self.output.clear(),
             Observation::Terminal { evidence, .. } => *evidence,
             _ => return Err(PhaseError::Inconsistent),
         };
@@ -965,9 +1043,46 @@ impl<'c> Producer<'c> {
         self.recipient.pending()
     }
     pub(crate) fn events(&self) -> impl Iterator<Item = SetupStreamEvent> + '_ {
-        // Retirement is disabled: checked owners.len == active_count <= A.
-        // No archive scan or per-event allocation; every lookup is counted.
-        (0..self.owners.len()).filter_map(move |i| get(&self.owners, i).ok()?.event)
+        self.output
+            .iter(&self.owners)
+            .filter_map(|(_, event, _)| event)
+    }
+    pub(crate) fn late_changes(&self) -> impl Iterator<Item = LateChange<'_, 'c>> + '_ {
+        self.output
+            .iter(&self.owners)
+            .filter_map(move |(id, _, late)| {
+                late.then_some(LateChange {
+                    owner: id,
+                    producer: self,
+                })
+            })
+    }
+    pub(crate) fn current_event(&self, id: usize) -> Option<SetupStreamEvent> {
+        let o = get(&self.owners, id).ok()?;
+        (o.output.generation == self.output.generation && o.output.generic)
+            .then_some(o.event)
+            .flatten()
+    }
+    pub(crate) fn context_terminal(&self) -> Option<QualifiedTerminal> {
+        self.terminal.map(|cause| QualifiedTerminal { cause })
+    }
+    pub(crate) fn active_count(&self) -> usize {
+        self.index.active_count()
+    }
+    pub(crate) fn active_coordinate(&self, id: usize) -> Option<ActiveCoordinate> {
+        let o = get(&self.owners, id).ok()?;
+        Some(ActiveCoordinate {
+            key: o.membership?,
+            owner: std::ptr::from_ref(o),
+            context: std::ptr::from_ref(self.context).cast(),
+        })
+    }
+    pub(crate) fn current_coordinate(&self, saved: ActiveCoordinate) -> bool {
+        let mut w = Tracked(PageWork::default());
+        saved.context == std::ptr::from_ref(self.context).cast()
+            && self.index.current(saved.key, &mut w)
+            && get(&self.owners, saved.key.owner())
+                .is_ok_and(|o| std::ptr::eq(o, saved.owner) && o.membership == Some(saved.key))
     }
     pub(crate) fn managed_bytes(&self) -> Option<usize> {
         let mut n = Self::control_bytes()?
@@ -1026,6 +1141,24 @@ impl<'c> Producer<'c> {
             },
             _ => None,
         }
+    }
+}
+fn output_cell(
+    generation: u64,
+    flags: targeting::Target,
+    append: Option<usize>,
+) -> targeting::OutputCell {
+    targeting::OutputCell {
+        generation,
+        next: flags.next.or(append),
+        generic: flags.generic,
+        late: flags.changed,
+    }
+}
+fn qualify_output(o: &mut Owner, generation: u64, flags: targeting::Target, append: Option<usize>) {
+    o.output = output_cell(generation, flags, append);
+    if !flags.generic {
+        o.event = None;
     }
 }
 fn publish_old(
@@ -1099,6 +1232,24 @@ fn page_bound(t: usize, owners: usize, text: bool, new_owner: bool) -> usize {
 }
 
 #[cfg(test)]
+fn canonical_phase(s: &State, terminal: Option<Terminal>) -> String {
+    format!(
+        "{:?}",
+        (
+            &s.kind,
+            s.mask,
+            s.len,
+            &s.witnesses,
+            &s.first,
+            &s.first_time,
+            &s.seal,
+            terminal,
+            &s.recent,
+            &s.late_source
+        )
+    )
+}
+#[cfg(test)]
 impl Producer<'_> {
     fn canonical(&self) -> String {
         format!(
@@ -1114,8 +1265,8 @@ impl Producer<'_> {
                     format!(
                         "{} {:?} {:?} {:?}",
                         o.mapped.canonical_snapshot(),
-                        o.phase,
-                        o.event,
+                        canonical_phase(&o.phase, o.phase.terminal),
+                        self.current_event(i),
                         o.cause
                     )
                 })
