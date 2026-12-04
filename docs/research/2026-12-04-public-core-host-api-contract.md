@@ -3,9 +3,10 @@
 Status: **PROPOSED, docs only**, based on main `deff7e10` (#279).
 The coordinator closed strict-route D1 and retirement after #279 APPROVE at
 `6974158e`. This document selects a public surface for review; it exports
-nothing. Implementation must wait for independent approval, merge, **and the
-contract being shown to the owner** and the section 6 questions being answered.
-Showing it is not inferred owner approval; no answers are recorded by this PR.
+nothing. Implementation must wait for independent contract approval and merge.
+The owner's two choices dated 2026-12-04 are recorded in section 6 and
+[ADR-0044](../adr/0044-public-core-host-thread-safety-and-input-scope.md).
+They do not approve the wider contract or authorize implementation.
 The implementation PR must include the whole-host allocator test; no public
 stub, feature-gated preview or earlier exposure is authorized.
 
@@ -48,31 +49,25 @@ Debug, Display and std::error::Error, but **not Clone, Copy, Eq or PartialEq**;
 allocation-failure evidence need not support them. Adding these traits later is
 additive; removing a promised trait after 0.1 is breaking.
 
-**OPEN OWNER QUESTION Q-A: neither auto-trait option is selected.** The
-reviewer recommends A (Send + Sync, matching #241); B is single-threaded 0.1.
-The following are conditional implementation requirements, not an agent decision.
-
-If the owner chooses A, pin Host, Context, Premise, Error, all non-generic
-borrowed views and their returned opaque iterators as Send + Sync. Pin Scope,
-Pending and ReadAccess conditionally: Send when their reader/buffer/result and
-R are Send; Sync when those borrowed components and R are Sync. Include positive
-compile assertions with the pinned core reader over Cursor, and negative controls
+**Owner Q-A, 2026-12-04: "THREAD-SAFE"**
+([decision record](../adr/0044-public-core-host-thread-safety-and-input-scope.md)).
+Host and every public view are Send + Sync, matching #241. Pin Host, Context,
+Premise, Error, all non-generic borrowed views and their returned opaque iterators
+as Send + Sync. Pin Scope, Pending and ReadAccess conditionally: Send when their
+reader/buffer/result and R are Send; Sync when those borrowed components and R
+are Sync. Include positive compile assertions for **every** public type/view and
+returned iterator with the pinned core reader over Cursor, plus negative controls
 with a non-Send/non-Sync Read implementation. Mutable operations still need
 exclusive access; Send/Sync does not introduce concurrent mutation or I/O.
 
 The current private Producer is !Send/!Sync because retained Recent/Plan identity
-fields contain raw pointers. Option A therefore requires replacing those stored
-pointer identities with safe scoped identity tokens, preserving receiver/context
-binding, stale/foreign rejection and checked non-wrapping uniqueness. Require a
-safe-interface prototype and regression pins. An unsafe impl of Send/Sync is
-**not an alternative** under the crate's forbid(unsafe_code) policy; no exception,
-lifetime erasure or weakened identity check is authorized by this contract.
-
-If the owner chooses B, retain !Send/!Sync for Host and its borrowing views for
-0.1, explicitly disclose the limitation in rustdoc and CHANGELOG, and pin it with
-negative compile tests. Adding Send/Sync later is additive; changing the existing
-#241 types to !Send/!Sync is not authorized. Either choice must be recorded in
-the reviewed contract before implementation. Section 6 carries both options.
+fields contain raw pointers used only for identity comparison, never dereferencing.
+Those stored identities must become plain IDs or address values (not retained raw
+pointers), preserving receiver/context binding, stale/foreign rejection and
+checked non-wrapping uniqueness. Require a safe-interface prototype and regression
+pins. An unsafe impl of Send/Sync is **not an alternative** under the crate's
+`#![forbid(unsafe_code)]` policy; no exception, lifetime erasure or weakened identity
+check is authorized. #241's existing Send/Sync guarantees remain unchanged.
 
 ## 2. Configuration and actual delivery
 
@@ -201,8 +196,15 @@ reservation/commit. Private constructor factoring must avoid double debits.
 `try_scope` validates a fresh Host and attaches the reader/buffer once through a
 zero-byte transaction using those prepaid controls. No per-packet scope admission.
 A second attachment, including after abandonment, returns ScopeAlreadyAttached
-without mutation. The one-attachment design is proposed option Q-B(A), not an
-inferred owner decision.
+without mutation. This implements owner Q-B, 2026-12-04: "ONE INPUT PER HOST"
+for 0.1. There is no cross-file continuity. Chapter 10 §10.5.1, as quoted in
+[the Chapter 10 guide §6.9](../TMATS-IN-CHAPTER-10.md#69-a-recording-in-several-files),
+requires each recording file to begin with its own setup record; this does not
+establish a session start. [INT-045](../INTERPRETATIONS.md#int-045) explicitly
+forbids inferring a new session from a file boundary. A future additive API in a
+later 0.x release could continue with the next file only as an explicit caller
+assertion, with a reviewed ADR-0043 context/continuity decision. Matching labels
+or a file boundary alone never establish that assertion.
 Context and its caller-owned premises outlive Host; no self-borrowed Host layout.
 
 `read_access` lends the same objects and marks AwaitingProjection. Caller makes
@@ -706,43 +708,39 @@ allocation mutants: each must fail the whole-host allocator test, separately.
 Private counters, #241's candidate-only gate and manual Result replay are not
 acceptance for this boundary.
 
-## 6. Owner questions (ADR-0033)
+## 6. Owner decisions (ADR-0033)
 
-These are **options for review, not accepted policy or inferred approval**.
-The coordinator should put them to the owner alongside this contract and record
-the verbatim questions/options, reply and labelled owner-local/relay time bases
+The owner choices dated **2026-12-04**, as relayed by the coordinator, are recorded in
+`coordination-work/owner-decisions-2026-11-28.md` (outside this repository).
+The supplied date's time zone is not separately specified. The quotes below
+preserve the supplied choices only; they are not wider approval of this contract.
+[ADR-0044](../adr/0044-public-core-host-thread-safety-and-input-scope.md) records them
 under [ADR-0033](../adr/0033-owner-signoff-and-independent-ai-interpretation-review.md).
-Q-A and Q-B are OPEN and pending the owner's answer. Their A recommendations
-are the reviewer's recommendations, not selected defaults. No option is inferred
-from showing the contract or from silence. Record the answers and update the
-reviewed surface before implementation; sequential inputs also require the new
-ADR-0043 decision described below.
+Independent contract review remains required; the reviewer's earlier
+recommendation is not a claim of final concurrence on this revision.
 
-**Q-A — Thread safety for 0.1 (OPEN, pending).**
+**Q-A — Thread safety for 0.1: answered.**
 
-- **A (recommended):** Host and borrowed views are Send + Sync, matching #241;
-  generic reader-facing types have the conditional bounds in section 1. This
-  requires a private safe identity refactor and compile pins, with no unsafe.
-- **B:** Ship !Send/!Sync Host/views in 0.1, explicitly disclosed in rustdoc and
-  CHANGELOG with negative pins. Send/Sync can be added later without a break.
+> THREAD-SAFE
 
-**Q-B — Reader attachment and split recordings (OPEN, pending).**
+The owner selected Host and its views Send + Sync, matching #241. Section 1
+specifies the safe identity replacement, conditional reader bounds and compile
+pins. The alternative was !Send/!Sync in 0.1 with disclosure and a later additive
+Send/Sync change; it was not selected. Option A was the reviewer's recommendation.
 
-- **A (recommended):** One reader attachment per Host for 0.1; one Host per
-  recording/input. A recording split across files has no cross-file continuity
-  in this API. A later additive continue-with-next-input API remains possible.
-- **B:** Allow sequential scopes now. This needs a new reviewed ADR-0043
-  context/continuity decision (including EOF versus file boundaries and abandoned
-  deliveries); it is not implied by matching recording/input labels.
+**Q-B — Reader attachment: answered.**
 
-**Q-C — Explicit active capacity (confirmation requested).**
+> ONE INPUT PER HOST
 
-- **A (recommended):** No default active_limit; the caller chooses using section
-  2's sizing guidance. Refusal is explicit; recovery is rescan with a larger
-  initial limit. The budget remains an independent admission constraint.
-- **B:** Request a default or a different recovery API. Its value, scope, memory
-  and refusal semantics need a revised reviewed contract before exposure; this
-  document does not invent a default or automatic rescan.
+The owner selected one input per Host for 0.1, with no cross-file continuity.
+This was the reviewer's recommended option. Sequential scopes were the
+alternative, not selected. Section 2 cites Chapter 10 §10.5.1 and INT-045 and
+limits a future continue-with-next-file API to an explicit caller assertion,
+additive in a later 0.x release with reviewed context/continuity semantics.
+
+The relay supplies no answer about explicit active capacity. That remains a
+proposed contract term for review, not an owner-approved choice or a separate
+owner-answer gate: section 2 requires an explicit active_limit and sizing guidance.
 
 ## 7. Compatibility and stop point
 
@@ -763,10 +761,9 @@ Non-exhaustive additions do not license changing existing meanings, available
 fields, refusal atomicity, bounds or qualifiers. Borrowed types have no stable
 repr/size promise; their **actual** capacities/control sizes stay accounted.
 
-Next: independent contract review, merge, then coordinator confirmation that
-it was shown to the owner, with the Q-A/Q-B/Q-C answers recorded under
-ADR-0033 and reflected in the approved surface. **Implementation stays stopped
-until these gates are recorded.**
-Only then may the public types, facade, rustdoc tests and whole-host allocator
-gate land together in one implementation PR. Other 0.1 semantic/release gates
-remain open; this route's acceptance does not declare tmats 0.1 release-ready.
+Next: independent contract approval and merge. **Implementation stays stopped
+until both are recorded.** The two owner choices above do not approve the entire
+contract. Only after its approval and merge may the public types, facade,
+rustdoc tests and whole-host allocator gate land together in one implementation
+PR. Other 0.1 semantic/release gates remain open; this route's acceptance does
+not declare tmats 0.1 release-ready.

@@ -39,3 +39,9 @@ offset not confirmed. The independent #265 view was direct coordinator input
 with no repository artifact. The routing-context definition is the coordinator
 mapping; late-evidence lifetime is separately labelled a derivation, not owner
 approval. The concrete recipient/P/role-31 contract still requires review.
+
+[Public core host choices](0044-public-core-host-thread-safety-and-input-scope.md)
+record the coordinator-relayed owner answers dated 2026-12-04: "THREAD-SAFE"
+and "ONE INPUT PER HOST" for 0.1. The supplied date's time zone is not separately
+specified; the external coordination record is named as plain text in ADR-0044.
+These choices do not approve the wider #280 contract or its implementation.
