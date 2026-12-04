@@ -197,14 +197,32 @@ reservation/commit. Private constructor factoring must avoid double debits.
 zero-byte transaction using those prepaid controls. No per-packet scope admission.
 A second attachment, including after abandonment, returns ScopeAlreadyAttached
 without mutation. This implements owner Q-B, 2026-12-04: "ONE INPUT PER HOST"
-for 0.1. There is no cross-file continuity. Chapter 10 §10.5.1, as quoted in
-[the Chapter 10 guide §6.9](../TMATS-IN-CHAPTER-10.md#69-a-recording-in-several-files),
-requires each recording file to begin with its own setup record; this does not
-establish a session start. [INT-045](../INTERPRETATIONS.md#int-045) explicitly
-forbids inferring a new session from a file boundary. A future additive API in a
-later 0.x release could continue with the next file only as an explicit caller
-assertion, with a reviewed ADR-0043 context/continuity decision. Matching labels
-or a file boundary alone never establish that assertion.
+for 0.1. There is no cross-file continuity. The
+[hash-verified RCC 106-24R1 audit in ADR-0044](../adr/0044-public-core-host-thread-safety-and-input-scope.md#q-b-standard-audit-rcc-106-24r1)
+records the exact provisions and PDF pages:
+
+- Chapter 10 §10.5.1 a–c, pp. 10-17–18: the multiple-file clause describes
+  simultaneous recording in separate files, not a sequential file chain. Each
+  compliant file starts with its own Format 1 setup record, then a time packet
+  as the first dynamic packet.
+- Chapter 10 §10.5.2 / Table 10-7, pp. 10-19–22: file entries have no
+  previous/next-file or recording-membership field. Item g, p. 10-22, denies
+  presumed temporal ordering; directory-block links are not file-chain links.
+- Chapter 10 §10.11.4, pp. 10-38–39: filennnn and create/close times are a
+  naming convention, not setup-continuity evidence.
+- Chapter 11 §11.2.1.1 f, pp. 11-7–8 (item f on p. 11-8): per-channel session
+  counters need not start at 0x00 and cannot identify continuity between files.
+- Chapter 11 §11.2.7.4 e / Table 11-32, Root Index File Size, p. 11-60:
+  split-media file size supports index-offset recalculation, not setup carryover.
+
+The standard defines neither a requirement for nor an in-band signal of setup
+continuity across files. That audit conclusion is distinct from the owner's
+one-input API choice. Directory, name and time metadata are caller-side hints
+at most. [INT-045](../INTERPRETATIONS.md#int-045) forbids inferring a new session
+from a file boundary. A future additive API in a later 0.x release could continue
+with the next file only as an explicit caller assertion, with a reviewed
+ADR-0043 context/continuity decision. Neither a boundary, metadata nor apparent
+sequence continuity supplies that assertion automatically.
 Context and its caller-owned premises outlive Host; no self-borrowed Host layout.
 
 `read_access` lends the same objects and marks AwaitingProjection. Caller makes
@@ -734,8 +752,9 @@ Send/Sync change; it was not selected. Option A was the reviewer's recommendatio
 
 The owner selected one input per Host for 0.1, with no cross-file continuity.
 This was the reviewer's recommended option. Sequential scopes were the
-alternative, not selected. Section 2 cites Chapter 10 §10.5.1 and INT-045 and
-limits a future continue-with-next-file API to an explicit caller assertion,
+alternative, not selected. Section 2 and ADR-0044's pinned Chapter 10/11 audit
+separate parallel files, directory/naming metadata and index offsets from setup
+continuity, and limit a future continue-with-next-file API to an explicit caller assertion,
 additive in a later 0.x release with reviewed context/continuity semantics.
 
 The relay supplies no answer about explicit active capacity. That remains a
