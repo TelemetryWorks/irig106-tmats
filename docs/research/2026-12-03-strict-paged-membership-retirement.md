@@ -230,3 +230,37 @@ The final BASEs run separately: 432 library tests, 533 integration tests across
 93 targets, and 16 doctests. Non-test workspace build, all-target/all-feature
 Clippy with warnings denied, formatting, trace regeneration and relative links
 are checked separately. Public-host allocator acceptance remains open.
+
+## #279 R1: append to A while S is a different retired owner
+
+The first review at `9170fab4` found a test gap: removing S from append's
+`Stage::new` survived the existing corpus. That corpus used only SRCC=1 and
+global-step sequences, so its successful appends did not exercise a distinct
+retired S. Production code was correct and remains unchanged in this follow-up.
+
+`retirement_append_reports_the_distinct_retired_summary_recipient_before_handoff`
+uses real reader/ingress packets with channel-local sequences. After the first
+trusted marker, channel 7 starts with SRCC=0 and stays active; channel 8 starts
+with SRCC=1, becomes S, then seals and retires at the next marker. Channel 7's
+exact +1 packet appends to its existing owner. The test checks:
+
+- the old channel-8 recipient's generic OtherChannel event for that actual
+  packet, alongside the active channel-7 owner's Joined event, in logical order;
+- unchanged owner assignment and receipt counts (two on owner 0, one on owner 1),
+  S handoff/closure, and the still-unresolved channel-8 Q link;
+- exact canonical/reference agreement and each ledger's independent inventory;
+- both an ordinary prefix and an unknown observation before the append, with
+  the latter still permitting exact +1 continuity under INT-011;
+- no replay of the retired owner's generic event on the following delivery,
+  after S has handed off.
+
+The expected other-channel event uses the raw source observation, preserving
+unavailable foreign-channel layout fields rather than binding them as that
+recipient's setup text. The frozen reference and existing CutOracle compare
+all other retained state with the same narrow exclusions.
+
+X4 (append passes `None` instead of the logical S owner to `Stage::new`) is
+compiled and killed by this test in a separate unfiltered library run. Sources
+are restored afterwards. The follow-up BASEs run separately: 433 library tests,
+533 integration tests and 16 doctests; no production instruction, type, layout,
+accounting term or public surface changes.

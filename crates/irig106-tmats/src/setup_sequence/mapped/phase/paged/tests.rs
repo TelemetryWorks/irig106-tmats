@@ -2875,3 +2875,114 @@ fn retirement_newest_logical_owner_routes_past_an_older_still_active_same_channe
         assert_eq!(inventory(&p), b.charged());
     });
 }
+
+/// Interpretations: INT-011, INT-045
+#[test]
+fn retirement_append_reports_the_distinct_retired_summary_recipient_before_handoff() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        for uncertain in [false, true] {
+            // SRCC=0 keeps channel 7 active; SRCC=1 lets the newer channel-8
+            // summary recipient seal and retire. Channel-local sequences make
+            // the next channel-7 packet a continuation, not a new owner.
+            let mut s = Stream::new(
+                [
+                    time(9, 0),
+                    setup(7, 0, 0, b"A:b;"),
+                    setup(8, 0, 1, b"C:d;"),
+                    time(9, 1),
+                    setup(7, 1, 0, b"E:f;"),
+                    frame(7, 2, 2, &[], false, false),
+                ]
+                .concat(),
+                true,
+            );
+            let mut b = ManagedBudget::new(1 << 27);
+            let mut rb = ManagedBudget::new(1 << 27);
+            let mut p = root(2, c, &mut b);
+            let mut reference = super::reference::Producer::admit(
+                c,
+                SessionStart {
+                    label: Some("caller start"),
+                },
+                2,
+                &mut rb,
+            )
+            .unwrap();
+            let mut oracle = CutOracle::default();
+            for (m, t) in [(0, 0), (4, 1), (4, 1), (0, 0)] {
+                s.packet(|raw| {
+                    let scope = oracle.before(
+                        &reference,
+                        retirement::Selection::Channel(raw.source().packet_facts().channel_id()),
+                    );
+                    assert_eq!(
+                        dispatch(&mut p, raw, &mut b, m, t),
+                        reference
+                            .dispatch(raw, &mut rb, &mut Work::default())
+                            .unwrap()
+                    );
+                    oracle.accepted(&reference, scope);
+                    assert_reference(&p, &reference, &b, &rb, &oracle);
+                });
+            }
+            assert_eq!(p.owner_count(), 2);
+            assert_eq!(p.active_count(), 1);
+            assert!(p.active_coordinate(0).is_some());
+            assert!(p.active_coordinate(1).is_none());
+            assert!(p.state(1).unwrap().seal.is_some());
+            assert_eq!(p.recipient.destination().unwrap().owner, 1);
+            assert_eq!(p.catalog.pending(), 1);
+            if uncertain {
+                let scope = oracle.before(&reference, retirement::Selection::Unknown);
+                p.observe_unavailable_unknown(unknown(), &mut b, &mut Work::default())
+                    .unwrap();
+                reference
+                    .observe_unavailable_unknown(unknown(), &mut rb, &mut Work::default())
+                    .unwrap();
+                oracle.accepted(&reference, scope);
+                assert_reference(&p, &reference, &b, &rb, &oracle);
+            }
+            s.packet(|raw| {
+                let observation = raw.observation();
+                let expected = get(&p.owners, 1)
+                    .unwrap()
+                    .mapped
+                    .state()
+                    .preview_intervening(observation)
+                    .event();
+                assert_eq!(expected.kind(), SetupStreamEventKind::OtherChannel);
+                let scope = oracle.before(&reference, retirement::Selection::Channel(7));
+                let actual = dispatch(&mut p, raw, &mut b, 4, 1).unwrap();
+                assert_eq!(actual.kind(), SetupStreamEventKind::Joined);
+                assert_eq!(
+                    Some(actual),
+                    reference
+                        .dispatch(raw, &mut rb, &mut Work::default())
+                        .unwrap()
+                );
+                assert_eq!(p.current_event(1), Some(expected));
+                assert_eq!(p.events().collect::<Vec<_>>(), [actual, expected]);
+                assert_eq!(p.owner_count(), 2);
+                assert_eq!(get(&p.owners, 0).unwrap().mapped.receipt_count(), 2);
+                assert_eq!(get(&p.owners, 1).unwrap().mapped.receipt_count(), 1);
+                assert_eq!(p.recipient.destination().unwrap().owner, 0);
+                assert!(p.summary(1, 0).unwrap().interval_closed());
+                assert_eq!(p.catalog.pending(), 1); // ch7 cannot resolve ch8's link
+                oracle.accepted(&reference, scope);
+                assert_reference(&p, &reference, &b, &rb, &oracle);
+            });
+            s.packet(|raw| {
+                let scope = oracle.before(&reference, retirement::Selection::Channel(7));
+                assert_eq!(
+                    dispatch(&mut p, raw, &mut b, 0, 0),
+                    reference
+                        .dispatch(raw, &mut rb, &mut Work::default())
+                        .unwrap()
+                );
+                assert!(p.current_event(1).is_none()); // no replay after S handed off
+                oracle.accepted(&reference, scope);
+                assert_reference(&p, &reference, &b, &rb, &oracle);
+            });
+        }
+    });
+}
