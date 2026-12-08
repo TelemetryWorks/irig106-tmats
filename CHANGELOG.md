@@ -18,8 +18,8 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Changed
 
-- Library: the private paged Host now publishes immutable byte revisions at a
-  new seal or accepted terminal. Inventoried descriptor/staging controls grow
+- Library: the public core Host's private producer now freezes immutable byte
+  revisions at a new seal or accepted terminal. Inventoried descriptor/staging controls grow
   Host admission and owner charges; a caller at the previous exact headroom
   may newly receive `BudgetExhausted`. The public Host API and the existing
   `CoreSetupCandidate` and flat sequence routes are unchanged.

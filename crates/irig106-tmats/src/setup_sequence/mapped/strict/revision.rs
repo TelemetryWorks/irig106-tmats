@@ -85,6 +85,8 @@ impl FreezePlan {
     // Only called after the enclosing commit and all-target validation. No
     // second validation, ledger operation, source walk or allocation remains.
     pub(in crate::setup_sequence::mapped) fn publish(self, c: &mut Candidate) {
+        #[cfg(test)]
+        let _work = crate::work_counter::FreezeLookup::new();
         crate::work_counter::freeze_steps(1);
         c.frozen = Some(self.descriptor);
         #[cfg(test)]

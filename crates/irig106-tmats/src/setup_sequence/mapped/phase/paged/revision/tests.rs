@@ -5,6 +5,53 @@ use crate::work_counter::FreezeAudit;
 use crate::{FramedRegions, ManagedBudget};
 use std::time::{Duration, Instant};
 
+// Independent assembled-coordinate oracle: start with ORIGINAL per-pair maps,
+// accumulating original byte lengths, never the revision Maps/receipt offsets.
+fn assert_revision_maps<'a>(
+    r: &Revision<'a, '_>,
+    span: Span,
+    actual: impl Iterator<Item = SetupMappedRange<'a>>,
+) {
+    let mut expected = Vec::new();
+    let mut base = 0;
+    for (ordinal, pair) in r.pairs().enumerate() {
+        let len = pair.fragment().text_bytes().len();
+        let end = base + len;
+        let lo = base.max(span.start());
+        let hi = end.min(span.start() + span.len());
+        if lo < hi {
+            for mut m in pair
+                .provenance()
+                .map_range(Span::new(lo - base, hi - lo, len).unwrap())
+                .unwrap()
+            {
+                m.assembled =
+                    Span::new(base + m.assembled.start(), m.assembled.len(), r.text_len()).unwrap();
+                m.fragment_ordinal = ordinal;
+                expected.push(m);
+            }
+        }
+        base = end;
+    }
+    assert_eq!(base, r.text_len());
+    let actual: Vec<_> = actual.collect();
+    let mut next = span.start();
+    for m in &actual {
+        assert_eq!(
+            m.assembled.start(),
+            next,
+            "assembled pieces must tile the requested OWNER span"
+        );
+        assert!(!m.assembled.is_empty());
+        next += m.assembled.len();
+    }
+    assert_eq!(next, span.start() + span.len());
+    assert_eq!(
+        actual, expected,
+        "all coordinates, packet spans, ordinals, origins and blocks"
+    );
+}
+
 fn root<'c>(c: &'c SetupLayoutContext<'c>, n: usize, b: &mut ManagedBudget) -> Producer<'c> {
     Producer::admit(
         c,
@@ -222,6 +269,7 @@ fn freeze_fragment_seams_have_literal_regions_original_ranges_and_maps() {
                 let span = item.region().raw_span();
                 let raw: Vec<_> = item.raw().flatten().copied().collect();
                 assert_eq!(raw, &text[span.start()..span.start() + span.len()]);
+                assert_revision_maps(&r, span, item.map_raw());
                 let maps: Vec<_> = item.map_raw().collect();
                 assert_eq!(
                     maps.iter().map(|m| m.assembled.len()).sum::<usize>(),
@@ -235,6 +283,29 @@ fn freeze_fragment_seams_have_literal_regions_original_ranges_and_maps() {
                     );
                 }
             }
+            for span in [
+                Span::new(0, text.len(), text.len()).unwrap(),
+                Span::new(1, text.len() - 2, text.len()).unwrap(),
+            ] {
+                assert_revision_maps(&r, span, r.map_range(span).unwrap());
+            }
+            let mut offset = 0;
+            let expected: Vec<_> = parts
+                .iter()
+                .filter_map(|bytes| {
+                    let start = offset;
+                    offset += bytes.len();
+                    (!bytes.is_empty()).then_some((start, *bytes))
+                })
+                .collect();
+            let mut cursor = r.cursor();
+            assert_eq!(
+                cursor.by_ref().collect::<Vec<_>>(),
+                expected,
+                "cursor skips empty contributors, with exact byte offsets; pairs/receipts retain them"
+            );
+            assert!(cursor.next().is_none());
+            assert!(cursor.next().is_none());
             let ptrs: Vec<_> = r
                 .pairs()
                 .flat_map(|p| {
@@ -254,6 +325,10 @@ fn freeze_fragment_seams_have_literal_regions_original_ranges_and_maps() {
                         .flat_map(|b| (0..b.len()).map(move |i| b[i..].as_ptr()))
                         .collect();
                     assert_eq!(got, ptrs[lo..hi]);
+                    if encoding <= text.len() + 1 {
+                        let span = Span::new(lo, hi - lo, text.len()).unwrap();
+                        assert_revision_maps(&r, span, r.map_range(span).unwrap());
+                    }
                 }
             }
             assert!(
@@ -801,6 +876,15 @@ fn freeze_encoding_prefix_seams_preserve_raw_regions_maps_and_original_receipt_f
                     r.items().map(|i| i.region()).collect::<Vec<_>>(),
                     FramedRegions::new(&text).collect::<Vec<_>>()
                 );
+                for item in r.items() {
+                    assert_revision_maps(&r, item.region().raw_span(), item.map_raw());
+                }
+                for lo in 0..=text.len() {
+                    for hi in lo..=text.len() {
+                        let span = Span::new(lo, hi - lo, text.len()).unwrap();
+                        assert_revision_maps(&r, span, r.map_range(span).unwrap());
+                    }
+                }
                 for n in 0..2 {
                     let receipt = r.receipt(n).unwrap();
                     assert_eq!(receipt.pair_ordinal, Some(n));

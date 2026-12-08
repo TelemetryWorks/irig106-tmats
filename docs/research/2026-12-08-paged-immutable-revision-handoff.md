@@ -54,6 +54,7 @@ inventory, including all retained pages and actual capacity slack.
 | Producer-only permit | 16 | 8 |
 | Owner K | 29,552 | 21,032 |
 | Producer root | 47,424 | 33,396 |
+| Host inline | 47,432 | 33,400 |
 | Operation controls | 103,968 | 67,992 |
 | Initial Host charge, including its existing extra controls | 113,488 | 73,716 |
 
@@ -152,3 +153,34 @@ cargo-semver-checks 0.52.0 against main `ec630c08`, with patch release semantics
 235 passed, 44 skipped, no required semver update. This is unchanged-public-API
 evidence, not completion of all 0.1 release gates. Exact-head CI and independent
 implementation review remain required before accepting this candidate.
+
+## #284 review follow-up
+
+Revision map tests now require every item's map and whole/clipped owner ranges
+to tile the requested assembled span exactly. An independent oracle clips the
+original per-pair provenance maps and rebases them using accumulated original
+pair lengths; every returned field is compared piece for piece. Literal
+partitions include empty contributors, and encoding-prefix seam cases cover
+all clipped ranges. Cursor tests pin exact offsets and omission of empty byte
+slices while preserving those pairs/receipts.
+
+The test-only freeze attribution guard also covers post-commit publication,
+so receipt rescans there fail the R3c freeze counter directly. It changes no
+non-test instruction, layout, charge or public item. The historical #282 size
+table now points to this inventory, including the Host inline successor.
+
+Follow-up probes ran separately with sources restored afterward:
+
+| Probe | Library result | Integration / doc results |
+| --- | --- | --- |
+| N07: omit owner base from assembled map coordinates | Unfiltered: 452 pass, 2 fail (both map seam tests) | 549 / 29 pass |
+| N04: cursor yields empty contributors | Focused partition test fails | 549 / 29 pass |
+| N12: post-commit receipt rescan | Focused freeze-work test fails: 34 steps versus 26 | 549 / 29 pass |
+
+N07 is pinned by owner-coordinate tiling AND the original-map oracle; lengths
+and origins alone cannot pass it. N12 now fails this slice's freeze subtotal,
+without relying on the older whole-path allowance.
+
+Clean follow-up reruns pass 454 library, 554 workspace integration and 29 doc
+tests, plus Clippy, the non-test build, i686 cross-check and 12 focused MSRV
+1.85 tests. Exact-head CI remains required before re-review.
