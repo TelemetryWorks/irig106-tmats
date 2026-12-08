@@ -260,3 +260,28 @@ The clean workspace baseline after restoring all scratch/mutation source
 passes in separate unfiltered invocations: 477 library, 555 integration
 (550 library + 5 CLI), and 29 doc tests. Formatting, all-target/all-feature
 Clippy, trace matrix, diff whitespace and relative links also pass.
+
+
+### #286 R4: format-only disagreement
+
+`preseal_format_only_change_at_semicolon_is_structurally_ambiguous` and
+`postseal_format_only_change_at_semicolon_is_structurally_ambiguous` are
+separate real-reader tests. They change only the format flag to XML on the
+same channel at sequence +1, keeping RCCVER 14 and SRCC unchanged. Both assert
+that owner 0's ASCII `A:b;` stays ClosedTerminated and gains structural
+Ambiguous, with no cut. The post-seal test pins the full resolution to the
+first stop's origin and checks version 1, supersession and the unchanged
+version-0 payload. No incoming XML interpretation is inferred: the fact being
+assessed is the change at the retained ASCII owner's semicolon boundary under
+signed INT-034/045/048.
+
+R2f removes only the format comparison, retaining RCCVER comparison. Each
+new test fails in a separate one-test library invocation. The additional
+unfiltered mutant library run reports 477 passed and exactly those two tests
+failed; separate integration (550) and doc (29) runs pass. The production
+file is restored byte-for-byte after the probe; this follow-up changes only
+tests and documentation.
+
+Clean separate unfiltered workspace baselines pass: 479 library, 555
+integration (550 library + 5 CLI), and 29 doc tests. Formatting, all-target
+Clippy, trace matrix, relative links and diff whitespace checks pass.

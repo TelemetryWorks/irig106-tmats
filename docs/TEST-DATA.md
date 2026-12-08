@@ -6139,3 +6139,9 @@ Ambiguous merely because a same-channel packet disagrees. See the
 The post-seal RCCVER positive case requires the CSDW from the fully read
 resolution of the same first packet. Four independent cut cases pin the
 semicolon guard individually; a later packet never replaces an earlier stop.
+
+Separate pre-seal and post-seal format-only tests toggle ASCII to XML while
+holding RCCVER and SRCC fixed and advancing sequence exactly +1. Both require
+Ambiguous at the retained ASCII semicolon boundary; the post-seal case also
+pins immutable versioning. See the
+[format-only evidence](research/2026-12-08-paged-structural-assessments.md#286-r4-format-only-disagreement).

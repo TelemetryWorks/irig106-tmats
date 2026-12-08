@@ -519,6 +519,92 @@ fn postseal_rccver_change_uses_the_same_first_packet_full_observation() {
         assert!(current.to_string().contains("Ambiguous — structural split"));
     });
 }
+fn assert_format_only_change(post_seal: bool) {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let srcc = u8::from(post_seal);
+        let mut wire = Vec::new();
+        if post_seal {
+            wire.extend(time(9, 0));
+        }
+        wire.extend(setup(7, 0, srcc, b"A:b;"));
+        if post_seal {
+            wire.extend(time(9, 1));
+        }
+        // V24R1: toggle only the format bit to XML; RCCVER stays 14,
+        // SRCC stays unchanged, and the channel sequence is exactly +1.
+        wire.extend(frame(
+            7,
+            1,
+            1,
+            &[14, 2 | srcc, 0, 0, b'C', b':', b'd', b';'],
+            false,
+            false,
+        ));
+        if !post_seal {
+            wire.extend(time(9, 0));
+        }
+        let mut s = Stream::new(wire, true);
+        let mut b = ManagedBudget::new(16 << 20);
+        let mut p = root(c, 2, &mut b);
+        let original = if post_seal {
+            for _ in 0..3 {
+                packet(&mut s, &mut p, &mut b);
+            }
+            let v = *p.assessment(0, None).unwrap().snapshot();
+            assert!(!v.structural_split);
+            Some(v)
+        } else {
+            packet(&mut s, &mut p, &mut b);
+            None
+        };
+        packet(&mut s, &mut p, &mut b);
+        if !post_seal {
+            packet(&mut s, &mut p, &mut b);
+        }
+        let o = get(&p.owners, 0).unwrap();
+        let before = o.mapped.state().last().unwrap();
+        let first = o.mapped.state().first_stop().unwrap().observation();
+        let after = if post_seal {
+            let Some(Resolution::Packet { event, .. }) = o.phase.recent.unwrap().resolution else {
+                panic!()
+            };
+            let full = event.observation();
+            assert_eq!(first.origin, full.origin);
+            assert_eq!(first.fields.format, None);
+            full
+        } else {
+            first
+        };
+        assert_eq!(before.fields.format, Some(false));
+        assert_eq!(after.fields.format, Some(true));
+        assert_eq!(before.fields.rccver, Some(14));
+        assert_eq!(after.fields.rccver, Some(14));
+        assert_eq!(before.fields.sequence, Some(0));
+        assert_eq!(after.fields.sequence, Some(1));
+        let a = p.assessment(0, None).unwrap();
+        assert_eq!(a.ordinal(), usize::from(post_seal));
+        assert_eq!(a.snapshot().structure, Structure::ClosedTerminated);
+        assert_eq!(a.snapshot().cut, None);
+        assert!(a.snapshot().structural_split);
+        assert_eq!(a.snapshot().aggregate(), Aggregate::Ambiguous);
+        assert!(a.to_string().contains("Ambiguous — structural split"));
+        if let Some(original) = original {
+            let previous = p.assessment(0, Some(0)).unwrap();
+            assert_eq!(*previous.snapshot(), original);
+            assert_eq!(previous.superseded_by(), Some(1));
+        }
+    });
+}
+/// Interpretations: INT-034, INT-048
+#[test]
+fn preseal_format_only_change_at_semicolon_is_structurally_ambiguous() {
+    assert_format_only_change(false);
+}
+/// Interpretations: INT-034, INT-045, INT-048
+#[test]
+fn postseal_format_only_change_at_semicolon_is_structurally_ambiguous() {
+    assert_format_only_change(true);
+}
 #[test]
 fn unavailable_reasons_have_exact_distinct_renderings_and_pending_is_per_item_and_capability() {
     let rows = [
