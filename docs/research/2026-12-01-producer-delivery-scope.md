@@ -1,5 +1,10 @@
 # R2d-a: private borrowed delivery scope
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Implementation boundary under the reviewed
 [R2d contract](2026-12-01-record-producer-coupling-contract.md), #261 APPROVE
 at `2554d38f`, merged `ec15b956`. This slice is private. It does not replace

@@ -1,5 +1,15 @@
 # Research records
 
+Current strict-route status, main `2381b8aa` (2026-12-08): **#282 is merged**
+(APPROVE at `09c8638b`; 16/16 exact-head checks completed/success). Strict D1,
+membership retirement/reuse, public Host and its same-PR whole-host allocator
+gate are accepted. Their existing tests remain mandatory regressions. Earlier
+slice-specific “next”, “pending” and public-host-hold statements below are
+historical, not current holds. R3c/R4/R5, registry export and the other 0.1
+release obligations remain open. The next step is the
+[proposed private paged R3c contract](2026-12-08-paged-immutable-revision-handoff-contract.md);
+implementation waits for its independent approval and merge.
+
 Dated, word-for-word records of the reviews, investigations, and discussions
 that shaped the design. They exist so that nothing important lives only in a
 chat session or an assistant's memory.
@@ -409,11 +419,17 @@ dated record.
 
 - [2026-12-04: public core host API contract](2026-12-04-public-core-host-api-contract.md)
   — docs-only additive signatures, source/retry/error and reporting views,
-  user guarantees and same-PR whole-host allocator acceptance. Implementation
-  waits for contract approval and merge; owner choices dated 2026-12-04 select
+  user guarantees and same-PR whole-host allocator acceptance, implemented and
+  accepted through #282. Owner choices dated 2026-12-04 select
   Send + Sync and one input per Host, without wider contract approval.
 
 - [2026-12-08: public core host implementation](2026-12-08-public-core-host-implementation.md)
   — additive facade over the strict route, cached physical premises, safe
   identities, borrowed qualified views, same-PR whole-host allocator gate,
-  public counters and semver evidence; implementation review still required.
+  public counters and semver evidence; approved at `09c8638b`, merged `2381b8aa`.
+
+- [2026-12-08: paged immutable revision handoff](2026-12-08-paged-immutable-revision-handoff-contract.md)
+  — proposed R3c adaptation to retained paged owners, producer-only frozen byte
+  borrows, mutable S/Q evidence separation and zero-allocation atomic boundaries.
+  This dated proposal also supplies current closure pointers for older route
+  records; their original bodies and owner quotations are preserved.

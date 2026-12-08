@@ -1,5 +1,10 @@
 # Producer-backed retirement catalog: first integration boundary
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: private implementation submitted for review after #277, based on main
 `7219c42d1fc173699c01e3e0b9044af8aa7b7806`. This is the first of two
 producer-integration reviews under the accepted

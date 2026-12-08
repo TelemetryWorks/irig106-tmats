@@ -1,5 +1,10 @@
 # R1a: private source-bound header and raw setup observation
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Follows [#242's construction contract](2026-12-01-record-producer-construction-contract.md),
 APPROVED at `332af275`, merged `6d152731`. R1 is split before interpretation:
 this slice constructs actual header/raw-prefix observations; R1b separately

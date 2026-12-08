@@ -1,5 +1,10 @@
 # R1b implementation: private explicit context and bound raw fields
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Follows [#244's supported-layout contract](2026-12-01-setup-layout-binding-contract.md),
 APPROVED at `4582adc3`, merged `b0171605`. Tests/design first; no public API,
 join/phase input, version-code interpretation, record eligibility or registry

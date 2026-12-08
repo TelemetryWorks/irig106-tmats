@@ -1,5 +1,10 @@
 # E1: private full core evidence capture
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Coordinator authorizes this independent slice after #230 merge 5f02a124.
 The [approved evidence contract](2026-12-01-owned-core-evidence-contract.md)
 requires complete PacketInfo capture from actual CorePacketSource, preserving

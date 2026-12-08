@@ -1,7 +1,10 @@
 # Public core host implementation and whole-host acceptance
 
-Status: implementation candidate; independent implementation review and merge
-remain required. The [API contract](2026-12-04-public-core-host-api-contract.md)
+Status: ACCEPTED — #282 APPROVE at `09c8638b`, merged
+`2381b8aa84f6ed67cc7cd4033742275efeeacbbd`; all 16 checks completed/success.
+Earlier review-stop language below records the pre-merge stages, not an open
+public-host hold. R3c/R4/R5 and other release obligations remain separate.
+The [API contract](2026-12-04-public-core-host-api-contract.md)
 merged through #280 (`be61578a`) and #281 (`d89856c4`). The coordinator relayed
 owner implementation authorization dated 2026-12-08: **"Go ahead"**. The date's
 time zone was not separately supplied. This authorizes implementation of the

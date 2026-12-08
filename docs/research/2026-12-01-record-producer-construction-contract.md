@@ -1,5 +1,10 @@
 # Source-derived record/revision producer: construction order and gates
 
+> Current-status pointer added 2026-12-08: R1/R2 and strict R3b production gates
+> are accepted through #282, merged `2381b8aa`; their tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md) is the next
+> proposed adaptation. R4/R5 and registry/release gates below remain separate.
+
 Status: independently APPROVED as #242 at `332af275`, merged `6d152731`,
 after #241 merged `4f909473`.
 This is roadmap step 2, contract first. Public CoreSetupCandidate and its

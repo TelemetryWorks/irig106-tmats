@@ -1,5 +1,15 @@
 # irig106-tmats Roadmap
 
+Current strict-route status, main `2381b8aa` (2026-12-08): **#282 is merged**
+(APPROVE at `09c8638b`; 16/16 exact-head checks completed/success). Strict D1,
+membership retirement/reuse, public Host and its same-PR whole-host allocator
+gate are accepted. Their existing tests remain mandatory regressions. Earlier
+slice-specific “next”, “pending” and public-host-hold statements below are
+historical, not current holds. R3c/R4/R5, registry export and the other 0.1
+release obligations remain open. The next step is the
+[proposed private paged R3c contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md);
+implementation waits for its independent approval and merge.
+
 > **This roadmap is forward-looking only.** Completed work is not tracked here —
 > it lives in `CHANGELOG.md` (release history), `docs/L1-REQ.md` /
 > `docs/L2-REQ.md` / `docs/L3-REQ.md` (the normative requirements), and
@@ -2050,22 +2060,22 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 
 ## Next delivery sequence toward 0.1
 
-1. Review [R2d coupling](research/2026-12-01-record-producer-coupling-contract.md),
-   then delivery/retry scope, dynamic owner/index admission and actual follower
-   association. First public host exposure must include the whole-host
-   tests/-crate alloc/realloc gate; private R2c is not that acceptance.
-2. Complete R3b paged whole-append integration and adversarial D1 counters,
-   then R3c immutable revision/framing handoff. Keep the deferred public-growth
-   repair fixtures and actual-capacity accounting on the release checklist.
-3. Implement R4 structural and R5 versioned assessment, including cut precedence,
-   later continuity, revisable time seals and the reviewed sealed-text G\SHA
-   exception. No boundary alone supplies Complete or governing authority.
-4. Activate the reviewed registry only after the owner's export. Until then,
-   dependent field assessment/usable operands remain unavailable.
-5. Complete qualified bounded time views, checksums, writing and the full CLI
-   under [the unchanged 0.1 scope](RELEASE-0.1.md#full-01-acceptance-scope).
-6. Satisfy whole-host Q9/Q22, copy/traversal measurements, platform/consumer and
-   package/release evidence. Green component CI is not release acceptance.
+1. Review the [paged R3c revision-handoff adaptation](research/2026-12-08-paged-immutable-revision-handoff-contract.md),
+   then implement privately only after approval/merge. Strict D1, retirement
+   and the public-host/allocator gate are already accepted through #282.
+2. Build R4 structural and R5 versioned assessment; a seal alone never supplies
+   Complete, governing authority or a usable operand.
+3. Activate definitions only after the owner's hash-bound 731-row/733-card
+   export. Dependent field assessment and usable operands stay unavailable.
+4. Finish bounded time views, checksums, writing and the full CLI, retaining
+   source/contract review and any genuinely unresolved owner choices.
+5. Complete copy/traversal measurements, platform/consumer, package/release
+   evidence and trusted-publishing.yml. Route acceptance is not release approval.
+
+### Historical R2d delivery notes (superseded by #282)
+
+The following slice descriptions preserve their local acceptance boundaries;
+they do not reopen the closed strict-route gates or authorize more R2d work.
 
 Implement [R2d-a's private borrowed delivery scope](research/2026-12-01-producer-delivery-scope.md)
 under the reviewed coupling contract. Keep delivery and acceptance cursors
@@ -2207,5 +2217,5 @@ addresses and Send + Sync pins, the complete refusal matrix and qualified
 ExactEof/retirement views. #241 and #256 keep their public contracts.
 The SAME implementation PR contains the whole-binary tests/-crate alloc,
 alloc_zeroed AND realloc gate, deallocation pairing and real read/refill/return
-windows; no dependency or library unsafe exception is introduced. Implementation
-review/CI acceptance remains required; other 0.1 obligations remain open.
+windows; no dependency or library unsafe exception is introduced. #282 is
+approved and merged as `2381b8aa`; other 0.1 obligations remain open.

@@ -1,5 +1,10 @@
 # Strict framed append: concrete storage/source integration contract
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: independently APPROVED as #271 at 332bd84e, merged b22c749f,
 after #270 APPROVE at e74b269b / merge 6a722370.
 **Docs only; this is not D1 acceptance or public exposure.**

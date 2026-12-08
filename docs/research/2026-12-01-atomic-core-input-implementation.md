@@ -1,5 +1,10 @@
 # E3b private atomic core-input preparation
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Implement [the approved lifecycle](2026-12-01-atomic-core-input-preparation-contract.md)
 after #236 APPROVE `e467d013`, merged `8228af27`. Tests/design first. Private
 source-to-input preparation only; supplied observation/format/version/scope

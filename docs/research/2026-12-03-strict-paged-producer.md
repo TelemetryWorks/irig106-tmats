@@ -1,5 +1,10 @@
 # Strict D1 slice: paged source, receipt, frame and recipient integration
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: private production implementation submitted for independent review,
 from main 558e1c17 (#273). This completes the whole-path composition in the
 [reviewed #271 contract](2026-12-03-strict-framed-append-integration-contract.md)

@@ -1,5 +1,15 @@
 # Project Structure
 
+Current strict-route status, main `2381b8aa` (2026-12-08): **#282 is merged**
+(APPROVE at `09c8638b`; 16/16 exact-head checks completed/success). Strict D1,
+membership retirement/reuse, public Host and its same-PR whole-host allocator
+gate are accepted. Their existing tests remain mandatory regressions. Earlier
+slice-specific “next”, “pending” and public-host-hold statements below are
+historical, not current holds. R3c/R4/R5, registry export and the other 0.1
+release obligations remain open. The next step is the
+[proposed private paged R3c contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md);
+implementation waits for its independent approval and merge.
+
 What every file and directory in this repository is for. Update this file in
 the same commit that adds, moves, or removes anything listed here. It records
 purpose, not metrics: counts of lines, tests, or requirements drift and are not
@@ -640,7 +650,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [R2c phase-trust composition contract](research/2026-12-01-phase-trust-composition-contract.md): signed-rule ledger, pending ADR-0033 size-admission/CSDW-integrity questions and bounded/atomic storage prerequisites; no policy or phase code selected.
 
-- [R3 immutable-byte/revision framing contract](research/2026-12-01-immutable-byte-revision-framing-contract.md): source-owned coordinates, borrowed owner identity, prospective append framing, complete enclosing accounting and producer-only hand-off gates independent of pending R2c policy.
+- [R3 immutable-byte/revision framing contract](research/2026-12-01-immutable-byte-revision-framing-contract.md): source-owned coordinates, borrowed owner identity, prospective append framing, complete enclosing accounting and historical flat producer-only hand-off; the paged R3c adaptation now supplies the current proposal.
 
 - `crates/irig106-tmats/src/admitted_setup_frames/enclosing_tests.rs`: enclosing-header preflight, real prior-metadata replacement with temporary/spare peaks, exact retained ledger, refusal/finish/source and release/retry checks.
 - [R3a enclosing frame admission](research/2026-12-01-enclosing-frame-admission.md): private generic preparation/commit design, budget-argument clarification and unchanged public/phase scope.
@@ -789,3 +799,5 @@ continuity views), `host/readings.rs` (qualified retained projections),
 `crates/irig106-tmats/tests/public_core_host.rs` is the real public-host gate;
 `tests/public_core_host/allocator.rs` forwards/counts all three allocator entry
 points and pairs allocations through teardown. No production fault hook exists.
+
+- [Paged R3c handoff contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md): proposed private in-place byte-domain freeze, live evidence separation, prepaid atomic publication, identity and regression oracles; no implementation before review.

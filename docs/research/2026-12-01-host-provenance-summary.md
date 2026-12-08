@@ -1,5 +1,10 @@
 # Private host provenance C summary implementation
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 After #238 APPROVE `a17f741a`, merged `a9f7f8a9`, implement
 [ADR-0041](../adr/0041-bounded-host-provenance-summaries.md). Tests/design first.
 This is private fixed-storage bookkeeping; no public API, export, qualified

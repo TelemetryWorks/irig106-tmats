@@ -530,14 +530,19 @@ No separate D2 gate is created. The checklist is:
 
 
 The [R2d route gates](research/2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
-are non-substitutable. Strict framed D1 and source-derived retirement/reuse
-are closed for this private route by #279, merged deff7e10 (APPROVE at 6974158e).
-The remaining route gate is the [public host API](research/2026-12-04-public-core-host-api-contract.md)
-and whole-binary tests/-crate allocator acceptance in the SAME implementation
-PR (alloc, alloc_zeroed AND realloc). The API contract is DOCS ONLY: implement
-only after approval, merge and confirmation it was shown to the owner. No
-private counter or model substitutes for this gate; no public preview before
-its allocator test. Other 0.1 release obligations remain open.
+are closed for the strict route: D1 and source-derived retirement/reuse were
+accepted through #279; the public host and SAME-PR whole-binary tests/-crate
+allocator gate landed in #282, merged `2381b8aa` (APPROVE at `09c8638b`, all
+16 exact-head checks completed/success). Keep those production tests as
+regressions, including alloc, alloc_zeroed and realloc; private models still
+do not substitute for whole-host acceptance.
+
+The next gate is the [proposed paged R3c handoff contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md),
+which needs independent approval and merge before implementation. R3c revision
+handoff, R4/R5 assessment, owner registry export/usable operands, bounded time
+views, checksums, writing, CLI, copy/traversal measurements, platform/consumer,
+package/release evidence and trusted-publishing.yml remain open. No Complete,
+governing or usable-field authority follows from closing the strict route.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
@@ -630,9 +635,9 @@ strict producer's one aggregate commit, with a frozen non-retiring real-reader
 differential, independent native/i686 inventory and same-Pending refusal/unwind
 tests. This is a private split after #277: no membership removal, reused-slot
 producer acceptance, final Owner K or retirement reporting cutoff is enabled.
-The remaining #275 merge/retire/reuse, static-Q whole-producer counters and exact
-reporting-cutoff differential are named gates; the first public host and its
-whole-binary allocator test remain later. #241 and #256 are unchanged.
+Those #278 component-only limits are historical: #279 accepted the full
+retirement/reuse/reporting-cut evidence and #282 accepted the public host with
+its whole-binary allocator test. #241 and #256 remain unchanged.
 
 ### Strict paged membership retirement (2b)
 
@@ -642,29 +647,27 @@ logical identity, generation-qualified output and the exact #274 reporting-cut
 oracle. It pins final Owner K on native/i686, R=0 independent inventory, the
 4,096-Q/65,536-delivery end-to-end counter flood with Q>A, and two long histories
 with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
-#278's non-retiring head. This slice awaits implementation review; the public
-host API and its same-PR whole-binary allocator gate remain separate. #241 and
-#256 are unchanged.
+#278's non-retiring head. #279 was approved at `6974158e` and merged
+`deff7e10`; #282 subsequently closed the public-host/allocator gate.
+#241 and #256 remain unchanged.
 
-### Current public-host stop point
+### Public-host contract and implementation acceptance
 
-The [proposed public contract](research/2026-12-04-public-core-host-api-contract.md)
-authorizes no implementation or exports in this PR. #241 remains additive-only;
-first exposure must include source-bound delivery, borrowed records/findings,
-retirement/cutoff visibility and whole-host allocator evidence together.
+#280/#281's additive API contract and ADR-0044's scoped Send+Sync/one-input
+choices were followed by #282's implementation review and merge. The owner's
+2026-12-08 "Go ahead" authorized implementation, not release or wider policy.
+There is no remaining contract-approval, owner-showing or first-public-host
+implementation hold. The original same-PR allocator condition was satisfied;
+keep it as an executable regression gate for later producer changes.
 
-Owner choices dated 2026-12-04 select Send + Sync and one input per Host for 0.1
-([ADR-0044](adr/0044-public-core-host-thread-safety-and-input-scope.md)). They do
-not approve the wider contract. Contract approval and merge still block
-implementation; the same-PR whole-host allocator gate remains mandatory.
-
-### Public core host implementation candidate — 2026-12-08
+### Public core host accepted — 2026-12-08
 
 #280 and #281 are approved/merged (through d89856c4); the owner authorized
 implementation with "Go ahead" on 2026-12-08. The
 [implementation record](research/2026-12-08-public-core-host-implementation.md)
-keeps the public facade and its whole-host allocator gate in ONE PR. Review and
-exact-head CI remain acceptance gates; no public stub or allocator deferral.
+records the public facade and its whole-host allocator gate in ONE PR.
+#282 was approved at `09c8638b` and merged as `2381b8aa`; exact-head CI was
+16/16 completed/success. No public stub or allocator deferral was used.
 
 The new API is additive to #241; #256's flat routes/charges remain unchanged.
 Premises resolve once; Host/views are Send + Sync without unsafe; one input per

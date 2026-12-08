@@ -1,5 +1,10 @@
 # R2b: source-bound join operands and time-marker guard readings
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: independently APPROVED as #248 at `639e2fc4`, merged `612c6bc3`.
 Concrete contract after R2a #247 APPROVE at
 `4848fd2d`, merged `7cd63fe0`. Follows the independently approved
