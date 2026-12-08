@@ -433,4 +433,5 @@ dated record.
 
 - [2026-12-08: registry-independent paged R4/R5 contract](2026-12-08-paged-structural-assessment-contract.md)
   — proposed structural facets and bounded versioned frozen assessments;
-  field/aggregate assessment stays Unavailable pending registry; docs only.
+  registry-dependent facets stay Unavailable; structural ambiguity remains
+  conclusive under INT-034/048. Docs only.

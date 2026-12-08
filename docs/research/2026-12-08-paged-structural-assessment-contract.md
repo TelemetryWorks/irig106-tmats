@@ -56,7 +56,73 @@ missing prerequisites separately. Prior-copy equality, SRCC, a digest or a
 caller label cannot supply an INT-053 governing target or waive the registry.
 Packet integrity readings remain the existing core evidence, not G\SHA results.
 
-## 2. Structural facts are not aggregate completeness
+### Static registry basis and partial readiness
+
+The [reviewed registry plan, slices 2–3](2026-11-29-reviewed-name-registry-plan.md#sequential-review-slices)
+generates checked-in static Rust metadata, activated in reviewed table-sized
+batches. There is NO runtime registry. “Registry arrives” means a new library
+version, potentially with only PARTIAL coverage, not an in-process state change.
+Snapshots are in-memory only: no persistence, import or migration format is
+introduced. A new library version processes the source again and reassesses
+under its own actual R3c owner; old numeric IDs cannot authenticate that owner.
+
+Every structural snapshot records a registry-basis identity: `NonePending` in
+this slice, the immutable static metadata hash in a later registry-enabled
+library version. Reports render `Registry basis: none/pending` or the actual
+static hash, with the library version, so prior/mixed reports are unambiguous.
+The hash identifies the compiled metadata set, including active coverage and
+capability-readiness metadata, not merely an input CSV/source hash or caller
+label. It does not certify full readiness.
+
+Future registry-dependent results are a SEPARATE ADDITIVE facet keyed by
+(actual R3c revision, structural snapshot ordinal, registry-basis identity).
+They never rewrite or supersede structural snapshots, advance their ordinal,
+or consume any of the 38 structural slots. Adding that facet/storage requires
+its own reviewed implementation. Existing structural snapshots keep their
+original basis, including none/pending; no historical result is silently rebased.
+
+Readiness is per definition AND capability, not one global ready flag. Today
+all requested definitions/capabilities in this pipeline are pending. Later,
+an active name definition can coexist with a pending neighboring definition,
+cardinality or value rule. Only the activated capability may produce its
+corresponding result; name-only readiness cannot establish value validity,
+NonAmbiguous, required-field absence or usable operands. Pending carries the
+requested definition/physical-item locator and capability, without inventing
+an identity for an unrecognized name. Missing/unreviewed definitions remain
+Unavailable, not an empty successful catalogue or demonstrated Invalid data.
+
+### Closed private Unavailable reasons and rendering
+
+Use exactly these reason kinds for this contract. Structured locations,
+requested definition/capability and missing prerequisite details accompany the
+kind; arbitrary strings cannot substitute for a reason or erase known facets.
+Several applicable reasons may coexist. This list is closed for the private
+implementation; adding a kind requires an explicit contract amendment. Any
+later PUBLIC exposure of status OR reason enums must be `#[non_exhaustive]`.
+
+| Private reason | Required renderer string |
+| --- | --- |
+| PendingReviewedRegistry | `Unavailable — pending reviewed registry` (name requested definition/capability and basis) |
+| BytesNotFrozen | `Unavailable — bytes not frozen` |
+| XmlFormat | `Unknown — XML completeness not assessed` |
+| UnsupportedFormat | `Unavailable — unsupported setup format` |
+| FormatUnavailable | `Unavailable — setup format unavailable` |
+| UnsupportedEncodingMarker | `Unavailable — unsupported leading encoding marker` |
+| LeadingProofUnavailable | `Unavailable — leading-loss proof unavailable` |
+| RequiredSourceUnavailable | `Unavailable — required source bytes or bounds unavailable` |
+| ShaPrerequisitesUnavailable | `Unavailable — sealed-domain SHA prerequisites unavailable` |
+| QiPrerequisitesUnavailable | `Unavailable — byte-identity exception prerequisites unavailable` |
+| GoverningPrerequisitesUnavailable | `Unavailable — governing target or adoption proof unavailable` |
+
+XML's structural status is Unknown with its named reason, not a successful ASCII
+assessment. Other format reasons distinguish unsupported from unavailable.
+Unavailable leading proof is not a negative “no leading loss” finding.
+Missing SHA/QI/governing prerequisites are not mismatch/failure, a guessed target,
+or authority inferred from an equal previous copy. Keep the individual missing
+prerequisites beside those reasons. Structural ambiguity/cuts/termination and
+packet-integrity findings stay visible alongside every Unavailable reason.
+
+## 2. Structural facts and mechanically decided aggregate ambiguity
 
 Keep independent facets rather than overloading one Complete/Incomplete enum.
 The ASCII-boundary outcome rows require an actual supported ASCII-format
@@ -64,42 +130,65 @@ binding; XML/unsupported/unavailable format keeps its Unknown interpretation,
 physical byte facts and independently known cuts. Rows can contribute several
 facets: a terminated body is not proof that split/cut evidence is absent.
 
-| Source-derived observation | Structural report; aggregate remains held |
+| Source-derived observation | Structural report; aggregate rule below |
 | --- | --- |
 | Empty, layout-only or semicolon-only body | `Incomplete: no substantive attributes`; no invented truncation. |
 | Substantive suffix whose last non-layout byte is not `;` at an actual boundary | Located unterminated/cut facet, not discarded padding. |
 | Independently proved leading loss or missing required run bytes | Blocking located cut/source facet; a final semicolon never clears it. |
-| Actual same-channel gap/CSDW stop at a terminated substantive boundary | Retain competing split/ambiguity evidence; do not manufacture a cut through an attribute. |
+| Actual same-channel gap/CSDW stop at a terminated substantive boundary | Established structural Ambiguous and competing readings (INT-034); do not manufacture a cut through an attribute. |
 | Substantive terminated bytes at supported phase seal or qualified real EOF | `ClosedTerminated` structural facts plus the precise closure basis, NOT Complete. Non-clean terminal/loss qualifiers remain separate and blocking where applicable. |
 | XML, unavailable/unsupported format or unsupported leading marker | Retain physical facts; structural interpretation/closure usability is Unknown/Unavailable with its actual reason, never successful ASCII classification. |
 | Otherwise terminated seal with actual positive continuous-follower proof | Located possible-premature-seal finding and both readings; an otherwise-Complete dependency is unresolved here, never a silent Complete exception. |
 
 A malformed physical region remains substantive when its bytes are substantive;
-a syntax finding is not a fabricated registry assessment. Integrity failure alone never creates Incomplete or a cut when required bytes
-remain available; Verified never establishes closure/completeness (INT-051).
-Known cuts keep their full blocking force under INT-034/048, independently of every Unavailable facet.
-Unknown field ambiguity is not established Ambiguous, and absence of a duplicate
-finding is not NonAmbiguous. Aggregate record classification is explicitly
-`Unavailable(PendingReviewedRegistry, other prerequisite reasons)`; structural
-Incomplete/Ambiguous facts are still shown. This avoids inventing final label
-precedence while the field facet is unavailable. No Complete, governing,
-checksum/stamping permission, usable N or ambiguity opt-in escape is issued.
+a syntax finding is not a fabricated registry assessment. Integrity failure
+alone never creates Incomplete or a cut when required bytes remain available;
+Verified never establishes closure/completeness (INT-051). Known cuts keep
+their full blocking force independently of every Unavailable facet.
+
+The aggregate rule is a mechanical derivation of signed INT-034/048, not a
+new owner-policy answer: established structural ambiguity makes the aggregate
+**Ambiguous**, even while field assessment is pending. Registry knowledge can
+add ambiguity reasons, never remove that established result. An actual
+same-channel gap or CSDW change at a substantive `;` boundary is such a proof.
+If a known cut also exists, keep it with Incomplete's FULL blocking force;
+aggregate Ambiguous does not authorize use or an ambiguity opt-in escape.
+
+Where no structural ambiguity is established, aggregate classification remains
+`Unavailable(PendingReviewedRegistry, other prerequisite reasons)`: terminated
+bytes alone cannot establish Complete, and a cut-only candidate's eventual
+Incomplete-versus-Ambiguous label can depend on field ambiguity. Still report
+its known structural Incomplete/cut outcome. Unknown cardinality is not
+established field ambiguity; absence of a duplicate is not NonAmbiguous. A
+possible-premature-seal finding whose otherwise-Complete/SHA/QI prerequisites
+are pending is not substituted for an unconditional structural ambiguity proof.
+No Complete, governing, checksum/stamping permission or usable N is issued.
 
 User-facing rendering is specified even though exposure is deferred:
 `Structure: closed and semicolon-terminated; basis: time-boundary seal (owner policy)`;
 `Field assessment: Unavailable — pending reviewed registry`;
-`Record classification: Unavailable; semantic use: blocked`.
-A cut example must additionally say `Structural Incomplete; blocking cut at …`;
-never replace it with only a generic unavailable message. Render prior and
-current assessment versions with their supersession state, not an unqualified
-“latest valid” badge. These labels are renderer tests for private reports, not
-new #282 methods or a shipped CLI. Today users retain the existing physical
-Host views; no new public assessment appears until a separate API review.
+`Record classification: Unavailable; semantic use: blocked` for the otherwise
+unresolved case. For a proved structural split, render
+`Record classification: Ambiguous — structural split; semantic use: blocked`
+while retaining the pending field facet and registry basis. A cut example must
+additionally say `Structural Incomplete; blocking cut at …`, including beside
+aggregate Ambiguous. Never render ClosedTerminated, a known cut or an established
+ambiguity only as a generic Unavailable. A supported ASCII interpretation must
+not be withheld solely because field definitions are pending.
+
+Render prior/current structural versions and supersession distinctly, together
+with the separate registry-facet key/basis, not an unqualified “latest valid”
+badge. These labels/reason strings are private-renderer tests, not new #282
+methods or a shipped CLI. Today users retain existing physical Host views; any
+public assessment exposure needs a separate API review and non-exhaustive
+status/reason enums.
 
 ## 3. Byte identity, assessment versions and bounded retention
 
 A frozen assessment borrow binds the ACTUAL producer, append-only owner and
-R3c byte revision, plus its checked local assessment ordinal. Empty/equal bytes,
+R3c byte revision, plus its checked local structural-assessment ordinal and
+recorded registry basis. The later registry-dependent facet has its own key;
+its arrival never supersedes a structural version. Empty/equal bytes,
 hashes, active membership slots and caller numbers are not identity proofs.
 Views cannot be fabricated, cloned into detached authority, or survive moving/
 dropping/mutating their owner. Snapshot payloads use owner-local coordinates;
@@ -130,12 +219,17 @@ snapshot facts and the separate live envelope explicitly; a later S/T value must
 not masquerade as a field stored in an old immutable snapshot. Preserve #275's exact
 reporting exclusions and its coordinator-derivation provenance unchanged.
 
-Prepay at most **38 snapshot slots per retained owner**: one initial + at most
+Prepay **EXACTLY 38 physical structural-snapshot slots per retained owner at
+owner admission**, inside setup's full simultaneous peak: one initial + at most
 32 newly installed role bits + three first join facets + two recent-link facts
-(first uncertainty and first resolution). A delivery coalesces all its changes
-into one snapshot, so this is an upper bound, not a required emission count.
-Arming coincides with the initial freeze; registry/checksum/governing results
-cannot later arrive in this slice. Implementation must verify this bound against
+(first uncertainty and first resolution). All 38 slots, including unused ones,
+are allocated/charged then; freeze and late changes allocate no slot/backing.
+A delivery coalesces all its changes into one snapshot, so 38 bounds the emitted
+history but is not a required emission count. There is no smaller initial array,
+late growth, configurable 37-slot cap or uncharged slack.
+Arming coincides with the initial freeze; no runtime registry/checksum/governing
+result arrives in this slice. Future registry-dependent results use the separate
+additive facet, not these slots. Implementation must verify this bound against
 EVERY reducer write site, pin native/i686 sizes and the new K, and refuse any
 inconsistent/exhausted staging before commit without wrap or eviction. If a
 new input would invalidate the bound, return to interface review; do not add
@@ -183,15 +277,29 @@ drain, EOF, takeover, retirement or freeze is added.
 For incoming m bytes, d original descriptors, t new frames and radix depth L,
 cache work is a DERIVED fixed multiple of m+d+(t+1)L. Boundary/late assessment
 work is C0+Ca*(f+c)*(L+1): f initial freezes, c already-frozen targets with
-actual relevant changes (disjoint from f). No old byte/pair/receipt/frame/snapshot/archive term or total-Q term.
+actual relevant changes (disjoint from f). No old byte/pair/receipt/frame/
+snapshot/archive term or total-Q term.
 No full archive traversal on a terminal, summary handoff, report-root reset or
-invalidation. Existing producer and catalog-only q_changed bounds still apply.
+invalidation. Deciding whether inputs changed also costs work for EVERY visited
+active/changed-Q/S target, including unchanged targets. Charge a fixed DERIVED
+comparison cost per visited target to the existing
+(t+a+q_changed+P+S) target subtotal. Compare fixed current input fields/direct
+current slot, never prior snapshot/history lists. Derive visited count from the
+actual target union independently of assessment state.
+
+Isolate two test subtotals: relevance-check work <= Ccheck*visited (inside the
+existing target allowance), and snapshot construction/validation/publication
+work <= C0+Ca*(f+c)*(L+1), with no visited/A/total-Q/history term in that second
+allowance. Guards cover preflight, validation AND publication; unchanged targets
+must have zero snapshot work. A hidden snapshot/history scan must fail these
+concrete bounds, not disappear inside the target allowance. Existing producer
+and catalog-only q_changed bounds still apply.
 Explicit output queries cost their requested output; current lookup/version
 check uses a direct prepaid slot, never a history search. Enumerating an owner's
 bounded snapshot history is explicit output work, never delivery bookkeeping.
 
-Memory A: price structural cache, 38 snapshot slots, current/staged/version
-controls and every borrowed/report/iterator header in enclosing root, incoming
+Memory A: price structural cache, EXACTLY 38 prepaid snapshot slots,
+current/staged/version controls and every borrowed/report/iterator header in enclosing root, incoming
 and owner-page layouts, with real native/i686 pins. All simultaneous new pages,
 old/new controls and temporaries join setup's ONE full-peak reservation BEFORE
 factories; actual capacities reconciled while temporaries live; ONE
@@ -222,12 +330,21 @@ Before claiming implementation accepted, require:
   removed to make an empty record; ordinary input start is not a leading cut.
 - Registry sentinel: no active metadata at all, plus poisoned inactive/guessed
   metadata which panics if consulted. Every report retains the typed pending
-  registry reason and blocked aggregate/use status, even for good terminated
-  ASCII. Rendering must retain known cuts and the qualified closure basis.
+  registry reason and blocked use, even for good terminated ASCII. Aggregate
+  Ambiguous must still be reported when structural ambiguity proves it; otherwise
+  the unresolved aggregate stays Unavailable. Test basis none/pending, mixed
+  report identities and future partial-definition/capability readiness as
+  separate-facet design controls, with no runtime activation/migration.
+  Rendering must retain known cuts, ClosedTerminated and the closure basis;
+  reason kinds and their exact strings have a complete table-driven oracle.
 - Version/identity oracle: derive expected updates from actual reducer evidence,
   not new snapshot state. Exactly one initial snapshot per frozen owner, at
   most one per changing delivery, none on generic/summary-only/fused traffic.
   Bound 38 independently; retain every earlier value and supersession link.
+  Pin physical AND reported capacity to exactly 38 and every slot's charge.
+  Private storage-boundary seams exercise the 38th slot and one-past-end before
+  writes/commit, plus corrupt count/version staging. This is storage/guard
+  evidence, not a claim that a real trace emits every theoretical snapshot.
   Distinct empty/equal/foreign owners, moved producers and reused slots cannot
   substitute byte or assessment identity. Positive/negative/unavailable first
   follower resolves once; matching later text never repairs a negative result.
@@ -247,28 +364,53 @@ Before claiming implementation accepted, require:
   Factory tripwires at full peak minus one; actual slack refusal and retry;
   inventory==ledger; same allocator windows and reader/pool-drop survival.
 
-Must-kill mutations: promote terminated/sealed/Verified/equal bytes to Complete;
-turn pending registry into NonAmbiguous/Valid/empty success or consult inactive
-rows; lose a cut, skip high bytes or trim values; infer loss from input start/
-refusal; treat XML as ASCII; forge leading proof or governing target; apply
-SHA/identity exceptions without their unavailable prerequisites; drop late
-uncertainty/negative evidence or search past its first resolution; rejoin frozen
-bytes; mutate an old snapshot or reuse its version; issue versions on every
-summary event; omit an initial or LAST target, publish early/outside the commit
-(even if restored), or lazily build on query; accept foreign/reused authority;
-wrap/exhaust/evict snapshot history; scan old suffix/maps/receipts/snapshots or
-unchanged Q/archive in prepare, validation OR publication; allocate at first
-no-text transition; omit peak/retained controls, double-charge payload, refund
-retained storage, or commit temporary peak. Rescan mutants must fail concrete
-counters, not only output/allocation assertions. Each mutant runs in separate
-nonzero lib, integration and doc invocations with selection boundaries recorded.
+The must-fail list is two-sided:
+
+- Over-assessment: promote terminated/sealed/Verified/equal bytes to Complete;
+  turn pending registry into NonAmbiguous/Valid/empty success or consult inactive
+  rows; lose a cut, trim values, infer loss from input start/refusal; treat XML as
+  ASCII; forge leading proof/target; apply SHA/QI without their prerequisites;
+  discard late uncertainty/negative evidence or search past first resolution;
+  rejoin frozen bytes. Mixed bases/partial coverage must not become globally
+  ready; a registry facet must not consume/supersede structural snapshots.
+- Under-assessment/over-withholding: supported ASCII becomes Unknown/Unavailable;
+  ClosedTerminated or a known cut renders only as generic Unavailable;
+  substantive high bytes or malformed regions are filtered/classified as layout,
+  or the reverse (`;`/SP falsely substantive); structural gap/CSDW-at-`;`
+  ambiguity is absent, downgraded to Unavailable or misreported as a cut.
+  Omit Ambiguous when that structural proof coexists with a cut, or weaken the
+  cut's blocking force because the aggregate is Ambiguous.
+- Reason swaps: BytesNotFrozen, PendingReviewedRegistry and FormatUnavailable
+  exchanged; XML/unsupported/unavailable format conflated; leading proof,
+  SHA/QI/governing unavailability becomes a false negative/failure or disappears.
+  The exact reason/string oracle must fail, not only the generic blocked flag.
+- Under/over-versioning: no snapshot for a newly installed post-freeze role bit,
+  first uncertainty or first resolution; current does not advance; an old view
+  is not marked superseded; mutate an old payload or reuse its ordinal; issue
+  versions on every summary/generic event. Registry readiness/results must not
+  advance the structural ordinal or consume its slots.
+- Bounds/atomicity: a 37-slot physical or reported cap; drop count/exhaustion
+  checks (including corrupt count/one-past-end seams); wrap/evict history; omit
+  an initial or LAST target; publish before final validation/outside the commit
+  (even if restored); lazy query construction; accept foreign/reused authority.
+- Work/memory: scan old suffix/maps/receipts/snapshots or unchanged Q/archive in
+  relevance checks, prepare, validation OR publication; allocate at a first
+  no-text transition; omit full peak/retained controls or one of the 38 slots;
+  double-charge payload, refund retained storage or commit temporary peak.
+
+Rescan mutants must fail concrete relevance/snapshot/whole-path counters, not
+only output/allocation assertions. Each mutant runs in separate nonzero lib,
+integration and doc invocations with selection boundaries recorded. Structural
+Ambiguous derivation, reason swaps, each independent version trigger, superseded
+status/current advance and literal capacity all need named targeted probes.
 
 ## 7. ADR-0033 and stop point
 
 No new owner-policy answer is proposed: structural rules, provisional versus
 final authority, retained cuts and mutable late evidence already have signed
-rules. The pending registry hold is this assignment's explicit boundary, not
-owner approval of any field definition. Snapshot layout/bounds and private
+rules. The aggregate-Ambiguous choice in §2 follows signed INT-034/048 and is a
+mechanical derivation, not a new owner answer. The pending registry hold is this
+assignment's explicit boundary, not owner approval of any field definition. Snapshot layout/bounds and private
 staging are implementation design choices requiring independent contract
 review, not invented owner decisions. If review finds a policy gap, record the
 exact missing decision with options/recommendation under ADR-0033 before code;
