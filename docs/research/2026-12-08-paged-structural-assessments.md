@@ -32,12 +32,19 @@ boundary. The first retained actual stop supplies the source; ordinary
 same-channel headers prove a gap without a SetupJoinCheck,
 including the modulo-256 boundary. A continuous first ordinary stop is not
 skipped in favor of a later packet. No later favorable packet replaces it. A cut beside ambiguity retains
-its full blocking force. The late-link-resolution fallback is defensive: the
-current producer already retains `first_stop()` on the probed post-seal paths;
-no independently reachable fallback-only path is claimed. Likewise, the
-`Structure::Cut` arm of the split predicate matters only for an independently
-retained/injected cut beside a semicolon-boundary ambiguity; production ASCII
-cuts alone have no terminal semicolon and cannot establish that ambiguity.
+its full blocking force. After a seal, the mapped intervening preview keeps
+header-only fields, while the first late-link resolution also retains the
+actual packet's CSDW. When their complete origins match and the packet ordinal
+is available, assessment uses that same first packet's fully read observation.
+It does not use a later resolution from a different origin to reinterpret the
+first stop. The no-first-stop fallback remains defensive; no independently
+reachable fallback-only path is claimed.
+
+The `Structure::Cut` arm in the ambiguity predicate is unreachable: `build()`
+derives Cut and the last non-layout byte from the same bytes, while the
+predicate also requires a terminal semicolon. It is retained as defence in
+depth. The renderer seam injects `structural_split` directly and does not make
+that predicate arm reachable.
 Positive role 31 retains the possible-premature-seal
 reading only on otherwise terminated substantive ASCII; it cannot establish
 otherwise-Complete/SHA/QI prerequisites. All semantic use stays blocked.
@@ -206,25 +213,50 @@ exposure and full provisional consumers remain open. No owner-policy question
 or wider approval is inferred.
 
 
-### #286 R1: cut plus disagreement stays Incomplete
+### #286 R1–R3: distinguish cuts from post-seal CSDW disagreement
 
-`cut_plus_gap_or_csdw_change_is_not_promoted_to_structural_ambiguity`
-uses the real reader and producer under V24R1. It covers both a pre-seal
-same-channel disagreement and the first post-seal resolution, with a sequence
-gap and, separately, a changed RCCVER. Owner 0 retains the exact `0..3` cut
-from `A:b`; the later `C:d;` belongs to another owner. Every case asserts
-`Structure::Cut`, no structural split, aggregate
-`Unavailable(PendingReviewedRegistry)`, and the visible cut with its full
-blocking force. This is the negative side of signed INT-034/048, paired with
-the existing positive semicolon-boundary gap/change test.
+The four `cut_plus_*_is_not_structural_ambiguity` tests use the real reader
+and V24R1 producer, independently covering pre-seal/post-seal sequence gaps
+and RCCVER changes. Owner 0 keeps the exact `0..3` cut from `A:b`, no
+structural split, aggregate `Unavailable(PendingReviewedRegistry)`, and a
+visible blocking cut. Each case is a separate test, so a failure in an earlier
+case cannot hide a vacuous later one.
 
-S01 removes the `last_non_layout == b';'` guard. In separate unfiltered
-runs it is killed by exactly this test: **472 passed, 1 failed** in `--lib`;
-`--test '*'` (550 tests) and `--doc` (29 tests) pass, as expected for the
-private assessment route. The original production file is restored byte for
-byte; this delta changes no production instruction, layout or charge.
+`postseal_rccver_change_uses_the_same_first_packet_full_observation`
+uses `time`, `setup(7,0,1,"A:b;")`, `time`, then a continuous setup with
+RCCVER 13 rather than 14. It pins the header-only first stop and the full
+resolution to the same origin/ordinal, then requires a new immutable snapshot
+with ClosedTerminated / Ambiguous and no rewriting of the original version.
+Before the fix this test fails because the available CSDW change is withheld.
+The existing first-ordinary-stop test prevents looking past a different,
+earlier packet for a later gap.
 
-The clean unfiltered workspace baseline after restoration passes separately:
-473 library, 555 integration (550 library + 5 CLI), and 29 doc tests.
-Formatting, all-target/all-feature Clippy, trace-matrix and relative-link checks
-also pass.
+The R1 follow-up's original post-seal RCCVER case was vacuous: the old
+first-stop priority hid the disagreement. The corrected same-packet reading
+makes its semicolon guard meaningful; it is now tested independently.
+
+Focused mutation evidence after the correction:
+
+- S01, removing the semicolon guard, fails each of the four cut tests in its
+  own one-test library run. An additional unfiltered run reports 473 passed
+  and exactly those four failed. Separate integration (550) and doc (29)
+  invocations pass under the mutant, as expected for this private route.
+- Removing CSDW disagreement from the split decision fails the new positive
+  post-seal test in its own library run. Separate integration and doc runs
+  again pass. Source is restored after each mutation.
+
+A scratch before/after public dump extends the in-PR public/private real-reader
+corpus to 3,000 deterministic cases with empty, terminated, malformed, high-byte
+and cut text, channel-local sequence counters, markers, pauses, zero-headroom
+refusals/retries, terminals and capacities 1/8. It prints all public values
+compared by that test plus every reading's full accessor tuple and apply
+results. The 1,740,671-line dumps are byte-identical (SHA-256
+`36f4bb787ccce846fea7cbcfd5733b144349b3283e5688b74bef3dee3ec55827`).
+Scratch instrumentation is removed. Rustdoc JSON before/after is identical
+with source spans excluded (7,158 index entries and 1,624 paths); no public
+signature, item or trait implementation changes.
+
+The clean workspace baseline after restoring all scratch/mutation source
+passes in separate unfiltered invocations: 477 library, 555 integration
+(550 library + 5 CLI), and 29 doc tests. Formatting, all-target/all-feature
+Clippy, trace matrix, diff whitespace and relative links also pass.

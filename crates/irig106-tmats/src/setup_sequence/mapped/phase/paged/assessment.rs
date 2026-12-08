@@ -382,12 +382,25 @@ fn revised(id: usize, d: Descriptor, p: &Plan, join: JoinState) -> Snapshot {
     // packets have no SetupJoinCheck, but their readable channel sequence still
     // proves an INT-034 gap. Never skip a continuous ordinary stop to search a
     // later relation for a more favorable/different split reading.
-    let stop = j
-        .first_stop()
-        .or_else(|| match p.recent.and_then(|r| r.resolution) {
-            Some(Resolution::Packet { event, .. }) => Some(event),
-            _ => None,
-        });
+    let resolution = match p.recent.and_then(|r| r.resolution) {
+        Some(Resolution::Packet { event, .. }) => Some(event),
+        _ => None,
+    };
+    let stop = match (j.first_stop(), resolution) {
+        // After a seal the intervening preview retains header-only fields.
+        // INT-045/034 still use this FIRST packet's fully read CSDW, when the
+        // late resolution proves it is the same source, never a later packet.
+        (Some(first), Some(full))
+            if first.observation().origin.packet_ordinal.is_some()
+                && first.observation().origin == full.observation().origin =>
+        {
+            Some(full)
+        }
+        (Some(first), _) => Some(first),
+        (None, full) => full,
+    };
+    // Cut is unreachable with the semicolon condition below because build()
+    // derives both from the same bytes; retain that arm as defence in depth.
     after.structural_split = matches!(
         after.structure,
         Structure::ClosedTerminated | Structure::Cut

@@ -6134,4 +6134,8 @@ public assessment surface is activated.
 The R1 cut/disagreement test covers pre-seal and post-seal gaps and RCCVER
 changes: the cut remains explicitly blocking and never becomes structural
 Ambiguous merely because a same-channel packet disagrees. See the
-[focused evidence](research/2026-12-08-paged-structural-assessments.md#286-r1-cut-plus-disagreement-stays-incomplete).
+[focused evidence](research/2026-12-08-paged-structural-assessments.md#286-r1r3-distinguish-cuts-from-post-seal-csdw-disagreement).
+
+The post-seal RCCVER positive case requires the CSDW from the fully read
+resolution of the same first packet. Four independent cut cases pin the
+semicolon guard individually; a later packet never replaces an earlier stop.
