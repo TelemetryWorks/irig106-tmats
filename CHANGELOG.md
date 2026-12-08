@@ -35,6 +35,16 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Added
 
+- Library: additive `core_host` API for actual-reader, source-bound multi-channel
+  setup routing, strict paged text/maps/frames, qualified time-seal findings,
+  receipt summaries and retirement visibility. Host and borrowed views are
+  Send + Sync; premises resolve once and one input attaches per Host. Use
+  CoreSetupCandidate for supplied/unqualified single-channel diagnostics; its
+  signatures/behavior and the flat routes remain unchanged, with no migration
+  required. No Complete/governing/usable-record or cross-file-continuity claim.
+  The implementation carries the same-PR whole-host alloc/alloc_zeroed/realloc
+  gate; release still requires all documented 0.1 obligations.
+
 - Library: ledger-backed document admission with metadata preflight, actual
   capacity reconciliation and reservation rollback; explicit caller retry and
   externally synchronized thread-sharing contract.

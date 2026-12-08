@@ -1,5 +1,6 @@
 //! Private strict paged producer with source-bound membership retirement.
 //! No payload reclamation or public host surface.
+pub(crate) mod host;
 #[cfg(test)]
 #[allow(dead_code)] // Frozen pre-catalog reference retains the reviewed API verbatim.
 mod reference;
@@ -35,8 +36,31 @@ fn get_mut(s: &mut PagedSlots<Owner>, i: usize) -> Result<&mut Owner, PhaseError
     let mut w = Tracked(PageWork::default());
     s.get_mut_counted(i, &mut w).ok_or(PhaseError::Storage)
 }
-fn storage(_: impl std::fmt::Debug) -> PhaseError {
-    PhaseError::Storage
+trait StorageError {
+    fn phase(self) -> PhaseError;
+}
+impl StorageError for crate::paged_slots::Error {
+    fn phase(self) -> PhaseError {
+        match self {
+            Self::Overflow => PhaseError::Overflow,
+            Self::Allocation(e) => PhaseError::Admission(AdmissionError::Allocation(e)),
+            Self::Inconsistent => PhaseError::Storage,
+        }
+    }
+}
+impl StorageError for crate::active_index::Error {
+    fn phase(self) -> PhaseError {
+        match self {
+            Self::Storage(e) => e.phase(),
+            Self::Budget(e) => reserve_error(e),
+            Self::Overflow => PhaseError::Overflow,
+            Self::Full => PhaseError::Capacity,
+            Self::Inconsistent => PhaseError::Storage,
+        }
+    }
+}
+fn storage(e: impl StorageError) -> PhaseError {
+    e.phase()
 }
 fn reserve_error(e: BudgetExhausted) -> PhaseError {
     PhaseError::Admission(refusal(e, AdmissionPhase::Preflight))
@@ -253,11 +277,22 @@ impl<'c> Producer<'c> {
         maximum: usize,
         b: &mut ManagedBudget,
     ) -> Result<Self, PhaseError> {
+        Self::admit_with_extra(context, start, maximum, b, 0)
+    }
+    pub(crate) fn admit_with_extra(
+        context: &'c SetupLayoutContext<'c>,
+        start: SessionStart<'c>,
+        maximum: usize,
+        b: &mut ManagedBudget,
+        extra: usize,
+    ) -> Result<Self, PhaseError> {
         maximum
             .checked_add(1)
             .and_then(|n| n.checked_mul(64 * (usize::BITS as usize / 4 + 1)))
-            .ok_or(PhaseError::Capacity)?;
-        let n = Self::control_bytes().ok_or(PhaseError::Capacity)?;
+            .ok_or(PhaseError::Overflow)?;
+        let n = Self::control_bytes()
+            .and_then(|n| n.checked_add(extra))
+            .ok_or(PhaseError::Overflow)?;
         let r = b.reserve(n).map_err(reserve_error)?;
         let out = Self {
             owners: PagedSlots::new(),
@@ -304,12 +339,12 @@ impl<'c> Producer<'c> {
         Ok((
             self.next_ordinal
                 .checked_add(1)
-                .ok_or(PhaseError::SourceOrder)?,
+                .ok_or(PhaseError::Overflow)?,
             raw.source()
                 .info()
                 .offset
                 .checked_add(u64::from(raw.source().info().header.packet_length()))
-                .ok_or(PhaseError::SourceOrder)?,
+                .ok_or(PhaseError::Overflow)?,
         ))
     }
     fn inventory(&self, w: &mut PageWork) -> Result<(), PhaseError> {
@@ -615,7 +650,7 @@ impl<'c> Producer<'c> {
             .checked_add(ip.planned_backing().map_err(storage)?)
             .and_then(|n| n.checked_add(text_peak))
             .and_then(|n| n.checked_add(lp.backing()))
-            .ok_or(PhaseError::Capacity)?;
+            .ok_or(PhaseError::Overflow)?;
         let r = b.reserve(planned).map_err(reserve_error)?;
         #[cfg(test)]
         strict::fault::factory();
@@ -671,7 +706,7 @@ impl<'c> Producer<'c> {
                 .retained_bytes()
                 .checked_add(index.retained_bytes())
                 .and_then(|n| n.checked_add(locator_actual))
-                .ok_or(PhaseError::Capacity)?,
+                .ok_or(PhaseError::Overflow)?,
             &mut pw,
         )?;
         let view = ready.view();
@@ -735,7 +770,7 @@ impl<'c> Producer<'c> {
             .checked_add(pages.retained_bytes())
             .and_then(|n| n.checked_add(index.retained_bytes()))
             .and_then(|n| n.checked_add(locator_actual))
-            .ok_or(PhaseError::Capacity)?;
+            .ok_or(PhaseError::Overflow)?;
         let topology = self
             .catalog
             .transaction(stage.owners, Some(run), Some((locator, id)))

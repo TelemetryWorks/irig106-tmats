@@ -412,3 +412,8 @@ dated record.
   user guarantees and same-PR whole-host allocator acceptance. Implementation
   waits for contract approval and merge; owner choices dated 2026-12-04 select
   Send + Sync and one input per Host, without wider contract approval.
+
+- [2026-12-08: public core host implementation](2026-12-08-public-core-host-implementation.md)
+  — additive facade over the strict route, cached physical premises, safe
+  identities, borrowed qualified views, same-PR whole-host allocator gate,
+  public counters and semver evidence; implementation review still required.

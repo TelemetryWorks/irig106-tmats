@@ -7,7 +7,8 @@ use std::fmt;
 
 /// Exact inspected edition, not an Irig106Version code or rule-basis alias.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum ExactSetupLayout {
+#[non_exhaustive]
+pub enum ExactSetupLayout {
     V04,
     V05,
     V07,
@@ -236,12 +237,35 @@ pub(crate) enum LayoutRequest {
     Unsupported(u32),
 }
 /// Explicit caller premise: label/key are retained provenance, not authority.
-pub(crate) struct LayoutPremise<'a> {
+pub struct LayoutPremise<'a> {
     request: LayoutRequest,
     input: Option<u64>,
     label: &'a str,
 }
 impl<'a> LayoutPremise<'a> {
+    /// Retain one explicit physical packet-layout premise; labels are not authority.
+    pub fn supported(layout: ExactSetupLayout, input: Option<u64>, label: &'a str) -> Self {
+        Self::caller(LayoutRequest::Supported(layout), input, label)
+    }
+    /// Retain an opaque unsupported physical-layout declaration without guessing.
+    pub fn unsupported(raw: u32, input: Option<u64>, label: &'a str) -> Self {
+        Self::caller(LayoutRequest::Unsupported(raw), input, label)
+    }
+    /// Supported physical layout, if supplied.
+    pub fn layout(&self) -> Option<ExactSetupLayout> {
+        match self.request {
+            LayoutRequest::Supported(e) => Some(e),
+            _ => None,
+        }
+    }
+    /// Opaque unsupported declaration, if supplied.
+    pub fn unsupported_raw(&self) -> Option<u32> {
+        match self.request {
+            LayoutRequest::Unsupported(n) => Some(n),
+            _ => None,
+        }
+    }
+
     pub(crate) fn caller(request: LayoutRequest, input: Option<u64>, label: &'a str) -> Self {
         Self {
             request,
@@ -252,10 +276,10 @@ impl<'a> LayoutPremise<'a> {
     pub(crate) fn request(&self) -> LayoutRequest {
         self.request
     }
-    pub(crate) fn input_key(&self) -> Option<u64> {
+    pub fn input_key(&self) -> Option<u64> {
         self.input
     }
-    pub(crate) fn label(&self) -> &'a str {
+    pub fn label(&self) -> &'a str {
         self.label
     }
 }
@@ -270,20 +294,33 @@ impl fmt::Debug for LayoutPremise<'_> {
 }
 /// Borrow every explicit premise, including duplicate or contradictory claims.
 /// No selected/verified flag and no discovery from header/payload/size policy.
-pub(crate) struct SetupLayoutContext<'a> {
+pub struct SetupLayoutContext<'a> {
     premises: &'a [LayoutPremise<'a>],
+    selected: std::sync::OnceLock<Result<&'static LayoutDescriptor, LayoutReadError>>,
 }
 impl<'a> SetupLayoutContext<'a> {
-    pub(crate) fn explicit(premises: &'a [LayoutPremise<'a>]) -> Self {
-        Self { premises }
+    pub fn explicit(premises: &'a [LayoutPremise<'a>]) -> Self {
+        Self {
+            premises,
+            selected: std::sync::OnceLock::new(),
+        }
     }
-    pub(crate) fn premises(&self) -> &'a [LayoutPremise<'a>] {
+    pub fn premises(&self) -> &'a [LayoutPremise<'a>] {
         self.premises
     }
-    pub(crate) fn label(&self) -> &'static str {
+    pub fn label(&self) -> &'static str {
         "explicit packet-format context premise; not authenticated edition discovery"
     }
+    pub(crate) fn resolve_once(&self) {
+        self.selected.get_or_init(|| self.select_uncached());
+    }
     pub(crate) fn select(&self) -> Result<&'static LayoutDescriptor, LayoutReadError> {
+        self.selected
+            .get()
+            .copied()
+            .unwrap_or_else(|| self.select_uncached())
+    }
+    fn select_uncached(&self) -> Result<&'static LayoutDescriptor, LayoutReadError> {
         let first = self
             .premises
             .first()

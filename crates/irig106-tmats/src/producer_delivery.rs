@@ -53,6 +53,7 @@ impl From<PhaseError> for DeliveryError {
 // producer; an owner index cannot authorise dynamic activation.
 mod sealed {
     pub trait Sealed {}
+    impl Sealed for crate::setup_sequence::mapped::phase::paged::host::Host<'_> {}
     impl Sealed for super::Bank<'_> {}
     impl Sealed for crate::setup_sequence::mapped::phase::dynamic::Producer<'_> {}
     impl Sealed for crate::setup_sequence::mapped::phase::paged::Producer<'_> {}
@@ -256,21 +257,46 @@ impl<'host, 'ctx, R: Read, B: DeliveryTarget<'ctx>> DeliveryScope<'host, 'ctx, R
         bank.check_scope()?;
         let charge = Self::control_bytes().ok_or(DeliveryError::SizeOverflow)?;
         let reservation = budget.reserve(charge).map_err(DeliveryError::Budget)?;
-        // No input-dependent stack owner, allocation, read, capture or bank edit.
-        let scope = Self {
+        reservation.commit(charge).map_err(DeliveryError::Budget)?;
+        Ok(Self::from_prepaid(reader, packet, bank, labels))
+    }
+    pub(crate) fn admit_prepaid(
+        reader: &'host mut WholePacketReader<R>,
+        packet: &'host mut PacketBuf,
+        bank: &'host mut B,
+        labels: (Option<u64>, Option<u64>),
+        budget: &mut ManagedBudget,
+    ) -> Result<Self, DeliveryError> {
+        bank.check_scope()?;
+        let reservation = budget.reserve(0).map_err(DeliveryError::Budget)?;
+        reservation.commit(0).map_err(DeliveryError::Budget)?;
+        Ok(Self::from_prepaid(reader, packet, bank, labels))
+    }
+    fn from_prepaid(
+        reader: &'host mut WholePacketReader<R>,
+        packet: &'host mut PacketBuf,
+        bank: &'host mut B,
+        labels: (Option<u64>, Option<u64>),
+    ) -> Self {
+        bank.attach_scope_after_commit();
+        Self {
             reader,
             packet,
             bank,
             _context: std::marker::PhantomData,
             ingress: TraversalIngress::new(labels.0, labels.1),
             gate: Gate::Ready(ReadKind::Next),
-        };
-        reservation.commit(charge).map_err(DeliveryError::Budget)?;
-        scope.bank.attach_scope_after_commit();
-        Ok(scope)
+        }
     }
     pub(crate) fn bank(&self) -> &B {
         self.bank
+    }
+    #[cfg(test)]
+    pub(crate) fn ready_bank_mut_for_test(&mut self) -> Result<&mut B, DeliveryError> {
+        if !matches!(self.gate, Gate::Ready(_)) {
+            return Err(DeliveryError::UnfinishedDelivery);
+        }
+        Ok(self.bank)
     }
     pub(crate) fn read_access(&mut self) -> Result<ReadAccess<'_, R>, DeliveryError> {
         crate::work_counter::input(1);

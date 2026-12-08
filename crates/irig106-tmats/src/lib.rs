@@ -279,3 +279,8 @@ mod active_index;
 // Recipient interval design oracle only; no P/source/role-31 producer proof.
 #[cfg(test)]
 mod recipient_design_tests;
+
+#[doc = include_str!("setup_sequence/mapped/phase/paged/host/rustdoc.md")]
+pub mod core_host {
+    pub use crate::setup_sequence::mapped::phase::paged::host::*;
+}

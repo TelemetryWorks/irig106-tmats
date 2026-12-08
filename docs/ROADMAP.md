@@ -2197,13 +2197,15 @@ with 4,096 reuse cycles. Earlier catalog-only open-gate statements describe
 host API and its same-PR whole-binary allocator gate remain separate. #241 and
 #256 are unchanged.
 
-### Public host API: contract review before exposure
+### Public core host: implementation and same-PR acceptance
 
-#279 is merged as deff7e10 (APPROVE at 6974158e), closing this strict route's
-D1 and retirement gates. The [public core host contract](research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
-and awaits review. It proposes one additive module with borrowed delivery and
-read-only paged evidence views; #241/#256 remain unchanged. Implementation is
-blocked until contract approval and merge. Owner choices dated 2026-12-04 select
-Send + Sync and one input per Host for 0.1 (ADR-0044); no wider approval is implied. The
-SAME implementation PR must ship the whole-binary tests/-crate alloc,
-alloc_zeroed and realloc gate; no earlier public stub or hidden hook.
+#280/#281 are merged through d89856c4. Owner implementation authorization dated
+2026-12-08 is "Go ahead"; it does not authorize release or broader policy.
+The [implementation record](research/2026-12-08-public-core-host-implementation.md)
+describes one additive `core_host` facade, cached premises, safe identity-only
+addresses and Send + Sync pins, the complete refusal matrix and qualified
+ExactEof/retirement views. #241 and #256 keep their public contracts.
+The SAME implementation PR contains the whole-binary tests/-crate alloc,
+alloc_zeroed AND realloc gate, deallocation pairing and real read/refill/return
+windows; no dependency or library unsafe exception is introduced. Implementation
+review/CI acceptance remains required; other 0.1 obligations remain open.

@@ -1,14 +1,13 @@
 # Public core host: API and whole-host acceptance contract
 
-Status: **PROPOSED, docs only**, based on main `deff7e10` (#279).
-The coordinator closed strict-route D1 and retirement after #279 APPROVE at
-`6974158e`. This document selects a public surface for review; it exports
-nothing. Implementation must wait for independent contract approval and merge.
-The owner's two choices dated 2026-12-04 are recorded in section 6 and
-[ADR-0044](../adr/0044-public-core-host-thread-safety-and-input-scope.md).
-They do not approve the wider contract or authorize implementation.
-The implementation PR must include the whole-host allocator test; no public
-stub, feature-gated preview or earlier exposure is authorized.
+Status: **REVIEWED CONTRACT**, merged through #280 (`be61578a`) and #281
+(`d89856c4`), originally based on main `deff7e10` (#279). The two owner choices
+dated 2026-12-04 remain scoped in section 6 and ADR-0044. The owner separately
+authorized implementation on 2026-12-08: "Go ahead", as relayed by the coordinator;
+no wider policy or release approval is inferred. The
+[implementation candidate](2026-12-08-public-core-host-implementation.md) must
+carry its whole-host allocator gate in the SAME PR and pass implementation review.
+No earlier stub or feature-gated public preview is authorized.
 
 Authority: [coupling / semver contract](2026-12-01-record-producer-coupling-contract.md),
 [strict D1](2026-12-03-strict-framed-append-integration-contract.md),
@@ -790,9 +789,9 @@ Non-exhaustive additions do not license changing existing meanings, available
 fields, refusal atomicity, bounds or qualifiers. Borrowed types have no stable
 repr/size promise; their **actual** capacities/control sizes stay accounted.
 
-Next: independent contract approval and merge. **Implementation stays stopped
-until both are recorded.** The two owner choices above do not approve the entire
-contract. Only after its approval and merge may the public types, facade,
-rustdoc tests and whole-host allocator gate land together in one implementation
-PR. Other 0.1 semantic/release gates remain open; this route's acceptance does
-not declare tmats 0.1 release-ready.
+The contract approval/merge gate is satisfied by #280/#281. Owner implementation
+authorization dated 2026-12-08 is recorded in the implementation note; it does
+not approve broader policy or release. Public types, facade, rustdoc tests and
+the whole-host allocator gate must land together in ONE implementation PR after
+independent implementation review and exact-head CI acceptance. Other 0.1
+semantic/release gates remain open.

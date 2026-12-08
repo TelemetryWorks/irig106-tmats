@@ -94,6 +94,7 @@ pub(crate) enum PhaseError {
     UnavailableSeed,
     ExistingAppendUnavailable,
     Capacity,
+    Overflow,
     Storage,
 }
 impl std::fmt::Display for PhaseError {
@@ -113,6 +114,7 @@ impl std::fmt::Display for PhaseError {
             Self::ExistingAppendUnavailable => {
                 f.write_str("existing-owner append awaits its integration slice")
             }
+            Self::Overflow => f.write_str("phase checked arithmetic overflow"),
             Self::Capacity => f.write_str("active-owner logical capacity exhausted"),
             Self::Storage => f.write_str("inconsistent or unavailable paged storage"),
         }
@@ -324,7 +326,7 @@ struct Recent {
     last: ReceiptLink,
     seal: Boundary,
     join: JoinState,
-    context: *const (),
+    context: usize,
     binding_known: bool,
     resolution: Option<Resolution>,
 }
@@ -404,7 +406,7 @@ impl State {
         self.witnesses[..self.len].iter().flatten()
     }
     fn validate(&self, p: &Plan) -> Result<(), PhaseError> {
-        if !std::ptr::eq(self, p.receiver)
+        if std::ptr::from_ref(self).addr() != p.receiver
             || self.mask != p.before_mask
             || self.len != p.before_len
             || self.first != p.before_first
@@ -450,7 +452,7 @@ impl State {
 }
 #[derive(Clone, Copy)]
 struct Plan {
-    receiver: *const State,
+    receiver: usize,
     before_mask: u32,
     before_len: usize,
     before_first: Option<First>,
@@ -474,7 +476,7 @@ struct Plan {
 impl Plan {
     fn new(state: &State) -> Self {
         Self {
-            receiver: state,
+            receiver: std::ptr::from_ref(state).addr(),
             before_mask: state.mask,
             before_len: state.len,
             before_first: state.first,
@@ -692,10 +694,7 @@ impl Plan {
         // sealed text or a caller assertion that two candidates share a phase.
         let scope = SetupJoinScope {
             same_reviewed_binding: (recent.binding_known
-                && std::ptr::eq(
-                    recent.context,
-                    (packet.context as *const SetupLayoutContext<'_>).cast(),
-                ))
+                && recent.context == std::ptr::from_ref(packet.context).addr())
             .then_some(packet.readings.setup.is_some_and(|r| r.is_ok()))
             .filter(|v| *v),
             same_candidate_phase: Some(true),
@@ -743,7 +742,7 @@ impl Plan {
                     },
                     seal,
                     join,
-                    context: (context as *const SetupLayoutContext<'_>).cast(),
+                    context: std::ptr::from_ref(context).addr(),
                     binding_known: receipt
                         .scope
                         .is_some_and(|s| s.same_reviewed_binding == Some(true)),
