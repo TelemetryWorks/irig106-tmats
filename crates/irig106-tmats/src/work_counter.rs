@@ -167,3 +167,81 @@ impl Drop for FreezeAudit {
         WINDOW.with(|c| c.set(None));
     }
 }
+
+// R4/R5 isolates relevance (every target) from snapshot work (changed only).
+#[cfg(test)]
+thread_local! {
+    static ASSESSMENT_CHECK:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static ASSESSMENT:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static ASSESSMENT_WRITES:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+}
+#[inline]
+pub(crate) fn assessment_check(_n: usize) {
+    #[cfg(test)]
+    ASSESSMENT_CHECK.with(|c| c.set(c.get().checked_add(_n).unwrap()));
+}
+#[inline]
+pub(crate) fn assessment_steps(_n: usize) {
+    #[cfg(test)]
+    ASSESSMENT.with(|c| c.set(c.get().checked_add(_n).unwrap()));
+}
+#[cfg(test)]
+pub(crate) fn assessment_counts() -> (usize, usize, usize) {
+    (
+        ASSESSMENT_CHECK.with(std::cell::Cell::get),
+        ASSESSMENT.with(std::cell::Cell::get),
+        ASSESSMENT_WRITES.with(std::cell::Cell::get),
+    )
+}
+#[cfg(test)]
+pub(crate) struct AssessmentLookup(usize);
+#[cfg(test)]
+impl AssessmentLookup {
+    pub(crate) fn new() -> Self {
+        Self(input_count())
+    }
+}
+#[cfg(test)]
+impl Drop for AssessmentLookup {
+    fn drop(&mut self) {
+        assessment_steps(input_count() - self.0);
+    }
+}
+#[cfg(test)]
+pub(crate) fn assessment_written() {
+    ASSESSMENT_WRITES.with(|c| c.set(c.get() + 1));
+    WINDOW.with(|w| {
+        if let Some(before) = w.get() {
+            if COMMITS.with(std::cell::Cell::get) != before + 1 {
+                BAD_ORDER.with(|b| b.set(true));
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+pub(crate) struct AssessmentCheckLookup(usize);
+#[cfg(test)]
+impl AssessmentCheckLookup {
+    pub(crate) fn new() -> Self {
+        Self(input_count())
+    }
+}
+#[cfg(test)]
+impl Drop for AssessmentCheckLookup {
+    fn drop(&mut self) {
+        assessment_check(input_count() - self.0)
+    }
+}
+
+#[cfg(test)]
+thread_local! {static ASSESSMENT_BYTES:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};}
+#[inline]
+pub(crate) fn assessment_byte() {
+    #[cfg(test)]
+    ASSESSMENT_BYTES.with(|c| c.set(c.get().checked_add(1).unwrap()));
+}
+#[cfg(test)]
+pub(crate) fn assessment_bytes() -> usize {
+    ASSESSMENT_BYTES.with(std::cell::Cell::get)
+}

@@ -38,6 +38,11 @@ S/Q/phase evidence remains live and separately mutable after the borrow ends.
 
 ## Memory A and work
 
+Historical R3c inventory: superseded on 2026-12-08 by the
+[structural-assessment inventory](2026-12-08-paged-structural-assessments.md#memory-and-counter-inventory),
+which includes the enlarged cache/staging, final Owner K and Host charges.
+The R3c byte/borrow guarantees and regression tests remain unchanged.
+
 All new controls are inventoried once, including the simultaneous incoming and
 owner-page slots. Initialization/setup uses the existing reservation, full peak
 check and commit_replacing(retained additions, 0). A boundary still publishes

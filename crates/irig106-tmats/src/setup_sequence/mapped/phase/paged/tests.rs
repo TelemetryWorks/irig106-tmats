@@ -52,6 +52,11 @@ fn controls() -> usize {
         + size_of::<revision::Ranges<'_>>()
         + size_of::<revision::Maps<'_>>()
         + 10 * size_of::<usize>()
+        + size_of::<assessment::Assessment<'_, '_>>()
+        + size_of::<assessment::PendingDefinition>()
+        + size_of::<std::iter::Flatten<std::array::IntoIter<Option<assessment::Reason>, 6>>>()
+        + size_of::<assessment::Missing>()
+        + size_of::<std::array::IntoIter<assessment::Missing, 4>>()
 }
 pub(super) fn inventory(p: &Producer<'_>) -> usize {
     let mut n =
@@ -97,7 +102,8 @@ pub(super) fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
                         o.links,
                         o.membership,
                         o.target,
-                        o.output
+                        o.output,
+                        &o.assessments
                     )
                 )
             })
@@ -178,6 +184,9 @@ fn dispatch(
     let freeze_before: Vec<_> = (0..old_n)
         .map(|id| get(&p.owners, id).unwrap().phase.seal.is_some())
         .collect();
+    let assessment_model = assessment::tests::before(p);
+    let assessment_start = crate::work_counter::assessment_counts();
+    let cache_start = crate::work_counter::assessment_bytes();
     let raw = crate::work_counter::raw_count();
     let pages = crate::work_counter::page_count();
     let catalog_before = crate::work_counter::catalog_count();
@@ -196,6 +205,18 @@ fn dispatch(
         .filter(|&id| !freeze_before[id] && get(&p.owners, id).unwrap().phase.seal.is_some())
         .count();
     let (freeze_work, writes, commits, bad) = freeze_audit.finish();
+    assessment::tests::check(
+        p,
+        assessment_model,
+        assessment_start,
+        (freeze_work, writes, commits, bad),
+    );
+    let cache = crate::work_counter::assessment_bytes() - cache_start;
+    assert!(
+        cache <= (3 + usize::from(p.owner_count() > old_n)) * m,
+        "incoming-only structural cache: {cache}, m={m}"
+    );
+
     assert_eq!(
         writes, frozen_count,
         "boundary writes derived from phase lifecycle, BEFORE any borrow"
@@ -259,10 +280,10 @@ fn complete_named_controls_and_paged_backings_are_charged_once() {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(
         sizes,
-        (47424, 29552, 8392, 12408, 1320, 29976, 1816, 103968)
+        (56048, 38176, 8792, 12608, 1720, 30176, 1816, 114480)
     );
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(sizes, (33396, 21032, 6200, 4216, 892, 16500, 524, 67992));
+    assert_eq!(sizes, (37880, 25516, 6408, 4320, 1100, 16604, 524, 73456));
     println!(
         "strict {}-bit root={} Owner={} Payload={} Ready={} Plan={} Activation={} Split={} controls={}",
         usize::BITS,
@@ -2211,6 +2232,7 @@ fn scoped_counted_packet<'ctx>(
     generic: usize,
 ) -> (usize, usize, usize) {
     let a = scope.bank().active_count();
+    let assessment_start = crate::work_counter::assessment_counts();
     let raw_before = crate::work_counter::raw_count();
     let page_before = crate::work_counter::page_count();
     let cat_before = crate::work_counter::catalog_count();
@@ -2246,6 +2268,18 @@ fn scoped_counted_packet<'ctx>(
     let raw = crate::work_counter::raw_count() - raw_before;
     let pages = crate::work_counter::page_count() - page_before;
     let catalog = crate::work_counter::catalog_count() - cat_before;
+    let assessment_now = crate::work_counter::assessment_counts();
+    assert_eq!(
+        assessment_now.1 - assessment_start.1,
+        3 * (r + k),
+        "isolated snapshot work on static-Q producer flood"
+    );
+    assert_eq!(
+        assessment_now.2 - assessment_start.2,
+        r + k,
+        "independent first-arm/changed-Q count"
+    );
+    assert!(assessment_now.0 - assessment_start.0 <= 12 * (a + r + 1));
     let cb = catalog_bound(r, k, fresh);
     let pb = page_bound(t, a + r + 1, m != 0 || fresh, fresh)
         + (12 * (usize::BITS as usize / 4 + 1) + 20) * a
@@ -2267,6 +2301,7 @@ fn scoped_counted_unknown<'ctx>(
     r: usize,
 ) -> (usize, usize, usize) {
     let a = scope.bank().active_count();
+    let assessment_start = crate::work_counter::assessment_counts();
     let raw = crate::work_counter::raw_count();
     let pages = crate::work_counter::page_count();
     let cat = crate::work_counter::catalog_count();
@@ -2291,6 +2326,18 @@ fn scoped_counted_unknown<'ctx>(
                 + catalog_bound(r, 0, false)
     );
     assert!(measured.2 <= catalog_bound(r, 0, false));
+    let assessment_now = crate::work_counter::assessment_counts();
+    assert_eq!(
+        assessment_now.1 - assessment_start.1,
+        3 * (r),
+        "isolated snapshot work on static-Q producer flood"
+    );
+    assert_eq!(
+        assessment_now.2 - assessment_start.2,
+        r,
+        "independent first-arm/changed-Q count"
+    );
+    assert!(assessment_now.0 - assessment_start.0 <= 12 * (a + r + 1));
     measured
 }
 #[test]

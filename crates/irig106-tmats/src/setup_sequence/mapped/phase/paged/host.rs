@@ -552,13 +552,13 @@ mod tests;
 // Target pins are accounting evidence, not a public ABI/layout guarantee.
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<Host<'_>>() == 47432);
+    assert!(size_of::<Host<'_>>() == 56056);
     assert!(size_of::<Scope<'_, '_, std::io::Cursor<&[u8]>>>() == 168);
     assert!(size_of::<Pending<'_, '_, std::io::Cursor<&[u8]>>>() == 192);
 };
 #[cfg(target_pointer_width = "32")]
 const _: () = {
-    assert!(size_of::<Host<'_>>() == 33400);
+    assert!(size_of::<Host<'_>>() == 37884);
     assert!(size_of::<Scope<'_, '_, std::io::Cursor<&[u8]>>>() == 136);
     assert!(size_of::<Pending<'_, '_, std::io::Cursor<&[u8]>>>() == 120);
 };

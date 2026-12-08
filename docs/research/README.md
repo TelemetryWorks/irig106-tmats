@@ -435,3 +435,7 @@ dated record.
   — proposed structural facets and bounded versioned frozen assessments;
   registry-dependent facets stay Unavailable; structural ambiguity remains
   conclusive under INT-034/048. Docs only.
+
+- [2026-12-08: private paged structural assessments](2026-12-08-paged-structural-assessments.md):
+  implementation candidate for accepted #285; exactly 38 prepaid slots, immutable
+  structural versions and isolated work counters; registry/public exposure held.

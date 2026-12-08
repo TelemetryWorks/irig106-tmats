@@ -806,3 +806,8 @@ points and pairs allocations through teardown. No production fault hook exists.
   proposed assessment facets, explicit registry-unavailability reporting,
   finite snapshots over actual frozen owners, atomic storage/work/allocator
   gates and must-fail oracles. Docs only; implementation waits for review.
+
+- Private paged structural layer: `phase/paged/assessment.rs` and
+  `assessment/tests.rs`, fed by the incoming `mapped/framed.rs` cache and the
+  prospective R3c projection. See the [implementation candidate](research/2026-12-08-paged-structural-assessments.md)
+  for the 38-slot inventory, source-bound transactions and independent oracles.

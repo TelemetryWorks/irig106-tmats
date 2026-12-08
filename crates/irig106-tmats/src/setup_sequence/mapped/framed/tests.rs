@@ -738,9 +738,9 @@ fn control_inventory_and_checked_preflight_refusals_are_explicit() {
         layout.3
     );
     #[cfg(target_pointer_width = "64")]
-    assert_eq!(layout, (120, 304, 10040, 9840));
+    assert_eq!(layout, (320, 704, 10440, 10040));
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(layout, (60, 176, 2900, 2776));
+    assert_eq!(layout, (164, 384, 3108, 2880));
     assert!(layout.2 >= layout.3);
     let (mut frames, mut budget) = fixture();
     let mut w = Work::default();

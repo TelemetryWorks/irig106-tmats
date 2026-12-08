@@ -1,5 +1,6 @@
 //! Private strict paged producer with source-bound membership retirement.
 //! No payload reclamation or public host surface.
+mod assessment;
 pub(crate) mod host;
 #[cfg(test)]
 #[allow(dead_code)] // Frozen pre-catalog reference retains the reviewed API verbatim.
@@ -35,17 +36,33 @@ impl FreezePermit {
 struct Staged {
     phase: Plan,
     freeze: Option<strict::revision::FreezePlan>,
+    assessment: Option<assessment::Prepared>,
 }
 impl Staged {
-    fn phase(phase: Plan) -> Self {
-        Self {
+    fn prepare(
+        o: &Owner,
+        id: usize,
+        phase: Plan,
+        freeze: Option<strict::revision::FreezePlan>,
+    ) -> Result<Self, PhaseError> {
+        let assessment = assessment::Prepared::prepare(o, id, &phase, freeze)?;
+        Ok(Self {
             phase,
-            freeze: None,
+            freeze,
+            assessment,
+        })
+    }
+    fn validate_assessment(&self, o: &Owner, id: usize) -> Result<(), PhaseError> {
+        if let Some(a) = self.assessment {
+            a.validate(o, id, &self.phase, self.freeze)?;
         }
+        Ok(())
     }
 }
+
 struct Owner {
     mapped: Payload,
+    assessments: assessment::History,
     phase: State,
     staged: Option<Staged>,
     event: Option<SetupStreamEvent>,
@@ -304,7 +321,8 @@ impl<'c> Producer<'c> {
             .checked_add(size_of::<revision::Cursor<'_>>())?
             .checked_add(size_of::<revision::Ranges<'_>>())?
             .checked_add(size_of::<revision::Maps<'_>>())?
-            .checked_add(revision::query_controls()?)
+            .checked_add(revision::query_controls()?)?
+            .checked_add(assessment::query_controls())
     }
     pub(crate) fn admit(
         context: &'c SetupLayoutContext<'c>,
@@ -524,7 +542,7 @@ impl<'c> Producer<'c> {
             );
             p.link = Some(link);
             p.follow(other, &o.mapped, packet, Some(link), w)?;
-            o.staged = Some(Staged::phase(p));
+            o.staged = Some(Staged::prepare(o, other, p, None)?);
             w.target();
         }
         // Inject only AFTER reducer/recipient proof checks, so the final
@@ -543,12 +561,20 @@ impl<'c> Producer<'c> {
                 continue;
             }
             let mut access = Tracked(PageWork::default());
+            #[cfg(test)]
+            if assessment::fault::active() {
+                let o = rest
+                    .get_mut(other, &mut access)
+                    .ok_or(PhaseError::Storage)?;
+                assessment::fault::before_validate(other, o);
+            }
             let o = rest.get(other, &mut access).ok_or(PhaseError::Storage)?;
             let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             let p = &staged.phase;
             o.phase.validate(p)?;
             o.mapped
                 .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
+            staged.validate_assessment(o, other)?;
             validate(other, p)?;
         }
         let before = Before {
@@ -699,6 +725,7 @@ impl<'c> Producer<'c> {
                     .channel
                     .ok_or(PhaseError::Inconsistent)?,
             ),
+            assessments: assessment::History::empty(),
             phase: inherit(&self.prefix, kind),
             staged: None,
             event: None,
@@ -772,7 +799,7 @@ impl<'c> Producer<'c> {
             p.join = Some(o.mapped.no_text(preview)?);
             p.link = Some(link);
             p.follow(id, &o.mapped, packet, Some(link), w)?;
-            o.staged = Some(Staged::phase(p));
+            o.staged = Some(Staged::prepare(o, id, p, None)?);
         }
         pages
             .validate_receiver(stage.owners, &mut pw)
@@ -788,12 +815,17 @@ impl<'c> Producer<'c> {
         self.prefix.validate(&prefix)?;
         let mut targets_cursor = targets.cursor();
         while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
+            #[cfg(test)]
+            if assessment::fault::active() {
+                assessment::fault::before_validate(id, get_mut(stage.owners, id)?);
+            }
             let o = get(stage.owners, id)?;
             let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             let p = &staged.phase;
             o.phase.validate(p)?;
             o.mapped
                 .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
+            staged.validate_assessment(o, id)?;
             validate(id, p)?;
         }
         self.recipient.validate_destination(stage.owners)?;
@@ -932,7 +964,7 @@ impl<'c> Producer<'c> {
                 } else {
                     None
                 };
-            o.staged = Some(Staged { phase: p, freeze });
+            o.staged = Some(Staged::prepare(o, id, p, freeze)?);
         }
         let change = if let Some(obs) = input.observation() {
             Some(self.recipient.observe_with(
@@ -958,6 +990,10 @@ impl<'c> Producer<'c> {
             if revision::fault::active() {
                 revision::fault::before_validate(id, get_mut(stage.owners, id)?);
             }
+            #[cfg(test)]
+            if assessment::fault::active() {
+                assessment::fault::before_validate(id, get_mut(stage.owners, id)?);
+            }
             let o = get(stage.owners, id)?;
             let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
             let p = &staged.phase;
@@ -968,6 +1004,7 @@ impl<'c> Producer<'c> {
             if let Some(freeze) = staged.freeze {
                 freeze.validate(&o.mapped, id)?;
             }
+            staged.validate_assessment(o, id)?;
             validate(id, p)?;
         }
         self.prefix.validate(&prefix)?;
@@ -1032,6 +1069,9 @@ impl<'c> Producer<'c> {
             let p = staged.phase;
             if let Some(freeze) = staged.freeze {
                 freeze.publish(&mut o.mapped);
+            }
+            if let Some(a) = staged.assessment {
+                a.publish(o);
             }
             o.event = p.join.map(|j| {
                 o.mapped.apply_no_text(
@@ -1269,7 +1309,11 @@ fn publish_old(
     routed: Option<(usize, SetupJoinScope)>,
     w: &mut Work,
 ) {
-    let p = o.staged.take().expect("validated old target").phase;
+    let staged = o.staged.take().expect("validated old target");
+    let p = staged.phase;
+    if let Some(a) = staged.assessment {
+        a.publish(o);
+    }
     let join = p.join.expect("validated join");
     o.event = Some(
         o.mapped.apply_no_text(

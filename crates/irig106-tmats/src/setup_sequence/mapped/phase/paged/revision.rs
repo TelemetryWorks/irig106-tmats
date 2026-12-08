@@ -76,6 +76,12 @@ impl<'a, 'c> Revision<'a, 'c> {
             id: self.id,
         }
     }
+    pub(super) fn live_envelope(&self) -> (Option<ReceiptLink>, Option<Terminal>) {
+        (
+            self.producer.recipient.destination(),
+            self.producer.terminal,
+        )
+    }
     pub(super) fn owner(&self) -> usize {
         self.id
     }

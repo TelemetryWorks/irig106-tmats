@@ -614,6 +614,36 @@ irig106-types={version="=0.2.0",default-features=false}
     let original = fs::read_to_string(&module).unwrap();
     for (name, body, code) in [
         (
+            "assessment_pass",
+            "let a=p.assessment(0,None).unwrap();let _=(a.ordinal(),a.snapshot(),a.superseded_by());",
+            None,
+        ),
+        (
+            "assessment_alias",
+            "let a=p.assessment(0,None).unwrap();let _=&mut *p;let _=a.ordinal();",
+            Some("E0502"),
+        ),
+        (
+            "assessment_move",
+            "let a=p.assessment(0,None).unwrap();drop(p);let _=a.ordinal();",
+            Some("E0505"),
+        ),
+        (
+            "assessment_clone",
+            "let a=p.assessment(0,None).unwrap();let _=a.clone();",
+            Some("E0599"),
+        ),
+        (
+            "assessment_constructor",
+            "let r=p.revision(0).unwrap().unwrap();let o=get(&p.owners,0).unwrap();let _=assessment::Assessment{revision:r,owner:o,ordinal:0};",
+            Some("E0451"),
+        ),
+        (
+            "assessment_no_authority",
+            "let a=p.assessment(0,None).unwrap();let _=a.complete();",
+            Some("E0599"),
+        ),
+        (
             "pass",
             "let r=p.revision(0).unwrap().unwrap();let i=r.item(0);let _=(r.cursor(),r.pairs(),i);",
             None,
@@ -836,9 +866,9 @@ fn freeze_descriptor_staging_and_borrow_controls_have_native_and_i686_inventory_
         size_of::<FreezePermit>(),
     );
     #[cfg(target_pointer_width = "64")]
-    assert_eq!(got, (88, 264, 24, 56, 24, 32, 96, 264, 16));
+    assert_eq!(got, (288, 464, 24, 56, 24, 32, 96, 880, 16));
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(got, (44, 132, 12, 28, 12, 16, 48, 132, 8));
+    assert_eq!(got, (148, 236, 12, 28, 12, 16, 48, 452, 8));
     println!(
         "R3c {}-bit descriptor/plan/revision/item/cursor/ranges/maps/staged-delta/permit {got:?}",
         usize::BITS
