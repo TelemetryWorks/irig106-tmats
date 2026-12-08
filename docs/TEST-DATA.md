@@ -6145,3 +6145,15 @@ holding RCCVER and SRCC fixed and advancing sequence exactly +1. Both require
 Ambiguous at the retained ASCII semicolon boundary; the post-seal case also
 pins immutable versioning. See the
 [format-only evidence](research/2026-12-08-paged-structural-assessments.md#286-r4-format-only-disagreement).
+
+
+### Planned private checksum qualification
+
+The [proposed contract](research/2026-12-08-checksum-qualification-contract.md)
+requires hand-annotated raw domains, independent SHA preimages/answers,
+source-bound paged borrow/partition cases and bounded CI-only flex reference
+outputs plus independent arithmetic. The two-sided mutant list covers
+exclusion, byte preparation, filter under/overreach, false authority, stale
+identity, work, allocator and ledger faults. These are planned tests, not
+executed checksum coverage; reviewed registry/verify/stamp and dependency
+approval remain separate gates.

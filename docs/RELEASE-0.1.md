@@ -542,16 +542,22 @@ do not substitute for whole-host acceptance.
 R3c is accepted through [#284](research/2026-12-08-paged-immutable-revision-handoff.md),
 merged `d219177e` (APPROVE at `f254693e`, 16/16 exact-head checks). Its frozen
 byte handoff does not confer aggregate completeness or usable operands.
-The registry-independent paged R4/R5 contract is accepted through #285
-(`5c328767`). Its [private implementation candidate](research/2026-12-08-paged-structural-assessments.md)
-is awaiting independent implementation review; registry-dependent assessment,
-public exposure and full provisional-consumer acceptance remain open.
-Field assessment is explicitly Unavailable pending the owner's hash-bound
-731-row/733-card comparison review/export and the existing activation gates.
-R4/R5 acceptance, bounded time views, checksums, writing, CLI, copy/traversal
-measurements, platform/consumer, package/release evidence and
-trusted-publishing.yml remain open. No Complete, governing or usable-field
-authority follows from this candidate.
+Registry-independent paged R4/R5 is accepted through #286, merged
+`73cb49a7` (APPROVE at `3b0358e1`, 16/16 exact-head checks), under #285.
+Retain its [private structural assessment regressions](research/2026-12-08-paged-structural-assessments.md).
+Registry-dependent assessment, public exposure and full provisional-consumer
+acceptance remain open. Field assessment is explicitly Unavailable pending
+the owner's hash-bound 731-row/733-card comparison review/export and the
+existing activation gates. No Complete, governing or usable-field authority
+follows from the structural slice.
+
+Next, review the [checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
+before implementation: private raw domains, independent vectors and CI-only
+pinned flex qualification; no new dependency without explicit approval.
+Record-facing verify/stamp, full R4/R5 acceptance, bounded time views,
+writing, CLI, copy/traversal measurements, platform/consumer, package/release
+evidence and trusted-publishing.yml remain open. Qualification alone does not
+close the full checksum gate.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/

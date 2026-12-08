@@ -2055,16 +2055,19 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 
 1. R3c is accepted through #284, merged `d219177e` (APPROVE at `f254693e`).
    Retain its freeze/identity/atomicity, allocator and work-counter regressions.
-2. Review the [registry-independent paged R4/R5 contract](research/2026-12-08-paged-structural-assessment-contract.md)
-   before private implementation. Keep cut precedence, later continuity and
-   revisable time-seal evidence from
-   [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification).
-   Field assessments stay Unavailable pending the reviewed registry; sealed-text
-   G\SHA/identity exceptions, aggregate Complete and usable operands remain gated.
+2. Registry-independent paged R4/R5 is accepted through #286, merged
+   `73cb49a7` (APPROVE at `3b0358e1`). Retain the
+   [structural assessments](research/2026-12-08-paged-structural-assessments.md)
+   and [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification)
+   boundaries: cut precedence, later continuity and revisable time seals.
+   Field assessment, sealed-text G\SHA/identity exceptions, aggregate Complete
+   and usable operands remain gated.
 3. Activate definitions only after the owner's hash-bound 731-row/733-card
    export. Dependent field assessment and usable operands stay unavailable.
-4. Finish bounded time views, checksums, writing and the full CLI, retaining
-   source/contract review and any genuinely unresolved owner choices.
+4. Review the [private checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
+   before raw-domain/vector and pinned flex work; dependency approval is
+   explicit and registry-dependent verify/stamp remains separate. Finish
+   bounded time views, writing and the full CLI under their reviewed contracts.
 5. Complete copy/traversal measurements, platform/consumer, package/release
    evidence and trusted-publishing.yml. Route acceptance is not release approval.
 
