@@ -6163,5 +6163,8 @@ SHA packets, trust-C/core checksum independence, Calculated-or-Refused
 projection and false-failure/reason-swap/wrong-carrier mutants. NIST source
 files and the exact ShortMsg archive member are hash-pinned; expected-value
 generation must use two proven independent backends and precede any kernel.
-Coordinator options A/B/C remain open; OQ1 is deferred while Format 4 is
-unconsumed. These are planned obligations, not executed checksum coverage.
+Coordinator option C is selected: domain recipes, vectors and flex-reference
+qualification only; SHA-256 is deferred. A later provider/primitive decision
+and owner approval for any dependency remain required. OQ1 is deferred with
+A as the coordinator's current unconsumed slice boundary, not an owner
+decision. These are planned obligations, not executed checksum coverage.

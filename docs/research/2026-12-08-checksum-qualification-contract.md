@@ -14,6 +14,13 @@ Authority remains [ADR-0014](../adr/0014-tmats-checksums.md),
 [ADR-0038 Q15](../adr/0038-owner-lookup-streaming-and-cli-policies.md), and
 [ADR-0042 trust C](../adr/0042-phase-trust-c.md).
 
+**Coordinator selection: option C.** This slice implements only the checked
+domain recipes, independent vectors and pinned flex (Fletcher32) reference
+qualification. The SHA-256 half is **DEFERRED**: no `sha2` dependency and no
+in-crate SHA-256 primitive. A production Rust flex port is also outside this
+reference-qualification slice. Later calculation/workspace/consumer obligations
+below are not permission to add those kernels now.
+
 ## 1. Sources and exact domains
 
 Baseline rules below are RCC **106-24R1**. Earlier edition availability is
@@ -32,7 +39,7 @@ printed pages; links select PDF pages.
 | A defined exclusion can coexist with a malformed stored value. Duplicates, damaged compatible names, cuts, blocked interpretation or unestablished completeness cannot be turned into authoritative verification by a raw hash. | Signed INT-018/019/021/034/048 and L3-SUM-001–005 interpret the preceding standard rules; the standard does not select a duplicate winner. |
 | **tmats extraction policy, derived:** the Format 1 text domain excludes CSDW, primary/secondary header, filler and packet checksum. Core supplies the CSDW-stripped owned-text port; no packet-range reinterpretation is added here. | Ch11 §11.2.7.2 pp.11-50–51 and §11.2.1.4 [p.11-11, PDF 19](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=19); this is a mapping of packet structure to Ch9's TMATS-file rule, not a quotation of Ch9. |
 | Packet DATA checksum covers the packet body (including its CSDW) plus filler; it excludes primary/secondary headers and the checksum itself. Secondary-header checksum has a separate header-only domain. Neither is G\SHA. | Ch11 §11.2.1.4 p.11-11 and §11.2.1.2 c p.11-10; consumed only as core evidence under ADR-0042. |
-| Computer-Generated Format 4, FRMT `000 0100`, is a separate SHA2-256 carrier: 32 binary bytes after its own CSDW, with each 32-bit portion big-endian. The Ch6/G\SHA note relates binary and hexadecimal representations, not an established Format 1 association. | Ch11 §11.2.7.5 a/c and Table 11-34, [pp.11-62–63, PDF 70–71](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=70). Its byte-order note cites FIPS 180-2. |
+| Computer-Generated Format 4, FRMT `000 0100`, is a separate SHA2-256 carrier: 32 binary bytes after its own CSDW, calculated IAW Ch6 §6.2.3.11 f, with each 32-bit portion big-endian. The Ch6/G\SHA note relates binary and hexadecimal representations, not an established Format 1 association. | Ch11 §11.2.7.5 a/c and Table 11-34, [pp.11-62–63, PDF 70–71](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/chapter11.pdf#page=70). Its byte-order note cites FIPS 180-2. |
 | Flex has its own reference-prepared line domain, filters and arithmetic. It is never the standard digest, a G\SHA value or core packet integrity. | ADR-0014 / ADR-0038 Q15 and the pinned source in §3. **No IRIG standard defines this compatibility algorithm.** |
 
 Ch6 examples on pp.6-23–24 are not golden vectors: their exact preimage is
@@ -52,11 +59,16 @@ fixture remains a raw calculation, not consumption of a Format 4 checksum.
 ## 2. Private implementation boundary and R4/R5 handoff
 
 All new Rust items remain private. #241, #256 and the #282 `core_host` items,
-signatures, layouts and behavior stay unchanged. This slice supplies:
+signatures, layouts and behavior stay unchanged. Current option-C deliverables:
 
 - A checked raw-domain recipe: whole supplied text, or one nonempty in-bounds
   raw exclusion. It binds to the actual source and extent, never a reusable
   ActiveIndex slot. Invalid/stale/foreign recipes refuse before hashing.
+- Independent vector artifacts and the external CI-only flex-reference
+  qualification, including independent Fletcher arithmetic traces.
+
+The deferred Rust calculation interface must provide:
+
 - Streaming calculation over borrowed spans, including an exclusion crossing
   pairs. No flattening, second text copy, repaired framing or packet recapture.
 - A raw calculation result with algorithm/domain/source identity, plus flex
@@ -64,7 +76,8 @@ signatures, layouts and behavior stay unchanged. This slice supplies:
   A fixture's manually annotated exclusion is not a production G\SHA lookup
   or caller-granted checksum eligibility.
 
-A calculation has exactly two outcomes: **Calculated** (raw digest/signature value with
+Any calculation in the qualification tools or later authorized kernel has
+exactly two outcomes: **Calculated** (raw digest/signature value with
 algorithm/domain/source identity) or **Refused(reason)**. Refused preserves
 the actual validation/admission cause or missing prerequisite and is shown
 as **Unavailable**, never Mismatch or Failed. No comparison with a stored
@@ -245,6 +258,10 @@ placeholder, malformed value and undefined domain remain distinct.
 
 ## 5. D1, Memory A, Q9 and Q22
 
+Apply the recipe/span-walk bounds now. Hash-state and kernel allocation
+requirements are obligations for the later authorized calculation kernels;
+option C adds no SHA hash state or corresponding workspace charge.
+
 This is explicit checksum work, **not** automatic work on each packet, seal,
 terminal or assessment borrow. Strict append D1 remains unchanged. A full
 revision calculation may visit its bytes and pair directory once: bound
@@ -284,6 +301,11 @@ drop subject to their actual source borrow. No result upgrades core evidence.
 
 ## 6. Two-sided must-fail probes
 
+Current C probes exercise domain recipes, vector provenance and the actual
+reference/independent-arithmetic oracles. Rows involving a deferred Rust
+calculation kernel or record-facing verification remain explicit later gates;
+a wrapper mock cannot be reported as their completed coverage.
+
 Each valid mutant runs in separate nonzero lib, integration and doc invocations;
 record the scope that kills it, restore sources, and distinguish equivalent
 or unreachable mutants from kills. Add allocator-only positive controls.
@@ -305,35 +327,41 @@ or unreachable mutants from kills. Add allocator-only positive controls.
 
 ## 7. Dependency approval, owner questions and stop point
 
-### Coordinator engineering decision: OPEN, required before implementation
+### Coordinator engineering decision: C selected; SHA-256 deferred
 
-No dependency or primitive is selected by this contract. The coordinator must
-choose among these options **before the next implementation PR**:
+The coordinator selected **option C**, closing the immediate sequencing
+question. Domain/vector and flex-reference qualification may proceed after
+contract acceptance and merge. Choosing a SHA-256 provider or private primitive
+is a **later** engineering decision, not part of this selection:
+
 
 | Option | Consequences / approval needed |
 | --- | --- |
-| A — RustCrypto `sha2`, `default-features = false` | New runtime dependency graph; the exact version/target/features determine transitive crates (including digest, block-buffer, crypto-common, generic-array, typenum, cfg-if and cpufeatures in the familiar 0.10 graph). Submit the resolved graph, exact versions, backend/feature behavior, licenses and MSRV for explicit approval before any Cargo/build change. No graph-size estimate is approval. |
+| A — RustCrypto `sha2`, `default-features = false` | New runtime dependency graph; the exact version/target/features determine transitive crates (including digest, block-buffer, crypto-common, generic-array, typenum, cfg-if and cpufeatures in the familiar 0.10 graph). Submit the resolved graph, exact versions, backend/feature behavior, licenses and MSRV through the coordinator for explicit **owner approval** before any new dependency or Cargo/build change. No graph-size estimate is approval. |
 | B — private in-crate FIPS 180-4 SHA-256 | No new runtime crate; safe Rust, no alloc, fixed/prepaid workspace. This is a new cryptographic primitive implementation, requiring explicit coordinator approval, the pinned independent vectors above, focused algorithm mutants and implementation review. It is not implicitly permitted to avoid dependency approval. |
-| C — domain recipes and flex qualification first; defer SHA | No SHA primitive/provider lands. SHA calculation remains unavailable until A or B is separately selected; reference/domain work can proceed after this choice and contract acceptance without claiming SHA verification. |
+| **C — selected: domain recipes, vectors and flex-reference qualification only** | No `sha2` crate or in-crate SHA-256 now. SHA calculation stays unavailable until a later A/B decision; a production Rust flex port also needs its later reviewed qualification evidence. No SHA verification is claimed. |
 
-**Reviewer's recommendation: C now, then B. Coordinator decision: pending.**
-That recommendation is not approval. Previously described SHA workspace and
-vector obligations apply when the chosen SHA implementation is authorized.
-Neither a new dependency nor an in-crate primitive may land without the
-corresponding explicit decision. This is an engineering/dependency decision,
-not an ADR-0033 interpretation vote.
+The reviewer's recommendation of B after C is recorded as a recommendation,
+not approval of B. Neither A nor B is selected now. **Any new dependency
+requires explicit owner approval**, including build/test dependencies; no
+coordinator sequencing choice or contract merge supplies that approval.
+An in-crate primitive likewise requires the later explicit engineering
+decision and implementation review. These are engineering/dependency matters,
+not ADR-0033 interpretation votes.
 
 ### OQ1 (ADR-0033): deferred and non-blocking for this slice
 
 May a Format 4 SHA2-256 packet ever corroborate a setup record?
 
-- A: keep it out of scope and report it unconsumed. Reviewer recommends A.
+- A: keep it out of scope and report it unconsumed. **Current slice position**,
+  selected by the coordinator; not an owner decision.
 - B: only against its own Format 4 streaming configuration record, under a
   future domain/association/byte-order contract.
 - C: against a Format 1 setup. Not recommended: no binding between the two
   is established here by the standard cross-reference.
 
-No owner answer is supplied or inferred. This slice consumes no Format 4
+**OQ1 remains DEFERRED.** No owner answer is supplied or inferred.
+This slice consumes no Format 4
 checksum, so OQ1 can remain deferred; any future consumption reopens the
 question and requires its own reviewed contract/decision. A deferred question
 is not permanent owner rejection of other options.
@@ -348,5 +376,5 @@ separate review gates.
 This PR is Markdown only. Standard text/pins/hashes were inspected; NIST files
 were retrieved and hash-pinned. No C reference or redesigned checksum
 implementation ran, no dependency/workflow changed, and no qualification gap
-was closed. Stop for review and merge; implementation also waits for the
-coordinator's A/B/C decision.
+was closed. Stop for review and merge. The coordinator has selected C;
+SHA-256 remains deferred and future dependencies need owner approval.
