@@ -6130,3 +6130,8 @@ source-bound last-target rollback and isolated relevance/snapshot counters.
 Existing whole-path floods and the same public-host allocator binary remain
 regressions. Field definitions/capabilities stay pending; no registry row or
 public assessment surface is activated.
+
+The R1 cut/disagreement test covers pre-seal and post-seal gaps and RCCVER
+changes: the cut remains explicitly blocking and never becomes structural
+Ambiguous merely because a same-channel packet disagrees. See the
+[focused evidence](research/2026-12-08-paged-structural-assessments.md#286-r1-cut-plus-disagreement-stays-incomplete).

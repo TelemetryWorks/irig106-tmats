@@ -28,11 +28,17 @@ integrity do not fabricate leading loss, cuts, completeness or adoption.
 
 Signed INT-034/048 mechanically establish aggregate Ambiguous for actual
 same-channel sequence/FRMT/RCCVER disagreement at a substantive semicolon
-boundary. The first retained stop or first late-link resolution supplies the
-source; ordinary same-channel headers prove a gap without a SetupJoinCheck,
+boundary. The first retained actual stop supplies the source; ordinary
+same-channel headers prove a gap without a SetupJoinCheck,
 including the modulo-256 boundary. A continuous first ordinary stop is not
 skipped in favor of a later packet. No later favorable packet replaces it. A cut beside ambiguity retains
-its full blocking force. Positive role 31 retains the possible-premature-seal
+its full blocking force. The late-link-resolution fallback is defensive: the
+current producer already retains `first_stop()` on the probed post-seal paths;
+no independently reachable fallback-only path is claimed. Likewise, the
+`Structure::Cut` arm of the split predicate matters only for an independently
+retained/injected cut beside a semicolon-boundary ambiguity; production ASCII
+cuts alone have no terminal semicolon and cannot establish that ambiguity.
+Positive role 31 retains the possible-premature-seal
 reading only on otherwise terminated substantive ASCII; it cannot establish
 otherwise-Complete/SHA/QI prerequisites. All semantic use stays blocked.
 
@@ -198,3 +204,27 @@ No exported item/signature or #241/#256/#282 public surface changes.
 Registry export/owner comparison, registry-dependent field assessment, public
 exposure and full provisional consumers remain open. No owner-policy question
 or wider approval is inferred.
+
+
+### #286 R1: cut plus disagreement stays Incomplete
+
+`cut_plus_gap_or_csdw_change_is_not_promoted_to_structural_ambiguity`
+uses the real reader and producer under V24R1. It covers both a pre-seal
+same-channel disagreement and the first post-seal resolution, with a sequence
+gap and, separately, a changed RCCVER. Owner 0 retains the exact `0..3` cut
+from `A:b`; the later `C:d;` belongs to another owner. Every case asserts
+`Structure::Cut`, no structural split, aggregate
+`Unavailable(PendingReviewedRegistry)`, and the visible cut with its full
+blocking force. This is the negative side of signed INT-034/048, paired with
+the existing positive semicolon-boundary gap/change test.
+
+S01 removes the `last_non_layout == b';'` guard. In separate unfiltered
+runs it is killed by exactly this test: **472 passed, 1 failed** in `--lib`;
+`--test '*'` (550 tests) and `--doc` (29 tests) pass, as expected for the
+private assessment route. The original production file is restored byte for
+byte; this delta changes no production instruction, layout or charge.
+
+The clean unfiltered workspace baseline after restoration passes separately:
+473 library, 555 integration (550 library + 5 CLI), and 29 doc tests.
+Formatting, all-target/all-feature Clippy, trace-matrix and relative-link checks
+also pass.

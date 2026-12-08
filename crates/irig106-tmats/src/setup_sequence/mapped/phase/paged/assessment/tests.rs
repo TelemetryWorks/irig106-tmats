@@ -401,6 +401,60 @@ fn structural_gap_and_csdw_at_semicolon_are_ambiguous_without_registry_and_cut_s
         });
     }
 }
+/// Interpretations: INT-034, INT-048. A gap/change splitting an attribute
+/// retains Incomplete's blocking cut; it is not a semicolon-boundary ambiguity.
+#[test]
+fn cut_plus_gap_or_csdw_change_is_not_promoted_to_structural_ambiguity() {
+    for post_seal in [false, true] {
+        for csdw_change in [false, true] {
+            in_context(ExactSetupLayout::V24R1, |c| {
+                let srcc = u8::from(post_seal);
+                let mut wire = Vec::new();
+                if post_seal {
+                    wire.extend(time(9, 0));
+                }
+                wire.extend(setup(7, 0, srcc, b"A:b"));
+                if post_seal {
+                    wire.extend(time(9, 1));
+                }
+                wire.extend(if csdw_change {
+                    frame(
+                        7,
+                        1,
+                        1,
+                        &[13, 0, 0, 0, b'C', b':', b'd', b';'],
+                        false,
+                        false,
+                    )
+                } else {
+                    setup(7, 2, srcc, b"C:d;")
+                });
+                if !post_seal {
+                    wire.extend(time(9, 0));
+                }
+                let mut s = Stream::new(wire, true);
+                let mut b = ManagedBudget::new(16 << 20);
+                let mut p = root(c, 2, &mut b);
+                let deliveries = if post_seal { 4 } else { 3 };
+                for _ in 0..deliveries {
+                    packet(&mut s, &mut p, &mut b);
+                }
+                let a = p.assessment(0, None).unwrap();
+                assert_eq!(a.snapshot().structure, Structure::Cut);
+                assert!(!a.snapshot().structural_split);
+                assert_eq!(
+                    a.snapshot().aggregate(),
+                    Aggregate::Unavailable(Reason::PendingReviewedRegistry)
+                );
+                assert_eq!(a.snapshot().cut, Some(Span::new(0, 3, 3).unwrap()));
+                let report = a.to_string();
+                assert!(report.contains("Structural Incomplete; blocking cut at"));
+                assert!(report.contains("full blocking force"));
+                assert!(!report.contains("Ambiguous — structural split"));
+            });
+        }
+    }
+}
 #[test]
 fn unavailable_reasons_have_exact_distinct_renderings_and_pending_is_per_item_and_capability() {
     let rows = [
