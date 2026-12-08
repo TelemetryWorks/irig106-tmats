@@ -201,3 +201,25 @@ Views have no public snapshot/Clone operation:
 use irig106_tmats::core_host::Record;
 fn snapshot(record: Record<'_>) { let _copy = record.clone(); }
 ```
+
+Pending deliveries likewise have no Clone operation:
+
+```compile_fail,E0599
+use irig106_tmats::core_host::Pending;
+fn duplicate<R: std::io::Read>(pending: Pending<'_, '_, R>) {
+    let _copy = pending.clone();
+}
+```
+
+A Send-only reader does not make a reader-facing loan Sync (the positive
+Send pin for this reader shape lives in the integration test):
+
+```compile_fail,E0277
+use irig106_tmats::core_host::Scope;
+struct SendOnly(std::cell::Cell<()>);
+impl std::io::Read for SendOnly {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
+}
+fn sync<T: Sync>() {}
+sync::<Scope<'static, 'static, SendOnly>>();
+```

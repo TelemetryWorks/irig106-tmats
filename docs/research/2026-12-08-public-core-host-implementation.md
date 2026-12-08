@@ -147,7 +147,7 @@ between invocations:
 | Restore the stored raw context pointer | `--test public_core_host` | E0277 Send/Sync pins |
 | Omit the public opaque query controls | focused `--lib` | independently pinned control inventory |
 
-The final `cargo test --workspace --all-features` run passed: 439 library
+The initial `cargo test --workspace --all-features` run passed: 439 library
 unit tests, 545 library integration tests (including 12 public-host tests),
 5 CLI integration tests and 24 library doctests. Clippy with warnings denied,
 rustdoc with warnings denied, formatting, trace-matrix regeneration, relative
@@ -162,3 +162,52 @@ the implementation PR.
 [RELEASE-0.1](../RELEASE-0.1.md) keeps semantic/CLI/distribution obligations open;
 this implementation must pass independent review and all same-PR gates before
 public exposure is accepted.
+
+
+## Public mapping review: R1–R4
+
+The follow-up changes tests and documentation only. All non-test production
+instructions, fields, public signatures and accounting terms remain unchanged.
+
+- The ten-guide-case public replay now checks every retained framing reading
+  against its original core authorization: WithinSoft/NextHeader are Passed,
+  neither is labelled unconfirmed, NextHeader retains an offset, StreamOptIn is
+  Withheld, and ExactEof remains Supported with its qualification.
+- The real clean/non-clean terminal test asserts packet changes have
+  terminal_applied=false and actual terminal changes have true; fused EOF
+  produces no change.
+- A real mismatched-DATA first marker, then setup on an unused channel, refuses
+  twice with UnavailableSeed at zero headroom. No owner, ledger, prefix or
+  delivery identity changes; abandoning Pending still blocks a new read.
+- After core-retry permission, try_apply must return AlreadyAccepted without
+  mutation. The resource-retry case checks Preflight, all retained budget
+  fields, and requested_additional against the same ledger's independent
+  try_add refusal.
+- Additional rustdoc compile-fail controls pin Pending not-Clone (E0599) and a
+  Send-only reader's Scope not-Sync (E0277), complementing the existing positive
+  conditional pins and Rc negatives.
+
+Each mutation below was applied independently and restored before the next run.
+The three framing mutants fail an unfiltered library run; the remaining mutants
+fail the unfiltered public_core_host integration target. Every failure is the
+intended assertion, not a compilation failure.
+
+| Mutant | Test that rejects it |
+| --- | --- |
+| M15: confirmed size reported Supported | public_core_host_replays_the_ten_guide_cases_without_fabricating_future_authorization |
+| M16: NextHeader offset omitted | same public guide replay |
+| M17: StreamOptIn reported Unsupported | same public guide replay |
+| M06: terminal_applied always false | real_clean_and_nonclean_terminals_return_qualified_changes_once_at_zero_headroom |
+| M12: UnavailableSeed reported InconsistentEvidence | an_untrusted_first_candidate_refuses_a_new_channel_seed_without_publication |
+| M03: permission does not mark Pending accepted | actual_core_refusals_require_explicit_permission_and_never_advance_the_producer |
+| R4: admission_phase accessor returns None | public_text_views_handoff_retirement_and_explicit_retry |
+| R4: budget accessor returns None | same public retry test |
+| R4: requested_additional accessor returns None | same public retry test |
+
+These pins exercise reachable current-core behavior. They do not claim to
+construct a future authorization or traverse 2^64 public ingress ordinals.
+
+Final follow-up baselines ran in separate Cargo invocations: 439 library unit
+tests, 546 library integration tests (13 public-host tests), 5 CLI integration
+tests and 26 library doctests, all passing. Clippy with warnings denied, fmt,
+trace-matrix consistency, relative links and diff whitespace also passed.

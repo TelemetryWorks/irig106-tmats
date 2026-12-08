@@ -6064,3 +6064,16 @@ its positive control demonstrates that realloc-only work trips the gate. The
 4,096/65,536 counter run labels its unknown-channel companion as PRIVATE, not a
 public completed-packet construction. See the implementation record for the
 actual native/i686 inventories and full acceptance scope.
+
+
+#### Public mapping review pins (#282)
+
+The public ten-case trust-C replay checks framing status, qualification labels
+and NextHeader offsets against the retained authorization. Real-reader tests
+assert packet/terminal change flags, UnavailableSeed from an untrusted first
+marker on an unused channel, AlreadyAccepted after core-retry permission, and
+Preflight/budget/requested-byte error accessors on refused text admission.
+A zero-headroom retry preserves the original result/info pointers and ledger.
+The six reported surviving mutants and three missing-accessor mutants now fail
+these tests independently; see the [implementation evidence](research/2026-12-08-public-core-host-implementation.md#public-mapping-review-r1r4).
+Pending not-Clone and Send-only-reader not-Sync have separate rustdoc controls.

@@ -1240,6 +1240,52 @@ fn public_core_host_replays_the_ten_guide_cases_without_fabricating_future_autho
             record.seal().is_some(),
             !matches!(c.mode, Mode::Stream | Mode::SetupStream)
         );
+        // Pin the public projection, not merely the private trust decision or
+        // presence of a witness: qualifiers and corroborating offsets are API.
+        let mut framing_count = 0;
+        let mut qualified_count = 0;
+        for evidence in record.evidence() {
+            for reading in evidence
+                .readings()
+                .filter(|r| r.kind() == ReadingKind::Framing)
+            {
+                framing_count += 1;
+                let auth = evidence.packet_info().unwrap().admission.authorization;
+                match auth {
+                    irig106_core::Authorization::WithinSoft => {
+                        assert_eq!(reading.status(), ReadingStatus::Passed, "{}", c.title);
+                        assert!(!reading.label().contains("unconfirmed"));
+                    }
+                    irig106_core::Authorization::NextHeader { .. } => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Passed);
+                        assert!(reading.offset().is_some());
+                        assert!(!reading.label().contains("unconfirmed"));
+                    }
+                    irig106_core::Authorization::StreamOptIn => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Withheld);
+                    }
+                    irig106_core::Authorization::Unconfirmed(
+                        irig106_core::UnconfirmedReason::ExactEof,
+                    ) => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Supported);
+                        assert_ne!(reading.status(), ReadingStatus::Passed);
+                        assert_eq!(reading.label(), "unconfirmed, last packet");
+                    }
+                    _ => panic!("unexpected current guide authorization: {auth:?}"),
+                }
+            }
+        }
+        assert!(framing_count > 0);
+        assert_eq!(
+            qualified_count > 0,
+            matches!(
+                c.mode,
+                Mode::Next | Mode::Eof | Mode::Stream | Mode::SetupStream
+            )
+        );
         if c.mode == Mode::Eof {
             assert!(has(ReadingKind::Framing, ReadingStatus::Supported));
             assert!(

@@ -319,10 +319,19 @@ fn public_text_views_handoff_retirement_and_explicit_retry() {
                 b.try_set_limit(old).unwrap();
                 let info = p.packet().info().unwrap() as *const _;
                 for _ in 0..2 {
+                    let error = p.try_apply(&mut b).unwrap_err();
+                    assert_eq!(error.kind(), ErrorKind::BudgetExhausted);
                     assert_eq!(
-                        p.try_apply(&mut b).unwrap_err().kind(),
-                        ErrorKind::BudgetExhausted
+                        error.admission_phase(),
+                        Some(irig106_tmats::AdmissionPhase::Preflight)
                     );
+                    let refusal = error.budget().expect("original budget refusal retained");
+                    assert_eq!(refusal.limit(), b.limit());
+                    assert_eq!(refusal.charged(), old);
+                    assert!(!refusal.overflowed());
+                    assert!(refusal.requested() > 0);
+                    assert_eq!(error.requested_additional(), Some(refusal.requested()));
+                    assert_eq!(b.try_add(refusal.requested()).unwrap_err(), refusal);
                     assert_eq!(b.charged(), old);
                     assert_eq!(p.packet().info().unwrap() as *const _, info);
                 }
@@ -558,6 +567,12 @@ fn actual_core_refusals_require_explicit_permission_and_never_advance_the_produc
             assert!(p.host().terminal().is_none());
             p.permit_core_retry().unwrap();
             assert_eq!(
+                p.try_apply(&mut b).unwrap_err().kind(),
+                ErrorKind::AlreadyAccepted
+            );
+            assert_eq!(b.charged(), charged);
+            assert_eq!(p.host().record_count(), 0);
+            assert_eq!(
                 p.permit_core_retry().unwrap_err().kind(),
                 ErrorKind::AlreadyAccepted
             );
@@ -671,7 +686,15 @@ fn real_clean_and_nonclean_terminals_return_qualified_changes_once_at_zero_headr
             {
                 let (r, buf, _) = s.read_access().unwrap().into_parts();
                 let actual = r.next_packet_into(buf, deadline());
-                s.project(&actual).unwrap().try_apply(&mut b).unwrap();
+                let mut p = s.project(&actual).unwrap();
+                p.try_apply(&mut b).unwrap();
+                assert_eq!(
+                    p.changes()
+                        .unwrap()
+                        .map(|c| c.terminal_applied())
+                        .collect::<Vec<_>>(),
+                    [false]
+                );
             }
             b.try_set_limit(b.charged()).unwrap();
             for fused in [false, true] {
@@ -688,7 +711,11 @@ fn real_clean_and_nonclean_terminals_return_qualified_changes_once_at_zero_headr
                         }
                     );
                     p.try_apply(&mut b).unwrap();
-                    assert_eq!(p.changes().unwrap().count(), usize::from(!fused));
+                    let mut changes = p.changes().unwrap();
+                    if !fused {
+                        assert!(changes.next().unwrap().terminal_applied());
+                    }
+                    assert!(changes.next().is_none());
                 });
                 allocator::zero(calls);
             }
@@ -736,6 +763,80 @@ fn an_unprojectable_real_setup_packet_retains_the_actual_result_and_blocks_the_s
     drop(p);
     assert_eq!(
         s.read_access().unwrap_err().kind(),
+        ErrorKind::UnfinishedDelivery
+    );
+}
+
+/// Interpretations: INT-045, INT-051, INT-052
+#[test]
+fn an_untrusted_first_candidate_refuses_a_new_channel_seed_without_publication() {
+    let ps = [Premise::supported(
+        PacketLayout::V24R1,
+        None,
+        "untrusted first candidate",
+    )];
+    let c = Context::explicit(&ps);
+    let mut b = ManagedBudget::new(16 << 20);
+    let mut h = Host::admit(&c, Some("asserted start"), 1, &mut b).unwrap();
+    // Standard says: §11.2.1.4 pp.11-11–12, 8-bit DATA checksum excludes
+    // the primary header. Marker DATA sums to 0x12; stored 0x00 mismatches.
+    // tmats policy: INT-045 never replaces an untrusted first candidate.
+    let mut bad = marker();
+    bad[14] = 1;
+    header(&mut bad);
+    let (mut r, mut buf, _) = reader([bad, frame(7, 0, 1, true, b"A:b;")].concat());
+    let mut scope = h.try_scope(&mut r, &mut buf, None, None, &mut b).unwrap();
+    {
+        let (r, buf, _) = scope.read_access().unwrap().into_parts();
+        let actual = r.next_packet_into(buf, deadline());
+        assert!(matches!(
+            buf.info().unwrap().ranges.data_checksum,
+            irig106_core::DataChecksumState::Mismatch { .. }
+        ));
+        let mut p = scope.project(&actual).unwrap();
+        p.try_apply(&mut b).unwrap();
+        assert!(
+            p.host()
+                .prefix_evidence()
+                .flat_map(|e| e.findings())
+                .any(|f| f == Finding::InitialFirstCandidateUntrusted)
+        );
+    }
+    let charge = b.charged();
+    b.try_set_limit(charge).unwrap();
+    let (r, buf, _) = scope.read_access().unwrap().into_parts();
+    let actual = r.next_packet_into(buf, deadline());
+    let mut p = scope.project(&actual).unwrap();
+    let info = p.packet().info().unwrap() as *const _;
+    let prefix: Vec<_> = p
+        .host()
+        .prefix_evidence()
+        .flat_map(|e| e.findings())
+        .collect();
+    for _ in 0..2 {
+        let error = p.try_apply(&mut b).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::UnavailableSeed);
+        assert_eq!(error.budget(), None);
+        assert_eq!(error.admission_phase(), None);
+        assert_eq!(error.requested_additional(), None);
+        assert_eq!((b.limit(), b.charged()), (charge, charge));
+        assert_eq!(p.host().record_count(), 0);
+        assert_eq!(p.host().active_count(), 0);
+        assert_eq!(p.host().managed_bytes(), Some(charge));
+        assert_eq!(
+            p.host()
+                .prefix_evidence()
+                .flat_map(|e| e.findings())
+                .collect::<Vec<_>>(),
+            prefix
+        );
+        assert!(p.changes().is_none());
+        assert!(std::ptr::eq(p.actual(), &actual));
+        assert_eq!(p.packet().info().unwrap() as *const _, info);
+    }
+    drop(p);
+    assert_eq!(
+        scope.read_access().unwrap_err().kind(),
         ErrorKind::UnfinishedDelivery
     );
 }
