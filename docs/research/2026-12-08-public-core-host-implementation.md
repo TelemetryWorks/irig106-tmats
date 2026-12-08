@@ -133,7 +133,32 @@ Semver checks use cargo-semver-checks 0.52.0 (tool only, no project dependency):
   71 skipped; no required update. This is API compatibility evidence, not a
   complete 0.1 release-readiness claim.
 
-Full suites, mutant sensitivity and exact-head CI are recorded with the PR.
+Eight independently injected mutants were rejected, with the sources restored
+between invocations:
+
+| Mutant | Separate invocation | Detection |
+| --- | --- | --- |
+| Rescan all premises on every bind | unfiltered `--lib` | B=1/B=1024 equal-work assertion |
+| Report ExactEof as Passed | unfiltered `--lib` | public replay of the ten trust-C guide cases |
+| Walk all records from `changes()` | unfiltered `--lib` | public 4,096-Q return counter ceiling |
+| Allocate from `changes()` | `--test public_core_host` | whole-host zero-allocation window |
+| Zero-allocate from `changes()` | `--test public_core_host` | separate alloc_zeroed count |
+| Omit realloc from the zero-allocation assertion | `--test public_core_host` | realloc-only positive control fails to trip the assertion |
+| Restore the stored raw context pointer | `--test public_core_host` | E0277 Send/Sync pins |
+| Omit the public opaque query controls | focused `--lib` | independently pinned control inventory |
+
+The final `cargo test --workspace --all-features` run passed: 439 library
+unit tests, 545 library integration tests (including 12 public-host tests),
+5 CLI integration tests and 24 library doctests. Clippy with warnings denied,
+rustdoc with warnings denied, formatting, trace-matrix regeneration, relative
+links, MSRV 1.85 and the i686 cross-check also passed. Native and i686 layout
+assertions remain in the library suite for exact-head CI execution.
+
+The realloc mutant deliberately weakens the detector; it proves that a
+realloc-only defect cannot silently pass that detector. It is not described as
+an injected producer realloc. The positive control executes the real allocator
+entry point. Exact-head CI and the final full-suite results are recorded with
+the implementation PR.
 [RELEASE-0.1](../RELEASE-0.1.md) keeps semantic/CLI/distribution obligations open;
 this implementation must pass independent review and all same-PR gates before
 public exposure is accepted.
