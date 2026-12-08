@@ -1,5 +1,6 @@
 //! Private strict storage adapter; joins, copy/maps, capture, witnesses and
 //! receipts use the same closed E3b kernels as the flat adapter.
+pub(super) mod revision;
 use super::*;
 use super::{
     framed::{CoreFramePlan, Frames, ReadyFrames},
@@ -9,6 +10,7 @@ use super::{
 use crate::paged_slots::{PagedSlots, Plan as PagePlan, Prepared as PageReady, Work};
 use producer_port::Read;
 pub(super) struct Candidate {
+    frozen: Option<revision::Descriptor>,
     state: JoinState,
     pending: <P as Mode>::Summary,
     pairs: PagedSlots<ProvenancedSetupFragment>,
@@ -17,6 +19,7 @@ pub(super) struct Candidate {
     frames: Frames,
 }
 struct Access<'s> {
+    frozen: &'s mut Option<revision::Descriptor>,
     id: *const (),
     state: &'s mut JoinState,
     pending: &'s mut <P as Mode>::Summary,
@@ -125,6 +128,7 @@ impl Candidate {
 
     pub(super) fn empty(channel: u16) -> Self {
         Self {
+            frozen: None,
             state: JoinState::new(channel),
             pending: P::empty_summary(),
             pairs: PagedSlots::new(),
@@ -191,6 +195,9 @@ impl Candidate {
         before: (usize, usize),
         w: &mut Work,
     ) -> Result<Plan<'s, 'p>, AdmissionError> {
+        if self.frozen.is_some() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
         P::preflight(Some(packet), obs, true)?;
         let preview = self.state.preview_fragment(obs, scope);
         if !preview.appends_text() {
@@ -245,6 +252,7 @@ impl Candidate {
             .ok_or_else(|| overflow(AdmissionPhase::Preflight, before))?;
         Ok(Plan {
             access: Access {
+                frozen: &mut self.frozen,
                 id,
                 state: &mut self.state,
                 pending: &mut self.pending,
@@ -407,7 +415,8 @@ impl Ready<'_, '_> {
         }
     }
     pub(super) fn validate(&self, w: &mut Work) -> Result<(), AdmissionError> {
-        if self.frames.before().extent() != self.receipt.before
+        if self.access.frozen.is_some()
+            || self.frames.before().extent() != self.receipt.before
             || self.frames.after_extent() != self.receipt.after
             || self.frames.before().contributions() != self.access.pairs.len()
             || *self.access.state != self.before
@@ -591,7 +600,7 @@ impl Candidate {
             self.receipts.identity(),
             self.frames.snapshot(),
             pairs,
-            (entries, &self.witnesses)
+            (entries, &self.witnesses, self.frozen)
         )
     }
 }

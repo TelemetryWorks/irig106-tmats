@@ -79,6 +79,29 @@ impl<I: Iterator<Item = u8>> Scan<I> {
     }
 }
 
+/// Immutable cached facts, not a source-free framing certificate.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct FrozenFrames {
+    cache: Cache,
+    generation: usize,
+}
+impl FrozenFrames {
+    pub(super) fn extent(self) -> usize {
+        self.cache.scan.end()
+    }
+    pub(super) fn contributions(self) -> usize {
+        self.generation
+    }
+    pub(super) fn terminated(self) -> usize {
+        self.cache.frames
+    }
+    pub(super) fn suffix(self) -> Option<FramedRegion> {
+        self.cache
+            .scan
+            .suffix(self.extent())
+            .expect("validated frozen cache")
+    }
+}
 pub(super) struct Frames {
     completed: PagedSlots<FramedRegion>,
     cache: Cache,
@@ -148,6 +171,20 @@ impl Frames {
     }
     pub(super) fn heap_bytes(&self) -> usize {
         self.completed.heap_bytes()
+    }
+    pub(super) fn frozen_facts(&self) -> Result<FrozenFrames, AdmissionError> {
+        crate::work_counter::freeze_steps(3);
+        self.cache.scan.suffix(self.extent()).map_err(scan_error)?;
+        if self.cache.frames != self.completed.len() {
+            return Err(AdmissionError::InconsistentBuild);
+        }
+        Ok(FrozenFrames {
+            cache: self.cache,
+            generation: self.generation,
+        })
+    }
+    pub(super) fn scalar_identity(&self) -> crate::paged_slots::ScalarIdentity {
+        self.completed.scalar_identity()
     }
     pub(super) fn plan<'s, 'd, 'a, 'p>(
         &'s mut self,

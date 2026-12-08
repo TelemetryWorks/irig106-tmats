@@ -53,6 +53,7 @@ impl Plan {
         self.planned
     }
 }
+pub(crate) type ScalarIdentity = (Option<(bool, usize, usize, usize)>, usize, usize, usize);
 pub(crate) type RootId = Option<(bool, *const (), usize, usize)>;
 fn root_id<T>(root: &Option<Node<T>>) -> RootId {
     root.as_ref().map(|node| match node {
@@ -205,6 +206,16 @@ impl<T> PagedSlots<T> {
     }
     pub(crate) fn identity(&self) -> (RootId, usize, usize, usize) {
         (root_id(&self.root), self.len, self.height, self.heap)
+    }
+    // Ephemeral staging equality only, never a portable owner/revision ID.
+    pub(crate) fn scalar_identity(&self) -> ScalarIdentity {
+        let (root, len, height, heap) = self.identity();
+        (
+            root.map(|(branch, ptr, len, cap)| (branch, ptr.addr(), len, cap)),
+            len,
+            height,
+            heap,
+        )
     }
     #[cfg(test)]
     pub(crate) fn prepare_with_capacities_for_test(

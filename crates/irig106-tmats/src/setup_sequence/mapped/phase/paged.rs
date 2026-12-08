@@ -5,6 +5,7 @@ pub(crate) mod host;
 #[allow(dead_code)] // Frozen pre-catalog reference retains the reviewed API verbatim.
 mod reference;
 mod retirement;
+mod revision;
 mod targeting;
 #[cfg(test)]
 type PayloadCut = super::super::strict::ObservationCut;
@@ -17,10 +18,36 @@ use crate::{
     core_evidence::BoundCoreEvidence,
     paged_slots::{PagedSlots, Prepared as PageReady, Work as PageWork, split::Rest},
 };
+/// Constructible only here, after actual lifecycle eligibility is derived.
+pub(in crate::setup_sequence::mapped) struct FreezePermit {
+    owner: usize,
+    receiver: usize,
+}
+impl FreezePermit {
+    pub(in crate::setup_sequence::mapped) fn owner(&self) -> usize {
+        self.owner
+    }
+    pub(in crate::setup_sequence::mapped) fn receiver(&self) -> usize {
+        self.receiver
+    }
+}
+#[derive(Clone, Copy)]
+struct Staged {
+    phase: Plan,
+    freeze: Option<strict::revision::FreezePlan>,
+}
+impl Staged {
+    fn phase(phase: Plan) -> Self {
+        Self {
+            phase,
+            freeze: None,
+        }
+    }
+}
 struct Owner {
     mapped: Payload,
     phase: State,
-    staged: Option<Plan>,
+    staged: Option<Staged>,
     event: Option<SetupStreamEvent>,
     cause: Cause,
     links: retirement::Links,
@@ -269,7 +296,15 @@ impl<'c> Producer<'c> {
             .checked_add(size_of::<Before<'_, '_>>())?
             .checked_add(size_of::<After<'_, '_>>())?
             .checked_add(size_of::<strict::View<'_>>())?
-            .checked_add(size_of::<BoundCoreEvidence<'_>>())
+            .checked_add(size_of::<BoundCoreEvidence<'_>>())?
+            .checked_add(size_of::<Staged>() - size_of::<Plan>())?
+            .checked_add(size_of::<FreezePermit>())?
+            .checked_add(size_of::<revision::Revision<'_, '_>>())?
+            .checked_add(size_of::<revision::Item<'_, '_>>())?
+            .checked_add(size_of::<revision::Cursor<'_>>())?
+            .checked_add(size_of::<revision::Ranges<'_>>())?
+            .checked_add(size_of::<revision::Maps<'_>>())?
+            .checked_add(revision::query_controls()?)
     }
     pub(crate) fn admit(
         context: &'c SetupLayoutContext<'c>,
@@ -489,7 +524,7 @@ impl<'c> Producer<'c> {
             );
             p.link = Some(link);
             p.follow(other, &o.mapped, packet, Some(link), w)?;
-            o.staged = Some(p);
+            o.staged = Some(Staged::phase(p));
             w.target();
         }
         // Inject only AFTER reducer/recipient proof checks, so the final
@@ -509,7 +544,8 @@ impl<'c> Producer<'c> {
             }
             let mut access = Tracked(PageWork::default());
             let o = rest.get(other, &mut access).ok_or(PhaseError::Storage)?;
-            let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let p = &staged.phase;
             o.phase.validate(p)?;
             o.mapped
                 .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
@@ -736,7 +772,7 @@ impl<'c> Producer<'c> {
             p.join = Some(o.mapped.no_text(preview)?);
             p.link = Some(link);
             p.follow(id, &o.mapped, packet, Some(link), w)?;
-            o.staged = Some(p);
+            o.staged = Some(Staged::phase(p));
         }
         pages
             .validate_receiver(stage.owners, &mut pw)
@@ -753,7 +789,8 @@ impl<'c> Producer<'c> {
         let mut targets_cursor = targets.cursor();
         while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
             let o = get(stage.owners, id)?;
-            let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let p = &staged.phase;
             o.phase.validate(p)?;
             o.mapped
                 .validate_no_text(p.join.ok_or(PhaseError::Inconsistent)?)?;
@@ -867,7 +904,7 @@ impl<'c> Producer<'c> {
         let prefix = input.plan(&self.prefix, self.start.label.is_some(), w)?;
         let mut capture_needed = prefix.new_roles != 0;
         let mut targets_cursor = targets.cursor();
-        while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
+        while let Some((id, flags)) = targets_cursor.next(stage.owners)? {
             let o = get_mut(stage.owners, id)?;
             w.target();
             let mut p = input.plan(&o.phase, self.start.label.is_some(), w)?;
@@ -883,12 +920,24 @@ impl<'c> Producer<'c> {
             }
             capture_needed |=
                 p.new_roles != 0 || p.new_resolution || p.join.is_some_and(|j| j.witness.is_some());
-            o.staged = Some(p);
+            let freeze =
+                if flags.active && (terminal || (p.before_seal.is_none() && p.seal.is_some())) {
+                    Some(strict::revision::FreezePlan::prepare(
+                        &o.mapped,
+                        FreezePermit {
+                            owner: id,
+                            receiver: std::ptr::from_ref(&o.mapped).addr(),
+                        },
+                    )?)
+                } else {
+                    None
+                };
+            o.staged = Some(Staged { phase: p, freeze });
         }
         let change = if let Some(obs) = input.observation() {
             Some(self.recipient.observe_with(
                 stage.owners,
-                |id| get(stage.owners, id).ok()?.staged?.join,
+                |id| get(stage.owners, id).ok()?.staged?.phase.join,
                 obs,
                 input.source(),
             )?)
@@ -905,11 +954,19 @@ impl<'c> Producer<'c> {
         };
         let mut targets_cursor = targets.cursor();
         while let Some((id, _flags)) = targets_cursor.next(stage.owners)? {
+            #[cfg(test)]
+            if revision::fault::active() {
+                revision::fault::before_validate(id, get_mut(stage.owners, id)?);
+            }
             let o = get(stage.owners, id)?;
-            let p = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let staged = o.staged.as_ref().ok_or(PhaseError::Inconsistent)?;
+            let p = &staged.phase;
             o.phase.validate(p)?;
             if let Some(j) = p.join {
                 o.mapped.validate_no_text(j)?
+            }
+            if let Some(freeze) = staged.freeze {
+                freeze.validate(&o.mapped, id)?;
             }
             validate(id, p)?;
         }
@@ -929,7 +986,10 @@ impl<'c> Producer<'c> {
             .batch(&mut pw, |key| {
                 let o = get(stage.owners, key.owner())
                     .map_err(|_| crate::active_index::Error::Inconsistent)?;
-                let p = o.staged.ok_or(crate::active_index::Error::Inconsistent)?;
+                let p = o
+                    .staged
+                    .ok_or(crate::active_index::Error::Inconsistent)?
+                    .phase;
                 if o.membership != Some(key) {
                     return Err(crate::active_index::Error::Inconsistent);
                 }
@@ -941,7 +1001,8 @@ impl<'c> Producer<'c> {
         while let Some((id, _flags)) = targets_cursor.next(topology.source())? {
             let p = get(topology.source(), id)?
                 .staged
-                .ok_or(PhaseError::Inconsistent)?;
+                .ok_or(PhaseError::Inconsistent)?
+                .phase;
             if p.before_seal.is_none() && p.seal.is_some() {
                 let fresh = p
                     .recent
@@ -967,7 +1028,11 @@ impl<'c> Producer<'c> {
             .expect("validated targets")
         {
             let o = get_mut(stage.owners, id).expect("validated owner");
-            let p = o.staged.take().expect("validated no-text plan");
+            let staged = o.staged.take().expect("validated no-text plan");
+            let p = staged.phase;
+            if let Some(freeze) = staged.freeze {
+                freeze.publish(&mut o.mapped);
+            }
             o.event = p.join.map(|j| {
                 o.mapped.apply_no_text(
                     j,
@@ -1204,7 +1269,7 @@ fn publish_old(
     routed: Option<(usize, SetupJoinScope)>,
     w: &mut Work,
 ) {
-    let p = o.staged.take().expect("validated old target");
+    let p = o.staged.take().expect("validated old target").phase;
     let join = p.join.expect("validated join");
     o.event = Some(
         o.mapped.apply_no_text(

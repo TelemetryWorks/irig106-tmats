@@ -422,7 +422,10 @@ dated record.
   public counters and semver evidence; approved at `09c8638b`, merged `2381b8aa`.
 
 - [2026-12-08: paged immutable revision handoff](2026-12-08-paged-immutable-revision-handoff-contract.md)
-  — proposed R3c adaptation to retained paged owners, producer-only frozen byte
-  borrows, mutable S/Q evidence separation and zero-allocation atomic boundaries.
-  This dated proposal also supplies current closure pointers for older route
+  — accepted #283 adaptation (merged `ec630c08`) to retained paged owners,
+  producer-only frozen byte borrows, mutable S/Q evidence separation and
+  zero-allocation atomic boundaries. This dated contract supplies closure pointers for older route
   records; their original bodies and owner quotations are preserved.
+
+- [2026-12-08: paged R3c implementation candidate](2026-12-08-paged-immutable-revision-handoff.md)
+  — private atomic freeze and borrowed consumer ports; acceptance needs review.

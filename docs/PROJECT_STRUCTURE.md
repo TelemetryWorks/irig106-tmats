@@ -643,7 +643,7 @@ reader and pool. Contract: [core 0.3 source adapter](research/2026-12-01-core03-
 
 - [R2c phase-trust composition contract](research/2026-12-01-phase-trust-composition-contract.md): signed-rule ledger, pending ADR-0033 size-admission/CSDW-integrity questions and bounded/atomic storage prerequisites; no policy or phase code selected.
 
-- [R3 immutable-byte/revision framing contract](research/2026-12-01-immutable-byte-revision-framing-contract.md): source-owned coordinates, borrowed owner identity, prospective append framing, complete enclosing accounting and historical flat producer-only hand-off; the paged R3c adaptation now supplies the current proposal.
+- [R3 immutable-byte/revision framing contract](research/2026-12-01-immutable-byte-revision-framing-contract.md): source-owned coordinates, borrowed owner identity, prospective append framing, complete enclosing accounting and historical flat producer-only hand-off; the accepted #283 paged R3c adaptation supplies the current mechanics.
 
 - `crates/irig106-tmats/src/admitted_setup_frames/enclosing_tests.rs`: enclosing-header preflight, real prior-metadata replacement with temporary/spare peaks, exact retained ledger, refusal/finish/source and release/retry checks.
 - [R3a enclosing frame admission](research/2026-12-01-enclosing-frame-admission.md): private generic preparation/commit design, budget-argument clarification and unchanged public/phase scope.
@@ -793,4 +793,11 @@ continuity views), `host/readings.rs` (qualified retained projections),
 `tests/public_core_host/allocator.rs` forwards/counts all three allocator entry
 points and pairs allocations through teardown. No production fault hook exists.
 
-- [Paged R3c handoff contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md): proposed private in-place byte-domain freeze, live evidence separation, prepaid atomic publication, identity and regression oracles; no implementation before review.
+- [Paged R3c handoff contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md): accepted private in-place byte-domain freeze, live evidence separation, prepaid atomic publication, identity and regression oracles.
+
+- `crates/irig106-tmats/src/setup_sequence/mapped/strict/revision.rs`:
+  source-bound scalar frozen descriptor/plan; no payload copy or public export.
+- `crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision.rs`
+  and `revision/tests.rs`: private live revision/item/range/map borrows and
+  boundary publication, identity, work and compile-control oracles. See the
+  [R3c implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md).

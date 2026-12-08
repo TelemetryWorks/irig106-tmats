@@ -6095,3 +6095,16 @@ production-instruction change in this follow-up. Defensive M07/M09/M10 branches
 are pinned privately, M09 also has a supported-call public ledger-overflow case,
 and M20 has a current-core-impossibility comment. The six required mutations
 have separate lib, integration and doc runs in the implementation record.
+
+
+### R3c private paged revision handoff
+
+Synthetic real-reader fixtures only. The [implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md)
+records the revised native/i686 inventory and derived per-freeze work bound.
+The independent store-write oracle checks exact boundary owner sets before any
+borrow, one enclosing commit, refusal/unwind rollback and same-Pending retry.
+Two superseded unsealed owners (including empty text) freeze at clean/non-clean
+terminal. Literal first-colon/raw/suffix and original maps span all partitions;
+long-history tests prohibit suffix/map/frame replay. Actual-source compile
+controls pin live borrows. The existing public-host allocator binary includes
+first multi-owner freezes with no warm-up on alloc/alloc_zeroed/realloc.

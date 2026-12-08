@@ -208,12 +208,16 @@ impl BudgetReservation<'_> {
             .map_err(BudgetReplacementError::Budget)?;
         self.budget.charged = next;
         self.committed = true;
+        #[cfg(test)]
+        crate::work_counter::committed();
         Ok(())
     }
     pub(crate) fn commit(mut self, actual: usize) -> Result<(), BudgetExhausted> {
         let next = checked_total(self.budget.limit, self.before, actual)?;
         self.budget.charged = next;
         self.committed = true;
+        #[cfg(test)]
+        crate::work_counter::committed();
         Ok(())
     }
 }
