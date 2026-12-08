@@ -6157,3 +6157,11 @@ exclusion, byte preparation, filter under/overreach, false authority, stale
 identity, work, allocator and ledger faults. These are planned tests, not
 executed checksum coverage; reviewed registry/verify/stamp and dependency
 approval remain separate gates.
+
+The checksum contract's C1–C4 refinement adds explicit unconsumed Format 4
+SHA packets, trust-C/core checksum independence, Calculated-or-Refused
+projection and false-failure/reason-swap/wrong-carrier mutants. NIST source
+files and the exact ShortMsg archive member are hash-pinned; expected-value
+generation must use two proven independent backends and precede any kernel.
+Coordinator options A/B/C remain open; OQ1 is deferred while Format 4 is
+unconsumed. These are planned obligations, not executed checksum coverage.
