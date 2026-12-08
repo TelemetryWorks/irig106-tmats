@@ -1,5 +1,10 @@
 # R2a: private actual-reader traversal ingress
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Follows [#246's R2 contract](2026-12-01-phase-closure-evidence-contract.md),
 APPROVED at `df31db44`, merged `1cf8f25f`. Exact-head CI 46618330719 passed
 12/12; CodeQL 46618324767 passed 3/3. R2a implements only the private diagnostic

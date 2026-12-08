@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+Current strict-route acceptance and next gate: [RELEASE-0.1](docs/RELEASE-0.1.md#strict-route-acceptance-and-next-gate).
+Earlier slice-local pending statements below are historical; use that status.
+
 This file provides guidance to Claude Code (claude.ai/code) and any other coding agent when working with code in this repository.
 
 ## Project Overview
@@ -1326,5 +1329,5 @@ addresses and Send + Sync pins, the complete refusal matrix and qualified
 ExactEof/retirement views. #241 and #256 keep their public contracts.
 The SAME implementation PR contains the whole-binary tests/-crate alloc,
 alloc_zeroed AND realloc gate, deallocation pairing and real read/refill/return
-windows; no dependency or library unsafe exception is introduced. Implementation
-review/CI acceptance remains required; other 0.1 obligations remain open.
+windows; no dependency or library unsafe exception is introduced. #282 is
+approved and merged as `2381b8aa`; other 0.1 obligations remain open.

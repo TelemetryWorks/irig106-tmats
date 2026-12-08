@@ -1,5 +1,10 @@
 # Generic private receipt transaction implementation
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Coordinator authorizes this slice after #233 merge a9cd4e12. Implements the
 [approved concrete transaction](2026-12-01-core-receipt-transaction-contract.md)
 using [bound capture/header preflight](2026-12-01-bound-core-evidence-handoff.md).

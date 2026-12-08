@@ -1,5 +1,10 @@
 # R2d-c2: source-bound dynamic paged-owner activation
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Implementation for review under [#268's activation contract](2026-12-03-dynamic-owner-activation-contract.md),
 merged 7a1b3371, and [#269's shared E3b preparation](2026-12-03-activation-text-preparation.md),
 merged 6d97badc. This is private NEW-run activation, not a public host, complete

@@ -1,5 +1,8 @@
 # Test Data and Test Oracles
 
+Current strict-route acceptance and next gate: [RELEASE-0.1](RELEASE-0.1.md#strict-route-acceptance-and-next-gate).
+Earlier slice-local pending statements below are historical; use that status.
+
 Where real TMATS and Chapter 10 data comes from, how it is used, and what
 reference tools we compare against. This project does **not** host or manage
 a data set: real files are downloaded to a developer's machine and used

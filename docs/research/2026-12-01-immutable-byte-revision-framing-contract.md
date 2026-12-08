@@ -1,5 +1,10 @@
 # R3: immutable byte revisions and fragment-backed frame storage
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: independently APPROVED as #252 at c8c1e84d, merged e8be1a37.
 Storage/identity contract independent of the pending R2c
 Q1/Q2 trust choices. Follows the reviewed

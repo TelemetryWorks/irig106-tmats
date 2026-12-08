@@ -1,5 +1,10 @@
 # R2b implementation: borrowed record-input guard producers
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Follows [#248's contract](2026-12-01-representation-marker-guard-contract.md),
 APPROVED at `639e2fc4`, merged `612c6bc3`. CI 46625141820 passed 12/12;
 CodeQL 46625137562 passed 3/3. Tests/design precede implementation. No public

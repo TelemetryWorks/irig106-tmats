@@ -1,5 +1,10 @@
 # Strict paged membership retirement (slice 2b)
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: private implementation submitted for review on main `92818bcb` after
 #278. Implements the remaining producer boundary of the accepted
 [#275 retirement contract](2026-12-03-strict-paged-retirement-contract.md).

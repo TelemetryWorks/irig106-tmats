@@ -1,5 +1,10 @@
 # Public core host: API and whole-host acceptance contract
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Status: **REVIEWED CONTRACT**, merged through #280 (`be61578a`) and #281
 (`d89856c4`), originally based on main `deff7e10` (#279). The two owner choices
 dated 2026-12-04 remain scoped in section 6 and ADR-0044. The owner separately

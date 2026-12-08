@@ -1,5 +1,10 @@
 # R2c: source-bound phase transitions and prepaid publication
 
+> Current-status pointer added 2026-12-08: strict D1, retirement and public-host
+> allocator acceptance are closed through #282, merged `2381b8aa`. Pending
+> route-gate statements below describe this dated slice; tests remain regressions.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md), R4/R5 and registry/release gates remain separate.
+
 Implementation of the reviewed [32-role contract](2026-12-01-phase-role-inventory.md),
 following #258 APPROVE at 89b13d54 (merged ca54d95b) and #259 APPROVE with
 all 16 checks green at 95d73c23. This implementation branch is stacked on
