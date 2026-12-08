@@ -539,13 +539,17 @@ allocator gate landed in #282, merged `2381b8aa` (APPROVE at `09c8638b`, all
 regressions, including alloc, alloc_zeroed and realloc; private models still
 do not substitute for whole-host acceptance.
 
-The [paged R3c handoff contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md)
-was approved at `d9da5779` and merged as `ec630c08` (#283). Its
-[private implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md)
-requires independent review and merge. R3c acceptance, R4/R5 assessment, owner registry export/usable operands, bounded time
-views, checksums, writing, CLI, copy/traversal measurements, platform/consumer,
-package/release evidence and trusted-publishing.yml remain open. No Complete,
-governing or usable-field authority follows from closing the strict route.
+R3c is accepted through [#284](research/2026-12-08-paged-immutable-revision-handoff.md),
+merged `d219177e` (APPROVE at `f254693e`, 16/16 exact-head checks). Its frozen
+byte handoff does not confer aggregate completeness or usable operands.
+The next gate is the [registry-independent paged R4/R5 contract](research/2026-12-08-paged-structural-assessment-contract.md):
+docs only, stop for review/merge before implementation. Registry-dependent
+field assessment remains explicitly Unavailable pending the owner's hash-bound
+731-row/733-card comparison review/export and the existing activation gates.
+R4/R5 acceptance, bounded time views, checksums, writing, CLI, copy/traversal
+measurements, platform/consumer, package/release evidence and
+trusted-publishing.yml remain open. No Complete, governing or usable-field
+authority follows from closing R3c.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/

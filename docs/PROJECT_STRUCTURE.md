@@ -800,4 +800,9 @@ points and pairs allocations through teardown. No production fault hook exists.
 - `crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision.rs`
   and `revision/tests.rs`: private live revision/item/range/map borrows and
   boundary publication, identity, work and compile-control oracles. See the
-  [R3c implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md).
+  [accepted R3c implementation](research/2026-12-08-paged-immutable-revision-handoff.md).
+
+- [Paged registry-independent R4/R5 contract](research/2026-12-08-paged-structural-assessment-contract.md):
+  proposed assessment facets, explicit registry-unavailability reporting,
+  finite snapshots over actual frozen owners, atomic storage/work/allocator
+  gates and must-fail oracles. Docs only; implementation waits for review.

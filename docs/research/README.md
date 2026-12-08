@@ -427,5 +427,11 @@ dated record.
   zero-allocation atomic boundaries. This dated contract supplies closure pointers for older route
   records; their original bodies and owner quotations are preserved.
 
-- [2026-12-08: paged R3c implementation candidate](2026-12-08-paged-immutable-revision-handoff.md)
-  — private atomic freeze and borrowed consumer ports; acceptance needs review.
+- [2026-12-08: paged R3c implementation](2026-12-08-paged-immutable-revision-handoff.md)
+  — private atomic freeze and borrowed consumer ports; accepted through #284,
+  merged `d219177e` (APPROVE at `f254693e`).
+
+- [2026-12-08: registry-independent paged R4/R5 contract](2026-12-08-paged-structural-assessment-contract.md)
+  — proposed structural facets and bounded versioned frozen assessments;
+  registry-dependent facets stay Unavailable; structural ambiguity remains
+  conclusive under INT-034/048. Docs only.

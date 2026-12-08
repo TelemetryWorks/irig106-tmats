@@ -1,8 +1,10 @@
 # R3c: private paged immutable revision handoff
 
-Implementation candidate for the [accepted #283 contract](2026-12-08-paged-immutable-revision-handoff-contract.md)
-(merged `ec630c08`, APPROVE at `d9da5779`). Independent implementation review
-and merge remain required. No R4/R5, Complete, governing or usable-field claim.
+Accepted implementation of the [#283 contract](2026-12-08-paged-immutable-revision-handoff-contract.md)
+(merged `ec630c08`, APPROVE at `d9da5779`). #284 was approved at `f254693e`
+and merged as `d219177e`, with all 16 exact-head checks green. The next proposed
+gate is the [registry-independent R4/R5 adaptation](2026-12-08-paged-structural-assessment-contract.md).
+No R4/R5, Complete, governing or usable-field claim follows from R3c.
 
 ## Publication and borrowing
 
@@ -96,8 +98,7 @@ alloc, alloc_zeroed and realloc counts must be zero, without a freeze warm-up.
 It returns public changes and drops reader/pool while retained sources survive.
 No new allocator hook or public test surface is added.
 
-Mutation-run results and exact final suite counts are recorded below only after
-the runs complete. Production public signatures and #241/#256 routes stay
+The following mutation results and final suite counts were provided for #284. Production public signatures and #241/#256 routes stay
 unchanged. Host admission/owner charges grow as noted in CHANGELOG.
 
 ## Mutation evidence
@@ -151,8 +152,9 @@ claim. Trace freshness, relative links/anchors and diff checks pass.
 
 cargo-semver-checks 0.52.0 against main `ec630c08`, with patch release semantics:
 235 passed, 44 skipped, no required semver update. This is unchanged-public-API
-evidence, not completion of all 0.1 release gates. Exact-head CI and independent
-implementation review remain required before accepting this candidate.
+evidence, not completion of all 0.1 release gates. All 16 exact-head checks
+passed at `f254693e`; independent re-review approved that head, merged as
+`d219177e`. Later R4/R5 and release gates remain open.
 
 ## #284 review follow-up
 
@@ -183,4 +185,5 @@ without relying on the older whole-path allowance.
 
 Clean follow-up reruns pass 454 library, 554 workspace integration and 29 doc
 tests, plus Clippy, the non-test build, i686 cross-check and 12 focused MSRV
-1.85 tests. Exact-head CI remains required before re-review.
+1.85 tests. All 16 exact-head checks passed at `f254693e` before the approving
+re-review and merge `d219177e`.
