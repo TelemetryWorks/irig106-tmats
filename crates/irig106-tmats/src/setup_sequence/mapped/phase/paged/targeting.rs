@@ -100,7 +100,7 @@ impl<'a> Stage<'a> {
             .active_count()
             .checked_add(run.len())
             .and_then(|n| n.checked_add(1))
-            .ok_or(PhaseError::Capacity)?;
+            .ok_or(PhaseError::Overflow)?;
         let mut stage = Self {
             owners,
             targets: List::default(),
@@ -148,7 +148,7 @@ impl<'a> Stage<'a> {
                 .targets
                 .len
                 .checked_add(1)
-                .ok_or(PhaseError::Capacity)?;
+                .ok_or(PhaseError::Overflow)?;
             get_mut(stage.owners, id)?.target = Some(Target {
                 next: None,
                 active: is_active,
@@ -204,9 +204,7 @@ pub(super) struct Output {
 }
 impl Output {
     pub(super) fn next_generation(self) -> Result<u64, PhaseError> {
-        self.generation
-            .checked_add(1)
-            .ok_or(PhaseError::SourceOrder)
+        self.generation.checked_add(1).ok_or(PhaseError::Overflow)
     }
     pub(super) fn clear(&mut self) -> Result<(), PhaseError> {
         *self = Self {

@@ -6040,13 +6040,55 @@ Variants include unknown-before-append. The frozen-reference and inventory
 oracles remain exact. X4 (append omits S) is killed in an unfiltered lib run;
 production remains byte-identical to 9170fab4. Follow-up BASEs: 433/533/16.
 
-### Public host API: contract review before exposure
+### Public core host: implementation and same-PR acceptance
 
-#279 is merged as deff7e10 (APPROVE at 6974158e), closing this strict route's
-D1 and retirement gates. The [public core host contract](research/2026-12-04-public-core-host-api-contract.md) is DOCS ONLY
-and awaits review. It proposes one additive module with borrowed delivery and
-read-only paged evidence views; #241/#256 remain unchanged. Implementation is
-blocked until contract approval and merge. Owner choices dated 2026-12-04 select
-Send + Sync and one input per Host for 0.1 (ADR-0044); no wider approval is implied. The
-SAME implementation PR must ship the whole-binary tests/-crate alloc,
-alloc_zeroed and realloc gate; no earlier public stub or hidden hook.
+#280/#281 are merged through d89856c4. Owner implementation authorization dated
+2026-12-08 is "Go ahead"; it does not authorize release or broader policy.
+The [implementation record](research/2026-12-08-public-core-host-implementation.md)
+describes one additive `core_host` facade, cached premises, safe identity-only
+addresses and Send + Sync pins, the complete refusal matrix and qualified
+ExactEof/retirement views. #241 and #256 keep their public contracts.
+The SAME implementation PR contains the whole-binary tests/-crate alloc,
+alloc_zeroed AND realloc gate, deallocation pairing and real read/refill/return
+windows; no dependency or library unsafe exception is introduced. Implementation
+review/CI acceptance remains required; other 0.1 obligations remain open.
+
+Public-host fixtures are synthetic hand-built Chapter 11 frames, with per-field
+sources beside the fixture builder and rustdoc hex. Cases cover same-Pending
+budget/allocation refusal, all staged allocation failures, terminal capacity,
+second attachment/abandonment, projection/source errors, core refusal permission,
+empty/missing/conflicting premises, exact qualified trust-C outputs, retired-S
+handoff, literal ranges/maps, no core credits, Send/Sync and borrow controls.
+The counting allocator's fixed TLS table validates success/failure realloc pairs;
+its positive control demonstrates that realloc-only work trips the gate. The
+4,096/65,536 counter run labels its unknown-channel companion as PRIVATE, not a
+public completed-packet construction. See the implementation record for the
+actual native/i686 inventories and full acceptance scope.
+
+
+#### Public mapping review pins (#282)
+
+The public ten-case trust-C replay checks framing status, qualification labels
+and NextHeader offsets against the retained authorization. Real-reader tests
+assert packet/terminal change flags, UnavailableSeed from an untrusted first
+marker on an unused channel, AlreadyAccepted after core-retry permission, and
+Preflight/budget/requested-byte error accessors on refused text admission.
+A zero-headroom retry preserves the original result/info pointers and ledger.
+The six reported surviving mutants and three missing-accessor mutants now fail
+these tests independently; see the [implementation evidence](research/2026-12-08-public-core-host-implementation.md#public-mapping-review-r1r4).
+Pending not-Clone and Send-only-reader not-Sync have separate rustdoc controls.
+
+
+The coordinator-nit follow-up adds a 256-case, up-to-12-packet differential
+between public Host deliveries/views and a separate private producer, with
+independent readers and inventories. It covers per-channel sequences, SRCC 0/1,
+empty text, handoff/retirement, recovery, terminals and refusal/retry. It compares
+text/maps/frames, receipts/summaries, evidence, continuity and current output;
+expected framing and error scalars come from private evidence, not the public
+projector. It is mapping evidence outside counted work, not a substitute for the
+allocator or D1 gates. Send/Sync negatives are separate. Debug-name tests pin
+bounded public configuration output; the two Debug formatters are the only
+production-instruction change in this follow-up. Defensive M07/M09/M10 branches
+are pinned privately, M09 also has a supported-call public ledger-overflow case,
+and M20 has a current-core-impossibility comment. The six required mutations
+have separate lib, integration and doc runs in the implementation record.

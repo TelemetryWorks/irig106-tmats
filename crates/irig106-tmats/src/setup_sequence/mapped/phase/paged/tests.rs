@@ -44,7 +44,7 @@ fn controls() -> usize {
         + size_of::<strict::View<'_>>()
         + size_of::<BoundCoreEvidence<'_>>()
 }
-fn inventory(p: &Producer<'_>) -> usize {
+pub(super) fn inventory(p: &Producer<'_>) -> usize {
     let mut n =
         controls() + p.catalog.independent_heap() + crate::paged_slots::tests::inventory(&p.owners)
             - std::mem::size_of_val(&p.owners)
@@ -61,7 +61,7 @@ fn inventory(p: &Producer<'_>) -> usize {
     assert!(p.owner_count() <= n / size_of::<Owner>());
     n
 }
-fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
+pub(super) fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
     format!(
         "{} {:?} {} {:?} {:?} {:?} {} {} {} {} {:?}",
         b.charged(),
@@ -126,7 +126,7 @@ impl IntervalView for Producer<'_> {
 // an arm. One attributed Store access adds 1; radix <=L+1, split <=3L+3.
 // Fixed locator selection/planning/validation/install contributes <=32+16new.
 // NO active-owner or total-pending-Q term is permitted in this subtotal.
-fn catalog_bound(changed: usize, armed: usize, fresh: bool) -> usize {
+pub(super) fn catalog_bound(changed: usize, armed: usize, fresh: bool) -> usize {
     let l = usize::BITS as usize / 4 + 1;
     32 + 16 * usize::from(fresh) + changed * (29 * (3 * l + 4) + 16) + armed * (28 * (l + 2) + 14)
 }

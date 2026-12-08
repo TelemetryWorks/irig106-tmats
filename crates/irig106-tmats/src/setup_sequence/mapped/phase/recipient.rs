@@ -63,6 +63,9 @@ impl ReceiptSummary {
     pub(super) fn closed_by_for_test(&self) -> Option<ReceiptLink> {
         self.closed_by
     }
+    pub(super) fn closed_by(&self) -> Option<ReceiptLink> {
+        self.closed_by
+    }
     pub(crate) fn interval_closed(&self) -> bool {
         self.closed_by.is_some()
     }
@@ -96,6 +99,9 @@ impl Context {
             pretext: None,
         }
     }
+    pub(super) fn pretext(&self) -> Option<(SetupPacketOrigin, SetupPacketOrigin)> {
+        self.pretext
+    }
     pub(super) fn destination(&self) -> Option<ReceiptLink> {
         self.destination
     }
@@ -108,9 +114,7 @@ impl Context {
     ) -> Result<(), PhaseError> {
         // Called before E3b reservation/build: generation exhaustion is not a
         // late allocation/copy failure, and cannot wrap a stale plan back alive.
-        self.generation
-            .checked_add(1)
-            .ok_or(PhaseError::SourceOrder)?;
+        self.generation.checked_add(1).ok_or(PhaseError::Overflow)?;
         if let Some(link) = self.destination {
             if Self::validate_link(owners, link)?
                 .summary
@@ -176,10 +180,7 @@ impl Context {
             receiver: self,
             before: *self,
             after: Self {
-                generation: self
-                    .generation
-                    .checked_add(1)
-                    .ok_or(PhaseError::SourceOrder)?,
+                generation: self.generation.checked_add(1).ok_or(PhaseError::Overflow)?,
                 destination: Some(link),
                 pending: Summary::new(),
                 pretext: None,
@@ -212,10 +213,7 @@ impl Context {
         crate::work_counter::input(1);
         CorePayload::preflight(packet, observation, false)?;
         let mut next = *self;
-        next.generation = next
-            .generation
-            .checked_add(1)
-            .ok_or(PhaseError::SourceOrder)?;
+        next.generation = next.generation.checked_add(1).ok_or(PhaseError::Overflow)?;
         let write = if let Some(link) = self.destination {
             let entry = Self::validate_link(owners, link)?;
             if entry.summary.closed_by.is_some() {
@@ -299,7 +297,7 @@ mod tests {
         let before = context;
         assert!(matches!(
             context.validate_destination(&[]),
-            Err(PhaseError::SourceOrder)
+            Err(PhaseError::Overflow)
         ));
         let obs = SetupPacketObservation {
             origin: SetupPacketOrigin {
@@ -320,7 +318,7 @@ mod tests {
         };
         assert!(matches!(
             context.observe(&[], &[], obs, None),
-            Err(PhaseError::SourceOrder)
+            Err(PhaseError::Overflow)
         ));
         assert_eq!(context, before);
     }

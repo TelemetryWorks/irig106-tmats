@@ -190,6 +190,9 @@ pub struct SetupSummary<'a> {
     inner: &'a Summary,
 }
 impl<'a> SetupSummary<'a> {
+    pub(crate) fn borrowed(inner: &'a Summary) -> Self {
+        Self { inner }
+    }
     pub fn label(&self) -> &'static str {
         "receipt summary; not complete per-packet provenance"
     }

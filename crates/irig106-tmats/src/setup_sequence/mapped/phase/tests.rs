@@ -1829,7 +1829,7 @@ fn a_terminal_before_first_update_text_keeps_the_role_mask_empty() {
     });
 }
 
-fn unknown() -> SetupPacketObservation {
+pub(super) fn unknown() -> SetupPacketObservation {
     SetupPacketObservation {
         origin: SetupPacketOrigin {
             recording: Some(3),

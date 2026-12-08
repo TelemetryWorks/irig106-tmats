@@ -1151,3 +1151,168 @@ fn marker_checks_stay_independent_and_clock_channel_findings_do_not_veto() {
         );
     }
 }
+
+#[test]
+fn public_core_host_replays_the_ten_guide_cases_without_fabricating_future_authorization() {
+    use crate::core_host::{
+        Context, Finding, Host, PacketLayout, Premise, ReadingKind, ReadingStatus,
+    };
+    for c in &CASES {
+        let setup = packet(
+            1,
+            if c.mode == Mode::SetupStream { 7 } else { 0 },
+            0,
+            &[14, 1, 0, 0, b'A', b':', b'b', b';'],
+            c.data,
+            c.secondary_bad,
+            c.mode == Mode::SetupStream,
+        );
+        let mut wire = setup;
+        let time_data = [0x11, 0, 0, 0, 0, 0, 0, 0, 1, 0];
+        wire.extend(packet(
+            0x11,
+            9,
+            0,
+            &time_data,
+            if c.data == Data::NotChecked {
+                Data::Absent
+            } else {
+                Data::Good
+            },
+            false,
+            matches!(c.mode, Mode::Next | Mode::Eof | Mode::Stream),
+        ));
+        if c.mode == Mode::Next {
+            wire.extend(packet(0x11, 9, 1, &time_data, Data::Good, false, false));
+        }
+        let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+        let mut buf = PacketBuf::new(pool.clone()).unwrap();
+        let policy = WholePolicy::new()
+            .with_data_checksum_verification(c.data != Data::NotChecked)
+            .with_stream_opt_in(matches!(c.mode, Mode::Stream | Mode::SetupStream));
+        let mut reader = if matches!(c.mode, Mode::Next | Mode::Eof) {
+            WholePacketReader::seek_checked(Stable(Cursor::new(wire)), policy, pool).unwrap()
+        } else {
+            WholePacketReader::stream(Stable(Cursor::new(wire)), policy, pool).unwrap()
+        };
+        let premises = [Premise::supported(
+            PacketLayout::V24R1,
+            None,
+            "synthetic guide case",
+        )];
+        let context = Context::explicit(&premises);
+        let mut budget = crate::ManagedBudget::new(32 << 20);
+        let mut host =
+            Host::admit(&context, Some("synthetic asserted start"), 2, &mut budget).unwrap();
+        {
+            let mut scope = host
+                .try_scope(&mut reader, &mut buf, None, None, &mut budget)
+                .unwrap();
+            for _ in 0..2 {
+                let (r, b, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(b, deadline());
+                let mut pending = scope.project(&actual).unwrap();
+                pending.try_apply(&mut budget).unwrap();
+            }
+        }
+        let record = host.record(0).unwrap();
+        let has = |kind, status| {
+            record
+                .evidence()
+                .flat_map(|e| e.readings())
+                .any(|r| r.kind() == kind && r.status() == status)
+        };
+        assert_eq!(
+            record.has_finding(Finding::FirstSrccDataFailed),
+            c.data == Data::Bad,
+            "{}",
+            c.title
+        );
+        assert_eq!(
+            record.has_finding(Finding::FirstSrccDataNotChecked),
+            c.data == Data::NotChecked
+        );
+        assert_eq!(
+            record.has_finding(Finding::FirstSrccFramingWithheld),
+            c.mode == Mode::SetupStream
+        );
+        assert_eq!(
+            record.seal().is_some(),
+            !matches!(c.mode, Mode::Stream | Mode::SetupStream)
+        );
+        // Pin the public projection, not merely the private trust decision or
+        // presence of a witness: qualifiers and corroborating offsets are API.
+        let mut framing_count = 0;
+        let mut qualified_count = 0;
+        for evidence in record.evidence() {
+            for reading in evidence
+                .readings()
+                .filter(|r| r.kind() == ReadingKind::Framing)
+            {
+                framing_count += 1;
+                let auth = evidence.packet_info().unwrap().admission.authorization;
+                match auth {
+                    irig106_core::Authorization::WithinSoft => {
+                        assert_eq!(reading.status(), ReadingStatus::Passed, "{}", c.title);
+                        assert!(!reading.label().contains("unconfirmed"));
+                    }
+                    irig106_core::Authorization::NextHeader { offset, .. } => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Passed);
+                        assert_eq!(reading.offset(), Some(offset));
+                        assert!(!reading.label().contains("unconfirmed"));
+                    }
+                    irig106_core::Authorization::StreamOptIn => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Withheld);
+                    }
+                    irig106_core::Authorization::Unconfirmed(
+                        irig106_core::UnconfirmedReason::ExactEof,
+                    ) => {
+                        qualified_count += 1;
+                        assert_eq!(reading.status(), ReadingStatus::Supported);
+                        assert_ne!(reading.status(), ReadingStatus::Passed);
+                        assert_eq!(reading.label(), "unconfirmed, last packet");
+                    }
+                    _ => panic!("unexpected current guide authorization: {auth:?}"),
+                }
+            }
+        }
+        assert!(framing_count > 0);
+        assert_eq!(
+            qualified_count > 0,
+            matches!(
+                c.mode,
+                Mode::Next | Mode::Eof | Mode::Stream | Mode::SetupStream
+            )
+        );
+        if c.mode == Mode::Eof {
+            assert!(has(ReadingKind::Framing, ReadingStatus::Supported));
+            assert!(
+                record
+                    .evidence()
+                    .flat_map(|e| e.readings())
+                    .any(|r| r.label() == "unconfirmed, last packet")
+            );
+            let seal = record.seal().unwrap();
+            assert!(matches!(
+                seal.packet_info().unwrap().admission.authorization,
+                irig106_core::Authorization::Unconfirmed(irig106_core::UnconfirmedReason::ExactEof)
+            ));
+            assert_eq!(
+                record
+                    .receipt(0)
+                    .unwrap()
+                    .summary()
+                    .unwrap()
+                    .loss(crate::SetupLossClass::UnconfirmedSize)
+                    .count(),
+                Some(1)
+            );
+        }
+        assert_eq!(host.managed_bytes(), Some(budget.charged()));
+        // Case 5 exercises only the current baseline via the public API. Current
+        // core cannot construct a future authorization; the private fallback pin
+        // remains the honest, separately labelled evidence for that case.
+    }
+}

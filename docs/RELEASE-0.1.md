@@ -657,3 +657,29 @@ Owner choices dated 2026-12-04 select Send + Sync and one input per Host for 0.1
 ([ADR-0044](adr/0044-public-core-host-thread-safety-and-input-scope.md)). They do
 not approve the wider contract. Contract approval and merge still block
 implementation; the same-PR whole-host allocator gate remains mandatory.
+
+### Public core host implementation candidate — 2026-12-08
+
+#280 and #281 are approved/merged (through d89856c4); the owner authorized
+implementation with "Go ahead" on 2026-12-08. The
+[implementation record](research/2026-12-08-public-core-host-implementation.md)
+keeps the public facade and its whole-host allocator gate in ONE PR. Review and
+exact-head CI remain acceptance gates; no public stub or allocator deferral.
+
+The new API is additive to #241; #256's flat routes/charges remain unchanged.
+Premises resolve once; Host/views are Send + Sync without unsafe; one input per
+Host and explicit active_limit are retained. Qualified trust-C, bounded summary
+and retired reporting-cut views do not imply Complete/governing/usable values.
+The same-PR tests count alloc, alloc_zeroed and realloc independently over real
+reader/refill/projection/reduction/return traffic, with first transitions at zero
+headroom and setup/deallocation pairing. Public return D1 counters and native/
+i686 inventories supplement, rather than replace, that gate.
+
+0.1.0 API compatibility was checked with cargo-semver-checks 0.52.0 against main
+`d89856c4` under patch-level rules (235 passed) and the published placeholder
+0.0.2 for the 0.1 minor step (208 passed). No required semver update was reported.
+After 0.1, breaking API/core-pin/auto-trait changes require the 0.x major step
+(e.g. 0.2), not a patch. The CHANGELOG explains which API to choose; no migration
+away from CoreSetupCandidate is required. These checks do NOT close the other
+semantic, CLI, time-view, testing or distribution obligations above, or authorize
+release before the full documented 0.1 scope is accepted.

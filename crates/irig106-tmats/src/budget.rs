@@ -13,6 +13,21 @@ pub struct BudgetExhausted {
     overflowed: bool,
 }
 impl BudgetExhausted {
+    // Reconstruct only the scalar fields retained by an actual admission refusal.
+    pub(crate) fn from_refusal(
+        limit: usize,
+        charged: usize,
+        requested: usize,
+        overflowed: bool,
+    ) -> Self {
+        Self {
+            limit,
+            charged,
+            requested,
+            overflowed,
+        }
+    }
+
     pub fn limit(self) -> usize {
         self.limit
     }
@@ -213,6 +228,50 @@ impl Drop for BudgetReservation<'_> {
 #[cfg(test)]
 mod replacement_tests {
     use super::*;
+    #[test]
+    fn public_host_zero_reservation_refusal_uses_only_a_private_overdrawn_fixture() {
+        use crate::core_host::{Context, ErrorKind, Host};
+        use irig106_core::{BLOCK_BYTES, BlockPool, PacketBuf, WholePacketReader, WholePolicy};
+        let context = Context::explicit(&[]);
+        let mut budget = ManagedBudget::new(16 << 20);
+        let mut host = Host::admit(&context, None, 1, &mut budget).unwrap();
+        let charged = budget.charged();
+        assert!(matches!(
+            budget.try_set_limit(charged - 1),
+            Err(BudgetEditError::LimitBelowCharge { .. })
+        ));
+        let pool = BlockPool::new(4 * BLOCK_BYTES).unwrap();
+        let mut buf = PacketBuf::new(pool.clone()).unwrap();
+        let mut reader = WholePacketReader::stream(
+            std::io::Cursor::new(Vec::<u8>::new()),
+            WholePolicy::new(),
+            pool,
+        )
+        .unwrap();
+        budget.limit = charged - 1; // confined to budget's existing private cfg(test) module
+        for _ in 0..2 {
+            let error = host
+                .try_scope(&mut reader, &mut buf, None, None, &mut budget)
+                .unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::BudgetExhausted);
+            assert_eq!(error.budget().unwrap().requested(), 0);
+            assert_eq!((budget.limit(), budget.charged()), (charged - 1, charged));
+            assert_eq!(host.record_count(), 0);
+        }
+        budget.try_set_limit(charged).unwrap();
+        {
+            let _attached = host
+                .try_scope(&mut reader, &mut buf, None, None, &mut budget)
+                .unwrap();
+        }
+        assert_eq!(
+            host.try_scope(&mut reader, &mut buf, None, None, &mut budget)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::ScopeAlreadyAttached
+        );
+        assert_eq!(host.managed_bytes(), Some(budget.charged()));
+    }
     #[test]
     fn replacement_checks_peak_before_retirement_and_rolls_back_all_failures() {
         let mut budget = ManagedBudget::new(10);

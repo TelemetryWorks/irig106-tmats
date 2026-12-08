@@ -139,6 +139,9 @@ impl Candidate {
     pub(super) fn frames(&self) -> &Frames {
         &self.frames
     }
+    pub(super) fn join_witnesses(&self) -> impl Iterator<Item = &TransitionWitness<P>> {
+        self.witnesses.iter().flatten()
+    }
     pub(super) fn pair(&self, i: usize) -> Option<&ProvenancedSetupFragment> {
         get(&self.pairs, i)
     }
