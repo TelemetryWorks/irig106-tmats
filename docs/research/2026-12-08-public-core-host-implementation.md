@@ -166,12 +166,14 @@ public exposure is accepted.
 
 ## Public mapping review: R1–R4
 
-The follow-up changes tests and documentation only. All non-test production
-instructions, fields, public signatures and accounting terms remain unchanged.
+The initial mapping follow-up at `80f779ad` changed tests and documentation
+only. The subsequent coordinator nits change production instructions only in
+the two configuration Debug formatters (public Premise/Context names and
+public accessor fields); fields, signatures and accounting remain unchanged.
 
 - The ten-guide-case public replay now checks every retained framing reading
   against its original core authorization: WithinSoft/NextHeader are Passed,
-  neither is labelled unconfirmed, NextHeader retains an offset, StreamOptIn is
+  neither is labelled unconfirmed, NextHeader retains the exact offset, StreamOptIn is
   Withheld, and ExactEof remains Supported with its qualification.
 - The real clean/non-clean terminal test asserts packet changes have
   terminal_applied=false and actual terminal changes have true; fused EOF
@@ -207,7 +209,79 @@ intended assertion, not a compilation failure.
 These pins exercise reachable current-core behavior. They do not claim to
 construct a future authorization or traverse 2^64 public ingress ordinals.
 
-Final follow-up baselines ran in separate Cargo invocations: 439 library unit
+The initial follow-up baselines ran in separate Cargo invocations: 439 library unit
 tests, 546 library integration tests (13 public-host tests), 5 CLI integration
 tests and 26 library doctests, all passing. Clippy with warnings denied, fmt,
 trace-matrix consistency, relative links and diff whitespace also passed.
+
+
+### Coordinator nits: independent differential and public diagnostics
+
+The in-PR public-versus-private differential runs 256 deterministic traces of up
+to 12 real packets, plus actual terminal and fused deliveries. It uses separate
+readers, ingress state, producers and ledgers with matching source labels.
+Per-channel sequences continue through SRCC=0/1 setup, empty/non-empty text,
+ordinary/other-channel packets and supported time markers. Cases include
+recovery before the first packet, non-clean tails, pauses, capacity refusal and
+zero-headroom text refusal followed by relief on the same Pending. Nonzero
+coverage assertions require refusals, retries, terminals and retired owners.
+
+Expected values come from the second private producer's retained fields, not a
+second public facade or the public reading projector. After each delivery it
+compares public results/errors, record/active counts, text and full ranges,
+source maps, frames, receipts/scopes/summary intervals and losses, join-facet
+witnesses, seals, evidence origins/findings/PacketInfo, framing readings,
+continuity and current changes/terminals. On refused resource attempts, both
+full snapshots stay exact; each ledger matches its own independent inventory.
+This is a bounded mapping regression test, not the allocator/work-bound oracle.
+It does not manufacture public unknown-channel or future-authorization input.
+
+Rc-reader compile-fail controls now test Send and Sync separately for Scope,
+Pending and ReadAccess. The existing Send-only positive and Sync-only negative
+controls remain, as does Pending's independent not-Clone control. Debug tests
+assert the public Premise and Context names and bounded fields without printing
+caller labels or private request/descriptor names. No Debug snapshot of producer
+payloads or archives was added.
+
+Three cheap private conversion checks pin the otherwise impractical u64 ordinal
+exhaustion, overflowed budget scalar, and DeliveryError::Budget phase mapping. They are explicitly private adapter tests, not fabricated public
+reader executions. The unavailable-future label has an adjacent comment stating
+that pinned core 0.3.0 cannot emit that authorization; its existing private
+fail-closed evidence remains separate from public guide fixtures.
+
+
+A supported-call public ledger fixture also reaches the overflowed admission
+row: register usize::MAX on a usize::MAX-limit synthetic ledger, then attempt
+Host admission. It refuses atomically with SizeOverflow and the original
+Preflight/budget/requested-byte scalars; no giant allocation is attempted or
+claimed. Thus M09 is not treated as unreachable in the public API. M07 and M10
+are pinned directly in the private adapter without adding any public fault hook;
+M20's current-core impossibility is documented beside the future fallback.
+
+All six requested mutants were each run separately through unfiltered `--lib`,
+`--test '*'` and `--doc` targets, restoring production sources after each
+mutant. K means the intended assertion killed that mutant; P means that target
+passed. A passing unrelated target is not counted as a kill.
+
+| Mutant | lib | integration | doc |
+| --- | --- | --- | --- |
+| M15: confirmed framing reported Supported | K | P | P |
+| M16: NextHeader offset removed | K | P | P |
+| M17: StreamOptIn reported Unsupported | K | P | P |
+| M06: terminal_applied always false | K | K | P |
+| M12: UnavailableSeed mapped InconsistentEvidence | K | K | P |
+| M03: permit leaves Pending unaccepted | P | K | P |
+
+The independent differential itself rejects M15, M06 and M12. Additional
+separate sensitivity runs reject M07, M09 and M10 in the private adapter test,
+M09 in the public overflow test, and each private configuration name restored
+independently in the Debug test. No compilation failure is counted as a kill.
+
+Final coordinator-follow-up baselines, in separate Cargo invocations: 441 library
+unit tests, 548 library integration tests (15 public-host tests), 5 CLI tests and
+29 doctests, all passing. Clippy with warnings denied, formatting, MSRV 1.85,
+trace-matrix consistency, relative links and diff checks pass. Semver checking
+against the first public head `a85238b4` with release-type patch passes all 235
+applicable checks (44 skipped), with no required update. This does not turn
+Debug text into a stable wire format or change the pending implementation-review
+gate; exact-head CI remains required.

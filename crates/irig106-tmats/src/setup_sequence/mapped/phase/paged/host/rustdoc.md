@@ -161,8 +161,18 @@ struct Local(std::rc::Rc<()>);
 impl std::io::Read for Local {
     fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
 }
-fn send_sync<T: Send + Sync>() {}
-send_sync::<Scope<'static, 'static, Local>>();
+fn send<T: Send>() {}
+send::<Scope<'static, 'static, Local>>();
+```
+
+```compile_fail,E0277
+use irig106_tmats::core_host::Scope;
+struct Local(std::rc::Rc<()>);
+impl std::io::Read for Local {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
+}
+fn sync<T: Sync>() {}
+sync::<Scope<'static, 'static, Local>>();
 ```
 
 ```compile_fail,E0277
@@ -171,8 +181,18 @@ struct Local(std::rc::Rc<()>);
 impl std::io::Read for Local {
     fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
 }
-fn send_sync<T: Send + Sync>() {}
-send_sync::<Pending<'static, 'static, Local>>();
+fn send<T: Send>() {}
+send::<Pending<'static, 'static, Local>>();
+```
+
+```compile_fail,E0277
+use irig106_tmats::core_host::Pending;
+struct Local(std::rc::Rc<()>);
+impl std::io::Read for Local {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
+}
+fn sync<T: Sync>() {}
+sync::<Pending<'static, 'static, Local>>();
 ```
 
 ```compile_fail,E0277
@@ -181,8 +201,18 @@ struct Local(std::rc::Rc<()>);
 impl std::io::Read for Local {
     fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
 }
-fn send_sync<T: Send + Sync>() {}
-send_sync::<ReadAccess<'static, Local>>();
+fn send<T: Send>() {}
+send::<ReadAccess<'static, Local>>();
+```
+
+```compile_fail,E0277
+use irig106_tmats::core_host::ReadAccess;
+struct Local(std::rc::Rc<()>);
+impl std::io::Read for Local {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> { Ok(0) }
+}
+fn sync<T: Sync>() {}
+sync::<ReadAccess<'static, Local>>();
 ```
 
 A view cannot escape destruction of its Host:

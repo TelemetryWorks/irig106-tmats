@@ -6077,3 +6077,18 @@ A zero-headroom retry preserves the original result/info pointers and ledger.
 The six reported surviving mutants and three missing-accessor mutants now fail
 these tests independently; see the [implementation evidence](research/2026-12-08-public-core-host-implementation.md#public-mapping-review-r1r4).
 Pending not-Clone and Send-only-reader not-Sync have separate rustdoc controls.
+
+
+The coordinator-nit follow-up adds a 256-case, up-to-12-packet differential
+between public Host deliveries/views and a separate private producer, with
+independent readers and inventories. It covers per-channel sequences, SRCC 0/1,
+empty text, handoff/retirement, recovery, terminals and refusal/retry. It compares
+text/maps/frames, receipts/summaries, evidence, continuity and current output;
+expected framing and error scalars come from private evidence, not the public
+projector. It is mapping evidence outside counted work, not a substitute for the
+allocator or D1 gates. Send/Sync negatives are separate. Debug-name tests pin
+bounded public configuration output; the two Debug formatters are the only
+production-instruction change in this follow-up. Defensive M07/M09/M10 branches
+are pinned privately, M09 also has a supported-call public ledger-overflow case,
+and M20 has a current-core-impossibility comment. The six required mutations
+have separate lib, integration and doc runs in the implementation record.

@@ -285,8 +285,9 @@ impl<'a> LayoutPremise<'a> {
 }
 impl fmt::Debug for LayoutPremise<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("LayoutPremise")
-            .field("request", &self.request)
+        f.debug_struct("Premise")
+            .field("layout", &self.layout())
+            .field("unsupported_raw", &self.unsupported_raw())
             .field("input", &self.input)
             .field("label_bytes", &self.label.len())
             .finish()
@@ -350,7 +351,7 @@ impl<'a> SetupLayoutContext<'a> {
 }
 impl fmt::Debug for SetupLayoutContext<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("SetupLayoutContext")
+        f.debug_struct("Context")
             .field("label", &self.label())
             .field("premise_count", &self.premises.len())
             .finish()

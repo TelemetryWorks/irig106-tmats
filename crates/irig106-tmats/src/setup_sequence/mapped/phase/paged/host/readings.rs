@@ -272,6 +272,8 @@ pub(super) fn project<'a>(
             f.status = S::Withheld;
             f.label = "stream opt-in withholds phase proof"
         }
+        // Current pinned core cannot emit a future authorization. This label
+        // belongs to the private fail-closed projection, not fabricated public evidence.
         FramingTrust::UnavailableFuture => {
             f.status = S::Unsupported;
             f.label = "unsupported future size authorization"

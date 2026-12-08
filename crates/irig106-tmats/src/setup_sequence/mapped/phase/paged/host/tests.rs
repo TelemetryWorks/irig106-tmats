@@ -293,3 +293,492 @@ fn defensive_cursor_and_generation_refusals_preserve_the_whole_public_receiver()
         }
     }
 }
+
+#[test]
+fn defensive_error_projections_pin_rare_scalar_and_protocol_branches() {
+    use super::super::super::super::AdmissionError;
+    // Exhausting the u64 ingress ordinal needs 2^64 observations. Pin the adapter
+    // directly; do not expose a public cursor setter or fake a current delivery.
+    assert_eq!(
+        Error::ingress(IngressError::OrdinalExhausted).kind(),
+        ErrorKind::SizeOverflow
+    );
+    let e = Error::phase(PhaseError::Admission(AdmissionError::BudgetExhausted {
+        phase: AdmissionPhase::Preflight,
+        limit: usize::MAX,
+        charged: usize::MAX,
+        requested: Some(1),
+        overflowed: true,
+    }));
+    // Actual current shape overflows normally arrive as PhaseError::Overflow.
+    // This defensive scalar form must still preserve overflow, not plain budget refusal.
+    assert_eq!(e.kind(), ErrorKind::SizeOverflow);
+    assert!(e.budget().unwrap().overflowed());
+    assert_eq!(e.requested_additional(), Some(1));
+    assert_eq!(e.admission_phase(), Some(AdmissionPhase::Preflight));
+    let budget = ManagedBudget::new(0).try_add(1).unwrap_err();
+    // The public reserve(0) attachment cannot refuse under a healthy ledger;
+    // its cfg(test) overdrawn fixture is separate. Pin this defensive conversion.
+    let e = Error::delivery(DeliveryError::Budget(budget));
+    assert_eq!(e.kind(), ErrorKind::BudgetExhausted);
+    assert_eq!(e.budget(), Some(budget));
+    assert_eq!(e.requested_additional(), Some(1));
+    assert_eq!(e.admission_phase(), Some(AdmissionPhase::Preflight));
+}
+
+/// Interpretations: INT-011, INT-045, INT-051, INT-052
+#[test]
+fn public_delivery_and_views_match_an_independent_private_producer_on_real_traces() {
+    use super::super::super::tests::{frame, time};
+    use super::super::super::{Kind, Resolution};
+    use crate::setup_sequence::mapped::producer_port::Read as _;
+    use crate::traversal_ingress::Observation;
+    use std::time::{Duration, Instant};
+
+    fn apply(
+        p: &mut Producer<'_>,
+        o: &Observation<'_, '_>,
+        b: &mut ManagedBudget,
+    ) -> Result<Option<SetupStreamEvent>, PhaseError> {
+        match o {
+            Observation::Packet(raw) => p.dispatch(raw, b, &mut Work::default()),
+            Observation::Terminal { .. } | Observation::Fused(_) => {
+                p.terminal(o, b, &mut Work::default()).map(|_| None)
+            }
+            _ => panic!("fixture has no core refusal"),
+        }
+    }
+    fn kind(e: &PhaseError) -> ErrorKind {
+        match e {
+            PhaseError::Capacity => ErrorKind::ActiveCapacityExceeded,
+            PhaseError::UnavailableSeed => ErrorKind::UnavailableSeed,
+            PhaseError::UnavailableMembership | PhaseError::ExistingAppendUnavailable => {
+                ErrorKind::UnavailableMembership
+            }
+            PhaseError::Admission(
+                super::super::super::super::AdmissionError::BudgetExhausted { .. },
+            ) => ErrorKind::BudgetExhausted,
+            _ => panic!("unexpected differential error: {e:?}"),
+        }
+    }
+    fn compare_error(left: &Error, right: &PhaseError) {
+        assert_eq!(left.kind(), kind(right));
+        if let PhaseError::Admission(
+            super::super::super::super::AdmissionError::BudgetExhausted {
+                phase,
+                requested,
+                overflowed,
+                ..
+            },
+        ) = right
+        {
+            assert_eq!(left.admission_phase(), Some(*phase));
+            assert_eq!(left.requested_additional(), *requested);
+            assert_eq!(
+                left.budget().map(|b| b.overflowed()),
+                requested.map(|_| *overflowed)
+            );
+        } else {
+            assert_eq!(left.admission_phase(), None);
+            assert_eq!(left.requested_additional(), None);
+            assert_eq!(left.budget(), None);
+        }
+    }
+    fn compare(h: &Host<'_>, p: &Producer<'_>) {
+        assert_eq!(
+            (h.record_count(), h.active_count()),
+            (p.owner_count(), p.active_count())
+        );
+        assert_eq!(
+            format!("{:?}", h.pending_summary()),
+            format!(
+                "{:?}",
+                p.pending_summary().map(crate::SetupSummary::borrowed)
+            )
+        );
+        assert_eq!(h.pending_range(), p.recipient.pretext());
+        let changes: Vec<_> = h
+            .changes()
+            .map(|c| {
+                (
+                    c.record().ordinal(),
+                    c.event(),
+                    c.late_evidence_changed(),
+                    c.terminal_applied(),
+                )
+            })
+            .collect();
+        let expected: Vec<_> = p
+            .output
+            .iter(&p.owners)
+            .map(|(i, e, l)| (i, e, l, p.terminal.is_some()))
+            .collect();
+        assert_eq!(changes, expected);
+        assert_eq!(h.terminal().is_some(), p.terminal.is_some());
+        if let Some(t) = p.terminal {
+            use crate::traversal_ingress::Terminal as T;
+            let (k, pos) = match t {
+                T::Clean { position } => (TerminalKind::Clean, position),
+                T::Tail { position, .. } => (TerminalKind::Tail, position),
+                T::Error(e) => (TerminalKind::Error, e.position),
+            };
+            assert_eq!(
+                (
+                    h.terminal().unwrap().kind(),
+                    h.terminal().unwrap().position()
+                ),
+                (k, pos)
+            );
+        }
+        for (id, r) in h.records().enumerate() {
+            let o = get(&p.owners, id).unwrap();
+            assert_eq!(
+                (r.ordinal(), r.channel(), r.is_active(), r.text_len()),
+                (
+                    id,
+                    o.mapped.state().channel(),
+                    o.membership.is_some(),
+                    o.mapped.text_len()
+                )
+            );
+            assert_eq!(
+                r.phase(),
+                match o.phase.kind {
+                    Kind::Initial => Phase::Initial,
+                    Kind::Update => Phase::Update,
+                }
+            );
+            let expected_text: Vec<_> = (0..o.mapped.pair_count())
+                .flat_map(|i| {
+                    o.mapped
+                        .pair(i)
+                        .unwrap()
+                        .fragment()
+                        .text_bytes()
+                        .iter()
+                        .copied()
+                })
+                .collect();
+            assert_eq!(
+                r.text_spans().flatten().copied().collect::<Vec<_>>(),
+                expected_text
+            );
+            let full = crate::Span::new(0, r.text_len(), r.text_len()).unwrap();
+            assert_eq!(
+                r.text_range(full)
+                    .unwrap()
+                    .flatten()
+                    .copied()
+                    .collect::<Vec<_>>(),
+                expected_text
+            );
+            let mut maps = Vec::new();
+            let mut base = 0;
+            for i in 0..o.mapped.pair_count() {
+                let pair = o.mapped.pair(i).unwrap();
+                let n = pair.fragment().text_bytes().len();
+                for mut m in pair
+                    .provenance()
+                    .map_range(crate::Span::new(0, n, n).unwrap())
+                    .unwrap()
+                {
+                    m.fragment_ordinal = i;
+                    m.assembled = crate::Span::new(
+                        base + m.assembled.start(),
+                        m.assembled.len(),
+                        r.text_len(),
+                    )
+                    .unwrap();
+                    maps.push(format!("{m:?}"));
+                }
+                base += n;
+            }
+            assert_eq!(
+                r.map_range(full)
+                    .unwrap()
+                    .map(|m| format!("{m:?}"))
+                    .collect::<Vec<_>>(),
+                maps
+            );
+            let f = o.mapped.frames();
+            let mut w = crate::paged_slots::Work::default();
+            let frames: Vec<_> = (0..f.frame_count())
+                .map(|i| *f.frame(i, &mut w).unwrap())
+                .chain(f.suffix())
+                .collect();
+            assert_eq!(r.frames().collect::<Vec<_>>(), frames);
+            assert_eq!(r.receipts().count(), o.mapped.receipt_count());
+            for (n, receipt) in r.receipts().enumerate() {
+                let e = o.mapped.entry(n).unwrap();
+                assert_eq!(
+                    (
+                        receipt.record_ordinal(),
+                        receipt.ordinal(),
+                        receipt.event(),
+                        receipt.scope(),
+                        receipt.before(),
+                        receipt.after(),
+                        receipt.pair_ordinal()
+                    ),
+                    (
+                        id,
+                        Some(n),
+                        e.event,
+                        e.scope,
+                        e.before,
+                        e.after,
+                        e.pair_ordinal
+                    )
+                );
+                assert_eq!(
+                    format!("{:?}", receipt.summary()),
+                    format!("{:?}", Some(crate::SetupSummary::borrowed(&e.summary.data)))
+                );
+                assert_eq!(receipt.pretext(), e.summary.pretext);
+                assert_eq!(
+                    receipt
+                        .closed_by()
+                        .map(|r| (r.record_ordinal(), r.ordinal().unwrap())),
+                    e.summary.closed_by().map(|l| (l.owner, l.ordinal))
+                );
+            }
+            assert_eq!(
+                r.join_witnesses()
+                    .map(|w| (
+                        w.event(),
+                        w.scope(),
+                        w.installs_first_stop(),
+                        w.installs_first_unavailable(),
+                        w.installs_unavailable_barrier()
+                    ))
+                    .collect::<Vec<_>>(),
+                o.mapped
+                    .join_witnesses()
+                    .map(|w| (
+                        w.receipt.event,
+                        w.receipt.scope,
+                        w.changed[0],
+                        w.changed[1],
+                        w.changed[2]
+                    ))
+                    .collect::<Vec<_>>()
+            );
+            assert_eq!(
+                r.seal().map(|s| (s.origin(), s.packet_end())),
+                o.phase.seal.map(|b| (b.origin, b.packet_end))
+            );
+            assert_eq!(r.evidence().count(), o.phase.len);
+            for (n, e) in r.evidence().enumerate() {
+                let w = o.phase.witnesses[n].as_ref().unwrap();
+                assert_eq!(e.origin(), w.origin);
+                let expected_findings: Vec<_> = Finding::ALL
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(|(bit, f)| (w.mask & (1u32 << bit) != 0).then_some(f))
+                    .collect();
+                assert_eq!(e.findings().collect::<Vec<_>>(), expected_findings);
+                assert_eq!(
+                    format!("{:?}", e.packet_info()),
+                    format!("{:?}", p.resolve(&w.source))
+                );
+                // Independent core authorization oracle for the public reading.
+                for reading in e.readings().filter(|r| r.kind() == ReadingKind::Framing) {
+                    let (status, offset) = match p
+                        .resolve(&w.source)
+                        .unwrap()
+                        .admission
+                        .authorization
+                    {
+                        irig106_core::Authorization::WithinSoft => (ReadingStatus::Passed, None),
+                        irig106_core::Authorization::NextHeader { offset, .. } => {
+                            (ReadingStatus::Passed, Some(offset))
+                        }
+                        irig106_core::Authorization::StreamOptIn => (ReadingStatus::Withheld, None),
+                        irig106_core::Authorization::Unconfirmed(
+                            irig106_core::UnconfirmedReason::ExactEof,
+                        ) => (ReadingStatus::Supported, None),
+                        _ => panic!("no future evidence fabricated"),
+                    };
+                    assert_eq!((reading.status(), reading.offset()), (status, offset));
+                }
+            }
+            assert_eq!(r.continuity().is_some(), o.phase.recent.is_some());
+            if let Some(recent) = o.phase.recent {
+                let c = r.continuity().unwrap();
+                let (status, event, text) = match recent.resolution {
+                    None => (ContinuityStatus::Pending, None, None),
+                    Some(Resolution::Packet { event, text }) => (
+                        ContinuityStatus::Packet,
+                        Some(event),
+                        text.map(|l| (l.owner, l.ordinal)),
+                    ),
+                    Some(Resolution::Terminal(_)) => (ContinuityStatus::Terminal, None, None),
+                };
+                assert_eq!(
+                    (
+                        c.status(),
+                        c.event(),
+                        c.text_receipt()
+                            .map(|r| (r.record_ordinal(), r.ordinal().unwrap()))
+                    ),
+                    (status, event, text)
+                );
+                assert_eq!(
+                    c.first_uncertainty(),
+                    recent.join.first_unavailable().map(|e| e.observation())
+                );
+                assert_eq!(
+                    format!("{:?}", c.packet_info()),
+                    format!("{:?}", p.continuity_packet_info(id))
+                );
+            }
+        }
+    }
+
+    let mut refusals = 0;
+    let mut retries = 0;
+    let mut terminals = 0;
+    let mut retired = 0;
+    for case in 0..256u64 {
+        let ps = [Premise::supported(
+            PacketLayout::V24R1,
+            Some(9),
+            "differential",
+        )];
+        let context = Context::explicit(&ps);
+        let label = Some("same asserted start");
+        let capacity = if case % 4 == 0 { 1 } else { 8 };
+        let mut budget = ManagedBudget::new(32 << 20);
+        let mut private_budget = ManagedBudget::new(32 << 20);
+        let mut host = Host::admit(&context, label, capacity, &mut budget).unwrap();
+        let mut private = Producer::admit(
+            &context,
+            SessionStart { label },
+            capacity,
+            &mut private_budget,
+        )
+        .unwrap();
+        let mut word = 0x2545_f491_4f6c_dd1du64 ^ case.wrapping_mul(0x9e37_79b9);
+        let mut wire = if case % 2 == 0 {
+            Vec::new()
+        } else {
+            vec![0; 7]
+        };
+        let mut actions = Vec::new();
+        let mut seq = [0u8; 2];
+        for step in 0..12 {
+            word ^= word << 13;
+            word ^= word >> 7;
+            word ^= word << 17;
+            let a = if step == 0 {
+                2 + (case as usize % 2)
+            } else {
+                (word as usize) % 9
+            };
+            if a == 5 {
+                continue;
+            } // pause is no read, projection or terminal
+            if a == 7 {
+                break;
+            }
+            let channel = if a == 1 || a == 3 { 1 } else { 0 };
+            let bytes = match a {
+                2 | 3 | 6 => setup(
+                    7 + channel as u16,
+                    seq[channel],
+                    ((word >> 33) & 1) as u8,
+                    if word & 32 == 0 { b"" } else { b"A:b;" },
+                ),
+                4 => time(9, step),
+                _ => frame(7 + channel as u16, seq[channel], 2, &[], false, false),
+            };
+            if a != 4 {
+                seq[channel] = seq[channel].wrapping_add(1)
+            }
+            wire.extend(bytes);
+            actions.push(a);
+        }
+        if case % 3 == 0 {
+            wire.extend([0; 40]);
+        }
+        let mut public_stream = Stream::new(wire.clone(), true);
+        let mut private_stream = Stream::new(wire, true);
+        let mut scope = host
+            .try_scope(
+                &mut public_stream.reader,
+                &mut public_stream.buf,
+                Some(3),
+                Some(9),
+                &mut budget,
+            )
+            .unwrap();
+        for step in 0..actions.len() + 2 {
+            let (r, b, _) = scope.read_access().unwrap().into_parts();
+            let actual = r.next_packet_into(b, Instant::now() + Duration::from_secs(5));
+            let right = private_stream.reader.next_packet_into(
+                &mut private_stream.buf,
+                Instant::now() + Duration::from_secs(5),
+            );
+            let observation = private_stream
+                .ingress
+                .observe(&private_stream.reader, &private_stream.buf, &right)
+                .unwrap();
+            let mut pending = scope.project(&actual).unwrap();
+            let before = super::super::tests::snapshot(&private, &private_budget);
+            let public_before = super::super::tests::snapshot(&pending.host().inner, &budget);
+            if actions.get(step) == Some(&6) {
+                budget.try_set_limit(budget.charged()).unwrap();
+                private_budget
+                    .try_set_limit(private_budget.charged())
+                    .unwrap();
+                let left = pending.try_apply(&mut budget).unwrap_err();
+                let right = apply(&mut private, &observation, &mut private_budget).unwrap_err();
+                compare_error(&left, &right);
+                assert_eq!(
+                    super::super::tests::snapshot(&private, &private_budget),
+                    before
+                );
+                assert_eq!(
+                    super::super::tests::snapshot(&pending.host().inner, &budget),
+                    public_before
+                );
+                budget.try_set_limit(32 << 20).unwrap();
+                private_budget.try_set_limit(32 << 20).unwrap();
+                retries += 1;
+            }
+            let left = pending.try_apply(&mut budget);
+            let right = apply(&mut private, &observation, &mut private_budget);
+            match (left, right) {
+                (Ok(l), Ok(r)) => assert_eq!(l, r),
+                (Err(l), Err(r)) => {
+                    compare_error(&l, &r);
+                    refusals += 1;
+                    assert!(pending.changes().is_none());
+                    compare(pending.host(), &private);
+                    break;
+                }
+                (l, r) => panic!("case {case} step {step}: {l:?} vs {r:?}"),
+            }
+            compare(pending.host(), &private);
+            assert_eq!(pending.host().managed_bytes(), Some(budget.charged()));
+            assert_eq!(
+                super::super::tests::inventory(&private),
+                private_budget.charged()
+            );
+            assert_eq!(
+                super::super::tests::inventory(&pending.host().inner) + pending.host().extra,
+                budget.charged()
+            );
+            if matches!(observation, Observation::Terminal { .. }) {
+                terminals += 1;
+            }
+            if step == actions.len() + 1 {
+                retired += private.owner_count() - private.active_count();
+            }
+        }
+    }
+    assert!(
+        refusals > 0 && retries > 0 && terminals > 0 && retired > 0,
+        "nonvacuous differential: {refusals}/{retries}/{terminals}/{retired}"
+    );
+}

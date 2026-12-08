@@ -1256,10 +1256,10 @@ fn public_core_host_replays_the_ten_guide_cases_without_fabricating_future_autho
                         assert_eq!(reading.status(), ReadingStatus::Passed, "{}", c.title);
                         assert!(!reading.label().contains("unconfirmed"));
                     }
-                    irig106_core::Authorization::NextHeader { .. } => {
+                    irig106_core::Authorization::NextHeader { offset, .. } => {
                         qualified_count += 1;
                         assert_eq!(reading.status(), ReadingStatus::Passed);
-                        assert!(reading.offset().is_some());
+                        assert_eq!(reading.offset(), Some(offset));
                         assert!(!reading.label().contains("unconfirmed"));
                     }
                     irig106_core::Authorization::StreamOptIn => {

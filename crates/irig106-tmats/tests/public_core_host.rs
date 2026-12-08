@@ -840,3 +840,65 @@ fn an_untrusted_first_candidate_refuses_a_new_channel_seed_without_publication()
         ErrorKind::UnfinishedDelivery
     );
 }
+
+#[test]
+fn public_debug_uses_public_configuration_names_and_bounded_fields() {
+    let premises = [
+        Premise::supported(PacketLayout::V24R1, Some(9), "private caller text"),
+        Premise::unsupported(99, None, "opaque caller text"),
+    ];
+    let context = Context::explicit(&premises);
+    let supported = format!("{:?}", premises[0]);
+    let unsupported = format!("{:?}", premises[1]);
+    let context = format!("{context:?}");
+    assert_eq!(
+        supported,
+        "Premise { layout: Some(V24R1), unsupported_raw: None, input: Some(9), label_bytes: 19 }"
+    );
+    assert_eq!(
+        unsupported,
+        "Premise { layout: None, unsupported_raw: Some(99), input: None, label_bytes: 18 }"
+    );
+    assert!(context.starts_with("Context { label:"));
+    assert!(context.ends_with("premise_count: 2 }"));
+    for text in [&supported, &unsupported, &context] {
+        for hidden in [
+            "LayoutPremise",
+            "SetupLayoutContext",
+            "LayoutRequest",
+            "LayoutDescriptor",
+            "private caller text",
+            "opaque caller text",
+        ] {
+            assert!(
+                !text.contains(hidden),
+                "internal/caller detail leaked: {text}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_supported_full_ledger_overflow_refuses_host_admission_atomically() {
+    let premises = [Premise::supported(PacketLayout::V24R1, None, "overflow")];
+    let context = Context::explicit(&premises);
+    // A synthetic caller registration via supported ledger calls, not a claim
+    // to allocate usize::MAX bytes or a hook corrupting private budget fields.
+    let mut budget = ManagedBudget::new(usize::MAX);
+    budget.try_add(usize::MAX).unwrap();
+    let before = (budget.limit(), budget.charged());
+    let error = Host::admit(&context, None, 0, &mut budget).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::SizeOverflow);
+    assert_eq!(
+        error.admission_phase(),
+        Some(irig106_tmats::AdmissionPhase::Preflight)
+    );
+    let detail = error.budget().unwrap();
+    assert!(detail.overflowed());
+    assert!(detail.requested() > 0);
+    assert_eq!(error.requested_additional(), Some(detail.requested()));
+    assert_eq!(detail.limit(), before.0);
+    assert_eq!(detail.charged(), before.1);
+    assert_eq!(budget.try_add(detail.requested()).unwrap_err(), detail);
+    assert_eq!((budget.limit(), budget.charged()), before);
+}
