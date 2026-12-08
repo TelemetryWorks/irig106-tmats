@@ -48,6 +48,12 @@ fn stores(c: &Candidate) -> [ScalarIdentity; 3] {
     ]
 }
 impl FreezePlan {
+    // A read-only prospective projection of THIS staged proof, not a revision
+    // accessor or a forged/independent byte owner. Final validate still binds it.
+    pub(in crate::setup_sequence::mapped) fn prospective(&self) -> Descriptor {
+        self.descriptor
+    }
+
     pub(in crate::setup_sequence::mapped) fn prepare(
         c: &Candidate,
         p: FreezePermit,

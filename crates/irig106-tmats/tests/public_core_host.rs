@@ -967,3 +967,97 @@ fn immutable_handoff_first_multi_seal_and_superseded_empty_terminals_allocate_no
         assert_eq!(h.managed_bytes(), Some(b.charged()));
     }
 }
+
+// R4/R5 stays private. These actual first no-text transitions execute its
+// prepare/validate/publish path in THIS whole-binary allocator gate. The +1
+// positive follower is a setup admission: its existing text/page allocations
+// belong to the separately measured setup window, not a false no-text claim.
+#[test]
+fn structural_first_boundary_and_late_negative_resolution_have_no_allocator_entry_calls() {
+    for follower in [1u8, 2] {
+        let ps = [Premise::supported(
+            PacketLayout::V24R1,
+            None,
+            "synthetic structural gate",
+        )];
+        let c = Context::explicit(&ps);
+        let wire = [
+            marker(),
+            frame(7, 0, 1, true, b"A:b;"),
+            marker(),
+            if follower == 1 {
+                frame(7, 1, 1, true, b"C:d;")
+            } else {
+                frame(7, 2, 0x30, false, b"ordinary")
+            },
+            frame(8, 0, 0x30, false, b"other"),
+        ]
+        .concat();
+        let (mut r, mut buf, pool) = reader(wire);
+        let mut b = ManagedBudget::new(16 << 20);
+        let mut h = Host::admit(&c, Some("caller start"), 2, &mut b).unwrap();
+        {
+            let mut scope = h.try_scope(&mut r, &mut buf, None, None, &mut b).unwrap();
+            for _ in 0..2 {
+                let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(buf, deadline());
+                scope.project(&actual).unwrap().try_apply(&mut b).unwrap();
+            }
+            b.try_set_limit(b.charged()).unwrap();
+            let paid = b.charged();
+            let (_, calls) = measured(|| {
+                let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(buf, deadline());
+                let mut p = scope.project(&actual).unwrap();
+                p.try_apply(&mut b).unwrap();
+                assert_eq!(p.host().active_count(), 0);
+                assert_eq!(p.changes().unwrap().count(), 1);
+                assert!(p.host().record(0).unwrap().seal().is_some());
+            });
+            allocator::zero(calls);
+            assert_eq!(b.charged(), paid);
+            if follower == 1 {
+                b.try_set_limit(16 << 20).unwrap();
+            }
+            let (_, calls) = measured(|| {
+                let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(buf, deadline());
+                let mut p = scope.project(&actual).unwrap();
+                p.try_apply(&mut b).unwrap();
+                assert!(p.host().record(0).unwrap().continuity().is_some());
+            });
+            if follower == 2 {
+                allocator::zero(calls);
+                assert_eq!(b.charged(), paid);
+            } else {
+                assert!(
+                    calls.alloc > 0,
+                    "positive follower also admits real new setup bytes"
+                );
+            }
+            b.try_set_limit(b.charged()).unwrap();
+            for _ in 0..2 {
+                let (_, calls) = measured(|| {
+                    let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                    let actual = r.next_packet_into(buf, deadline());
+                    let mut p = scope.project(&actual).unwrap();
+                    p.try_apply(&mut b).unwrap();
+                    let _ = p.host().changes().count();
+                });
+                allocator::zero(calls);
+            }
+        }
+        drop((r, buf, pool));
+        assert_eq!(
+            h.record(0)
+                .unwrap()
+                .text_range(Span::new(0, 4, 4).unwrap())
+                .unwrap()
+                .flatten()
+                .copied()
+                .collect::<Vec<_>>(),
+            b"A:b;"
+        );
+        assert_eq!(h.managed_bytes(), Some(b.charged()));
+    }
+}

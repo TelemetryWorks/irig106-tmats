@@ -1,7 +1,9 @@
 # R4/R5: registry-independent assessments of paged revisions
 
-Status: PROPOSED, docs only. Stop for independent review and merge before
-implementation. Base: main `d219177e` (#284, APPROVE at `f254693e`).
+Status: ACCEPTED through #285, APPROVE at `2c887cd0`, merged as `5c328767`.
+The [implementation candidate](2026-12-08-paged-structural-assessments.md) is subject
+to independent implementation review. Contract base: main `d219177e`
+(#284, APPROVE at `f254693e`).
 The [construction contract §4](2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification)
 sets policy but explicitly defers snapshot storage/invalidation. This adaptation
 specifies that boundary for the actual [R3c paged revisions](2026-12-08-paged-immutable-revision-handoff.md).

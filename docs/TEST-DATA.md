@@ -6110,14 +6110,38 @@ controls pin live borrows. The existing public-host allocator binary includes
 first multi-owner freezes with no warm-up on alloc/alloc_zeroed/realloc.
 
 
-### Planned registry-independent paged R4/R5 acceptance
+### Registry-independent paged R4/R5 acceptance gates
 
-The [proposed contract](research/2026-12-08-paged-structural-assessment-contract.md#6-decisive-oracles-and-must-fail-mutants)
+The [accepted #285 contract](research/2026-12-08-paged-structural-assessment-contract.md#6-decisive-oracles-and-must-fail-mutants)
 requires independent structural-byte/evidence truth tables, a poisoned registry
 sentinel, version/identity and snapshot-retention oracles, last-target rollback,
 full-peak accounting, source survival and the SAME whole-host allocator gate.
-The 38-slot bound must be verified against every reducer input transition before
-implementation. Unchanged/S-summary-only floods must allocate and version
-nothing; old-source/archive scans must fail concrete counters. These are planned
-fixtures, not new tests or requirement-completion marks. R3c is accepted at
-#284 (`f254693e`, merged `d219177e`); its regressions remain required.
+The implementation candidate below supplies these probes without marking
+requirements complete before independent review. R3c is accepted at #284
+(`f254693e`, merged `d219177e`); its regressions remain required.
+
+
+### Private paged structural assessment candidate
+
+The [implementation record](research/2026-12-08-paged-structural-assessments.md)
+links the accepted #285 contract to incoming-only structural caches, literal
+11-reason rendering, immutable 38-slot histories, independent version triggers,
+source-bound last-target rollback and isolated relevance/snapshot counters.
+Existing whole-path floods and the same public-host allocator binary remain
+regressions. Field definitions/capabilities stay pending; no registry row or
+public assessment surface is activated.
+
+The R1 cut/disagreement test covers pre-seal and post-seal gaps and RCCVER
+changes: the cut remains explicitly blocking and never becomes structural
+Ambiguous merely because a same-channel packet disagrees. See the
+[focused evidence](research/2026-12-08-paged-structural-assessments.md#286-r1r3-distinguish-cuts-from-post-seal-csdw-disagreement).
+
+The post-seal RCCVER positive case requires the CSDW from the fully read
+resolution of the same first packet. Four independent cut cases pin the
+semicolon guard individually; a later packet never replaces an earlier stop.
+
+Separate pre-seal and post-seal format-only tests toggle ASCII to XML while
+holding RCCVER and SRCC fixed and advancing sequence exactly +1. Both require
+Ambiguous at the retained ASCII semicolon boundary; the post-seal case also
+pins immutable versioning. See the
+[format-only evidence](research/2026-12-08-paged-structural-assessments.md#286-r4-format-only-disagreement).

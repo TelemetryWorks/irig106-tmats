@@ -10,20 +10,53 @@ use crate::{
     sequence_framing::kernel::State,
 };
 
+// INT-035/037; 106-24R1 Ch9 §9.4.1–2 p.9-2. Updated ONLY while
+// the existing continuation consumes incoming bytes. No registry or old source.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(super) struct StructuralFacts {
+    pub(super) substantive: bool,
+    pub(super) last_non_layout: Option<(usize, u8)>,
+    pub(super) first_high: Option<usize>,
+    pub(super) first_nul_field: Option<usize>,
+    pub(super) first_name_omission: Option<Span>,
+    pub(super) first_missing_colon: Option<Span>,
+    pub(super) first_empty_name: Option<Span>,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct Cache {
     scan: State,
     prefix: [u8; 4],
     prefix_len: usize,
     frames: usize,
+    facts: StructuralFacts,
+    region_substantive: bool,
+    name_substantive: bool,
+    colon_seen: bool,
+    region_first_nul: Option<usize>,
+    name_omission: Option<Span>,
+    omitted_start: Option<usize>,
+    omitted_left_printable: bool,
+    omission_proved: bool,
+    previous: u8,
 }
 impl Cache {
-    const fn empty() -> Self {
+    fn empty() -> Self {
         Self {
             scan: State::empty(),
             prefix: [0; 4],
             prefix_len: 0,
             frames: 0,
+            facts: StructuralFacts::default(),
+            region_substantive: false,
+            name_substantive: false,
+            colon_seen: false,
+            region_first_nul: None,
+            name_omission: None,
+            omitted_start: None,
+            omitted_left_printable: false,
+            omission_proved: false,
+            previous: 0,
         }
     }
     fn feed(&mut self, byte: u8, end: usize) -> Result<Option<FramedRegion>, AdmissionError> {
@@ -31,11 +64,85 @@ impl Cache {
             self.prefix[self.prefix_len] = byte;
             self.prefix_len += 1;
         }
+        // One fixed-size structural transition per incoming byte, alongside
+        // the existing frame transition (never an old-source visit).
+        crate::work_counter::assessment_byte();
+        let offset = self.scan.end();
+        let layout = crate::findings::is_layout(&byte);
+        if !layout {
+            self.facts.last_non_layout = Some((offset, byte));
+        }
+        if byte == 0 {
+            self.region_first_nul.get_or_insert(offset);
+        }
+        if !self.colon_seen && byte != b':' && byte != b';' {
+            // INT-036 / character::Locations: internal SP is printable, NOT
+            // an omitted control. Both immediate survivors must be printable;
+            // never look through a high byte. Candidate edge layout becomes
+            // internal only when a later non-layout name byte actually arrives.
+            if crate::projection::omitted(byte) {
+                if self.omitted_start.is_none() {
+                    self.omitted_start = Some(offset);
+                    self.omitted_left_printable =
+                        self.name_substantive && (0x20..=0x7e).contains(&self.previous);
+                }
+            } else if let Some(start) = self.omitted_start.take() {
+                if self.name_omission.is_none()
+                    && self.omitted_left_printable
+                    && (0x20..=0x7e).contains(&byte)
+                {
+                    self.name_omission = Span::new(start, offset - start, end);
+                }
+            }
+            if !layout && self.name_omission.is_some() {
+                self.omission_proved = true;
+            }
+        }
+        self.previous = byte;
+        if byte >= 0x80 {
+            self.facts.first_high.get_or_insert(offset);
+        }
+        if byte != b';' && !layout {
+            self.facts.substantive = true;
+            self.region_substantive = true;
+            if !self.colon_seen && byte != b':' {
+                self.name_substantive = true;
+            }
+        }
+        if byte == b':' {
+            self.colon_seen = true;
+        }
         let frame = self
             .scan
             .feed(self.scan.end(), byte, end)
             .map_err(scan_error)?;
-        if frame.is_some() {
+        if let Some(f) = frame {
+            if f.colon_span().is_some() {
+                if self.facts.first_nul_field.is_none() {
+                    self.facts.first_nul_field = self.region_first_nul;
+                }
+                if self.facts.first_name_omission.is_none() && self.omission_proved {
+                    self.facts.first_name_omission = self.name_omission;
+                }
+            }
+            self.region_first_nul = None;
+            self.name_omission = None;
+            self.omitted_start = None;
+            self.omission_proved = false;
+            self.omitted_left_printable = false;
+            self.previous = 0;
+            if self.region_substantive {
+                if f.colon_span().is_none() {
+                    self.facts.first_missing_colon.get_or_insert(f.raw_span());
+                } else if !self.name_substantive {
+                    self.facts
+                        .first_empty_name
+                        .get_or_insert(f.code_name_span().unwrap());
+                }
+            }
+            self.region_substantive = false;
+            self.name_substantive = false;
+            self.colon_seen = false;
             self.frames = self
                 .frames
                 .checked_add(1)
@@ -86,6 +193,12 @@ pub(super) struct FrozenFrames {
     generation: usize,
 }
 impl FrozenFrames {
+    pub(super) fn structural(self) -> StructuralFacts {
+        self.cache.facts
+    }
+    pub(super) fn marker(self) -> Option<UnsupportedEncodingMarker> {
+        crate::encoding::leading_marker(&self.cache.prefix[..self.cache.prefix_len])
+    }
     pub(super) fn extent(self) -> usize {
         self.cache.scan.end()
     }

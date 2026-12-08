@@ -18,6 +18,12 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Changed
 
+- Library: the public core Host's private producer retains registry-independent
+  structural assessment versions on frozen revisions. Exactly 38 prepaid slots
+  per owner and incoming-only cache controls increase admission/owner charges;
+  previous exact headroom can newly return `BudgetExhausted`. Registry-based
+  field assessment stays unavailable; no public API changes.
+
 - Library: the public core Host's private producer now freezes immutable byte
   revisions at a new seal or accepted terminal. Inventoried descriptor/staging controls grow
   Host admission and owner charges; a caller at the previous exact headroom
