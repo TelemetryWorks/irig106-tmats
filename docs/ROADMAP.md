@@ -2053,15 +2053,14 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 
 ## Next delivery sequence toward 0.1
 
-1. Review the [private paged R3c implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md)
-   against the [accepted #283 adaptation](research/2026-12-08-paged-immutable-revision-handoff-contract.md)
-   (merged `ec630c08`). Strict D1, retirement and the public-host/allocator gate
-   are already accepted through #282. R3c acceptance needs implementation review
-   and merge.
-2. Build R4 structural and R5 versioned assessment, including cut precedence,
-   later continuity, revisable time seals and the sealed-text G\SHA exception
-   from [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification).
-   A seal alone never supplies Complete, governing authority or a usable operand.
+1. R3c is accepted through #284, merged `d219177e` (APPROVE at `f254693e`).
+   Retain its freeze/identity/atomicity, allocator and work-counter regressions.
+2. Review the [registry-independent paged R4/R5 contract](research/2026-12-08-paged-structural-assessment-contract.md)
+   before private implementation. Keep cut precedence, later continuity and
+   revisable time-seal evidence from
+   [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification).
+   Field assessments stay Unavailable pending the reviewed registry; sealed-text
+   G\SHA/identity exceptions, aggregate Complete and usable operands remain gated.
 3. Activate definitions only after the owner's hash-bound 731-row/733-card
    export. Dependent field assessment and usable operands stay unavailable.
 4. Finish bounded time views, checksums, writing and the full CLI, retaining

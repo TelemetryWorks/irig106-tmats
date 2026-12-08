@@ -2,8 +2,10 @@
 
 > Current-status pointer added 2026-12-08: R1/R2 and strict R3b production gates
 > are accepted through #282, merged `2381b8aa`; their tests remain regressions.
-> [Paged R3c](2026-12-08-paged-immutable-revision-handoff-contract.md) is the next
-> proposed adaptation. R4/R5 and registry/release gates below remain separate.
+> [Paged R3c](2026-12-08-paged-immutable-revision-handoff.md) is accepted through
+> #284, merged `d219177e` (APPROVE at `f254693e`). The next proposed adaptation is
+> [registry-independent paged R4/R5](2026-12-08-paged-structural-assessment-contract.md).
+> Registry-dependent field assessments and release gates remain separate.
 
 Status: independently APPROVED as #242 at `332af275`, merged `6d152731`,
 after #241 merged `4f909473`.
@@ -184,6 +186,10 @@ uses Complete records only; non-Complete FRMT stays qualified evidence, not a
 silently omitted reading or successful ASCII interpretation.
 
 ## 4. Immutable bytes, revision-bound assessments and conservative classification
+
+The [paged registry-independent adaptation](2026-12-08-paged-structural-assessment-contract.md)
+proposes the concrete snapshot storage/invalidation required below. It needs
+independent review and merge; it activates no registry-dependent assessment.
 
 The producer owns the actual admitted text/maps/history it assembled. Freeze
 that byte domain without a second full copy or public adoption of an arbitrary

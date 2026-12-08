@@ -6108,3 +6108,16 @@ terminal. Literal first-colon/raw/suffix and original maps span all partitions;
 long-history tests prohibit suffix/map/frame replay. Actual-source compile
 controls pin live borrows. The existing public-host allocator binary includes
 first multi-owner freezes with no warm-up on alloc/alloc_zeroed/realloc.
+
+
+### Planned registry-independent paged R4/R5 acceptance
+
+The [proposed contract](research/2026-12-08-paged-structural-assessment-contract.md#6-decisive-oracles-and-must-fail-mutants)
+requires independent structural-byte/evidence truth tables, a poisoned registry
+sentinel, version/identity and snapshot-retention oracles, last-target rollback,
+full-peak accounting, source survival and the SAME whole-host allocator gate.
+The 38-slot bound must be verified against every reducer input transition before
+implementation. Unchanged/S-summary-only floods must allocate and version
+nothing; old-source/archive scans must fail concrete counters. These are planned
+fixtures, not new tests or requirement-completion marks. R3c is accepted at
+#284 (`f254693e`, merged `d219177e`); its regressions remain required.

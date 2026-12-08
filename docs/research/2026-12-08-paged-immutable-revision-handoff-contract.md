@@ -2,8 +2,8 @@
 
 Status: ACCEPTED in #283 (APPROVE at `d9da5779`, merged `ec630c08`).
 Originally docs only, based on main `2381b8aa84f6ed67cc7cd4033742275efeeacbbd`
-(#282, APPROVE at `09c8638b`). The [implementation candidate](2026-12-08-paged-immutable-revision-handoff.md)
-requires separate review. This contract selects no public export, registry
+(#282, APPROVE at `09c8638b`). The [implementation](2026-12-08-paged-immutable-revision-handoff.md)
+was approved at `f254693e` and merged as `d219177e` (#284). This contract selects no public export, registry
 activation, assessment or new owner-policy decision.
 
 ## 1. Why the existing contract needs this adaptation
@@ -247,8 +247,9 @@ alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop
 
 ## 6. Scope and stop point
 
-The docs-only approval/merge gate was satisfied by #283. The implementation
-candidate needs its own review and merge. All items stay private; #241, #256 and #282 public surfaces and the
+The docs-only approval/merge gate was satisfied by #283; implementation review
+and merge were satisfied by #284 (`f254693e`, merged `d219177e`). All items stay
+private; #241, #256 and #282 public surfaces and the
 forbid(unsafe_code) policy remain unchanged. API exposure would need a separate
 review; this contract authorizes none. R4/R5 classification and registry-gated
 field/basis/usable-operand consumption remain later work. The owner's exported
