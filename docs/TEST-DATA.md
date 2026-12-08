@@ -6145,3 +6145,26 @@ holding RCCVER and SRCC fixed and advancing sequence exactly +1. Both require
 Ambiguous at the retained ASCII semicolon boundary; the post-seal case also
 pins immutable versioning. See the
 [format-only evidence](research/2026-12-08-paged-structural-assessments.md#286-r4-format-only-disagreement).
+
+
+### Planned private checksum qualification
+
+The [proposed contract](research/2026-12-08-checksum-qualification-contract.md)
+requires hand-annotated raw domains, independent SHA preimages/answers,
+source-bound paged borrow/partition cases and bounded CI-only flex reference
+outputs plus independent arithmetic. The two-sided mutant list covers
+exclusion, byte preparation, filter under/overreach, false authority, stale
+identity, work, allocator and ledger faults. These are planned tests, not
+executed checksum coverage; reviewed registry/verify/stamp and dependency
+approval remain separate gates.
+
+The checksum contract's C1–C4 refinement adds explicit unconsumed Format 4
+SHA packets, trust-C/core checksum independence, Calculated-or-Refused
+projection and false-failure/reason-swap/wrong-carrier mutants. NIST source
+files and the exact ShortMsg archive member are hash-pinned; expected-value
+generation must use two proven independent backends and precede any kernel.
+Coordinator option C is selected: domain recipes, vectors and flex-reference
+qualification only; SHA-256 is deferred. A later provider/primitive decision
+and owner approval for any dependency remain required. OQ1 is deferred with
+A as the coordinator's current unconsumed slice boundary, not an owner
+decision. These are planned obligations, not executed checksum coverage.
