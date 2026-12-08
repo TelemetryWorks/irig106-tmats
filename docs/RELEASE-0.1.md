@@ -529,6 +529,8 @@ No separate D2 gate is created. The checklist is:
   certify this gate or the pre-existing public paths.
 
 
+### Strict-route acceptance and next gate
+
 The [R2d route gates](research/2026-12-03-strict-framed-append-integration-contract.md#8-remaining-r2d-sequence-and-first-public-gate)
 are closed for the strict route: D1 and source-derived retirement/reuse were
 accepted through #279; the public host and SAME-PR whole-binary tests/-crate

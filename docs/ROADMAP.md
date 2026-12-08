@@ -1,14 +1,7 @@
 # irig106-tmats Roadmap
 
-Current strict-route status, main `2381b8aa` (2026-12-08): **#282 is merged**
-(APPROVE at `09c8638b`; 16/16 exact-head checks completed/success). Strict D1,
-membership retirement/reuse, public Host and its same-PR whole-host allocator
-gate are accepted. Their existing tests remain mandatory regressions. Earlier
-slice-specific “next”, “pending” and public-host-hold statements below are
-historical, not current holds. R3c/R4/R5, registry export and the other 0.1
-release obligations remain open. The next step is the
-[proposed private paged R3c contract](research/2026-12-08-paged-immutable-revision-handoff-contract.md);
-implementation waits for its independent approval and merge.
+Current strict-route acceptance and next gate: [RELEASE-0.1](RELEASE-0.1.md#strict-route-acceptance-and-next-gate).
+Earlier slice-local pending statements below are historical; use that status.
 
 > **This roadmap is forward-looking only.** Completed work is not tracked here —
 > it lives in `CHANGELOG.md` (release history), `docs/L1-REQ.md` /
@@ -2063,8 +2056,10 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 1. Review the [paged R3c revision-handoff adaptation](research/2026-12-08-paged-immutable-revision-handoff-contract.md),
    then implement privately only after approval/merge. Strict D1, retirement
    and the public-host/allocator gate are already accepted through #282.
-2. Build R4 structural and R5 versioned assessment; a seal alone never supplies
-   Complete, governing authority or a usable operand.
+2. Build R4 structural and R5 versioned assessment, including cut precedence,
+   later continuity, revisable time seals and the sealed-text G\SHA exception
+   from [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification).
+   A seal alone never supplies Complete, governing authority or a usable operand.
 3. Activate definitions only after the owner's hash-bound 731-row/733-card
    export. Dependent field assessment and usable operands stay unavailable.
 4. Finish bounded time views, checksums, writing and the full CLI, retaining

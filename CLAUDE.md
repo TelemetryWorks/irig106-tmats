@@ -1,14 +1,7 @@
 # CLAUDE.md
 
-Current strict-route status, main `2381b8aa` (2026-12-08): **#282 is merged**
-(APPROVE at `09c8638b`; 16/16 exact-head checks completed/success). Strict D1,
-membership retirement/reuse, public Host and its same-PR whole-host allocator
-gate are accepted. Their existing tests remain mandatory regressions. Earlier
-slice-specific “next”, “pending” and public-host-hold statements below are
-historical, not current holds. R3c/R4/R5, registry export and the other 0.1
-release obligations remain open. The next step is the
-[proposed private paged R3c contract](docs/research/2026-12-08-paged-immutable-revision-handoff-contract.md);
-implementation waits for its independent approval and merge.
+Current strict-route acceptance and next gate: [RELEASE-0.1](docs/RELEASE-0.1.md#strict-route-acceptance-and-next-gate).
+Earlier slice-local pending statements below are historical; use that status.
 
 This file provides guidance to Claude Code (claude.ai/code) and any other coding agent when working with code in this repository.
 

@@ -37,8 +37,7 @@ This adds no Chapter 9 field meaning, trust rule or completeness judgment.
 Each retained text owner has one prepaid optional frozen descriptor, initially
 absent, stored with the strict candidate's text stores so its lowest-level
 append entry can enforce freezing. It binds the actual byte extent,
-pair/text-receipt counts, terminated
-frame count and cached optional raw suffix to that owner. The concrete layout
+pair/text-receipt counts, terminated frame count and cached optional raw suffix to that owner. The concrete layout
 and every enclosing/staged control are inventoried before implementation.
 There is no fresh global ID counter: the existing never-wrapping logical owner
 locator and an actual owner borrow provide scope, not transferable authority.
@@ -50,12 +49,16 @@ A descriptor is installed once, in the SAME accepted producer transaction as:
 | A newly supported phase seal from the existing source-bound phase plan | Freeze this owner's current text extent; preserve the boundary and its qualifications |
 | An accepted real context terminal, clean or non-clean | Freeze every still-open active text owner; retain the ONE qualified context terminal |
 | Already frozen owner, including changed-Q or current summary recipient S | Keep its descriptor and byte identity unchanged |
-| Started/Joined text, known stop/new-owner activation without a seal, pause, abandonment, refusal or fused terminal | No new frozen descriptor |
+| Started/Joined text, known stop/new-owner activation without a seal, pause, abandonment, refusal or fused terminal | No new frozen descriptor in that delivery |
 | Terminal before any text | No fabricated empty owner or revision |
 
-Known-stop-only domains remain available through existing diagnostic borrows;
-this slice does not create an early handoff or change their phase status. R4/R5
-may later assess open/provisional observations under their own reviewed design.
+Known-stop/new-owner activation alone does not freeze the superseded owner
+IN THAT DELIVERY. Activation changes newest-owner routing but does not remove
+the old owner's ActiveIndex membership. A superseded unsealed owner remains
+active and is frozen by a later qualifying seal or accepted real terminal,
+alongside every other still-open active text owner. It is not permanently
+revisionless. Until then, existing diagnostic borrows remain available; R4/R5
+may assess provisional observations under their own reviewed design.
 An admitted empty-text owner CAN freeze: preserve its actual empty pairs and
 receipts, even with zero bytes/frames. Distinct empty owners stay distinct.
 
@@ -124,10 +127,10 @@ The inductive source-bearing append proof replaces #252's flat fresh scan here.
 Reuse the existing source-derived membership-removal predicate and target
 chain; do not add an A/Q/S scan to discover freezes. Stage a scalar freeze plan
 only for newly freezing targets in their prepaid scratch alongside the existing
-existing phase plan. Do not introduce another exclusive whole-store loan that cannot
+phase plan. Do not introduce another exclusive whole-store loan that cannot
 compose with the catalog and retirement loans. Bind before/after frozen state,
-receiver/context, exact
-extent/count/cache snapshot and the actual seal or terminal source. Validate
+receiver/context, exact extent/count/cache snapshot and the actual seal or
+terminal source. Validate
 EVERY target and all freeze plans before the existing catalog transaction seals,
 ActiveIndex retirement validates and the ONE enclosing commit occurs. Freeze
 and Q/S/phase/retirement/output/frontier publication are indivisible. Missing,
@@ -152,14 +155,18 @@ publication: ledger B stays B at zero headroom. No new debit, refund, Drop relea
 compaction, nested transaction, retained transient peak or second setup copy.
 Pin revised K and enclosing controls on native/i686; independently check ledger
 inventory and Q <= retained owners <= floor(charged/K). Never assume Q<=A.
+The implementation PR's CHANGELOG must explain the inventoried increase in
+#282 Host admission/owner controls: a caller at the previous exact headroom
+may newly receive BudgetExhausted. Do not describe numeric private charges as
+an unchanged ABI or claim this increase in the present docs-only PR.
 
 For f newly frozen owners (f<=a), extra counted work is bounded by a DERIVED
 C0 + Cf*f*(L+1), where L is the fixed radix depth. No old byte/pair/map/receipt/
 frame/archive term, and no total-Q term. Existing producer and catalog-only
 bounds stay in force; r=q_changed and unchanged Q is never visited. Pin the
 coefficient from actual checked scalar/page accesses; attribute any added
-selector scalar work to the existing target/phase subtotal. Do not use a generous new
-allowance that can conceal a rescan. First freeze and repeated access cannot
+selector scalar work to the existing target/phase subtotal. Do not use a
+generous new allowance that can conceal a rescan. First freeze and repeated access cannot
 defer work to the next zero-change delivery. Q9 no-text windows remain zero
 alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop.
 
@@ -169,6 +176,12 @@ alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop
   unsealed owner on clean/non-clean terminal, and preserves empty-text receipts.
   Assert no freeze on known stop alone, pause, abandonment, budget/core refusal
   or fused terminal. Unsupported/untrusted markers cannot manufacture a freeze.
+- Two unsealed owners on ONE channel, the old owner superseded by an actual
+  known stop/new-owner activation, both keep membership before terminal. For
+  clean AND non-clean terminal, both must acquire distinct frozen revisions,
+  including zero-byte/empty-pair variants. Check exact owner IDs, descriptor
+  readiness and immutable facts before borrowing either revision. Also mix in
+  already sealed/retired owners to distinguish the active freeze set from Q.
 - Last-target refusal, stale/foreign receiver, substituted count/cache/extent
   and unwind preserve complete private snapshots, original source pointers,
   frozen states, S/P/Q, membership/output and ledger. Retry the SAME projection
@@ -198,12 +211,37 @@ alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop
   many-frame/root-wrap input and the 4,096-Q/65,536-delivery q>a flood. Include
   current public return handling and all three allocator entry points in the
   SAME existing integration gate; initialization must not warm up freeze work.
-- Mutants MUST fail: freeze on refusal/pause/untrusted marker; append to frozen
-  storage; overwrite old descriptor; use foreign/equal-byte receiver or reused
-  slot; drop final extent/cache validation; detach S or late evidence; reframe
-  old suffix/walk old maps or archives; allocate at first handoff; double-charge
-  retained backing/refund retained pages/commit temporary peak. Rescan/archive
-  mutants must fail concrete counters, not only output or allocator checks.
+- Boundary counters must pin PUBLICATION as well as an upper work bound.
+  Derive f and the expected logical-owner set independently from fixture facts
+  or the pre-R3c reference's accepted lifecycle, never from the new descriptor
+  state or freeze-plan length. Count actual descriptor writes at the store,
+  not planned intentions: exactly f on the accepted boundary, zero on refusal,
+  pause, abandonment or fused input. Every write must follow the ONE enclosing
+  commit and all target validation. Check complete descriptors directly BEFORE
+  the first revision borrow, with no getter warm-up; the boundary-delivery
+  counter must reject lazy first-borrow construction. Subsequent zero-change
+  deliveries and metadata borrows may not pay deferred freeze work.
+- Under-freeze mutants MUST fail: a seal publishes its phase result without
+  installing the descriptor; a terminal skips one or the LAST active owner;
+  a terminal skips zero-byte/empty-pair owners; a terminal freezes only owners
+  that were already sealed, omitting superseded or other unsealed active ones.
+- Over-freeze mutants MUST fail: freeze on known stop/new-owner activation
+  alone, pause, abandonment, fused terminal, budget/core refusal or an
+  unsupported/untrusted marker. Append to frozen storage or overwrite an old
+  descriptor must also fail.
+- Atomicity mutants MUST fail: publish a descriptor before the LAST target's
+  freeze/phase validation, or outside the one enclosing commit, leaving a
+  partial freeze on last-target refusal/abort/unwind; compute the descriptor
+  lazily at first revision borrow instead of in the seal/terminal delivery.
+  The lazy mutant must fail the concrete boundary-delivery publication counter,
+  not merely allocation counts. Actual-write/order instrumentation must also
+  catch premature writes even if a guard later restores their old values.
+- Remaining must-fail mutants: foreign/equal-byte receiver or reused slot;
+  dropped final extent/cache validation; detached S or late evidence; old
+  suffix reframing/map/archive walks; allocation at first handoff; double-charge
+  of retained backing, refund of retained pages, or committing temporary peak.
+  Rescan/archive mutants must fail concrete counters, not only output or
+  allocator checks.
 
 ## 6. Scope and stop point
 
