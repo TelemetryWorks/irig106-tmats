@@ -43,6 +43,15 @@ fn controls() -> usize {
         + size_of::<After<'_, '_>>()
         + size_of::<strict::View<'_>>()
         + size_of::<BoundCoreEvidence<'_>>()
+        + size_of::<Staged>()
+        - size_of::<Plan>()
+        + size_of::<FreezePermit>()
+        + size_of::<revision::Revision<'_, '_>>()
+        + size_of::<revision::Item<'_, '_>>()
+        + size_of::<revision::Cursor<'_>>()
+        + size_of::<revision::Ranges<'_>>()
+        + size_of::<revision::Maps<'_>>()
+        + 10 * size_of::<usize>()
 }
 pub(super) fn inventory(p: &Producer<'_>) -> usize {
     let mut n =
@@ -95,7 +104,7 @@ pub(super) fn snapshot(p: &Producer<'_>, b: &ManagedBudget) -> String {
             .collect::<Vec<_>>()
     )
 }
-fn unknown() -> SetupPacketObservation {
+pub(super) fn unknown() -> SetupPacketObservation {
     SetupPacketObservation {
         origin: SetupPacketOrigin {
             recording: Some(3),
@@ -166,9 +175,13 @@ fn dispatch(
     let sealed_before = (0..old_n)
         .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
         .count();
+    let freeze_before: Vec<_> = (0..old_n)
+        .map(|id| get(&p.owners, id).unwrap().phase.seal.is_some())
+        .collect();
     let raw = crate::work_counter::raw_count();
     let pages = crate::work_counter::page_count();
     let catalog_before = crate::work_counter::catalog_count();
+    let freeze_audit = crate::work_counter::FreezeAudit::start();
     let mut w = Work::default();
     let event = p.dispatch(r, b, &mut w).unwrap();
     // Return-side bookkeeping is part of the window, without collecting a Vec.
@@ -179,6 +192,20 @@ fn dispatch(
     let raw = crate::work_counter::raw_count() - raw;
     let pages = crate::work_counter::page_count() - pages;
     let catalog_work = crate::work_counter::catalog_count() - catalog_before;
+    let frozen_count = (0..old_n)
+        .filter(|&id| !freeze_before[id] && get(&p.owners, id).unwrap().phase.seal.is_some())
+        .count();
+    let (freeze_work, writes, commits, bad) = freeze_audit.finish();
+    assert_eq!(
+        writes, frozen_count,
+        "boundary writes derived from phase lifecycle, BEFORE any borrow"
+    );
+    assert_eq!(freeze_work, 26 * frozen_count);
+    assert!(!bad);
+    if frozen_count > 0 {
+        assert_eq!(commits, 1);
+    }
+
     let fresh = p.owner_count() > old_n;
     let text = event.is_some();
     let d = r.source().data_spans().count();
@@ -232,10 +259,10 @@ fn complete_named_controls_and_paged_backings_are_charged_once() {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(
         sizes,
-        (47072, 29200, 8304, 12400, 1312, 29968, 1816, 103008)
+        (47424, 29552, 8392, 12408, 1320, 29976, 1816, 103968)
     );
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(sizes, (33220, 20856, 6156, 4212, 888, 16496, 524, 67512));
+    assert_eq!(sizes, (33396, 21032, 6200, 4216, 892, 16500, 524, 67992));
     println!(
         "strict {}-bit root={} Owner={} Payload={} Ready={} Plan={} Activation={} Split={} controls={}",
         usize::BITS,

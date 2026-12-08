@@ -60,6 +60,12 @@ the public setter still refuses a limit below charge.
 
 ## Fixed inventory and scope
 
+Historical #282 inventory (approved at `09c8638b`). Superseded on 2026-12-08
+by the [#284 R3c inventory](2026-12-08-paged-immutable-revision-handoff.md#memory-a-and-work),
+which gives the successor Host inline, initial managed controls and Owner K.
+The table below preserves #282's measurements; “unchanged” compares #282 with
+#279, not with the later R3c implementation.
+
 These are measured control layouts, not a public ABI or RSS promise. Both target
 pins compile; native pins also execute on MSRV 1.85. i686 runtime pins print in CI.
 

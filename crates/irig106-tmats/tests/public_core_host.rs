@@ -902,3 +902,68 @@ fn a_supported_full_ledger_overflow_refuses_host_admission_atomically() {
     assert_eq!(budget.try_add(detail.requested()).unwrap_err(), detail);
     assert_eq!((budget.limit(), budget.charged()), before);
 }
+
+// R3c: these windows include the ACTUAL first descriptor publication, not a
+// prewarmed revision borrow. The private write/order oracle independently pins
+// the exact frozen owner set; the public host executes the same transaction.
+#[test]
+fn immutable_handoff_first_multi_seal_and_superseded_empty_terminals_allocate_nothing() {
+    for boundary in 0..3 {
+        let ps = [Premise::supported(
+            PacketLayout::V24R1,
+            None,
+            "synthetic R3c",
+        )];
+        let c = Context::explicit(&ps);
+        let mut wire = Vec::new();
+        if boundary == 0 {
+            wire.extend(marker());
+        }
+        wire.extend(frame(7, 0, 1, boundary == 0, b""));
+        wire.extend(frame(
+            if boundary == 0 { 8 } else { 7 },
+            2,
+            1,
+            boundary == 0,
+            b"",
+        ));
+        if boundary == 0 {
+            wire.extend(marker());
+        }
+        if boundary == 2 {
+            wire.extend([0; 40]);
+        }
+        let (mut r, mut buf, pool) = reader(wire);
+        let mut b = ManagedBudget::new(16 << 20);
+        let mut h = Host::admit(&c, Some("asserted start"), 2, &mut b).unwrap();
+        {
+            let mut scope = h.try_scope(&mut r, &mut buf, None, None, &mut b).unwrap();
+            let preceding = if boundary == 0 { 3 } else { 2 };
+            for _ in 0..preceding {
+                let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(buf, deadline());
+                scope.project(&actual).unwrap().try_apply(&mut b).unwrap();
+            }
+            assert_eq!(scope.host().active_count(), 2);
+            b.try_set_limit(b.charged()).unwrap();
+            let charged = b.charged();
+            let (_, calls) = measured(|| {
+                let (r, buf, _) = scope.read_access().unwrap().into_parts();
+                let actual = r.next_packet_into(buf, deadline());
+                let mut pending = scope.project(&actual).unwrap();
+                pending.try_apply(&mut b).unwrap();
+                assert_eq!(pending.host().active_count(), 0);
+                assert_eq!(pending.changes().unwrap().count(), 2);
+                for record in pending.host().records() {
+                    assert_eq!(record.text_len(), 0);
+                    assert_eq!(record.receipts().count(), 1);
+                }
+            });
+            allocator::zero(calls);
+            assert_eq!(b.charged(), charged);
+        }
+        drop((r, buf, pool));
+        assert_eq!(h.records().count(), 2);
+        assert_eq!(h.managed_bytes(), Some(b.charged()));
+    }
+}

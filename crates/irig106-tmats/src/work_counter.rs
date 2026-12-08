@@ -83,3 +83,87 @@ impl Drop for CatalogLookup {
         catalog(1 + page_count() - self.0);
     }
 }
+
+// R3c attribution is independent of phase/active-set allowances. Metadata calls
+// count locally; the guard also captures actual raw/radix work delegated by them.
+#[cfg(test)]
+thread_local! {
+    static FREEZE:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static COMMITS:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static WRITES:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static WINDOW:std::cell::Cell<Option<usize>>=const{std::cell::Cell::new(None)};
+    static BAD_ORDER:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
+}
+#[inline]
+pub(crate) fn freeze_steps(_n: usize) {
+    #[cfg(test)]
+    FREEZE.with(|c| c.set(c.get().checked_add(_n).unwrap()));
+}
+#[cfg(test)]
+pub(crate) struct FreezeLookup(usize);
+#[cfg(test)]
+impl FreezeLookup {
+    pub(crate) fn new() -> Self {
+        Self(input_count())
+    }
+}
+#[cfg(test)]
+impl Drop for FreezeLookup {
+    fn drop(&mut self) {
+        freeze_steps(input_count() - self.0)
+    }
+}
+#[cfg(test)]
+pub(crate) fn freeze_count() -> usize {
+    FREEZE.with(std::cell::Cell::get)
+}
+#[cfg(test)]
+pub(crate) fn committed() {
+    COMMITS.with(|c| c.set(c.get() + 1));
+}
+#[cfg(test)]
+pub(crate) fn freeze_written() {
+    WRITES.with(|c| c.set(c.get() + 1));
+    WINDOW.with(|w| {
+        if let Some(before) = w.get() {
+            if COMMITS.with(std::cell::Cell::get) != before + 1 {
+                BAD_ORDER.with(|b| b.set(true));
+            }
+        }
+    });
+}
+#[cfg(test)]
+pub(crate) struct FreezeAudit {
+    work: usize,
+    writes: usize,
+    commits: usize,
+}
+#[cfg(test)]
+impl FreezeAudit {
+    pub(crate) fn start() -> Self {
+        let commits = COMMITS.with(std::cell::Cell::get);
+        WINDOW.with(|c| assert!(c.replace(Some(commits)).is_none()));
+        BAD_ORDER.with(|c| c.set(false));
+        Self {
+            work: freeze_count(),
+            writes: WRITES.with(std::cell::Cell::get),
+            commits,
+        }
+    }
+    pub(crate) fn finish(self) -> (usize, usize, usize, bool) {
+        let out = (
+            freeze_count() - self.work,
+            WRITES.with(std::cell::Cell::get) - self.writes,
+            COMMITS.with(std::cell::Cell::get) - self.commits,
+            BAD_ORDER.with(std::cell::Cell::get),
+        );
+        drop(self);
+        out
+    }
+}
+#[cfg(test)]
+impl Drop for FreezeAudit {
+    fn drop(&mut self) {
+        WINDOW.with(|c| c.set(None));
+    }
+}

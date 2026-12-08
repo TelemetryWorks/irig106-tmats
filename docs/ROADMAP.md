@@ -2053,9 +2053,11 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 
 ## Next delivery sequence toward 0.1
 
-1. Review the [paged R3c revision-handoff adaptation](research/2026-12-08-paged-immutable-revision-handoff-contract.md),
-   then implement privately only after approval/merge. Strict D1, retirement
-   and the public-host/allocator gate are already accepted through #282.
+1. Review the [private paged R3c implementation candidate](research/2026-12-08-paged-immutable-revision-handoff.md)
+   against the [accepted #283 adaptation](research/2026-12-08-paged-immutable-revision-handoff-contract.md)
+   (merged `ec630c08`). Strict D1, retirement and the public-host/allocator gate
+   are already accepted through #282. R3c acceptance needs implementation review
+   and merge.
 2. Build R4 structural and R5 versioned assessment, including cut precedence,
    later continuity, revisable time seals and the sealed-text G\SHA exception
    from [construction contract §4](research/2026-12-01-record-producer-construction-contract.md#4-immutable-bytes-revision-bound-assessments-and-conservative-classification).

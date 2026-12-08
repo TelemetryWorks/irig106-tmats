@@ -1,9 +1,10 @@
 # R3c: immutable revision handoff from the paged producer
 
-Status: PROPOSED, docs only; stop for independent review and merge before
-implementation. Based on main `2381b8aa84f6ed67cc7cd4033742275efeeacbbd`
-(#282, APPROVE at `09c8638b`). No implementation, public export, registry
-activation, assessment or new owner-policy decision is supplied here.
+Status: ACCEPTED in #283 (APPROVE at `d9da5779`, merged `ec630c08`).
+Originally docs only, based on main `2381b8aa84f6ed67cc7cd4033742275efeeacbbd`
+(#282, APPROVE at `09c8638b`). The [implementation candidate](2026-12-08-paged-immutable-revision-handoff.md)
+requires separate review. This contract selects no public export, registry
+activation, assessment or new owner-policy decision.
 
 ## 1. Why the existing contract needs this adaptation
 
@@ -37,8 +38,9 @@ This adds no Chapter 9 field meaning, trust rule or completeness judgment.
 Each retained text owner has one prepaid optional frozen descriptor, initially
 absent, stored with the strict candidate's text stores so its lowest-level
 append entry can enforce freezing. It binds the actual byte extent,
-pair/text-receipt counts, terminated frame count and cached optional raw suffix to that owner. The concrete layout
-and every enclosing/staged control are inventoried before implementation.
+pair/text-receipt counts, terminated frame count and cached optional raw suffix
+to that owner. The concrete layout and every enclosing/staged control are
+inventoried before implementation.
 There is no fresh global ID counter: the existing never-wrapping logical owner
 locator and an actual owner borrow provide scope, not transferable authority.
 
@@ -166,8 +168,8 @@ frame/archive term, and no total-Q term. Existing producer and catalog-only
 bounds stay in force; r=q_changed and unchanged Q is never visited. Pin the
 coefficient from actual checked scalar/page accesses; attribute any added
 selector scalar work to the existing target/phase subtotal. Do not use a
-generous new allowance that can conceal a rescan. First freeze and repeated access cannot
-defer work to the next zero-change delivery. Q9 no-text windows remain zero
+generous new allowance that can conceal a rescan. First freeze and repeated
+access cannot defer work to the next zero-change delivery. Q9 no-text windows remain zero
 alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop.
 
 ## 5. Implementation acceptance, before claiming R3c closed
@@ -245,8 +247,8 @@ alloc/alloc_zeroed/realloc; Q22 retains zero core credits after reader/pool drop
 
 ## 6. Scope and stop point
 
-Docs only now. The implementation comes only after this adaptation is approved
-and merged. All items stay private; #241, #256 and #282 public surfaces and the
+The docs-only approval/merge gate was satisfied by #283. The implementation
+candidate needs its own review and merge. All items stay private; #241, #256 and #282 public surfaces and the
 forbid(unsafe_code) policy remain unchanged. API exposure would need a separate
 review; this contract authorizes none. R4/R5 classification and registry-gated
 field/basis/usable-operand consumption remain later work. The owner's exported
@@ -258,8 +260,8 @@ interface review rather than adding self-reference, scans or weaker evidence.
 
 ## Documentation validation boundary
 
-Only Markdown changes in this PR. Source/public exports, Cargo manifests/lock,
-workflows, registry source/comparison/export artifacts and requirement markers
-are unchanged. Relative links/anchors, trace freshness and diff checks pass;
-implementation oracles above are planned, not new test coverage. CI is required
-at the exact documentation head. No R3c implementation starts in this PR.
+The original #283 changed only Markdown. Its source/public exports, Cargo
+manifests/lock, workflows, registry source/comparison/export artifacts and
+requirement markers were unchanged. Documentation links, trace freshness,
+diff checks and all 16 exact-head checks passed. The oracles above were
+requirements for the later implementation, not evidence supplied by #283.
