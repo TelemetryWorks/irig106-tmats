@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-09T00:03:14.073890+00:00",
+  "generator_sha256": "b8d7e697686085869bdf33bb72d60ccf56d6d264f73afddfc9835bdd6d1f6c4f",
+  "oracle_sha256": "77576d1b2f48f3aaa300718a73754c56dde8ea4a479d72e8530b3474e78aa9c7",
+  "reference": "1e9c5d731566c20868e94d6617faa3e1f4d594a4",
+  "reference_files": {
+    "src/i106_decode_tmats.c": "2aeee0e61f42619292061398d06e8a641040017b9a92fad2c6621d745265a177",
+    "src/i106_decode_tmats.h": "7fa5357bb3ae88dabcc4b9256e00ef9106fa3929bacdf2cb8b222c8ade34a8dd",
+    "src/i106_decode_tmats_common.h": "f5841b5e36672d65e81da7b131693828c3e78f8661dce894d6b4fec6b8e965ee"
+  },
+  "nist_sources": [
+    {
+      "name": "fips180-4.pdf",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+      "sha256": "0455b406d89648d20cbde375561e19c245b9815e894164c2670772e3d54deb82",
+      "retrieved_utc": "2026-12-08"
+    },
+    {
+      "name": "SHA256.pdf",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA256.pdf",
+      "sha256": "7006b6549dad2fc8c6f29417a921f2e48208157ef496a7e1e1d7d17c5cc1e7db",
+      "retrieved_utc": "2026-12-08"
+    },
+    {
+      "name": "shabytetestvectors.zip",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip",
+      "sha256": "929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8",
+      "retrieved_utc": "2026-12-08"
+    }
+  ],
+  "nist_member": {
+    "path": "shabytetestvectors/SHA256ShortMsg.rsp",
+    "sha256": "75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c",
+    "cases": 65
+  },
+  "domain_cases": 12,
+  "flex_cases": 1094,
+  "files": {
+    "SHA256ShortMsg.rsp": "75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c",
+    "domains.tsv": "12061a21c80176f28deb8483f8d2eeef96428276416e03af064ee2ddb17415ed",
+    "flex.json": "27b5fc3fe776a3c1caa6ef997f0afa40b290ec72b9294e39552adf95c8f39929",
+    "backend-provenance.json": "bbf29e7f417792dcac3483c3377ab3167ec86b00403d621c9f8670690d23fd1d"
+  },
+  "authority": "raw qualification only; no G\\SHA verification / registry activation"
+}
