@@ -124,9 +124,14 @@ class ReferenceInputs(unittest.TestCase):
             root=Path(t)
             checkout,wrapper,deps,pins=self.fixture(root)
             original=deps.read_text()
-            with patch('qualify_reference.PINS',pins), patch('qualify_reference.run') as compiler:
+            def preprocessor(command):
+                if '-M' in command:
+                    Path(command[command.index('-MF')+1]).write_text(original)
+            with patch('qualify_reference.PINS',pins), patch('qualify_reference.run',side_effect=preprocessor) as compiler:
                 _,observed=compile_reference(checkout,wrapper,root/'binary',deps,[])
-                compiler.assert_called_once()
+                self.assertEqual(compiler.call_count,2)
+                self.assertIn('-M',compiler.call_args_list[0].args[0])
+                self.assertNotIn('-M',compiler.call_args_list[1].args[0])
                 self.assertEqual(set(observed),set(pins)|{str(wrapper)})
                 extra=checkout/'src/newly_reached.h'
                 extra.write_text('not approved')
@@ -137,8 +142,10 @@ class ReferenceInputs(unittest.TestCase):
                         else:
                             missing=wrapper if source=='wrapper' else checkout/source
                             deps.write_text(original.replace(str(missing),''))
+                        compiler.reset_mock()
                         with self.assertRaises(AssertionError):
                             compile_reference(checkout,wrapper,root/'binary',deps,[])
+                        self.assertEqual(compiler.call_count,2, 'post-build guard must stay load-bearing')
                 # A fetched source outside the checkout cannot hide as a system
                 # dependency. Only the runner's compiler/libc roots are exempt.
                 foreign=root/'foreign.h'
@@ -146,6 +153,57 @@ class ReferenceInputs(unittest.TestCase):
                 deps.write_text(original.strip()+' '+str(foreign)+'\n')
                 with self.assertRaises(AssertionError):
                     compile_reference(checkout,wrapper,root/'binary',deps,[])
+
+    def test_extra_include_is_rejected_before_real_compilation(self):
+        from qualify_reference import compile_reference
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            checkout,wrapper,deps,pins=self.fixture(root)
+            extra=checkout/'src/unpinned.h'
+            extra.write_text('synthetic include; never compiled')
+            expanded=deps.read_text().strip()+' '+str(extra)+'\n'
+            def preprocessor(command):
+                if '-M' in command:
+                    Path(command[command.index('-MF')+1]).write_text(expanded)
+            with patch('qualify_reference.PINS',pins), patch('qualify_reference.run',side_effect=preprocessor) as compiler:
+                with self.assertRaises(AssertionError):
+                    compile_reference(checkout,wrapper,root/'binary',deps,[])
+                compiler.assert_called_once()
+                self.assertIn('-M',compiler.call_args.args[0], 'only dependency preprocessing is allowed')
+                self.assertFalse((root/'binary').exists())
+
+    def test_missing_preflight_dependency_is_rejected_before_real_compilation(self):
+        from qualify_reference import compile_reference
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            checkout,wrapper,deps,pins=self.fixture(root)
+            complete=deps.read_text()
+            deps.unlink()  # no real -MD build has happened
+            binary=root/'binary'
+            for name in [*pins, 'wrapper']:
+                missing=wrapper if name=='wrapper' else checkout/name
+                preflight=complete.replace(str(missing),'')
+                def compiler_spy(command):
+                    if '-M' in command:
+                        Path(command[command.index('-MF')+1]).write_text(preflight)
+                    else:
+                        # If preflight validation is weakened, let the fake
+                        # build and its VALID post-build list succeed. Thus a
+                        # missing preflight dependency cannot hide behind the
+                        # existing post-build guard.
+                        deps.write_text(complete)
+                        binary.write_bytes(b'synthetic build; never executed')
+                with self.subTest(missing=name), patch('qualify_reference.PINS',pins), patch('qualify_reference.run',side_effect=compiler_spy) as compiler:
+                    try:
+                        with self.assertRaises(AssertionError):
+                            compile_reference(checkout,wrapper,binary,deps,[])
+                        compiler.assert_called_once()
+                        self.assertIn('-M',compiler.call_args.args[0])
+                        self.assertFalse(binary.exists())
+                        self.assertFalse(deps.exists())
+                    finally:
+                        binary.unlink(missing_ok=True)
+                        deps.unlink(missing_ok=True)
 
     def test_reference_children_get_only_path_and_c_locale(self):
         from qualify_reference import child_environment

@@ -258,3 +258,39 @@ Restored follow-up baseline: **488 lib, 551 library integration, 5 CLI and
 The ten Python tests pass; formatting, trace-matrix and whitespace checks pass.
 No production Rust instruction, field, layout, charge or public signature
 changed in this follow-up (the conditional dead-code annotation is metadata).
+
+## Dependency-only preflight hardening after #288
+
+#288 is accepted and merged as `78c06162` (APPROVE at `3d379303`). The follow-up
+adds a **gcc `-M` dependency-only pass before real compilation**, using the same
+profile/preprocessor flags. All 13 upstream hashes are checked first; the
+preflight dependency closure must equal those pins plus the wrapper. The
+existing post-build `-MD` closure and hash checks stay load-bearing.
+
+The extra-include control uses a valid synthetic header in the project's own
+wrapper; no upstream file is edited. On CI it must produce a preflight list
+containing the unexpected header, then refuse without either a binary or a
+real-build `.d` file. No unexpected include reaches C compilation or execution.
+The Python compiler-spy test separately pins this order without compiling C
+locally. Existing post-build corruption controls force a valid preflight and
+assert that the build is reached before the post-build refusal.
+
+All 11 Python tests pass. Removing only the preflight closure validation is
+killed by `test_extra_include_is_rejected_before_real_compilation`; the source
+was restored. The isolated, no-permissions CI job and minimal environment
+remain unchanged. No Rust source, public API, dependency, expected vector or
+checksum-domain policy changes.
+
+### Preflight missing-dependency sensitivity (#289 R1)
+
+The compiler-spy control now removes each of the 13 pins and, separately, the
+wrapper from the preflight list. Each case refuses after exactly one `-M`
+invocation, with neither binary nor real-build `.d` file created. If a weakened
+preflight reaches the fake real build, the spy supplies a valid post-build
+list: this independently pins the preflight guard rather than reusing the
+post-build refusal as its oracle.
+
+All 12 Python tests pass under `python3 -I`. Q7 (preflight accepts missing
+entries while still refusing extras; post-build equality unchanged) is killed
+by all 14 subcases. The source was restored byte-for-byte. This follow-up changes
+only the test and this evidence note; no original C was compiled locally.
