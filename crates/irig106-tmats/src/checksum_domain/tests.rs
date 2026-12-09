@@ -159,3 +159,52 @@ fn checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation
     assert_eq!(expected, 204);
     eprintln!("checksum workspace {}-bit: {expected}", usize::BITS);
 }
+
+#[test]
+fn checksum_all_partitions_of_short_seeds_preserve_exact_domain_and_single_cursor_work() {
+    for (raw, omit, expected) in [
+        (&b"a;\0\x80"[..], None, &b"a;\0\x80"[..]),
+        (
+            &b"a;G\\SHA:0;z;"[..],
+            Some(Span::new(2, 8, 12).unwrap()),
+            &b"a;z;"[..],
+        ),
+    ] {
+        for encoding in 0..(1usize << (raw.len() - 1)) {
+            let mut chunks = vec![&[][..]];
+            let mut start = 0;
+            for end in 1..=raw.len() {
+                if end == raw.len() || encoding & (1 << (end - 1)) != 0 {
+                    chunks.push(&raw[start..end]);
+                    chunks.push(&[]);
+                    start = end;
+                }
+            }
+            let mut b = ManagedBudget::new(1 << 20);
+            let mut w = Workspace::admit_with(&mut b, || Raw::new(&chunks)).unwrap();
+            let mut work = Work::default();
+            let bytes: Vec<_> = w
+                .recipe(Carrier::RawText, omit)
+                .unwrap()
+                .parts(&mut work)
+                .unwrap()
+                .flat_map(|(_, b)| b.iter().copied())
+                .collect();
+            assert_eq!(bytes, expected);
+            assert_eq!(work.chunks, chunks.len());
+            assert_eq!(work.bytes, raw.len());
+            assert!(work.transitions <= chunks.len() + 1);
+        }
+    }
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut w = Workspace::admit_with(&mut b, || Raw::new(&[])).unwrap();
+    let mut work = Work::default();
+    let mut p = w
+        .recipe(Carrier::RawText, None)
+        .unwrap()
+        .parts(&mut work)
+        .unwrap();
+    assert!(p.next().is_none());
+    assert!(p.next().is_none());
+    assert_eq!(work, Work::default());
+}

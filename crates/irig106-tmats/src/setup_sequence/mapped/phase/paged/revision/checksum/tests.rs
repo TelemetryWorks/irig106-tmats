@@ -74,6 +74,10 @@ fn checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_se
                 assert_eq!(r.pair_count(), 4);
                 let id = r.identity();
                 let charge = Workspace::<super::super::Revision<'_, '_>>::charge();
+                #[cfg(target_pointer_width = "64")]
+                assert_eq!(charge, 400);
+                #[cfg(target_pointer_width = "32")]
+                assert_eq!(charge, 204);
                 let before_charge = b.charged();
                 let mut workspace = Workspace::admit_with(&mut b, || Ok(r)).unwrap();
                 assert_eq!(b.charged(), before_charge + charge);
