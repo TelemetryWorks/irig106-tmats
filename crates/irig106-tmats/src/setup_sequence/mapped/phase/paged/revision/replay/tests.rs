@@ -116,7 +116,9 @@ fn replay(p: &Producer<'_>, id: usize, expected: &[u8], b: &mut ManagedBudget) {
     b.try_release(charge).unwrap();
     assert_eq!(snapshot(p, b), before);
 }
-/// Requirements: L3-WRT-004, L3-WRT-005, L3-WRT-009
+// Private qualification preservation; public qualification handoff (L3-WRT-005)
+// remains open and is deliberately not a completion marker.
+/// Requirements: L3-WRT-004, L3-WRT-009
 #[test]
 fn paged_replay_preserves_literal_body_partitions_empty_pairs_and_reader_drop() {
     in_context(ExactSetupLayout::V24R1, |c| {
@@ -153,7 +155,7 @@ fn paged_replay_preserves_literal_body_partitions_empty_pairs_and_reader_drop() 
         }
     });
 }
-/// Requirements: L3-WRT-005, L3-WRT-006
+/// Requirements: L3-WRT-006
 #[test]
 fn paged_replay_keeps_selected_retired_owner_after_reuse_and_assessment_changes() {
     in_context(ExactSetupLayout::V24R1, |c| {
@@ -386,5 +388,41 @@ fn paged_replay_reuses_only_controls_between_equal_empty_and_foreign_revisions()
             assert_eq!(snapshot(&p, &b), before);
             assert_eq!(snapshot(&other, &other_b), other_before);
         }
+    });
+}
+
+// INT-034/048: the same-channel gap AFTER a substantive semicolon establishes
+// structural ambiguity. That qualification never withholds already-retained bytes.
+#[test]
+fn paged_replay_structurally_ambiguous_owner_keeps_exact_bytes_and_assessment() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let original = b"A:b;";
+        let mut s = Stream::new(
+            [
+                setup(7, 0, 0, original),
+                setup(7, 2, 0, b"C:d;"),
+                time(9, 0),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(16 << 20);
+        let mut p = owner(c, &mut b);
+        for _ in 0..3 {
+            packet(&mut s, &mut p, &mut b);
+        }
+        let before = p.assessment(0, None).unwrap().to_string();
+        assert!(p.assessment(0, None).unwrap().snapshot().structural_split);
+        assert_eq!(
+            p.assessment(0, None).unwrap().snapshot().aggregate(),
+            crate::setup_sequence::mapped::phase::paged::assessment::Aggregate::Ambiguous
+        );
+        assert!(before.contains("Ambiguous — structural split"));
+        drop(s);
+        // The helper checks exact bytes, full snapshot, ledger and all short
+        // accepts. A refusal fails at unwrap BEFORE any work-counter assertion.
+        replay(&p, 0, original, &mut b);
+        assert_eq!(p.assessment(0, None).unwrap().to_string(), before);
+        assert_eq!(b.charged(), inventory(&p));
     });
 }

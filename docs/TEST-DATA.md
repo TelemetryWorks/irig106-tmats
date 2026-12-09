@@ -6221,3 +6221,18 @@ No copied kernel, new project dependency or shipped public test hook is used.
 The legacy `tests/replay.rs` public standalone tests are retained unchanged.
 Mutation scopes and bounded timeout/restoration evidence are recorded separately;
 this private slice does not close the full writing release gate.
+
+### Frozen replay review controls
+
+The [focused #291 evidence](research/2026-12-09-paged-lossless-replay.md#focused-review)
+adds `replay_oversized_progress_after_short_accept_refuses_without_indexing`
+and `paged_replay_structurally_ambiguous_owner_keeps_exact_bytes_and_assessment`.
+Delayed oversized progress is checked after a real short accept, at kernel
+and actual paged-source allocator boundaries; it must return InvalidData with
+exactly two calls and an unchanged accepted prefix. Structural Ambiguous is
+asserted before successfully replaying the same owner's literal text, with
+its assessment and full snapshot unchanged. Exact library call counts catch
+a single Interrupted retry. The focused report includes isolated behavioural
+kills for M03, constant-time C05 and M13, with separate nonzero scopes and
+source restoration. L3-WRT-005/007 markers are withheld: private evidence is not
+completion of the outstanding public-writing obligations.

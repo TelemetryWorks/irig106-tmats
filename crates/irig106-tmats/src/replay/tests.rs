@@ -113,7 +113,9 @@ fn replay_literal_bytes_survive_all_short_partitions_and_short_accepts() {
         }
     }
 }
-/// Requirements: L3-WRT-007, L3-WRT-008
+// Private #290 progress/error coverage; the legacy public Interrupted obligation
+// keeps L3-WRT-007 open.
+/// Requirements: L3-WRT-008
 #[test]
 fn replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion() {
     let chunks: [&[u8]; 5] = [b"A:", b"", b"b;G\\SHA:0;", b"tail", b""];
@@ -140,7 +142,16 @@ fn replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion() 
             assert_eq!(work.accepted, cut);
             assert_eq!(sink.empty, 0);
             assert_eq!(sink.flushes, 0);
-            assert!(sink.calls <= expected.len() + 1);
+            // Literal fixture pair lengths, independent of the source cursor.
+            let mut left = cut;
+            let mut exact_calls = usize::from(cut < expected.len());
+            for len in [2usize, 10, 4] {
+                let accepted = left.min(len);
+                exact_calls += accepted.div_ceil(3);
+                left -= accepted;
+            }
+            assert_eq!(left, 0);
+            assert_eq!(sink.calls, exact_calls, "stop once at prefix {cut}");
             // Explicit fresh-sink retry starts at byte zero, not at prior progress.
             let mut retry = Sink::new(usize::MAX);
             emit(&source, &mut retry, &mut workspace, &mut Work::default()).unwrap();
@@ -301,4 +312,46 @@ fn replay_all_finite_short_accept_compositions_on_short_partitioned_text() {
             assert!(sink.at <= literal.len());
         }
     }
+}
+
+#[test]
+fn replay_oversized_progress_after_short_accept_refuses_without_indexing() {
+    struct LateOversize {
+        calls: usize,
+        output: Vec<u8>,
+    }
+    impl Write for LateOversize {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.calls += 1;
+            match self.calls {
+                1 => {
+                    assert_eq!(bytes, b"ABCD");
+                    self.output.push(bytes[0]);
+                    Ok(1)
+                }
+                2 => {
+                    assert_eq!(bytes, b"BCD");
+                    Ok(4)
+                }
+                _ => panic!("no call after invalid progress"),
+            }
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            panic!("no flush")
+        }
+    }
+    let chunks: [&[u8]; 1] = [b"ABCD"];
+    let (source, mut workspace, b) = fixture(&chunks);
+    let before = b.charged();
+    let mut sink = LateOversize {
+        calls: 0,
+        output: Vec::new(),
+    };
+    let mut work = Work::default();
+    let result = emit(&source, &mut sink, &mut workspace, &mut work);
+    assert_eq!(result.unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(sink.calls, 2);
+    assert_eq!(sink.output, b"A");
+    assert_eq!(work.accepted, 1);
+    assert_eq!(b.charged(), before);
 }

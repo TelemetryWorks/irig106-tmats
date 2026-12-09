@@ -127,7 +127,7 @@ Interrupted handling, normalization, counter rewriting, stamping and packet
 writing remain separate gates. Remove the non-test dead-code allowance only
 at the first reviewed production consumer.
 
-### Submitted mutation evidence
+### Original submission mutation evidence
 
 All **48/48** valid mutants are killed. The separate nonzero baselines are
 9 filtered library tests, 2 actual-source integration tests and 29 doctests.
@@ -141,7 +141,7 @@ unconditional. Intermediate invalid-mutant/test-sink debugging runs are not
 part of this accepted report; bounded test sinks now refuse runaway retries
 promptly as well as the runner enforcing its per-command timeout.
 
-### Local final checks
+### Original submission local checks
 
 On rustc 1.100.1, the final full workspace run passed **1,084 tests**:
 497 library, 553 library integration, 29 library doc and 5 CLI tests.
@@ -152,3 +152,49 @@ The same-toolchain rustdoc-JSON graph is IDENTICAL to main `b33a8ec7`:
 implementations. The normal library sources have no dependency/public changes;
 Host/Owner fields and admission charges are untouched. i686's separate workspace
 control pin is checked by the existing full-library CI job.
+
+## Focused review
+
+The #291 review at `edd31675` identified two missing negative controls; no
+production defect was found. This delta changes only test fixtures and docs.
+
+- `replay_oversized_progress_after_short_accept_refuses_without_indexing`
+  offers literal ABCD, accepts A, then reports four bytes for remaining BCD.
+  It requires InvalidData, exactly two calls, prefix A and one accepted byte,
+  without indexing/panicking. Both normal-source allocator harnesses repeat
+  this delayed-oversize case (including the real paged cursor).
+- `paged_replay_structurally_ambiguous_owner_keeps_exact_bytes_and_assessment`
+  uses a real same-channel sequence gap at a substantive semicolon
+  (INT-034/048), asserts structural_split and the rendered Ambiguous status,
+  and successfully replays the original bytes. It checks the complete snapshot,
+  independent inventory, assessment and short accepts. Refusal fails at the
+  result unwrap BEFORE any work-bound assertion.
+- The library error test now derives exact call counts from the literal pair
+  lengths 2/10/4 and each acknowledged prefix, catching even one automatic
+  Interrupted retry without relying on the integration sink.
+
+The [focused runner](../../scripts/replay/review_mutants.py) records separate
+nonzero library/integration/doc runs and isolated single-test kills in the
+[review report](../../scripts/replay/evidence/review-report.json). C05 uses a
+temporary O(1) read of the actual History current slot: no formatting,
+allocation, directory lookup or history scan can hide the missing behavioural
+probe. Both that temporary accessor and the defect are restored byte-for-byte.
+The original 48-mutant report remains historical submission evidence; production
+is identical and none of its existing behavioural assertions is weakened.
+
+Trace completion markers for L3-WRT-005 and L3-WRT-007 are deliberately withheld.
+Their private-port probes remain, but public qualification handoff and the
+legacy public writer's unbounded Interrupted handling are still open. Scope
+notes in L3-REQ describe the retained markers without changing any normative
+obligation. The regenerated L2-WRT-003 and L1-WRT-001 rows stay **Partially
+Implemented**, consistent with RELEASE-0.1 and the accepted #290 boundary.
+
+Focused verification: 11 filtered library replay tests, 2 actual-source
+integration tests and 29 doc tests pass separately. M03 and M13 are killed in
+library and integration; constant-time C05 is killed behaviourally by the new
+Ambiguous test alone (10 passed / 1 failed). Each also has an isolated 0 passed /
+1 failed library run naming its decisive probe. The final full workspace passes
+**1,086 tests** (499 library, 553 integration, 29 doc, 5 CLI); all-target/all-feature
+Clippy with warnings denied, format, links and regenerated trace checks pass.
+No non-test Rust instruction, field, layout, admission charge or public item
+changes from `edd31675`; its surface and public-output comparisons still apply.

@@ -15,6 +15,7 @@ struct Sink {
     stop: Option<usize>,
     error: Option<io::Error>,
     oversized: bool,
+    oversize_after: usize,
     panic: bool,
 }
 impl Sink {
@@ -28,6 +29,7 @@ impl Sink {
             stop: None,
             error: None,
             oversized: false,
+            oversize_after: 0,
             panic: false,
         }
     }
@@ -37,7 +39,7 @@ impl Write for Sink {
         self.calls += 1;
         assert!(self.calls <= 128, "unbounded sink retry");
         assert!(!b.is_empty(), "empty pair offered to sink");
-        if self.oversized {
+        if self.oversized && self.calls > self.oversize_after {
             return Ok(b.len() + 1);
         }
         if self.stop == Some(self.len) {
@@ -108,6 +110,22 @@ fn main() {
             assert!(sink.calls <= expected.len() + 1);
         }
     }
+    // Accept A first, then illegally acknowledge four bytes from BCD. Four
+    // fits the ORIGINAL chunk, so the guard must use the REMAINING slice.
+    let late_chunks: [&[u8]; 1] = [b"ABCD"];
+    let late_source = Raw::new(&late_chunks).unwrap();
+    let mut late = Sink::new(1);
+    late.oversized = true;
+    late.oversize_after = 1;
+    let mut work = Work::default();
+    let (result, counts) =
+        allocator::measured(|| emit(&late_source, &mut late, &mut workspace, &mut work));
+    allocator::zero(counts);
+    assert_eq!(result.unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(late.calls, 2);
+    assert_eq!(&late.out[..late.len], b"A");
+    assert_eq!(work.accepted, 1);
+    assert_eq!(b.charged(), charge);
     let mut custom = Sink::new(1);
     custom.stop = Some(1);
     custom.error = Some(io::Error::new(ErrorKind::Other, Sentinel(0x1234)));

@@ -37,13 +37,14 @@ pub(crate) fn replay_allocation_probe() {
         cap: usize,
         kind: ErrorKind,
         oversized: bool,
+        oversize_after: usize,
     }
     impl Write for Sink {
         fn write(&mut self, b: &[u8]) -> io::Result<usize> {
             assert!(!b.is_empty());
             self.calls += 1;
             assert!(self.calls <= 128);
-            if self.oversized {
+            if self.oversized && self.calls > self.oversize_after {
                 return Ok(b.len() + 1);
             }
             if self.len == self.stop {
@@ -139,6 +140,7 @@ pub(crate) fn replay_allocation_probe() {
                             cap,
                             kind,
                             oversized: false,
+                            oversize_after: 0,
                         };
                         let mut work = ReplayWork::default();
                         let (result, counts) = replay_gate::measured(|| {
@@ -165,6 +167,7 @@ pub(crate) fn replay_allocation_probe() {
                         cap: 0,
                         kind: ErrorKind::Other,
                         oversized,
+                        oversize_after: 0,
                     };
                     let (result, c) = replay_gate::measured(|| {
                         r.replay_to(&mut sink, &mut workspace, &mut ReplayWork::default())
@@ -180,6 +183,26 @@ pub(crate) fn replay_allocation_probe() {
                     );
                     assert_eq!(sink.calls, 1);
                 }
+                // Invalid progress only AFTER one byte was accepted: remaining
+                // < reported <= original chunk. Must return, never index/panic.
+                let mut sink = Sink {
+                    out: [0; 128],
+                    len: 0,
+                    calls: 0,
+                    stop: usize::MAX,
+                    cap: 1,
+                    kind: ErrorKind::Other,
+                    oversized: true,
+                    oversize_after: 1,
+                };
+                let mut work = ReplayWork::default();
+                let (result, counts) =
+                    replay_gate::measured(|| r.replay_to(&mut sink, &mut workspace, &mut work));
+                replay_gate::zero(counts);
+                assert_eq!(result.unwrap_err().kind(), ErrorKind::InvalidData);
+                assert_eq!(sink.calls, 2);
+                assert_eq!(&sink.out[..sink.len], &text[..1]);
+                assert_eq!(work.accepted, 1);
             }
             assert_eq!(budget.charged(), charged);
             assert_eq!(p.assessment(0, None).unwrap().to_string(), assessment);

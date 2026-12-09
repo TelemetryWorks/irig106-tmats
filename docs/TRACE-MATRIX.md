@@ -228,7 +228,7 @@ This matrix is the single source of truth for live status; the requirement docum
 
 | L1 ID | L2 Children | Test Artifacts | Status |
 |-------|-------------|----------------|--------|
-| L1-WRT-001 | L2-WRT-001, L2-WRT-003 | _(none)_ | Implemented |
+| L1-WRT-001 | L2-WRT-001, L2-WRT-003 | _(none)_ | Partially Implemented |
 | L1-WRT-002 | L2-WRT-004, L2-WRT-005, L2-WRT-006 | _(none)_ | Partially Implemented |
 | L1-WRT-003 | _(none)_ | _(none)_ | Draft |
 | L1-WRT-004 | _(none)_ | _(none)_ | Draft |
@@ -242,7 +242,7 @@ This matrix is the single source of truth for live status; the requirement docum
 |-------|-------------|----------------|--------|
 | L2-WRT-001 | L3-WRT-001 | `crates/irig106-tmats/tests/replay.rs::default_write_propagates_sink_failure`<br>`crates/irig106-tmats/tests/replay.rs::replay_handles_short_acceptance_and_zero_progress`<br>`crates/irig106-tmats/tests/replay.rs::replay_retains_every_byte_value_and_the_callers_existing_prefix`<br>`crates/irig106-tmats/tests/replay.rs::replay_retries_transient_interrupted_without_changing_bytes`<br>`crates/irig106-tmats/tests/replay.rs::unedited_output_is_original_source` | Implemented |
 | L2-WRT-002 | L3-WRT-002, L3-WRT-003 | _(TBD)_ | Draft |
-| L2-WRT-003 | L3-WRT-004, L3-WRT-005, L3-WRT-006, L3-WRT-007, L3-WRT-008, L3-WRT-009 | `crates/irig106-tmats/src/replay/tests.rs::replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion`<br>`crates/irig106-tmats/src/replay/tests.rs::replay_literal_bytes_survive_all_short_partitions_and_short_accepts`<br>`crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision/replay/tests.rs::paged_replay_keeps_selected_retired_owner_after_reuse_and_assessment_changes`<br>`crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision/replay/tests.rs::paged_replay_preserves_literal_body_partitions_empty_pairs_and_reader_drop` | Implemented |
+| L2-WRT-003 | L3-WRT-004, L3-WRT-005, L3-WRT-006, L3-WRT-007, L3-WRT-008, L3-WRT-009 | `crates/irig106-tmats/src/replay/tests.rs::replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion`<br>`crates/irig106-tmats/src/replay/tests.rs::replay_literal_bytes_survive_all_short_partitions_and_short_accepts`<br>`crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision/replay/tests.rs::paged_replay_keeps_selected_retired_owner_after_reuse_and_assessment_changes`<br>`crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision/replay/tests.rs::paged_replay_preserves_literal_body_partitions_empty_pairs_and_reader_drop` | Partially Implemented |
 | L2-WRT-004 | L3-WRT-010, L3-WRT-011 | `crates/irig106-tmats/src/replay/tests.rs::replay_literal_bytes_survive_all_short_partitions_and_short_accepts` | Partially Implemented |
 | L2-WRT-005 | L3-WRT-012, L3-WRT-013, L3-WRT-014, L3-WRT-015 | _(TBD)_ | Draft |
 | L2-WRT-006 | L3-WRT-016, L3-WRT-017 | _(TBD)_ | Draft |
@@ -404,20 +404,20 @@ This matrix is the single source of truth for live status; the requirement docum
 | VAL | 6 | 3 | 12 | 0 | 0 | 0 | 0 |
 | DER | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | EXT | 4 | 4 | 16 | 0 | 0 | 0 | 0 |
-| WRT | 7 | 6 | 17 | 0 | 8 | 0 | 8 |
+| WRT | 7 | 6 | 17 | 0 | 6 | 0 | 6 |
 | SUM | 4 | 5 | 16 | 0 | 0 | 0 | 0 |
 | IO | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
 | CLI | 9 | 21 | 78 | 0 | 0 | 0 | 0 |
 | ROB | 3 | 7 | 19 | 0 | 3 | 0 | 3 |
 | PERF | 2 | 3 | 9 | 0 | 0 | 0 | 0 |
 | REL | 6 | 6 | 16 | 0 | 0 | 0 | 0 |
-| **Total** | **85** | **108** | **352** | **0** | **35** | **0** | **35** |
+| **Total** | **85** | **108** | **352** | **0** | **33** | **0** | **33** |
 
 The countable requirement set is every L2 and L3 requirement plus the 27 L1 *leaf* requirement(s) (L1s with no L2 decomposition yet). Composite L1s are verified through their children.
 
-**Tested by at least one test marker**: 35 of 487 (7.2%).
+**Tested by at least one test marker**: 33 of 487 (6.8%).
 
-**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 35 of 487 (7.2%).
+**Verified (Test or evidenced Inspection/Analysis/Demonstration)**: 33 of 487 (6.8%).
 
 ### Orphan check
 
