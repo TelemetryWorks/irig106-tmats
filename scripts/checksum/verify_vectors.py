@@ -32,6 +32,12 @@ def verify(data=DATA):
         fields = row.split('\t')
         assert fields[:5] == [name, raw.hex(), '-1' if exclusion is None else str(exclusion[0]), '-1' if exclusion is None else str(exclusion[1]), preimage.hex()]
     assert digest(data / 'SHA256ShortMsg.rsp') == RSP_SHA
+    from trace_vectors import traces
+    trace_pin = json.loads((data / 'arithmetic-manifest.json').read_text())
+    assert digest(data / 'arithmetic-traces.json') == trace_pin['artifact_sha256']
+    assert digest(ROOT / 'scripts/checksum/trace_vectors.py') == trace_pin['generator_sha256']
+    assert trace_pin['cases'] == 11
+    assert json.loads((data / 'arithmetic-traces.json').read_text()) == traces()
     return cases
 
 

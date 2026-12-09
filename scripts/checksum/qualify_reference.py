@@ -78,10 +78,10 @@ def main():
                 label = f'{bits}-{char}'
                 binary, deps = tmp/label, tmp/(label+'.d')
                 flags = [f'-m{bits}', f'-f{char}-char', '-std=c99', '-D_GNU_SOURCE', '-O1', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections']
-                command = ['gcc', *flags, '-MMD', '-MF', str(deps), '-I'+str(checkout/'src'), str(ROOT/'scripts/checksum/reference_wrapper.c'), '-o', str(binary)]
+                command = ['gcc', *flags, '-MD', '-MF', str(deps), '-I'+str(checkout/'src'), str(ROOT/'scripts/checksum/reference_wrapper.c'), '-o', str(binary)]
                 run(command)
                 dependency_paths = deps.read_text().replace('\\\n', '').split(':',1)[1].split()
-                dependencies = {str(Path(p).relative_to(checkout)) if Path(p).is_relative_to(checkout) else str(Path(p).relative_to(ROOT)): digest(Path(p)) for p in dependency_paths}
+                dependencies = {str(Path(p).relative_to(checkout)) if Path(p).is_relative_to(checkout) else str(Path(p)): digest(Path(p)) for p in dependency_paths}
                 results = []
                 for c in cases:
                     with tempfile.TemporaryFile() as output:

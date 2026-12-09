@@ -1,3 +1,5 @@
+// Explicit scope removal pins that dropping query controls never refunds the ledger.
+#![allow(clippy::drop_non_drop)]
 use crate::checksum_domain::{Carrier, Refusal, Source, Work as DomainWork, Workspace};
 use crate::setup_sequence::mapped::phase::{
     SessionStart, Work,
@@ -125,7 +127,7 @@ fn checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites()
                 first[14] = 0;
                 crate::setup_sequence::mapped::phase::tests::header(&mut first);
             }
-            let bytes = [time(9, 0), first, time(9, 1)].concat();
+            let bytes = [first, time(9, 1)].concat();
             let mut stream = Stream::new(bytes, verify);
             let mut b = ManagedBudget::new(16 << 20);
             let mut p = Producer::admit(
@@ -137,9 +139,18 @@ fn checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites()
                 &mut b,
             )
             .unwrap();
-            for _ in 0..3 {
+            for _ in 0..2 {
                 stream.packet(|r| p.dispatch(r, &mut b, &mut Work::default()).unwrap());
             }
+            let outcome = stream
+                .reader
+                .next_packet_into(&mut stream.buf, Instant::now() + Duration::from_secs(10));
+            let observation = stream
+                .ingress
+                .observe(&stream.reader, &stream.buf, &outcome)
+                .unwrap();
+            p.terminal(&observation, &mut b, &mut Work::default())
+                .unwrap();
             let before = snapshot(&p, &b);
             let r = p.revision(0).unwrap().unwrap();
             let charge = Workspace::<super::super::Revision<'_, '_>>::charge();
@@ -168,6 +179,63 @@ fn checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites()
             let rendered = p.assessment(0, None).unwrap().to_string();
             assert!(rendered.contains("SHA prerequisites"));
             assert!(rendered.contains("pending reviewed registry"));
+        }
+    });
+}
+
+#[test]
+fn checksum_explicit_query_work_has_no_other_owner_or_receipt_archive_term() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut samples = None;
+        for history in [4usize, 4096] {
+            // Owner 0 is fixed; owner 1 has a growing archive of empty pairs.
+            let bytes = std::iter::once(setup(7, 0, 0, b"A:b;G\\SHA:0;Z:x;"))
+                .chain((0..history).map(|i| setup(8, i as u8, 0, b"")))
+                .flatten()
+                .collect();
+            let mut s = Stream::new(bytes, true);
+            let mut b = ManagedBudget::new(64 << 20);
+            let mut p = Producer::admit(c, SessionStart { label: None }, 2, &mut b).unwrap();
+            for _ in 0..=history {
+                s.packet(|r| p.dispatch(r, &mut b, &mut Work::default()).unwrap());
+            }
+            let outcome = s
+                .reader
+                .next_packet_into(&mut s.buf, Instant::now() + Duration::from_secs(10));
+            let observation = s.ingress.observe(&s.reader, &s.buf, &outcome).unwrap();
+            p.terminal(&observation, &mut b, &mut Work::default())
+                .unwrap();
+            let mut w =
+                Workspace::admit_with(&mut b, || Ok(p.revision(0).unwrap().unwrap())).unwrap();
+            let mut work = DomainWork::default();
+            let before = (
+                crate::work_counter::raw_count(),
+                crate::work_counter::page_count(),
+            );
+            let pieces: Vec<_> = w
+                .recipe(Carrier::RawText, Some(Span::new(4, 8, 16).unwrap()))
+                .unwrap()
+                .parts(&mut work)
+                .unwrap()
+                .collect();
+            assert_eq!(pieces, vec![(0, &b"A:b;"[..]), (12, &b"Z:x;"[..])]);
+            let measured = (
+                crate::work_counter::raw_count() - before.0,
+                crate::work_counter::page_count() - before.1,
+                work.chunks,
+                work.bytes,
+                work.transitions,
+            );
+            assert_eq!(measured.0, 17);
+            assert_eq!(measured.2, 1);
+            assert_eq!(measured.3, 16);
+            assert_eq!(measured.4, 2);
+            assert!(measured.1 <= usize::BITS as usize / 4 + 1);
+            if let Some(old) = samples {
+                assert_eq!(old, measured);
+            } else {
+                samples = Some(measured);
+            }
         }
     });
 }

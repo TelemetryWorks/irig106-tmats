@@ -6,6 +6,17 @@
 use crate::{BudgetExhausted, ManagedBudget, Span};
 use std::iter::FusedIterator;
 use std::mem::size_of;
+#[cfg(test)]
+thread_local! { static QUERIES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+#[cfg(test)]
+pub(crate) fn query_count() -> usize {
+    QUERIES.with(std::cell::Cell::get)
+}
+#[inline]
+fn query_step() {
+    #[cfg(test)]
+    QUERIES.with(|c| c.set(c.get() + 1));
+}
 
 // Implementations are confined to this module and the actual paged revision
 // adapter. No packet integrity, assessment or mutable core-evidence port exists.
@@ -84,6 +95,7 @@ impl<S: Source> Workspace<S> {
         size_of::<Self>()
             + size_of::<Recipe<'_, S>>()
             + size_of::<Parts<'_, S>>()
+            + size_of::<Result<Parts<'_, S>, Refusal>>()
             + size_of::<Result<Recipe<'_, S>, Refusal>>()
             + size_of::<Work>()
             + size_of::<Admission>()
@@ -112,6 +124,7 @@ impl<S: Source> Workspace<S> {
         carrier: Carrier,
         omit: Option<Span>,
     ) -> Result<Recipe<'_, S>, Refusal> {
+        query_step();
         if carrier != Carrier::RawText {
             return Err(Refusal::WrongDomain);
         }
@@ -152,6 +165,7 @@ impl<'a, S: Source> Recipe<'a, S> {
 impl<'a, S: Source + 'a> Iterator for Parts<'a, S> {
     type Item = (usize, &'a [u8]);
     fn next(&mut self) -> Option<Self::Item> {
+        query_step();
         if self.done {
             return None;
         }

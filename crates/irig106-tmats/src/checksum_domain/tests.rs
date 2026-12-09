@@ -1,3 +1,5 @@
+// Explicit scope removal pins that dropping query controls never refunds the ledger.
+#![allow(clippy::drop_non_drop)]
 use super::*;
 
 fn unhex(s: &str) -> Vec<u8> {
@@ -112,6 +114,7 @@ fn checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation
     let expected = size_of::<Workspace<Raw<'_>>>()
         + size_of::<Recipe<'_, Raw<'_>>>()
         + size_of::<Parts<'_, Raw<'_>>>()
+        + size_of::<Result<Parts<'_, Raw<'_>>, Refusal>>()
         + size_of::<Result<Recipe<'_, Raw<'_>>, Refusal>>()
         + size_of::<Work>()
         + size_of::<Admission>();
@@ -151,8 +154,8 @@ fn checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation
     drop(w);
     assert_eq!(b.charged(), expected); // no Drop refund
     #[cfg(target_pointer_width = "64")]
-    assert_eq!(expected, 312);
+    assert_eq!(expected, 400);
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(expected, 160);
+    assert_eq!(expected, 204);
     eprintln!("checksum workspace {}-bit: {expected}", usize::BITS);
 }
