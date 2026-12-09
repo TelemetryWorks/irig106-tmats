@@ -561,6 +561,14 @@ writing, CLI, copy/traversal measurements, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not
 close the full checksum gate.
 
+The next scoped writing proposal is the
+[paged frozen-revision replay contract](research/2026-12-09-paged-lossless-replay-contract.md).
+It requires literal original-body equality, bounded caller-sink progress/errors,
+Memory A and actual-source work/allocator evidence. It is docs-only and awaiting
+review: no writer or public addition is implemented. Full 0.1 writing remains
+open, including the legacy standalone writer's unbounded Interrupted retry;
+normalization, counter rewriting and stamping remain separate obligations.
+
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
 extensions; CSDW/editions; assembly/session checks; bounded time view;

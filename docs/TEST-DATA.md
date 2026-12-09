@@ -6190,3 +6190,19 @@ Python source controls verify corruption/removal of each of 13 pins refuses
 before the compiler, and every build's dependency closure is exactly pinned
 upstream files plus wrapper. The reference runs in an isolated, no-permissions
 CI job, with minimal child environments. Expected numeric artifacts are unchanged.
+
+### Planned frozen paged replay acceptance
+
+The [proposed replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
+uses literal original fixture bodies, not reconstructed frames or a hash, as
+its byte-exact oracle. Real reader/producer/freeze traffic supplies the actual
+R3c revisions. Planned sinks record acknowledged prefixes under finite short
+writes, zero progress, I/O errors, Interrupted/WouldBlock, malformed progress
+and unwind. Empty output makes no sink call; no extra failure/flush is polled
+after complete acceptance. Identity/reuse, read-only/late-assessment changes,
+source/ledger immutability, isolated work counters and all three allocation
+entry points are explicit gates. Two-sided mutants must catch both omission
+and insertion/normalization, over-withholding, wrong-source output, truncated
+success, suppression/retry of errors, and extra history/memory work.
+These are proposed tests only. No replay implementation, public writer API,
+normalization/counter rewrite or release acceptance is claimed.
