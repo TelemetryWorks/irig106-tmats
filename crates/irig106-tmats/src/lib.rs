@@ -73,6 +73,9 @@ mod raw_items;
 // Private R2b input guards, without phase/closure authority.
 #[cfg_attr(not(test), allow(dead_code))]
 mod record_inputs;
+// Private frozen-source replay, #290. Remove allowance at public consumer integration.
+#[cfg_attr(not(test), allow(dead_code))]
+mod replay;
 mod scalar_duplicates;
 mod sequence_framing;
 mod setup_data;

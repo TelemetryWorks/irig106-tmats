@@ -60,7 +60,7 @@ dated record.
 | [2026-11-28-time-choice-development-analysis.md](2026-11-28-time-choice-development-analysis.md) | Draft analysis for approved INT-054–060: 19 source PDFs, CHE context/raw decimal representation gates, reviewed Range accounting, exact Quiet counts, scope/evidence/per-query guards and 39 planned cases; analysis review/tests pending |
 | [2026-11-28-link-condition-development-analysis.md](2026-11-28-link-condition-development-analysis.md) | Draft analysis for approved INT-001–008: 19 source PDFs, three-source links, namespace/selector/placeholder guards, H comparison, FBCIN source reading and same-C prose default; 34 planned cases, analysis review/tests pending |
 | [2026-11-28-retransmission-development-analysis.md](2026-11-28-retransmission-development-analysis.md) | Written draft development analysis for approved INT-046–053: shared historical source review, QD/QI precedence, integrity/target provenance, unchanged 139,968-member matrix audit and 30 planned compound cases; analysis review/tests pending |
-| [2026-12-09-paged-lossless-replay-contract.md](2026-12-09-paged-lossless-replay-contract.md) | Proposed private frozen-revision replay, literal-byte/sink oracles, bounded progress/errors and workspace/counter/allocator gates; no transforms or public additions; stop for review |
+| [2026-12-09-paged-lossless-replay-contract.md](2026-12-09-paged-lossless-replay-contract.md) | Accepted #290 private frozen-revision replay contract; literal-byte/sink oracles, bounded progress/errors and workspace/counter/allocator gates; no transforms or public additions |
 | [2026-12-09-checksum-qualification-implementation.md](2026-12-09-checksum-qualification-implementation.md) | #288 private checked domains, independent pinned vectors, bounded original-C flex qualification and allocation/work evidence; no SHA/kernel/public API |
 | [2026-12-08-checksum-qualification-contract.md](2026-12-08-checksum-qualification-contract.md) | Accepted #287 option C; private raw-domain/vector and CI-only pinned flex qualification, with SHA/Rust port deferred; no registry activation or verify/stamp authority |
 | [2026-11-28-checksum-domain-development-analysis.md](2026-11-28-checksum-domain-development-analysis.md) | Written draft analysis for approved INT-018/019/020/021/043: 32 hash-checked archived PDFs, raw exclusion/value separation, mandatory warnings, independent digest/span oracles and 26 planned cases; analysis review/tests pending |
@@ -442,3 +442,7 @@ dated record.
 - [2026-12-08: private paged structural assessments](2026-12-08-paged-structural-assessments.md):
   implementation candidate for accepted #285; exactly 38 prepaid slots, immutable
   structural versions and isolated work counters; registry/public exposure held.
+
+- [2026-12-09: private paged lossless replay](2026-12-09-paged-lossless-replay.md)
+  — implementation candidate under #290; separately admitted workspace,
+  exact bytes, caller-owned bounded I/O and full-source allocator qualification.

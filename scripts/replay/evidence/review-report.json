@@ -1,0 +1,219 @@
+{
+  "commands": {
+    "lib": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--lib",
+      "replay_"
+    ],
+    "integration": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--test",
+      "paged_replay"
+    ],
+    "doc": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--doc"
+    ]
+  },
+  "timeout_seconds": 180,
+  "baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "11",
+          "0"
+        ]
+      ],
+      "seconds": 4.32
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "2",
+          "0"
+        ]
+      ],
+      "seconds": 5.77
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ],
+      "seconds": 1.07
+    }
+  },
+  "mutants": [
+    {
+      "name": "M03-whole-chunk-oversize",
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "10",
+              "1"
+            ]
+          ],
+          "seconds": 4.32
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "seconds": 1.07
+        }
+      },
+      "independent_single_test_kill": {
+        "test": "replay_oversized_progress_after_short_accept_refuses_without_indexing",
+        "exit": 101,
+        "results": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "seconds": 0.03
+      }
+    },
+    {
+      "name": "C05-constant-time-ambiguous-refusal",
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "10",
+              "1"
+            ]
+          ],
+          "seconds": 10.28
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "seconds": 7.83
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "seconds": 1.07
+        }
+      },
+      "independent_single_test_kill": {
+        "test": "paged_replay_structurally_ambiguous_owner_keeps_exact_bytes_and_assessment",
+        "exit": 101,
+        "results": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "seconds": 0.03
+      }
+    },
+    {
+      "name": "M13-one-interrupted-retry",
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "10",
+              "1"
+            ]
+          ],
+          "seconds": 10.23
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "seconds": 7.32
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "seconds": 1.02
+        }
+      },
+      "independent_single_test_kill": {
+        "test": "replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion",
+        "exit": 101,
+        "results": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "seconds": 0.03
+      }
+    }
+  ]
+}

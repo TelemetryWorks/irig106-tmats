@@ -614,6 +614,21 @@ irig106-types={version="=0.2.0",default-features=false}
     let original = fs::read_to_string(&module).unwrap();
     for (name, body, code) in [
         (
+            "replay_pass",
+            "let r=p.revision(0).unwrap().unwrap();let mut b=ManagedBudget::new(4096);let mut w=crate::replay::Workspace::admit::<revision::Revision<'_, '_>>(&mut b).unwrap();let _=r.replay_to(&mut std::io::sink(),&mut w,&mut crate::replay::Work::default());",
+            None,
+        ),
+        (
+            "replay_alias",
+            "let r=p.revision(0).unwrap().unwrap();let mut b=ManagedBudget::new(4096);let mut w=crate::replay::Workspace::admit::<revision::Revision<'_, '_>>(&mut b).unwrap();let _=&mut *p;let _=r.replay_to(&mut std::io::sink(),&mut w,&mut crate::replay::Work::default());",
+            Some("E0502"),
+        ),
+        (
+            "replay_no_authority",
+            "let r=p.revision(0).unwrap().unwrap();let mut b=ManagedBudget::new(4096);let mut w=crate::replay::Workspace::admit::<revision::Revision<'_, '_>>(&mut b).unwrap();let result=r.replay_to(&mut std::io::sink(),&mut w,&mut crate::replay::Work::default()).unwrap();let _=result.governing();",
+            Some("E0599"),
+        ),
+        (
             "assessment_pass",
             "let a=p.assessment(0,None).unwrap();let _=(a.ordinal(),a.snapshot(),a.superseded_by());",
             None,

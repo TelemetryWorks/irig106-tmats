@@ -2084,6 +2084,11 @@ input allocation. A vector comparison is the oracle; matching only a hash,
 item multiset or typed model cannot prove byte identity. This does not
 require the parser to return a document for every unsupported input.
 
+Implementation scope note: current markers prove byte equality for retained
+standalone source and the private frozen R3c replay port (#290/#291), not a
+public qualified record writer or semantic output. This scoped evidence does
+not close L2-WRT-003 or L1-WRT-001.
+
 **L3-WRT-005** · Parent: L2-WRT-003 · Verification: T
 *A retained document's unavailable/invalid field evidence, unsupported encoding/format qualification or incomplete/ambiguous setup qualification SHALL NOT cause the unedited output path to discard, replace or semantically re-encode its source; replay SHALL retain the qualification rather than present serialization as conformance, positive integrity or governing-setup evidence.*
 
@@ -2091,6 +2096,12 @@ INT-035–039/041/048/055 separate raw retention from interpretation. Copying
 bytes does not validate an unknown field, repair a number or complete a
 truncated setup. The requirement applies where a retained document exists;
 it does not require constructing one after an input/format rejection.
+
+Implementation scope note: private replay preserves the same revision's
+assessment and never withholds its bytes, but no public paged replay result
+carries or requires the cut/partial qualification yet. Completion markers are
+withheld until that public handoff is reviewed and implemented; a private
+io::Result<()> is not that handoff.
 
 **L3-WRT-006** · Parent: L2-WRT-003 · Verification: T
 *Read-only operations, including exact/effective lookup, default resolution, edition fallback, field projection, validation and caller-assumption views, SHALL leave the source bytes used by default output unchanged; neither cached/canonicalized metadata nor suppressed result findings SHALL become the source for serialization.*
@@ -2100,6 +2111,11 @@ An unedited zero-padded numeric value or defaulted TFMT is never rewritten
 as canonical digits or an inserted attribute by ordinary output. An explicit
 edit creates its own revision under the existing transaction contract.
 
+Implementation scope note: current markers cover existing read-only physical
+views and private frozen revisions beside late assessment changes. They do not
+claim registry-dependent lookup/default/projection operations or a future
+semantic writer already exist.
+
 **L3-WRT-007** · Parent: L2-WRT-003 · Verification: T
 *Output adapters SHALL report success only after the entire original source sequence is delivered according to the caller-supplied writer contract; legal partial acceptance SHALL result in delivery of the remaining bytes in order or an explicit failure, never duplicated/skipped bytes, truncated success or a non-progressing unbounded retry.*
 
@@ -2107,6 +2123,12 @@ Concrete trait signatures and adapter implementation remain API review work.
 If the supplied interface already guarantees complete writes, test its error
 boundary without inventing a second short-write API. A mock sink with known
 accepted prefixes provides an independent delivery oracle.
+
+Implementation scope note: the private #290 replay port has bounded progress
+and returns Interrupted immediately. The legacy public TmatsDocument::write_to
+still retries Interrupted without a bound. Completion markers are withheld
+until that open public adapter obligation is closed; private passing tests
+must not roll the output parent up to Implemented.
 
 **L3-WRT-008** · Parent: L2-WRT-003 · Verification: T
 *A supplied writer's failure SHALL remain an observable output failure with its cause retained rather than success or a fabricated complete buffer; the source document/revision and its findings SHALL remain unchanged, and any bytes already accepted by the caller's sink SHALL NOT be represented as rolled back by the library.*
@@ -2116,6 +2138,11 @@ retry is a caller choice with an appropriate sink, not an automatic append
 that hides a partial first attempt. It creates no promise of atomic files,
 flush/durability, filesystem rollback or automatic retry policy.
 
+Implementation scope note: current markers pin private frozen-replay failures,
+exact acknowledged prefixes, original causes, source/assessment immutability
+and explicit restart. They do not prove the separate public qualification
+handoff in L3-WRT-005 or close the legacy progress obligation in L3-WRT-007.
+
 **L3-WRT-009** · Parent: L2-WRT-003 · Verification: T
 *The serialization operation SHALL use only the supplied document and output destination, without selecting files, standard streams, environment configuration, network endpoints or packet destinations; emitting a document source SHALL NOT add or rebuild setup CSDWs, packet headers, trailers or recording framing.*
 
@@ -2124,6 +2151,10 @@ the retained TMATS body is the source; fragment provenance is metadata, not
 bytes automatically reinserted around output. Payload generation and packet
 writing retain their own release scope and component ownership.
 
+Implementation scope note: current markers cover caller-owned unedited text
+output on the private paged port. They do not implement packet generation,
+filesystem destination policy, CLI output or a public qualified paged writer.
+
 **L3-WRT-010** · Parent: L2-WRT-004 · Verification: T
 *Without a distinct explicit caller normalization request, output SHALL remain default replay even when supported metadata suggests canonical case/order, consistent newlines, corrected counters or other repairs; findings, defaults, view/render modes or a checksum verification request SHALL NOT count as authorization to apply them.*
 
@@ -2131,6 +2162,11 @@ The gate follows L1-WRT-002, not a new implicit repair heuristic. Explicit
 checksum stamping remains its existing separate transaction and must never
 be silently invoked by default serialization. No normalization transform's
 actual byte order/case/counter rules are selected by this gate.
+
+Implementation scope note: current markers establish no implicit
+transformation in unedited replay. No normalization grammar, transformation
+engine, checksum stamp or counter rewrite is implemented by those tests;
+L3-WRT-011 remains a separate gate.
 
 **L3-WRT-011** · Parent: L2-WRT-004 · Verification: T
 *A caller's explicit normalization request SHALL remain a separate operation with its requested transformation scope identifiable; it SHALL NOT silently broaden into unrequested repairs or be reported as default byte-faithful output, and an unreviewed/unsupported transform SHALL NOT be applied by guessing its semantics.*
