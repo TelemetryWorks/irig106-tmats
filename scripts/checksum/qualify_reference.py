@@ -51,6 +51,10 @@ def compile_reference(checkout, wrapper, binary, deps, flags):
     # Applies to both the four qualification profiles and every sensitivity
     # build. The mocked-compiler unit controls prove refusals precede this call.
     verify_upstream(checkout)
+    preflight = deps.with_suffix('.preflight.d')
+    run(['gcc', *flags, '-M', '-MF', str(preflight), '-MT', str(binary),
+         '-I'+str(checkout/'src'), str(wrapper)])
+    verified_dependencies(checkout, wrapper, preflight)
     command = ['gcc', *flags, '-MD', '-MF', str(deps), '-I'+str(checkout/'src'), str(wrapper), '-o', str(binary)]
     run(command)
     return command, verified_dependencies(checkout, wrapper, deps)
@@ -121,6 +125,26 @@ def sensitivity(tmp, checkout, flags, cases):
     return out
 
 
+def preflight_sensitivity(tmp, checkout):
+    # Own wrapper/header only; upstream stays unmodified. A valid C include
+    # must be rejected by gcc -M closure validation without producing a binary.
+    header=tmp/'unexpected.h'
+    header.write_text('static const int unexpected_dependency = 1;\n')
+    wrapper=tmp/'unexpected-include.c'
+    wrapper.write_text('#include "unexpected.h"\n'+(ROOT/'scripts/checksum/reference_wrapper.c').read_text())
+    binary=tmp/'unexpected-include'
+    deps=tmp/'unexpected-include.d'
+    flags=['-m64','-std=c99','-D_GNU_SOURCE','-O1','-ffunction-sections','-fdata-sections','-Wl,--gc-sections']
+    try:
+        compile_reference(checkout,wrapper,binary,deps,flags)
+    except AssertionError:
+        assert header.as_posix() in deps.with_suffix('.preflight.d').read_text()
+        assert not binary.exists(), 'unexpected include reached real compilation'
+        assert not deps.exists(), 'real compilation produced dependencies'
+        return {'probe':'extra-include','result':'Refused before compile','binary_created':False}
+    raise AssertionError('unexpected include accepted')
+
+
 def main():
     # The contract permits original C execution on CI only; no local opt-out.
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_OS') != 'Linux':
@@ -144,6 +168,7 @@ def main():
         report['source_tree'] = subprocess.check_output(['git','-C',str(checkout),'ls-tree','-r','HEAD'], text=True, env=child_environment())
         report['compiler'] = subprocess.check_output(['gcc','--version'], text=True, env=child_environment())
         report['compiler_target'] = subprocess.check_output(['gcc','-dumpmachine'], text=True, env=child_environment()).strip()
+        report['preflight_sensitivity'] = preflight_sensitivity(tmp, checkout)
         for bits in [64, 32]:
             for char in ['signed', 'unsigned']:
                 label = f'{bits}-{char}'
