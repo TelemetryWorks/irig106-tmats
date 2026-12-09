@@ -551,9 +551,11 @@ the owner's hash-bound 731-row/733-card comparison review/export and the
 existing activation gates. No Complete, governing or usable-field authority
 follows from the structural slice.
 
-Next, review the [checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
-before implementation: private raw domains, independent vectors and CI-only
-pinned flex qualification; no new dependency without explicit approval.
+The [checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
+is accepted through #287 (`b8a88848`). Its option-C
+[domain/vector and CI-only flex qualification implementation](research/2026-12-09-checksum-qualification-implementation.md)
+adds no hash kernel or new dependency. SHA-256 and a production Rust flex port
+stay deferred; any new dependency still needs explicit owner approval.
 Record-facing verify/stamp, full R4/R5 acceptance, bounded time views,
 writing, CLI, copy/traversal measurements, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not

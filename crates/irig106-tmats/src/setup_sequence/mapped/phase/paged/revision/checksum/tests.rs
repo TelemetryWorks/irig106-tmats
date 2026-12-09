@@ -18,6 +18,7 @@ fn unhex(s: &str) -> Vec<u8> {
         .map(|p| u8::from_str_radix(std::str::from_utf8(p).unwrap(), 16).unwrap())
         .collect()
 }
+/// Interpretations: INT-018, INT-036, INT-038
 #[test]
 fn checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_seams() {
     in_context(ExactSetupLayout::V24R1, |c| {
@@ -73,11 +74,14 @@ fn checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_se
                 assert_eq!(r.owner(), 0);
                 assert_eq!(r.pair_count(), 4);
                 let id = r.identity();
+                assert_eq!(id[0], std::ptr::from_ref(&p).addr());
+                assert_eq!(id[1], std::ptr::from_ref(r.owner).addr());
+                assert_eq!(id[2], r.owner());
                 let charge = Workspace::<super::super::Revision<'_, '_>>::charge();
                 #[cfg(target_pointer_width = "64")]
                 assert_eq!(charge, 400);
                 #[cfg(target_pointer_width = "32")]
-                assert_eq!(charge, 204);
+                assert_eq!(charge, 200);
                 let before_charge = b.charged();
                 let mut workspace = Workspace::admit_with(&mut b, || Ok(r)).unwrap();
                 assert_eq!(b.charged(), before_charge + charge);
@@ -117,6 +121,7 @@ fn checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_se
         }
     });
 }
+/// Interpretations: INT-034, INT-045
 #[test]
 fn checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites() {
     in_context(ExactSetupLayout::V24R1, |c| {
@@ -209,8 +214,13 @@ fn checksum_explicit_query_work_has_no_other_owner_or_receipt_archive_term() {
             let observation = s.ingress.observe(&s.reader, &s.buf, &outcome).unwrap();
             p.terminal(&observation, &mut b, &mut Work::default())
                 .unwrap();
-            let mut w =
-                Workspace::admit_with(&mut b, || Ok(p.revision(0).unwrap().unwrap())).unwrap();
+            let first = p.revision(0).unwrap().unwrap();
+            let other = p.revision(1).unwrap().unwrap();
+            assert_eq!(first.identity()[2], 0);
+            assert_eq!(other.identity()[2], 1);
+            assert_ne!(first.identity()[1], other.identity()[1]);
+            assert_eq!(first.identity()[0], other.identity()[0]);
+            let mut w = Workspace::admit_with(&mut b, || Ok(first)).unwrap();
             let mut work = DomainWork::default();
             let before = (
                 crate::work_counter::raw_count(),

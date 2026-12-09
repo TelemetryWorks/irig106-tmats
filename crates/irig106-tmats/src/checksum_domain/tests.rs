@@ -8,6 +8,7 @@ fn unhex(s: &str) -> Vec<u8> {
         .map(|p| u8::from_str_radix(std::str::from_utf8(p).unwrap(), 16).unwrap())
         .collect()
 }
+/// Interpretations: INT-018, INT-036, INT-038
 #[test]
 fn checksum_domains_preserve_exact_literal_bytes_at_every_short_partition() {
     for line in include_str!("../../tests/data/checksum/domains.tsv")
@@ -156,7 +157,7 @@ fn checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation
     #[cfg(target_pointer_width = "64")]
     assert_eq!(expected, 400);
     #[cfg(target_pointer_width = "32")]
-    assert_eq!(expected, 204);
+    assert_eq!(expected, 200);
     eprintln!("checksum workspace {}-bit: {expected}", usize::BITS);
 }
 

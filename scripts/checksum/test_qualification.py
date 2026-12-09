@@ -58,6 +58,12 @@ class Qualification(unittest.TestCase):
         with patch.dict('os.environ', {}, clear=True), self.assertRaisesRegex(SystemExit,'CI'):
             main()
 
+    def test_math_and_selection_against_literal_vectors_without_integrity_shortcut(self):
+        document=json.loads((DATA/'flex.json').read_text())
+        for c in document['cases']:
+            source=bytes.fromhex(c['input']) if c['mode']=='raw' else [(bytes.fromhex(a),bytes.fromhex(b)) for a,b in c['input']]
+            self.assertEqual(expected(c['mode'],source,c['version'],c['flags']),c['expected'],c['id'])
+
     def test_hand_arithmetic_and_two_sided_filters(self):
         self.assertEqual(fletcher(bytes([1,2,3])), 0x04050204)
         self.assertEqual(fletcher(bytes([255,255])),0)

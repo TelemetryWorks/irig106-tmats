@@ -6147,24 +6147,35 @@ pins immutable versioning. See the
 [format-only evidence](research/2026-12-08-paged-structural-assessments.md#286-r4-format-only-disagreement).
 
 
-### Planned private checksum qualification
+### Private checksum-domain and flex-reference qualification (#288)
 
-The [proposed contract](research/2026-12-08-checksum-qualification-contract.md)
-requires hand-annotated raw domains, independent SHA preimages/answers,
-source-bound paged borrow/partition cases and bounded CI-only flex reference
-outputs plus independent arithmetic. The two-sided mutant list covers
-exclusion, byte preparation, filter under/overreach, false authority, stale
-identity, work, allocator and ledger faults. These are planned tests, not
-executed checksum coverage; reviewed registry/verify/stamp and dependency
-approval remain separate gates.
+The [accepted #287 contract](research/2026-12-08-checksum-qualification-contract.md)
+selects option C: checked raw domains, independent fixed vectors and bounded
+CI-only original flex reference qualification. There is no Rust SHA-256/flex
+kernel or semantic verification/stamping. The
+[implementation/evidence record](research/2026-12-09-checksum-qualification-implementation.md)
+separates current probes from deferred kernel/consumer gates.
 
-The checksum contract's C1–C4 refinement adds explicit unconsumed Format 4
-SHA packets, trust-C/core checksum independence, Calculated-or-Refused
-projection and false-failure/reason-swap/wrong-carrier mutants. NIST source
-files and the exact ShortMsg archive member are hash-pinned; expected-value
-generation must use two proven independent backends and precede any kernel.
-Coordinator option C is selected: domain recipes, vectors and flex-reference
-qualification only; SHA-256 is deferred. A later provider/primitive decision
-and owner approval for any dependency remain required. OQ1 is deferred with
-A as the coordinator's current unconsumed slice boundary, not an owner
-decision. These are planned obligations, not executed checksum coverage.
+| Test / gate | Concrete oracle |
+| --- | --- |
+| `checksum_domains_preserve_exact_literal_bytes_at_every_short_partition` | Twelve hand-annotated domains over every two-cut seam, empty contributors, exact positions/bytes, no normalization/NUL truncation/high-byte loss |
+| `checksum_all_partitions_of_short_seeds_preserve_exact_domain_and_single_cursor_work` | Every partition of two short seeds, empty source/contributors, exactly one cursor and fused output |
+| `checksum_domain_refusals_are_unavailable_and_leave_source_and_ledger_exact` | Invalid/exhausted/foreign binding causes, wrong carriers, exact Unavailable labels and successful reuse |
+| `checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation` | Independent inventory, native/i686 pins, factory panic at peak−1, failure/unwind rollback, explicit limit edits and no Drop refund |
+| `checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_seams` | Real reader → actual frozen paged revision, source identity, every byte seam, empty pairs, pool drop, raw/radix/transition work, unchanged source |
+| `checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites` | DATA Passed/Failed/NotChecked/absent; bad checksum spelling still has a mechanical raw recipe; full producer snapshot and SHA/registry prerequisites unchanged |
+| `checksum_explicit_query_work_has_no_other_owner_or_receipt_archive_term` | Identical fixed-owner work beside 4 vs 4,096 other-owner empty receipts |
+| `checksum_private_actual_source_has_zero_allocation_and_enforces_exclusive_live_loans` | Non-test real kernel/Span/budget compilation; zero alloc/alloc_zeroed/realloc, all three sensitivity controls, exclusive/live/non-Clone/no-authority compile controls |
+| `scripts/checksum/test_qualification.py` | Immutable hashes/case set; missing/changed/skipped files; wrong pin/status/reason; independent literal arithmetic/filter assertions; local reference execution refused |
+| `scripts/checksum/qualify_reference.py` (CI only) | Unmodified pinned C preparation + signature, all 1,094 cases × four profiles; exact prepared lines, opcode/per-line/total values; bounded children and wrapper sensitivity controls |
+
+Fixed expectations were committed before domain code. NIST response bytes are
+preserved without newline conversion; hashes are read-only acceptance inputs.
+OpenSSL and proven GNU gnulib generation backends, 65 published ShortMsg cases,
+12 domain cases and 11 weighted arithmetic traces have checked-in provenance.
+The 65-byte case is tool-generated. No Chapter 6 example is used as a golden.
+
+Format 4 remains unconsumed (OQ1 deferred, current coordinator boundary A,
+not an owner decision). No raw recipe/calculation grants checksum authority or
+changes trust C, the eleven assessment reasons or the 38 structural slots.
+SHA/provider, Rust flex-port and record-facing verify/stamp work remain open.

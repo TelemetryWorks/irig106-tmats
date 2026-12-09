@@ -110,7 +110,7 @@ irig106-tmats/
 │   │                          2026-11-28-time-choice-development-analysis.md analyzes seven approved time-view/numeric/caller-choice interpretations; analysis review/tests pending;
 │   │                          2026-11-28-link-condition-development-analysis.md analyzes eight approved link/condition interpretations without expanding 0.1 graph scope; analysis review/tests pending;
 │   │                          2026-11-28-retransmission-development-analysis.md analyzes eight approved retransmission/evidence interpretations; matrix unchanged, analysis review/tests pending;
-│   │                          2026-12-08-checksum-qualification-contract.md proposes private raw domains, independent vectors, CI-only pinned flex qualification and later assessment handoff; review/dependency gates remain;
+│   │                          2026-12-08-checksum-qualification-contract.md is accepted (#287); 2026-12-09-checksum-qualification-implementation.md records private raw domains, independent vectors and CI-only flex qualification; SHA/port/verify and dependency gates remain;
 │   │                          2026-11-28-checksum-domain-development-analysis.md analyzes five approved checksum interpretations with archived source limits, independent digests and planned cases; analysis review/tests pending;
 │   │                          2026-11-28-effective-presence-basis-development-analysis.md analyzes approved availability/presence/basis rules with historical source limits and planned oracles; review/tests pending;
 │   │                          2026-11-28-owner-policy-signoffs.md records ADR-0038 policy boundaries and exact flex qualification pin/file hashes;

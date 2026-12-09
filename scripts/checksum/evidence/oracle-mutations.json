@@ -1,0 +1,808 @@
+{
+  "commands": {
+    "lib": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--lib",
+      "checksum_"
+    ],
+    "integration": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--test",
+      "checksum_domain"
+    ],
+    "doc": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--doc"
+    ],
+    "python": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/checksum",
+      "-p",
+      "test_*.py",
+      "-v"
+    ]
+  },
+  "baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "1",
+          "0"
+        ]
+      ]
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ]
+    },
+    "python": {
+      "exit": 0,
+      "tests": 7
+    }
+  },
+  "mutants": [
+    {
+      "name": "F01-endian",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F02-odd-padding",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F03-modulus",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F04-weight",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F05-saturation",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F06-whole-document",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F07-deduplication",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F08-fix-D7",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F09-filter-neighbor",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F10-retain-COM",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F11-invert-G",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F12-zero-version",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F13-negative-version",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F14-high-flags",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F15-preserve-CRLF",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F16-rewrite-whitespace",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F17-ignore-NUL",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    }
+  ]
+}
