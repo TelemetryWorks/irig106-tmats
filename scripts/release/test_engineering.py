@@ -57,6 +57,53 @@ class EngineeringPolicy(unittest.TestCase):
                 c=copy.deepcopy(self.configs);fault(c)
                 with self.assertRaises(ValueError):e.check_policy(c)
 
+    def test_secrets_are_rejected_at_every_workflow_scope(self):
+        for workflow in e.WORKFLOWS:
+            job=next(iter(self.configs[workflow]['jobs']))
+            for scope in ['workflow','job','step']:
+                for expression in ['${{ secrets.CRATES_TOKEN }}', "${{ SECRETS ['CRATES_TOKEN'] }}"]:
+                    with self.subTest(workflow=workflow,scope=scope,expression=expression):
+                        c=copy.deepcopy(self.configs)
+                        target=c[workflow] if scope=='workflow' else c[workflow]['jobs'][job]
+                        if scope=='step':
+                            target=target['steps'][0]
+                        target['env']={'T':expression}
+                        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_unapproved_commands_are_rejected_in_existing_and_new_jobs(self):
+        commands=[
+            'cargo publish --workspace',
+            'cargo publish --workspace --dry-run; cargo publish --workspace',
+            'python3 scripts/release/engineering.py policy; cargo publish --workspace',
+            'python3 scripts/release/engineering.py policy\ncargo publish --workspace',
+            'gh release create v0.1.0',
+            'cargo owner --add attacker',
+            'cargo yank --version 0.1.0 irig106-tmats',
+            'curl -X PUT https://crates.io/api/v1/crates/new',
+        ]
+        for workflow in e.WORKFLOWS:
+            job=next(iter(self.configs[workflow]['jobs']))
+            for scope in ['existing job','new job']:
+                for command in commands:
+                    with self.subTest(workflow=workflow,scope=scope,command=command):
+                        c=copy.deepcopy(self.configs)
+                        if scope=='new job':
+                            c[workflow]['jobs']['extra']={'runs-on':'ubuntu-24.04','permissions':{'contents':'read'},'steps':[{'run':command}]}
+                        else:
+                            c[workflow]['jobs'][job]['steps'].append({'run':command})
+                        with self.assertRaises(ValueError):e.check_policy(c)
+        # Pin the reviewer's packages-step example independently of new jobs.
+        c=copy.deepcopy(self.configs)
+        c[e.WORKFLOWS[1]]['jobs']['packages']['steps'].append({'run':'cargo publish --workspace'})
+        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_alternate_registry_token_name_is_rejected_without_secret_expression(self):
+        for workflow in e.WORKFLOWS:
+            for key in ['CARGO_REGISTRY_TOKEN','CARGO_REGISTRIES_CRATES_IO_TOKEN']:
+                with self.subTest(workflow=workflow,key=key):
+                    c=copy.deepcopy(self.configs);c[workflow]['env']={key:'placeholder'}
+                    with self.assertRaises(ValueError):e.check_policy(c)
+
     def test_event_matrix_cannot_arm_a_manual_plan(self):
         sha='a'*40
         # Context shapes include PRs, forks, push/tag, release, call, schedule

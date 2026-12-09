@@ -27,6 +27,20 @@ AUTH = 'rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
 GUARD = "${{ false && needs.gate.outputs.publish == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v') }}"
 ACTIONS = {CHECKOUT, AUTH, 'dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8', 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'}
 STOP = 'echo "ENGINEERING LOCK: owner authorization and reviewed activation required" >&2; exit 1'
+# Exact shell programs, not substrings: appended commands, aliases and new
+# jobs cannot bypass the helper's dry-run boundary. Review additions here.
+RUN_COMMANDS = frozenset({
+    STOP,
+    'test "$REQUESTED_PUBLISH" = false',
+    'python3 scripts/release/engineering.py policy',
+    'python3 scripts/release/engineering.py plan',
+    'python3 scripts/release/engineering.py known-good',
+    'python3 scripts/release/engineering.py compare --bundle "$RUNNER_TEMP/candidate"',
+    'python3 scripts/release/engineering.py packages --out "$RUNNER_TEMP/crates"',
+    'python3 scripts/release/engineering.py freeze --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/bundle"',
+    'python3 scripts/release/engineering.py binary --out "$RUNNER_TEMP/native"',
+    'cargo install cargo-cyclonedx --version 0.5.9 --locked',
+})
 WORKFLOWS = ('trusted-publishing.yml', 'build-binaries.yml', 'build-binaries-core.yml')
 
 
@@ -105,16 +119,20 @@ def check_policy(configs):
     require(build['on']=={'workflow_call':{'inputs':{'publish':{'type':'boolean','required':True}},'outputs':{'rust-version':{'value':'${{ jobs.bundle.outputs.rust-version }}'}}}}, 'builder inputs cannot select signing artifacts')
     require(core['on']=={'workflow_call':{'inputs':{'os':{'type':'string','required':True}}}}, 'core build input boundary')
     for wf in configs.values():
+        serialized=json.dumps(wf)
+        require(not re.search(r'\bsecrets\s*(?:\.|\[)',serialized,re.I),'no secret expression at any workflow scope')
+        require(not re.search(r'\bCARGO_(?:REGISTRY|REGISTRIES_[A-Z0-9_]+)_TOKEN\b',serialized),'no registry credential variable at any workflow scope')
         require(wf['permissions']=={'contents':'read'}, 'no write/OIDC permission anywhere in engineering')
         for job in wf['jobs'].values():
             require(job.get('permissions',{'contents':'read'})=={'contents':'read'},'job must be read-only')
             require('secrets' not in job, 'no inherited secrets')
             for step in job.get('steps',[]):
+                if 'run' in step:
+                    require(step['run'] in RUN_COMMANDS,'only exact reviewed engineering commands; no shell publication route')
                 if 'uses' in step:
                     require(re.fullmatch(r'[^@]+@[0-9a-f]{40}',step['uses']) and step['uses'] in ACTIONS, 'approved full action SHA')
                 if step.get('uses')==CHECKOUT:
                     require(step['with']=={'ref':'${{ github.sha }}','persist-credentials':False},'event SHA checkout; no persisted credentials')
-                require('secrets.' not in json.dumps(step), 'no stored tokens/secrets')
     for name,needs in [('publish',['gate','build']),('github-release',['gate','publish']),('verify',['gate','github-release'])]:
         j=top['jobs'][name]
         require(j['if']==GUARD and j['needs']==needs, 'independent hard-stop/tag guards and direct gate needs')

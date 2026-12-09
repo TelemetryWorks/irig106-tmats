@@ -1,6 +1,6 @@
 # Releasing
 
-> **Status: release protocol, not release approval.** Written during the design phase so that
+> **Status: draft for review.** Written during the design phase so that
 > publishing is understood before any code is released. The decisions here are
 > recorded as ADRs; implementation must adopt the org standard before 0.1.
 

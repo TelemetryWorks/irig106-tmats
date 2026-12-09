@@ -124,26 +124,39 @@ references. No security audit is disabled or globally suppressed.
 
 ## Exact remaining owner/coordinator steps
 
-1. **Owner/coordinator only:** if the CLI is still absent, perform the separate
-   existing one-time name bootstrap under RELEASING's 2026-11-15 exception.
-   This task does NOT authorize it; CI and this agent never create, request,
-   store or handle its token. Revoke the one-day bootstrap token immediately.
-2. **Owner:** inspect/correct the existing library publisher and register the CLI
-   publisher after bootstrap. Both must bind `TelemetryWorks/irig106-tmats`,
-   filename `trusted-publishing.yml`, environment `crates-io`. Enable CLI
-   TP-only before a later upload; reconfirm the library's already-observed
-   TP-only setting. No token fallback.
-3. **Owner:** reconfirm required owner approval, disabled administrator bypass,
-   and **tag-only `v*`** deployment eligibility on `crates-io`. The observed
-   environment already meets those rules; this is verification, not a request
-   to recreate or loosen it. Require review of workflow changes.
-4. **Coordinator:** after merge, run/review the unsigned manual preview at an
+1. **Owner, now and independently of this PR:** inspect/correct the existing
+   library Trusted Publisher binding. It must require `TelemetryWorks/irig106-tmats`,
+   filename `trusted-publishing.yml`, environment `crates-io`. Do not wait for
+   CLI bootstrap or activation. The observed TP-only flag does NOT prove that
+   environment binding: without it, a writer could push another workflow with
+   the same filename and OIDC permission on a branch and request a library
+   token. This possible exposure predates this PR; no binding is claimed verified.
+2. **Owner/coordinator only:** if the CLI is still absent, separately authorize
+   and perform the existing one-time name bootstrap under RELEASING's
+   2026-11-15 exception. This task does NOT authorize it; CI and this agent
+   never create, request, store or handle its token. Revoke the one-day
+   bootstrap token immediately.
+3. **Owner:** register the CLI publisher after bootstrap with the same repository,
+   workflow filename and protected environment as item 1. Enable CLI TP-only
+   before a later upload and reconfirm the library's TP-only setting and binding.
+   No token fallback.
+4. **Owner:** reconfirm required owner approval, disabled administrator bypass,
+   and **tag-only `v*`** deployment eligibility on `crates-io`, and require
+   review of workflow changes. Also restrict **creation** of `v*` tags to the
+   authorized release actor, reviewing ruleset bypasses. A read-only GET of
+   ruleset `28340622` on 2026-12-09 confirmed deletion/non-fast-forward/update
+   rules but NO creation rule, with a RepositoryRole bypass. Tag-only eligibility
+   therefore does not currently restrict which writer can initiate a deployment;
+   the required environment reviewer is the sole approval gate. Record that
+   limitation until the owner changes or explicitly accepts it. This task
+   changes no environment, tag rule or registration.
+5. **Coordinator:** after merge, run/review the unsigned manual preview at an
    immutable reviewed head. All three OS candidates, SBOM/source/toolchain
    identities, package byte comparisons and the known-good oracle must pass.
    Finish the independent RELEASE-0.1 gates, including the pending WRT policy.
-5. **Owner:** separately authorize real release activation and the exact release
+6. **Owner:** separately authorize real release activation and the exact release
    set/version. No approval of this engineering PR is inferred to do that.
-6. **Coordinator, in a new reviewed activation PR:** complete the remote annotated
+7. **Coordinator, in a new reviewed activation PR:** complete the remote annotated
    tag/main/exact-CI gate and dated changelog/notes checks; self-attestation of
    the builder's own bundle; non-compiling per-wave OIDC publication and all
    served-crate comparisons (already-published versions included); verified
@@ -151,10 +164,48 @@ references. No security audit is disabled or globally suppressed.
    clean exact-version install verification. Only then grant the narrowly scoped
    write permissions, replace unconditional stops and add approved tag triggers.
    Preserve the no-PR publishing boundary and never add a stored-token route.
-7. **Owner/coordinator:** review the actual qualified release evidence, then
+8. **Owner/coordinator:** review the actual qualified release evidence, then
    authorize/push the annotated release tag. No tag is created here.
 
 Those final release jobs are intentionally unimplemented hard stops, not
 pretend successes. Family 12 and release execution stay OPEN. This engineering
 boundary provides a useful, tested no-authority candidate path while settings,
 owner authorization and the remaining activation work are outstanding.
+
+## #292 R1: workflow-wide capability regression controls
+
+The review at `51ea124d` found that the policy checker inspected secret
+expressions only inside steps and did not constrain workflow shell programs.
+The existing workflows were inert, but job/workflow `env` and new build steps
+could bypass the intended regression checks. New tests reproduced 49 failures
+before the fix (before adding the two compound-command probes).
+
+The checker now inspects each entire serialized workflow for secret expressions
+(dot or bracket access, case-insensitive) and both default/named-registry token
+variable forms. Every `run:` in every job, including a newly added job, must
+exactly match a reviewed engineering command. This rejects command chaining,
+newlines and direct publishing/release/owner/yank/API-write commands; it does
+not try to parse shell or accept an upload because another command says
+`--dry-run`. The workflows themselves are byte-identical to the reviewed head.
+The existing 28 faults now have 73 additional scope/command/token fault cases
+across three new tests, giving 15 test methods in total.
+
+These controls are regression tests, not a sandbox for arbitrary source changes.
+Workflow/script changes still require review. The setup list now prioritizes the
+unverified library environment binding and records the missing tag-creation
+restriction. No setting or registration was changed. RELEASING retains its
+original **draft for review** status; this engineering PR does not promote it.
+
+Four checker mutants ran separately through all 15 Python tests, with a
+30-second timeout per run and no working-tree source mutation:
+
+| Checker mutant | Result | Failing subtests |
+| --- | --- | ---: |
+| Remove workflow-wide secret check | KILLED | 18 |
+| Remove exact command allowlist | KILLED | 41 |
+| Replace exact command equality with substring matching | KILLED | 10 |
+| Remove registry-variable check | KILLED | 3 |
+
+The unmodified suite passes 15/15. These are script-level tests, not Rust lib,
+integration or doctest runs; workflows and Rust source have not changed in
+this revision. Normal PR CI retains the full workspace checks.

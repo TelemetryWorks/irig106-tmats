@@ -5,7 +5,8 @@ No command here publishes, signs, obtains OIDC credentials or changes settings.
 `cargo publish` is permitted only with mandatory `--dry-run`; workflow slots
 for real release activity are unconditional hard stops, with read-only rights.
 
-- `python3 engineering.py policy`: inspect all three JSON-syntax YAML workflows.
+- `python3 engineering.py policy`: inspect all three JSON-syntax YAML workflows;
+  reject workflow-wide secret/token references and every unapproved shell command.
 - `python3 -m unittest discover -s scripts/release -p 'test_*.py' -v`: from repo
   root, positive and adversarial controls; no network or actual publication.
 - `known-good`: a GET from static.crates.io, compared with the checked-in fixture.
