@@ -157,7 +157,7 @@ no per-packet checksum calculation or new host work allowance.
 
 ## Validation and mutation evidence
 
-The 30 domain mutants D01–D30 are killed. The committed maintenance driver restores
+The 34 domain mutants D01–D34 are killed. The committed maintenance driver restores
 sources after every valid mutant and runs separate nonempty lib, actual-source
 integration and doc scopes; only the killing scopes are credited. SHA kernel,
 Rust flex-port and record-facing verify/stamp mutants remain **DEFERRED**,
@@ -173,7 +173,7 @@ carriers, final binding guards, source replay, debit/refund/preflight and all
 three source identity terms have concrete failures. The maintenance driver
 restores sources in `finally`, including on an invalid or surviving mutant.
 
-Seventeen independent preparation/filter/arithmetic mutants F01–F17 are killed
+Nineteen independent preparation/filter/arithmetic mutants F01–F19 are killed
 by Python's read-only literal oracle assertions (including direct numeric
 comparison without relying only on hash rejection). Each also ran separate
 nonempty 9-lib/1-integration/29-doc Rust invocations, which correctly pass:
@@ -182,3 +182,23 @@ these mutations change qualification tools, not a Rust kernel. See the
 Changed/missing/empty artifacts, wrong source pins, skipped case sets and
 malformed/status-swapped reference output are additional isolated refusal
 controls in the seven-test Python suite. The original C runs only on CI.
+
+Four additional directory mutants walk other-owner, receipt, frame or source-map
+archives. Each fails in the lib scope; the one-leaf query's exact two descriptor
+visits leave no padding for unrelated directory work. Their separate nonzero
+lib/integration/doc results are in the same domain report. The eight CI wrapper
+sensitivity mutants C01–C08 also fail independently in reference acceptance;
+they are not represented as Rust test kills. The
+[executed reference summary](../../scripts/checksum/evidence/reference-qualification.json)
+links the full build/input/status/output artifact, and exact-head CI reruns it.
+
+Final local workspace baseline: **486 lib, 551 library integration, 5 CLI and
+29 doc tests**, all passing (1,071 total). The additional Parts alias/non-Clone
+compile controls passed in a separate actual-source integration rerun.
+Seven Python qualification tests pass. The same-toolchain/all-features rustdoc
+JSON comparison against main `b8a88848` is identical across **7,158 entries and
+657 named paths**, including methods and synthetic trait implementations.
+The committed graph comparison ignores only compiler IDs, source spans, docs
+and link IDs; a changed public signature/trait shape changes its fingerprint.
+#241/#256/#282 behavior and all existing public-host allocator gates are retained.
+No SHA/provider, Rust flex-port, registry export or verify/stamp gate is closed.

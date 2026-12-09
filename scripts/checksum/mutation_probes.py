@@ -48,6 +48,13 @@ def probes():
        ('D28-producer-unbound',ADAPTER,'(self.producer as *const _ as *const ()).addr()','0'),
        ('D29-owner-unbound',ADAPTER,'(self.owner as *const _ as *const ()).addr()','0'),
     ]
+    for name,body in [
+       ('D31-other-owner-archive', 'for id in 0..self.producer.owner_count() { if id!=self.id {if let Ok(Some(r))=self.producer.revision(id) {for p in r.cursor() {std::hint::black_box(p);}}}}'),
+       ('D32-receipt-archive', 'for n in 0..self.pair_count() { std::hint::black_box(self.receipt(n)); }'),
+       ('D33-frame-archive', 'for item in self.items() { std::hint::black_box(item.region()); }'),
+       ('D34-map-archive', 'for p in self.pairs() {let n=p.fragment().text_bytes().len(); for m in p.provenance().map_range(crate::Span::new(0,n,n).unwrap()).unwrap() {std::hint::black_box(m);}}'),
+    ]:
+       out.append((name,ADAPTER,'        self.cursor()',body+'\n        self.cursor()'))
     return out
 
 
@@ -70,6 +77,8 @@ def oracle_probes():
       ('F14-high-flags','((flags & 15) << 4)','(flags << 4)'),
       ('F15-preserve-CRLF','if b not in (10, 13):', 'if True:'),
       ('F16-rewrite-whitespace','line.append(b)','line.append(32 if b==9 else b)'),
+      ('F18-nonzero-initialization','a = sum(words) % 65535','a = (sum(words)+1) % 65535'),
+      ('F19-host-width-sum','sum(values) % (1 << 32)','sum(values)'),
       ('F17-ignore-NUL',"segment = segment.split(b'\\0', 1)[0]","segment = segment.replace(b'\\0',b'')"),
     ]
     return [(name,source,old,new) for name,old,new in faults]

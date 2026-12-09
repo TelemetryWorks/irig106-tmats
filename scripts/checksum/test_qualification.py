@@ -49,8 +49,8 @@ class Qualification(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises((AssertionError, ValueError)):
                 parse(bad,ok)
         refused = expected('raw', b'', 2, 0)
-        self.assertEqual(parse(b'Refused\tUnavailable\t13\n',refused),refused)
-        for bad in [b'Refused\tFailed\t13\n', b'Refused\tUnavailable\t0\n',b'Refused\tUnavailable\t13\nextra\n']:
+        self.assertEqual(parse(b'Refused\tUnavailable\t25\n',refused),refused)
+        for bad in [b'Refused\tFailed\t25\n', b'Refused\tUnavailable\t0\n',b'Refused\tUnavailable\t25\nextra\n', b'Refused\tUnavailable\t13\n']:
             with self.assertRaises(AssertionError):
                 parse(bad,refused)
 

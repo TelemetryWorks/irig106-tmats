@@ -6160,7 +6160,7 @@ separates current probes from deferred kernel/consumer gates.
 | --- | --- |
 | `checksum_domains_preserve_exact_literal_bytes_at_every_short_partition` | Twelve hand-annotated domains over every two-cut seam, empty contributors, exact positions/bytes, no normalization/NUL truncation/high-byte loss |
 | `checksum_all_partitions_of_short_seeds_preserve_exact_domain_and_single_cursor_work` | Every partition of two short seeds, empty source/contributors, exactly one cursor and fused output |
-| `checksum_domain_refusals_are_unavailable_and_leave_source_and_ledger_exact` | Invalid/exhausted/foreign binding causes, wrong carriers, exact Unavailable labels and successful reuse |
+| `checksum_domain_refusals_are_unavailable_and_leave_source_and_ledger_exact` | Invalid/stale/foreign binding causes, wrong carriers, exact Unavailable labels and successful reuse |
 | `checksum_workspace_has_one_preflight_charge_no_refund_or_retained_reservation` | Independent inventory, native/i686 pins, factory panic at peak−1, failure/unwind rollback, explicit limit edits and no Drop refund |
 | `checksum_actual_frozen_revision_domains_match_literal_fixtures_across_pair_seams` | Real reader → actual frozen paged revision, source identity, every byte seam, empty pairs, pool drop, raw/radix/transition work, unchanged source |
 | `checksum_recipe_never_upgrades_integrity_or_clears_assessment_prerequisites` | DATA Passed/Failed/NotChecked/absent; bad checksum spelling still has a mechanical raw recipe; full producer snapshot and SHA/registry prerequisites unchanged |

@@ -1238,6 +1238,195 @@
           ]
         }
       }
+    },
+    {
+      "name": "D31-other-owner-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D32-receipt-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D33-frame-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D34-map-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "archive_baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "1",
+          "0"
+        ]
+      ]
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ]
+    }
+  }
 }

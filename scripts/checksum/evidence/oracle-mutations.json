@@ -803,6 +803,129 @@
           "tests": 7
         }
       }
+    },
+    {
+      "name": "F18-nonzero-initialization",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
+    },
+    {
+      "name": "F19-host-width-sum",
+      "killed": [
+        "python"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        },
+        "python": {
+          "exit": 1,
+          "tests": 7
+        }
+      }
     }
-  ]
+  ],
+  "additional_baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "1",
+          "0"
+        ]
+      ]
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ]
+    },
+    "python": {
+      "exit": 0,
+      "tests": 7
+    }
+  }
 }

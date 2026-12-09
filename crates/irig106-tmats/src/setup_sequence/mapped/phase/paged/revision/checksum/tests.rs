@@ -244,7 +244,10 @@ fn checksum_explicit_query_work_has_no_other_owner_or_receipt_archive_term() {
             assert_eq!(measured.2, 1);
             assert_eq!(measured.3, 16);
             assert_eq!(measured.4, 2);
-            assert!(measured.1 <= usize::BITS as usize / 4 + 1);
+            assert_eq!(
+                measured.1, 2,
+                "one leaf pair lookup, no other owner/history/frame/receipt/map work"
+            );
             if let Some(old) = samples {
                 assert_eq!(old, measured);
             } else {

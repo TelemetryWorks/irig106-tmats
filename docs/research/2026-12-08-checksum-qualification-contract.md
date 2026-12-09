@@ -373,8 +373,9 @@ labelled compatibility), with a recommendation. Do not silently choose.
 Registry activation and final record-facing verification/stamping remain
 separate review gates.
 
-This PR is Markdown only. Standard text/pins/hashes were inspected; NIST files
-were retrieved and hash-pinned. No C reference or redesigned checksum
-implementation ran, no dependency/workflow changed, and no qualification gap
-was closed. Stop for review and merge. The coordinator has selected C;
-SHA-256 remains deferred and future dependencies need owner approval.
+At #287 contract review, only Markdown changed: standard text/pins/hashes
+were inspected and NIST files retrieved/hash-pinned. No C reference or
+redesigned checksum implementation had run, and no qualification gap was
+then closed. #287 is now approved and merged; option-C execution is recorded
+in the linked implementation note. SHA-256 remains deferred and future
+dependencies need owner approval.

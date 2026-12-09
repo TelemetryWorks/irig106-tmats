@@ -41,7 +41,8 @@ def parse(output, expected):
     head = lines[0].split('\t')
     if expected['outcome'] == 'Refused':
         assert len(lines) == 1 and head[:2] == ['Refused', 'Unavailable'] and len(head) == 3
-        assert int(head[2]) != 0
+        # Pinned irig106ch10.h EnStatus: I106_INVALID_PARAMETER = 25.
+        assert int(head[2]) == 25
         return {'outcome': 'Refused', 'label': 'Unavailable', 'reason': 'reference rejected version'}
     assert len(head) == 5 and head[0] == 'Calculated' and int(head[4]) == 0
     parsed = [[a, b, int(n)] for a, b, n in (s.split('\t') for s in lines[1:])]
@@ -69,8 +70,8 @@ def sensitivity(tmp, checkout, flags, cases):
         source.write_text(original.replace(old,new))
         run(['gcc',*flags,'-I'+str(checkout/'src'),str(source),'-o',str(binary)])
         c=fixtures[case_id]
-        with tempfile.TemporaryFile() as output:
-            executed=subprocess.run([str(binary),c['mode'],str(c['version']),str(c['flags'])],input=payload(c),stdout=output,stderr=subprocess.PIPE,timeout=5,preexec_fn=limits,env={**os.environ,'LC_ALL':'C'})
+        with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+            executed=subprocess.run([str(binary),c['mode'],str(c['version']),str(c['flags'])],input=payload(c),stdout=output,stderr=errors,timeout=5,preexec_fn=limits,env={**os.environ,'LC_ALL':'C'})
             assert executed.returncode==0,(name,'not a valid output mutant',executed.returncode)
             output.seek(0)
             try:
@@ -119,14 +120,16 @@ def main():
                 dependencies = {str(Path(p).relative_to(checkout)) if Path(p).is_relative_to(checkout) else str(Path(p)): digest(Path(p)) for p in dependency_paths}
                 results = []
                 for c in cases:
-                    with tempfile.TemporaryFile() as output:
-                        run_result = subprocess.run([str(binary), c['mode'], str(c['version']), str(c['flags'])], input=payload(c), stdout=output, stderr=subprocess.PIPE, timeout=5, preexec_fn=limits, env={**os.environ, 'LC_ALL':'C'})
-                        assert run_result.returncode == 0, (label,c['id'],'qualification gap',run_result.returncode,run_result.stderr)
+                    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+                        run_result = subprocess.run([str(binary), c['mode'], str(c['version']), str(c['flags'])], input=payload(c), stdout=output, stderr=errors, timeout=5, preexec_fn=limits, env={**os.environ, 'LC_ALL':'C'})
+                        assert run_result.returncode == 0, (label,c['id'],'qualification gap',run_result.returncode)
+                        assert errors.tell() <= 4 << 20
                         assert output.tell() <= 4 << 20
                         output.seek(0)
-                        result = parse(output.read(), c['expected'])
+                        actual_stdout = output.read()
+                        result = parse(actual_stdout, c['expected'])
                     assert result == c['expected'], (label, c['id'], result, c['expected'])
-                    results.append({'id':c['id'], 'mode':c['mode'], 'version':c['version'], 'flags':c['flags'], 'input':c['input'], 'wire_sha256':hashlib.sha256(payload(c)).hexdigest(), 'result':result})
+                    results.append({'id':c['id'], 'mode':c['mode'], 'version':c['version'], 'flags':c['flags'], 'input':c['input'], 'wire_sha256':hashlib.sha256(payload(c)).hexdigest(), 'raw_status':int(actual_stdout.splitlines()[0].split(b'\t')[-1]), 'raw_stdout_sha256':hashlib.sha256(actual_stdout).hexdigest(), 'result':result})
                 assert len(results) == len(cases) == 1094
                 (args.output/(label+'.json')).write_text(json.dumps(results, indent=2)+'\n')
                 report['profiles'].append({'label':label,'command':command,'dependencies':dependencies,'binary_sha256':digest(binary),'cases':len(results)})

@@ -56,6 +56,16 @@ use checksum_domain::*;
             "E0499",
         ),
         (
+            "parts_alias",
+            "let mut work=Work::default();let p=r.parts(&mut work).unwrap();let _=w.recipe(Carrier::RawText,None);let _=p.count();",
+            "E0499",
+        ),
+        (
+            "parts_clone",
+            "let mut work=Work::default();let p=r.parts(&mut work).unwrap();let _=p.clone();",
+            "E0599",
+        ),
+        (
             "move",
             "drop(w);let _=r.parts(&mut Work::default());",
             "E0505",
