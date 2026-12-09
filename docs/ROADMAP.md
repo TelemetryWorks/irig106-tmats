@@ -337,8 +337,9 @@ work and the encoding addendum’s provenance label remain separate. Raw extract
 not settle owner-signed INT-031. Other commands' destination policy is not
 silently approved. No new atomic replacement/durability promise is made.
 
-Review the [paged frozen-revision replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
-before writer implementation. It adapts the lossless-replay/caller-supplied
+The [paged frozen-revision replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
+is accepted through #290 (`901d9bb1`); track its
+[private implementation](research/2026-12-09-paged-lossless-replay.md). It adapts the lossless-replay/caller-supplied
 output boundary to R3c/R4-R5; public exposure and the legacy standalone
 Interrupted-retry obligation remain open. Derive transformation-specific
 canonical ordering, line-ending and counter-rewrite rules with independent
@@ -2074,8 +2075,11 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
    checksum-domain `cfg_attr(not(test), allow(dead_code))` at its first
    production consumer (not during this qualification-only slice). Finish
    bounded time views and the full CLI under their reviewed contracts. For
-   writing, first review the [private paged replay contract](research/2026-12-09-paged-lossless-replay-contract.md);
-   no transformation, counter rewriting or public addition is selected.
+   writing, retain the [private replay implementation](research/2026-12-09-paged-lossless-replay.md)
+   regressions under accepted #290. Remove its non-test dead-code allowance at
+   the first reviewed production consumer. Public qualification handoff and
+   bounded legacy Interrupted handling remain open; no transformation, counter
+   rewriting or public addition is selected.
 5. Complete copy/traversal measurements, platform/consumer, package/release
    evidence and trusted-publishing.yml. Route acceptance is not release approval.
 

@@ -192,8 +192,14 @@ fn dispatch(
     let catalog_before = crate::work_counter::catalog_count();
     let freeze_audit = crate::work_counter::FreezeAudit::start();
     let mut w = Work::default();
+    let replay_before = crate::replay::query_count();
     let checksum_before = crate::checksum_domain::query_count();
     let event = p.dispatch(r, b, &mut w).unwrap();
+    assert_eq!(
+        crate::replay::query_count(),
+        replay_before,
+        "no implicit replay on delivery"
+    );
     assert_eq!(
         crate::checksum_domain::query_count(),
         checksum_before,
@@ -1894,8 +1900,14 @@ fn checked_catalog_delivery<T>(
         .filter(|&id| get(&p.owners, id).unwrap().phase.seal.is_some())
         .count();
     let before = crate::work_counter::catalog_count();
+    let replay_before = crate::replay::query_count();
     let checksum_before = crate::checksum_domain::query_count();
     let result = operation(p, b);
+    assert_eq!(
+        crate::replay::query_count(),
+        replay_before,
+        "no implicit replay on unknown/terminal"
+    );
     assert_eq!(
         crate::checksum_domain::query_count(),
         checksum_before,

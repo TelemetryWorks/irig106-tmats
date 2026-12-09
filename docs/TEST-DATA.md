@@ -6191,18 +6191,33 @@ before the compiler, and every build's dependency closure is exactly pinned
 upstream files plus wrapper. The reference runs in an isolated, no-permissions
 CI job, with minimal child environments. Expected numeric artifacts are unchanged.
 
-### Planned frozen paged replay acceptance
+### Frozen paged replay acceptance
 
-The [proposed replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
-uses literal original fixture bodies, not reconstructed frames or a hash, as
-its byte-exact oracle. Real reader/producer/freeze traffic supplies the actual
-R3c revisions. Planned sinks record acknowledged prefixes under finite short
-writes, zero progress, I/O errors, Interrupted/WouldBlock, malformed progress
-and unwind. Empty output makes no sink call; no extra failure/flush is polled
-after complete acceptance. Identity/reuse, read-only/late-assessment changes,
-source/ledger immutability, isolated work counters and all three allocation
-entry points are explicit gates. Two-sided mutants must catch both omission
-and insertion/normalization, over-withholding, wrong-source output, truncated
-success, suppression/retry of errors, and extra history/memory work.
-These are proposed tests only. No replay implementation, public writer API,
-normalization/counter rewrite or release acceptance is claimed.
+The [accepted #290 contract](research/2026-12-09-paged-lossless-replay-contract.md)
+and [implementation evidence](research/2026-12-09-paged-lossless-replay.md) use
+literal pre-admission text bodies as the byte oracle. `replay_literal_bytes_survive_all_short_partitions_and_short_accepts`
+checks partitions, empty contributors and regular/irregular accepts.
+`replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion`
+pins prefix/error/zero/oversize/unwind and explicit restart semantics.
+`replay_workspace_inventory_refuses_before_factory_and_never_refunds_on_drop`
+pins the independent controls inventory, full reservation and no refund.
+
+`paged_replay_preserves_literal_body_partitions_empty_pairs_and_reader_drop`,
+`paged_replay_keeps_selected_retired_owner_after_reuse_and_assessment_changes`,
+`paged_replay_errors_and_unwind_preserve_the_revision_and_all_assessments` and
+`paged_replay_work_is_selected_source_only_and_pins_radix_boundaries` drive real
+reader -> producer -> freeze -> revision. The ordinary dispatch and catalog
+helpers also assert zero replay queries, including the Q>A floods. An explicit
+three-call positive control pins that counter's sensitivity. Existing R3c
+actual-source borrow controls add positive replay and E0502/E0599 controls.
+
+The `paged_replay` tests binary compiles the normal actual kernel with the real
+budget and all three allocator counters, and separately the full normal paged
+producer with a private appended probe and an external allocator test crate.
+Failed/NotChecked DATA, unknown encoding/cuts, empty owners, reader teardown,
+zero headroom, short writes and all error boundaries allocate zero. The shared
+kernel harness also preserves OS codes and custom cause pointer identity.
+No copied kernel, new project dependency or shipped public test hook is used.
+The legacy `tests/replay.rs` public standalone tests are retained unchanged.
+Mutation scopes and bounded timeout/restoration evidence are recorded separately;
+this private slice does not close the full writing release gate.

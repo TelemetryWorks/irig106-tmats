@@ -1,7 +1,8 @@
 # Lossless replay of frozen paged revisions
 
-Status: PROPOSED; docs only, based on main `78c06162` (#288). Stop for
-review and merge before implementation. This adapts
+Status: ACCEPTED in #290, merged `901d9bb1` (APPROVE at `96d78131`).
+The [private implementation record](2026-12-09-paged-lossless-replay.md)
+tracks implementation evidence separately from this reviewed contract. This adapts
 [the output requirements](2026-11-26-lossless-output-requirements.md) to the
 actual [R3c handoff](2026-12-08-paged-immutable-revision-handoff-contract.md)
 and [R4/R5 assessments](2026-12-08-paged-structural-assessments.md).
@@ -23,7 +24,7 @@ Authority is [ADR-0002](../adr/0002-lossless-ordered-attribute-store.md),
 [ADR-0010](../adr/0010-library-performs-no-io.md), L1-WRT-001/002,
 L2-WRT-001/003/004 and L3-WRT-001/004–011. Byte-faithful replay, including
 malformed bytes, is an **owner/ADR guarantee**, not a claim of conformance.
-RCC **106-24R1 Ch9 §9.4.1/9.4.2, pp.9-2–3** supplies physical layout and
+RCC **106-24R1 Ch9 §9.4.1/9.4.2, p.9-2** supplies physical layout and
 code/value framing ([PDF 8](https://github.com/TelemetryWorks/rcc-106-standards/releases/download/106-24R1/Chapter9.pdf#page=8)).
 Ch9 Table 9-2, MESSAGE DIGEST/CHECKSUM, p.9-13, explains why byte changes affect
 G\SHA; replay still **includes** that item and never invokes a hash exclusion.
@@ -65,6 +66,15 @@ cannot be replaced by guessed input. R4/R5 snapshots and their current ordinal,
 S/Q/terminal reporting and every trust-C reading remain unchanged. Later
 summary/link evidence may change after a borrow ends, but T stays identical.
 
+[ADR-0041](../adr/0041-bounded-host-provenance-summaries.md) provenance
+summaries, [ADR-0043](../adr/0043-recording-receipt-summary-recipient.md)
+receipts/recipient accounting and [ADR-0044](../adr/0044-public-core-host-thread-safety-and-input-scope.md)
+thread-safe one-input ownership remain unchanged: replay emits none
+of those reports and mutates none of them. A future public replay API MUST
+return or require the same revision's cut/partial qualification alongside the
+result (L3-WRT-005), rather than exposing a bare Ok(()). The private mechanical
+port does not promote bytes to usable operands.
+
 Replay is explicit whole-source work. It never runs on dispatch, seal, terminal,
 assessment borrow or a diagnostics/view operation. No byte flattening, second
 text copy, map walk, framing rescan or another owner's history is needed.
@@ -79,6 +89,7 @@ by L3-WRT-007/008; it is not an IRIG rule or a change to the legacy public write
 
 | Sink result for a nonempty remaining slice | Replay action |
 | --- | --- |
+| Empty retained pair (not a sink result) | Skip it without any write call; an honest writer may return Ok(0) for an empty offer |
 | Ok(n), 0 < n <= remaining length | Advance exactly n; offer only the remainder before moving to the next pair |
 | Ok(0) | Return WriteZero; never spin or report success |
 | Err(e), including Interrupted/WouldBlock | Return the same error immediately, retaining kind, OS code and custom cause; no automatic error retry |
@@ -179,5 +190,5 @@ wording or wider approval. Any public exposure or change to the legacy public
 writer requires its own compatibility review. Normalization, counter rewriting,
 registry-dependent output, stamping and packet writing remain separate gates.
 
-This PR is docs only: no writer, source layout, public API, dependency, benchmark
-or passing replay test is claimed. Stop for contract review and merge.
+The contract stop point was satisfied by #290 approval and merge. Public
+exposure and the legacy public writer remain separate review/release gates.

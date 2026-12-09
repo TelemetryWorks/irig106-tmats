@@ -1,0 +1,2263 @@
+{
+  "commands": {
+    "lib": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--lib",
+      "replay_"
+    ],
+    "integration": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--test",
+      "paged_replay"
+    ],
+    "doc": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--all-features",
+      "--doc"
+    ]
+  },
+  "timeout_seconds": 180,
+  "baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ],
+      "timeout": false,
+      "seconds": 5.32
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "2",
+          "0"
+        ]
+      ],
+      "timeout": false,
+      "seconds": 6.22
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ],
+      "timeout": false,
+      "seconds": 1.07
+    }
+  },
+  "mutants": [
+    {
+      "name": "R01-drop-first-byte",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.82
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R02-drop-last-byte",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.92
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R03-drop-first-pair",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.87
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R04-drop-last-pair",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.42
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.82
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R05-drop-suffix",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.77
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R06-exclude-GSHA",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "5",
+              "4"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.12
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.02
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R07-trim-layout",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.22
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R08-truncate-NUL",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.12
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R09-truncate-high",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "5",
+              "4"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.37
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R10-normalize-case",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.82
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.82
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R11-insert-separator",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.72
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R12-duplicate-chunk",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.22
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R13-drop-empty-valued",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.72
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R14-rewrite-numeric-counter",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.42
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.77
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R15-overwithhold",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.12
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.77
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R16-advance-offered",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.87
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R17-repeat-acknowledged",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.87
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R18-truncated-success",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 2.82
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.72
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R19-swallow-error",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.67
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.82
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R20-rebuild-error",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.77
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.07
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R21-retry-interrupted",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.52
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R22-retry-wouldblock",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.37
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.37
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R23-zero-success",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.37
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.12
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R24-zero-loop",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.42
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.08
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R25-oversized-success",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.47
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R26-flush",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.02
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.82
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R27-post-completion-poll",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.47
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.12
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R28-copy-after-admission",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.42
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.02
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R29-alloc-only",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.72
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.07
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R30-zeroed-only",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.67
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.17
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R31-realloc-only",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.77
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R32-double-charge",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.57
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.02
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R33-refund-retained",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "8"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.32
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R34-omit-charge",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.27
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R35-undersized-preflight",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.37
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.07
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R36-no-live-query-counter",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.27
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R37-source-prefix-rescan",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.02
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R38-rewrite-checksum",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.17
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.07
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R39-normalize-CRLF",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.47
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 6.02
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R46-empty-write",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.87
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.06
+        }
+      }
+    },
+    {
+      "name": "R47-omit-admission-control-charge",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "5",
+              "4"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.27
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R48-open-source",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 4.47
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R40-other-owner",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.32
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.97
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R41-always-owner-zero",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.22
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.06
+        }
+      }
+    },
+    {
+      "name": "R42-archive-walk",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.37
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.77
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.02
+        }
+      }
+    },
+    {
+      "name": "R43-frame-walk",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.27
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.92
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.12
+        }
+      }
+    },
+    {
+      "name": "R45-receipt-walk",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.22
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.77
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    },
+    {
+      "name": "R44-map-walk",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 3.07
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 5.77
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ],
+          "timeout": false,
+          "seconds": 1.07
+        }
+      }
+    }
+  ]
+}
