@@ -172,6 +172,39 @@ class ReferenceInputs(unittest.TestCase):
                 self.assertIn('-M',compiler.call_args.args[0], 'only dependency preprocessing is allowed')
                 self.assertFalse((root/'binary').exists())
 
+    def test_missing_preflight_dependency_is_rejected_before_real_compilation(self):
+        from qualify_reference import compile_reference
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            checkout,wrapper,deps,pins=self.fixture(root)
+            complete=deps.read_text()
+            deps.unlink()  # no real -MD build has happened
+            binary=root/'binary'
+            for name in [*pins, 'wrapper']:
+                missing=wrapper if name=='wrapper' else checkout/name
+                preflight=complete.replace(str(missing),'')
+                def compiler_spy(command):
+                    if '-M' in command:
+                        Path(command[command.index('-MF')+1]).write_text(preflight)
+                    else:
+                        # If preflight validation is weakened, let the fake
+                        # build and its VALID post-build list succeed. Thus a
+                        # missing preflight dependency cannot hide behind the
+                        # existing post-build guard.
+                        deps.write_text(complete)
+                        binary.write_bytes(b'synthetic build; never executed')
+                with self.subTest(missing=name), patch('qualify_reference.PINS',pins), patch('qualify_reference.run',side_effect=compiler_spy) as compiler:
+                    try:
+                        with self.assertRaises(AssertionError):
+                            compile_reference(checkout,wrapper,binary,deps,[])
+                        compiler.assert_called_once()
+                        self.assertIn('-M',compiler.call_args.args[0])
+                        self.assertFalse(binary.exists())
+                        self.assertFalse(deps.exists())
+                    finally:
+                        binary.unlink(missing_ok=True)
+                        deps.unlink(missing_ok=True)
+
     def test_reference_children_get_only_path_and_c_locale(self):
         from qualify_reference import child_environment
         with patch.dict('os.environ',{'PATH':'/usr/bin:/bin','GITHUB_TOKEN':'synthetic','LD_PRELOAD':'synthetic'},clear=True):

@@ -280,3 +280,17 @@ killed by `test_extra_include_is_rejected_before_real_compilation`; the source
 was restored. The isolated, no-permissions CI job and minimal environment
 remain unchanged. No Rust source, public API, dependency, expected vector or
 checksum-domain policy changes.
+
+### Preflight missing-dependency sensitivity (#289 R1)
+
+The compiler-spy control now removes each of the 13 pins and, separately, the
+wrapper from the preflight list. Each case refuses after exactly one `-M`
+invocation, with neither binary nor real-build `.d` file created. If a weakened
+preflight reaches the fake real build, the spy supplies a valid post-build
+list: this independently pins the preflight guard rather than reusing the
+post-build refusal as its oracle.
+
+All 12 Python tests pass under `python3 -I`. Q7 (preflight accepts missing
+entries while still refusing extras; post-build equality unchanged) is killed
+by all 14 subcases. The source was restored byte-for-byte. This follow-up changes
+only the test and this evidence note; no original C was compiled locally.
