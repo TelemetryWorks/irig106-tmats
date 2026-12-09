@@ -61,7 +61,7 @@ class EngineeringPolicy(unittest.TestCase):
         for workflow in e.WORKFLOWS:
             job=next(iter(self.configs[workflow]['jobs']))
             for scope in ['workflow','job','step']:
-                for expression in ['${{ secrets.CRATES_TOKEN }}', "${{ SECRETS ['CRATES_TOKEN'] }}"]:
+                for expression in ['${{ secrets.CRATES_TOKEN }}', "${{ SECRETS ['CRATES_TOKEN'] }}", "${{ secrets\n['CRATES_TOKEN'] }}"]:
                     with self.subTest(workflow=workflow,scope=scope,expression=expression):
                         c=copy.deepcopy(self.configs)
                         target=c[workflow] if scope=='workflow' else c[workflow]['jobs'][job]

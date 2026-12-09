@@ -120,7 +120,7 @@ def check_policy(configs):
     require(core['on']=={'workflow_call':{'inputs':{'os':{'type':'string','required':True}}}}, 'core build input boundary')
     for wf in configs.values():
         serialized=json.dumps(wf)
-        require(not re.search(r'\bsecrets\s*(?:\.|\[)',serialized,re.I),'no secret expression at any workflow scope')
+        require(not re.search(r'\bsecrets\b',serialized,re.I),'no secret expression at any workflow scope')
         require(not re.search(r'\bCARGO_(?:REGISTRY|REGISTRIES_[A-Z0-9_]+)_TOKEN\b',serialized),'no registry credential variable at any workflow scope')
         require(wf['permissions']=={'contents':'read'}, 'no write/OIDC permission anywhere in engineering')
         for job in wf['jobs'].values():

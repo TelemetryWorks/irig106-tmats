@@ -181,13 +181,13 @@ could bypass the intended regression checks. New tests reproduced 49 failures
 before the fix (before adding the two compound-command probes).
 
 The checker now inspects each entire serialized workflow for secret expressions
-(dot or bracket access, case-insensitive) and both default/named-registry token
+(the reserved context name, case-insensitive, including multiline access) and both default/named-registry token
 variable forms. Every `run:` in every job, including a newly added job, must
 exactly match a reviewed engineering command. This rejects command chaining,
 newlines and direct publishing/release/owner/yank/API-write commands; it does
 not try to parse shell or accept an upload because another command says
 `--dry-run`. The workflows themselves are byte-identical to the reviewed head.
-The existing 28 faults now have 73 additional scope/command/token fault cases
+The existing 28 faults now have 82 additional scope/command/token fault cases
 across three new tests, giving 15 test methods in total.
 
 These controls are regression tests, not a sandbox for arbitrary source changes.
@@ -201,7 +201,7 @@ Four checker mutants ran separately through all 15 Python tests, with a
 
 | Checker mutant | Result | Failing subtests |
 | --- | --- | ---: |
-| Remove workflow-wide secret check | KILLED | 18 |
+| Remove workflow-wide secret check | KILLED | 27 |
 | Remove exact command allowlist | KILLED | 41 |
 | Replace exact command equality with substring matching | KILLED | 10 |
 | Remove registry-variable check | KILLED | 3 |
