@@ -256,3 +256,49 @@ fn checksum_explicit_query_work_has_no_other_owner_or_receipt_archive_term() {
         }
     });
 }
+
+#[test]
+fn checksum_query_counter_observes_explicit_paged_recipe_and_drain() {
+    in_context(ExactSetupLayout::V24R1, |c| {
+        let mut stream = Stream::new(
+            [
+                setup(7, 0, 0, b"A:"),
+                setup(7, 1, 0, b""),
+                setup(7, 2, 0, b"b;"),
+            ]
+            .concat(),
+            true,
+        );
+        let mut b = ManagedBudget::new(16 << 20);
+        let mut p = Producer::admit(c, SessionStart { label: None }, 1, &mut b).unwrap();
+        for _ in 0..3 {
+            stream.packet(|r| p.dispatch(r, &mut b, &mut Work::default()).unwrap());
+        }
+        let outcome = stream
+            .reader
+            .next_packet_into(&mut stream.buf, Instant::now() + Duration::from_secs(10));
+        let observation = stream
+            .ingress
+            .observe(&stream.reader, &stream.buf, &outcome)
+            .unwrap();
+        p.terminal(&observation, &mut b, &mut Work::default())
+            .unwrap();
+        let mut workspace =
+            Workspace::admit_with(&mut b, || Ok(p.revision(0).unwrap().unwrap())).unwrap();
+        let before = crate::checksum_domain::query_count();
+        let recipe = workspace.recipe(Carrier::RawText, None).unwrap();
+        assert_eq!(crate::checksum_domain::query_count() - before, 1);
+        let mut work = DomainWork::default();
+        let mut parts = recipe.parts(&mut work).unwrap();
+        assert_eq!(parts.next(), Some((0, &b"A:"[..])));
+        assert_eq!(parts.next(), Some((2, &b"b;"[..])));
+        assert!(parts.next().is_none());
+        assert_eq!(
+            crate::checksum_domain::query_count() - before,
+            4,
+            "one recipe, two nonempty paged chunks, one draining None"
+        );
+        assert!(parts.next().is_none());
+        assert_eq!(crate::checksum_domain::query_count() - before, 5);
+    });
+}

@@ -24,3 +24,11 @@ Every result is Calculated (raw, with source/options identity) or Refused with
 Unavailable and its cause. A qualification job can fail without presenting a
 semantic Mismatch/Failed checksum. DATA/secondary integrity, Format 4 and
 registry/SHA prerequisites are never consumed or promoted by these tools.
+
+Every one of the 13 compiled upstream files is SHA-256-verified before each
+compiler invocation. The non-system dependency file must then equal that set
+plus the current wrapper, including sensitivity builds. Source corruption or
+a newly reached header fails closed. The dedicated CI job has no repository
+permissions and runs no Rust tests after the reference. Children get only PATH
+and LC_ALL=C. Python-only JSON/RSP artifacts are excluded from Cargo packaging;
+`domains.tsv` remains shipped for the real Rust tests.

@@ -25,6 +25,10 @@ def main() -> None:
             with tarfile.open(root / "target" / "package" / f"{package}.crate") as archive:
                 with archive.extractfile(f"{package}/LICENSE") as license_file:
                     assert license_file.read() == license_text, package
+                if name == "irig106-tmats":
+                    prefix = f"{package}/tests/data/checksum/"
+                    checksum_data = {item for item in archive.getnames() if item.startswith(prefix)}
+                    assert checksum_data == {prefix + "domains.tsv"}, checksum_data
                 archive.extractall(destination, filter="data")
         # Only this archive test patches the unpublished pair together. It is
         # not crates.io-only release evidence for third-party dependencies.

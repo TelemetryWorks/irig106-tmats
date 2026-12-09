@@ -19,4 +19,4 @@
 *.woff2 binary
 
 # Preserve published NIST response bytes, including original CRLF (hash pin).
-crates/irig106-tmats/tests/data/checksum/SHA256ShortMsg.rsp -text
+crates/irig106-tmats/tests/data/checksum/SHA256ShortMsg.rsp -text -whitespace

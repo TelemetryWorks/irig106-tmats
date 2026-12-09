@@ -22,7 +22,7 @@ mod ascii_shape;
 mod budget;
 mod character;
 // #287 private raw-domain qualification; no SHA/flex production kernel.
-#[allow(dead_code)]
+#[cfg_attr(not(test), allow(dead_code))]
 mod checksum_domain;
 // Private E1 capture is staged until enclosing core-receipt integration.
 #[cfg_attr(not(test), allow(dead_code))]

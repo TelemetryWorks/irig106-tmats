@@ -6179,3 +6179,14 @@ Format 4 remains unconsumed (OQ1 deferred, current coordinator boundary A,
 not an owner decision). No raw recipe/calculation grants checksum authority or
 changes trust C, the eleven assessment reasons or the 38 structural slots.
 SHA/provider, Rust flex-port and record-facing verify/stamp work remain open.
+
+### #288 review counter and source-pin sensitivity
+
+`checksum_query_counter_observes_explicit_raw_recipe_and_drain` and
+`checksum_query_counter_observes_explicit_paged_recipe_and_drain` each pin the
+literal query-count delta 4 for recipe plus full drain, and 5 after a fused
+call. These are positive controls for the existing zero-query host assertions.
+Python source controls verify corruption/removal of each of 13 pins refuses
+before the compiler, and every build's dependency closure is exactly pinned
+upstream files plus wrapper. The reference runs in an isolated, no-permissions
+CI job, with minimal child environments. Expected numeric artifacts are unchanged.

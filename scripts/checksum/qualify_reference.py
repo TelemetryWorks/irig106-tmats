@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import shlex
 import struct
 import subprocess
 import tempfile
@@ -16,8 +17,43 @@ from oracle import ROOT, REF, PINS
 from verify_vectors import verify, digest
 
 
+def child_environment():
+    # No GitHub credentials/runtime tokens or ambient loader/compiler flags.
+    return {'LC_ALL': 'C', 'PATH': os.environ['PATH']}
+
+
 def run(args, **kwargs):
-    return subprocess.run(args, check=True, timeout=120, **kwargs)
+    return subprocess.run(args, check=True, timeout=120, env=child_environment(), **kwargs)
+
+
+def verify_upstream(checkout):
+    assert len(PINS) == 13, 'complete compiled upstream source set required'
+    for name, pin in PINS.items():
+        path = checkout / name
+        assert path.is_file() and not path.is_symlink(), f'missing/indirect upstream source {name}'
+        assert digest(path) == pin, f'reference hash mismatch {name}'
+
+
+def verified_dependencies(checkout, wrapper, deps):
+    checkout, wrapper = checkout.resolve(), wrapper.resolve()
+    paths = {Path(p).resolve(strict=True) for p in shlex.split(deps.read_text().replace('\\\n', '').split(':', 1)[1])}
+    expected = {checkout / name for name in PINS} | {wrapper}
+    # System headers belong to the runner's recorded compiler/libc, not fetched
+    # source. Every other dependency must equal the pinned files + this wrapper.
+    system_roots = (Path('/usr/include'), Path('/usr/lib/gcc'))
+    non_system = {p for p in paths if not any(p.is_relative_to(root) for root in system_roots)}
+    assert non_system == expected, {'unexpected': sorted(map(str, non_system - expected)), 'missing': sorted(map(str, expected - non_system))}
+    verify_upstream(checkout)  # also refuse a compile-time source rewrite
+    return {str(p.relative_to(checkout)) if p.is_relative_to(checkout) else str(p): digest(p) for p in sorted(paths)}
+
+
+def compile_reference(checkout, wrapper, binary, deps, flags):
+    # Applies to both the four qualification profiles and every sensitivity
+    # build. The mocked-compiler unit controls prove refusals precede this call.
+    verify_upstream(checkout)
+    command = ['gcc', *flags, '-MD', '-MF', str(deps), '-I'+str(checkout/'src'), str(wrapper), '-o', str(binary)]
+    run(command)
+    return command, verified_dependencies(checkout, wrapper, deps)
 
 
 def limits():
@@ -68,10 +104,10 @@ def sensitivity(tmp, checkout, flags, cases):
         assert old in original,(name,'unmatched edit')
         source=tmp/(name+'.c');binary=tmp/name
         source.write_text(original.replace(old,new))
-        run(['gcc',*flags,'-I'+str(checkout/'src'),str(source),'-o',str(binary)])
+        compile_reference(checkout, source, binary, tmp/(name+'.d'), flags)
         c=fixtures[case_id]
         with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-            executed=subprocess.run([str(binary),c['mode'],str(c['version']),str(c['flags'])],input=payload(c),stdout=output,stderr=errors,timeout=5,preexec_fn=limits,env={**os.environ,'LC_ALL':'C'})
+            executed=subprocess.run([str(binary),c['mode'],str(c['version']),str(c['flags'])],input=payload(c),stdout=output,stderr=errors,timeout=5,preexec_fn=limits,env=child_environment())
             assert executed.returncode==0,(name,'not a valid output mutant',executed.returncode)
             output.seek(0)
             try:
@@ -101,27 +137,23 @@ def main():
         run(['git', 'init', '-q', str(checkout)])
         run(['git', '-C', str(checkout), 'fetch', '--depth=1', 'https://github.com/bbaggerman/irig106lib.git', REF], stdout=subprocess.DEVNULL)
         run(['git', '-C', str(checkout), 'checkout', '-q', '--detach', 'FETCH_HEAD'])
-        actual = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD'], text=True).strip()
+        actual = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD'], text=True, env=child_environment()).strip()
         assert actual == REF
-        for name, pin in PINS.items():
-            assert digest(checkout/name) == pin, f'reference hash mismatch {name}'
-        report['tree'] = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD^{tree}'], text=True).strip()
-        report['source_tree'] = subprocess.check_output(['git','-C',str(checkout),'ls-tree','-r','HEAD'], text=True)
-        report['compiler'] = subprocess.check_output(['gcc','--version'], text=True)
-        report['compiler_target'] = subprocess.check_output(['gcc','-dumpmachine'], text=True).strip()
+        verify_upstream(checkout)
+        report['tree'] = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD^{tree}'], text=True, env=child_environment()).strip()
+        report['source_tree'] = subprocess.check_output(['git','-C',str(checkout),'ls-tree','-r','HEAD'], text=True, env=child_environment())
+        report['compiler'] = subprocess.check_output(['gcc','--version'], text=True, env=child_environment())
+        report['compiler_target'] = subprocess.check_output(['gcc','-dumpmachine'], text=True, env=child_environment()).strip()
         for bits in [64, 32]:
             for char in ['signed', 'unsigned']:
                 label = f'{bits}-{char}'
                 binary, deps = tmp/label, tmp/(label+'.d')
                 flags = [f'-m{bits}', f'-f{char}-char', '-std=c99', '-D_GNU_SOURCE', '-O1', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections']
-                command = ['gcc', *flags, '-MD', '-MF', str(deps), '-I'+str(checkout/'src'), str(ROOT/'scripts/checksum/reference_wrapper.c'), '-o', str(binary)]
-                run(command)
-                dependency_paths = deps.read_text().replace('\\\n', '').split(':',1)[1].split()
-                dependencies = {str(Path(p).relative_to(checkout)) if Path(p).is_relative_to(checkout) else str(Path(p)): digest(Path(p)) for p in dependency_paths}
+                command, dependencies = compile_reference(checkout, ROOT/'scripts/checksum/reference_wrapper.c', binary, deps, flags)
                 results = []
                 for c in cases:
                     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-                        run_result = subprocess.run([str(binary), c['mode'], str(c['version']), str(c['flags'])], input=payload(c), stdout=output, stderr=errors, timeout=5, preexec_fn=limits, env={**os.environ, 'LC_ALL':'C'})
+                        run_result = subprocess.run([str(binary), c['mode'], str(c['version']), str(c['flags'])], input=payload(c), stdout=output, stderr=errors, timeout=5, preexec_fn=limits, env=child_environment())
                         assert run_result.returncode == 0, (label,c['id'],'qualification gap',run_result.returncode)
                         assert errors.tell() <= 4 << 20
                         assert output.tell() <= 4 << 20

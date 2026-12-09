@@ -61,10 +61,16 @@ There is still no Rust SHA kernel to validate or expose.
 Only CI builds/runs original `bbaggerman/irig106lib`
 `1e9c5d731566c20868e94d6617faa3e1f4d594a4`, tree
 `4252c74595b6c7dec61a4f607ca503184591b6a0`. Before compilation the driver
-checks that commit and all three accepted SHA-256 pins. The full tree,
+checks that commit and all **13 compiled upstream file SHA-256 pins before
+every gcc build**, including the sensitivity controls. After each build its
+non-system `.d` dependency set must equal those 13 files plus the wrapper;
+newly reached headers refuse. System compiler/libc headers are separately
+identified and recorded. The full tree,
 compiled dependency-file hashes, compiler/target/flags, locale, wrapper hash,
 wire inputs, case identities, raw statuses, prepared lines, per-line values,
-opcodes and totals are recorded in the CI artifact. No upstream source is
+opcodes and totals are recorded in the CI artifact. The reference runs in its own job with `permissions: {}` and no
+subsequent Rust tests in that VM; subprocesses receive only PATH and LC_ALL=C.
+No upstream source is
 vendored, modified, linked to Rust or called by FFI.
 
 The wrapper includes the **unmodified original translation unit**, sets its
@@ -164,7 +170,7 @@ Rust flex-port and record-facing verify/stamp mutants remain **DEFERRED**,
 not mocked or represented as closed by recipe/reference tests.
 
 The [machine-readable domain report](../../scripts/checksum/evidence/domain-mutations.json)
-records **separate** nonempty scopes for each mutant: 9 checksum-related lib
+records **separate, filtered** nonempty scopes for each mutant: 9 checksum-related lib
 tests (including existing trust-C tests), one actual-source integration test and
 29 doctests. It credits only killing scopes; no doctest kill is invented.
 The allocation-only mutants are killed by the integration allocator window.
@@ -192,7 +198,7 @@ they are not represented as Rust test kills. The
 [executed reference summary](../../scripts/checksum/evidence/reference-qualification.json)
 links the full build/input/status/output artifact, and exact-head CI reruns it.
 
-Final local workspace baseline: **486 lib, 551 library integration, 5 CLI and
+Initial local workspace baseline at `98b5234e`: **486 lib, 551 library integration, 5 CLI and
 29 doc tests**, all passing (1,071 total). The additional Parts alias/non-Clone
 compile controls passed in a separate actual-source integration rerun.
 Seven Python qualification tests pass. The same-toolchain/all-features rustdoc
@@ -202,3 +208,53 @@ The committed graph comparison ignores only compiler IDs, source spans, docs
 and link IDs; a changed public signature/trait shape changes its fingerprint.
 #241/#256/#282 behavior and all existing public-host allocator gates are retained.
 No SHA/provider, Rust flex-port, registry export or verify/stamp gate is closed.
+
+## #288 review follow-up (C1–C3)
+
+C1 expands the upstream pin set from three to all thirteen actually compiled
+files, using the reviewer's independently checked hashes. Each hash is verified
+before invoking gcc, and every normal/sensitivity build checks the exact
+non-system dependency closure afterward. Ten Python tests include per-file
+corruption/removal controls that never reach the mocked compiler, and
+missing/extra/foreign dependency refusals. No original C is compiled locally.
+The fixture manifest's source-pin and oracle-source metadata was updated;
+**no expected preimage, digest, signature, trace or case set was regenerated**.
+The weighted traces reuse the Python preparation/selection model and are
+independent of the C reference, not a third independent oracle.
+
+C2 excludes Python-only JSON/RSP artifacts from the published library package.
+They remain repository CI inputs, while `domains.tsv` stays in the package for
+both Rust `include_str!` test modules. Package count/size evidence follows
+below after the dry run. No dependency changed.
+
+C3 adds explicit raw and actual-paged positive controls for the query counter.
+Each proves an exact delta of **4** (one recipe, two returned chunks, draining
+None), then **5** after an additional fused call. These literal assertions give
+the zero-query delivery checks sensitivity to a disabled counter. R14's
+unfiltered lib kill and the final restored baseline are recorded below.
+
+The dead-code allowance now applies only outside tests. Its removal trigger
+is the first production checksum-domain consumer, recorded in ROADMAP. The
+NIST response keeps its original CRLF/hash with `-text -whitespace`, so Git's
+whitespace gate remains usable.
+
+C2 package evidence: `cargo publish --workspace --dry-run --allow-dirty`
+succeeds with **237 library files, 3.3 MiB (676.0 KiB compressed)**; the
+separately retained `.crate` is **692,265 bytes**, versus the reviewed
+729,949 bytes. Its only `tests/data/checksum/` member is `domains.tsv`.
+The existing shipped-archive gate now enforces that exact set before running
+its CLI tests. The CLI archive remains 9 files. No publication occurred.
+
+R14 is killed in a separate **unfiltered** lib run: **486 passed / 2 failed**,
+exactly the raw and paged counter-positive controls. Separate integration
+(551) and doc (29) runs pass, as expected for this test-only instrument. See
+[the R14 report](../../scripts/checksum/evidence/review-r14.json). Sources were
+restored byte-for-byte. The earlier D/F reports remain historical **filtered**
+kill evidence (their recorded command lines name the filters); they are not
+represented as unfiltered runs.
+
+Restored follow-up baseline: **488 lib, 551 library integration, 5 CLI and
+29 doc tests** pass in the full workspace/all-features run (1,073 total).
+The ten Python tests pass; formatting, trace-matrix and whitespace checks pass.
+No production Rust instruction, field, layout, charge or public signature
+changed in this follow-up (the conditional dead-code annotation is metadata).

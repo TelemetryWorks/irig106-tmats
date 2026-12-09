@@ -79,5 +79,79 @@ class Qualification(unittest.TestCase):
         self.assertEqual(expected('raw',b'',2,0)['label'],'Unavailable')
 
 
+class ReferenceInputs(unittest.TestCase):
+    def fixture(self, root):
+        import hashlib
+        from oracle import PINS
+        checkout = root/'upstream'
+        pins = {}
+        for name in PINS:
+            path = checkout/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            content = ('synthetic pin test only: '+name).encode()
+            path.write_bytes(content)
+            pins[name] = hashlib.sha256(content).hexdigest()
+        wrapper = root/'wrapper.c'
+        wrapper.write_text('synthetic dependency test; never compiled')
+        deps = root/'output.d'
+        paths = [checkout/name for name in pins] + [wrapper]
+        deps.write_text('output: '+' '.join(map(str, paths))+'\n')
+        return checkout, wrapper, deps, pins
+
+    def test_every_upstream_pin_is_checked_before_the_compiler(self):
+        from qualify_reference import compile_reference
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            checkout,wrapper,deps,pins=self.fixture(root)
+            self.assertEqual(len(pins),13)
+            for name in pins:
+                path=checkout/name
+                original=path.read_bytes()
+                for fault in ['changed','missing']:
+                    with self.subTest(name=name,fault=fault), patch('qualify_reference.PINS',pins), patch('qualify_reference.run') as compiler:
+                        if fault=='changed': path.write_bytes(original+b'changed')
+                        else: path.unlink()
+                        try:
+                            with self.assertRaises(AssertionError):
+                                compile_reference(checkout,wrapper,root/'binary',deps,[])
+                            compiler.assert_not_called()
+                        finally:
+                            path.write_bytes(original)
+
+    def test_exact_dependency_closure_is_enforced_after_each_build(self):
+        from qualify_reference import compile_reference
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            checkout,wrapper,deps,pins=self.fixture(root)
+            original=deps.read_text()
+            with patch('qualify_reference.PINS',pins), patch('qualify_reference.run') as compiler:
+                _,observed=compile_reference(checkout,wrapper,root/'binary',deps,[])
+                compiler.assert_called_once()
+                self.assertEqual(set(observed),set(pins)|{str(wrapper)})
+                extra=checkout/'src/newly_reached.h'
+                extra.write_text('not approved')
+                for source in [*pins, 'wrapper', 'unexpected']:
+                    with self.subTest(source=source):
+                        if source=='unexpected':
+                            deps.write_text(original.strip()+' '+str(extra)+'\n')
+                        else:
+                            missing=wrapper if source=='wrapper' else checkout/source
+                            deps.write_text(original.replace(str(missing),''))
+                        with self.assertRaises(AssertionError):
+                            compile_reference(checkout,wrapper,root/'binary',deps,[])
+                # A fetched source outside the checkout cannot hide as a system
+                # dependency. Only the runner's compiler/libc roots are exempt.
+                foreign=root/'foreign.h'
+                foreign.write_text('foreign non-system header')
+                deps.write_text(original.strip()+' '+str(foreign)+'\n')
+                with self.assertRaises(AssertionError):
+                    compile_reference(checkout,wrapper,root/'binary',deps,[])
+
+    def test_reference_children_get_only_path_and_c_locale(self):
+        from qualify_reference import child_environment
+        with patch.dict('os.environ',{'PATH':'/usr/bin:/bin','GITHUB_TOKEN':'synthetic','LD_PRELOAD':'synthetic'},clear=True):
+            self.assertEqual(child_environment(),{'PATH':'/usr/bin:/bin','LC_ALL':'C'})
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -209,3 +209,21 @@ fn checksum_all_partitions_of_short_seeds_preserve_exact_domain_and_single_curso
     assert!(p.next().is_none());
     assert_eq!(work, Work::default());
 }
+
+#[test]
+fn checksum_query_counter_observes_explicit_raw_recipe_and_drain() {
+    let chunks: [&[u8]; 3] = [b"A:", b"", b"b;"];
+    let mut b = ManagedBudget::new(1 << 20);
+    let mut workspace = Workspace::admit_with(&mut b, || Raw::new(&chunks)).unwrap();
+    let before = query_count();
+    let recipe = workspace.recipe(Carrier::RawText, None).unwrap();
+    assert_eq!(query_count() - before, 1, "the explicit recipe must count");
+    let mut work = Work::default();
+    let mut parts = recipe.parts(&mut work).unwrap();
+    assert_eq!(parts.by_ref().count(), 2);
+    // One recipe + two yielded chunks + the draining None. Literal, not an
+    // allowance derived from the counter or its own implementation output.
+    assert_eq!(query_count() - before, 4);
+    assert!(parts.next().is_none());
+    assert_eq!(query_count() - before, 5);
+}
