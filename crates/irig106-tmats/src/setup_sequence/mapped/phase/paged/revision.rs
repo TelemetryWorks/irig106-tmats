@@ -1,5 +1,6 @@
 //! Private R3c consumer ports. Identity is a live owner/producer borrow, never
 //! an active slot or serialized address. Assessment/semantic APIs remain gated.
+mod checksum;
 use super::*;
 use crate::setup_sequence::mapped::producer_port::Read as _;
 use crate::{FramedRegion, SetupMappedRange, SetupProvenanceRangeError, SetupTextRangeError, Span};

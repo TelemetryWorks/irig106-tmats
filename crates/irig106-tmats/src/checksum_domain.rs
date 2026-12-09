@@ -96,7 +96,9 @@ impl<S: Source> Workspace<S> {
         let reservation = budget.reserve(charge).map_err(Admission::Budget)?;
         let source = factory().map_err(Admission::Source)?;
         let ready = Self { source };
-        reservation.check_actual(charge).map_err(Admission::Budget)?;
+        reservation
+            .check_actual(charge)
+            .map_err(Admission::Budget)?;
         reservation
             .commit_replacing(charge, 0)
             .map_err(|e| match e {
@@ -199,20 +201,30 @@ pub(crate) struct RawCursor<'a> {
 }
 impl<'a> Raw<'a> {
     pub(crate) fn new(chunks: &'a [&'a [u8]]) -> Result<Self, Refusal> {
-        let extent = chunks.iter().try_fold(0usize, |n, b| n.checked_add(b.len()))
+        let extent = chunks
+            .iter()
+            .try_fold(0usize, |n, b| n.checked_add(b.len()))
             .ok_or(Refusal::SourceChanged)?;
         Ok(Self { chunks, extent })
     }
 }
 impl sealed::Sealed for Raw<'_> {}
 impl Source for Raw<'_> {
-    type Cursor<'a> = RawCursor<'a> where Self: 'a;
-    fn extent(&self) -> usize { self.extent }
+    type Cursor<'a>
+        = RawCursor<'a>
+    where
+        Self: 'a;
+    fn extent(&self) -> usize {
+        self.extent
+    }
     fn identity(&self) -> [usize; 3] {
         [self.chunks.as_ptr().addr(), self.chunks.len(), self.extent]
     }
     fn cursor(&self) -> Self::Cursor<'_> {
-        RawCursor { chunks: self.chunks.iter(), offset: 0 }
+        RawCursor {
+            chunks: self.chunks.iter(),
+            offset: 0,
+        }
     }
 }
 impl<'a> Iterator for RawCursor<'a> {
