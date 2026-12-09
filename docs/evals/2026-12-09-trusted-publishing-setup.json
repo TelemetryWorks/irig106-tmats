@@ -1,0 +1,182 @@
+{
+  "observed_at": "2026-12-09T06:16:52.238564+00:00",
+  "scope": "read-only provider analysis; no settings, OIDC, signature, registry upload or release calls",
+  "source_base": "4bb45d35eac82e1d213e38ce8c51a9e8c7f5f1a3",
+  "org_policy_commit": "8307e2a497c2e31d7f924812fbb681f897637d55",
+  "org_policy_sha256": "7906f99772c7c0847ec04e0c34d0090ac86c2b65ca555973a7b4cb81e0ed5700",
+  "publisher_bindings": "NOT VERIFIED: owner must inspect/correct both per-crate bindings; TP-only flag is insufficient",
+  "environment_note": "prevent_self_review=False; recorded only, not changed or required by current org policy",
+  "cases": [
+    {
+      "case": "repository",
+      "observed": "TelemetryWorks/irig106-tmats",
+      "expected": "TelemetryWorks/irig106-tmats",
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "public repository",
+      "observed": false,
+      "expected": false,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "default branch",
+      "observed": "main",
+      "expected": "main",
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "fresh merged replay base",
+      "observed": "4bb45d35eac82e1d213e38ce8c51a9e8c7f5f1a3",
+      "expected": "4bb45d35eac82e1d213e38ce8c51a9e8c7f5f1a3",
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "no pre-existing publisher workflow",
+      "observed": false,
+      "expected": false,
+      "matches": true,
+      "meaning": "not yet registered as a workflow on main"
+    },
+    {
+      "case": "intended CI workflow",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "protected environment name",
+      "observed": "crates-io",
+      "expected": "crates-io",
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "required owner review",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "administrator bypass",
+      "observed": false,
+      "expected": false,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "custom deployment selection",
+      "observed": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      },
+      "expected": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      },
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "v* tags eligible",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "no branch or extra deployment pattern",
+      "observed": [
+        [
+          "v*",
+          "tag"
+        ]
+      ],
+      "expected": [
+        [
+          "v*",
+          "tag"
+        ]
+      ],
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "library exists",
+      "observed": 200,
+      "expected": 200,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "library remains placeholder",
+      "observed": "0.0.2",
+      "expected": "0.0.2",
+      "matches": true,
+      "meaning": "not release readiness"
+    },
+    {
+      "case": "library TP-only",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "does NOT verify publisher repo/workflow/environment binding"
+    },
+    {
+      "case": "CLI missing",
+      "observed": 404,
+      "expected": 404,
+      "matches": true,
+      "meaning": "owner/coordinator bootstrap remains; never CI or this agent"
+    },
+    {
+      "case": "auth full-SHA pin",
+      "observed": {
+        "sha": "3268eb413133e2960fa4ae0e963ca76380c54cd9",
+        "type": "commit",
+        "url": "https://api.github.com/repos/rust-lang/crates-io-auth-action/git/commits/3268eb413133e2960fa4ae0e963ca76380c54cd9"
+      },
+      "expected": {
+        "sha": "3268eb413133e2960fa4ae0e963ca76380c54cd9",
+        "type": "commit",
+        "url": "https://api.github.com/repos/rust-lang/crates-io-auth-action/git/commits/3268eb413133e2960fa4ae0e963ca76380c54cd9"
+      },
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "auth runtime",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "binary variant source",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "known-good fixture",
+      "observed": "61da023e3fbd8212095e55be1fbff57ee52432870202fdc9a29c42f1c2cf5789",
+      "expected": "61da023e3fbd8212095e55be1fbff57ee52432870202fdc9a29c42f1c2cf5789",
+      "matches": true,
+      "meaning": "observed"
+    },
+    {
+      "case": "served known-good bytes",
+      "observed": true,
+      "expected": true,
+      "matches": true,
+      "meaning": "read-only CDN GET compared byte-for-byte to checked-in fixture"
+    }
+  ]
+}

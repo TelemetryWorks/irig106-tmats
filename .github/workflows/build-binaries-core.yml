@@ -1,0 +1,75 @@
+# ENGINEERING ONLY. No publication, authentication or signing is possible.
+# JSON syntax is valid YAML; inspect with Python stdlib, no new parser dependency.
+# Full action pins: checkout v7.0.1; rust-toolchain v1; upload-artifact v7.0.2;
+# download-artifact v8.0.2; crates-io-auth-action v1.0.6 (hard-disabled).
+# Activation requires a separately owner-authorized, reviewed source change.
+{
+  "name": "Native binary core (read-only)",
+  "on": {
+    "workflow_call": {
+      "inputs": {
+        "os": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "native": {
+      "name": "Build and smoke-test current CLI",
+      "runs-on": "${{ inputs.os }}",
+      "permissions": {
+        "contents": "read"
+      },
+      "timeout-minutes": 25,
+      "defaults": {
+        "run": {
+          "shell": "bash"
+        }
+      },
+      "env": {
+        "CARGO_BUILD_JOBS": "2"
+      },
+      "steps": [
+        {
+          "name": "Checkout v7.0.1 at event SHA",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "ref": "${{ github.sha }}",
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Install exact engineering Rust",
+          "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+          "with": {
+            "toolchain": "1.100.1"
+          }
+        },
+        {
+          "name": "Install pinned CycloneDX build tool",
+          "run": "cargo install cargo-cyclonedx --version 0.5.9 --locked"
+        },
+        {
+          "name": "Build exact native target, smoke and record SBOM",
+          "run": "python3 scripts/release/engineering.py binary --out \"$RUNNER_TEMP/native\""
+        },
+        {
+          "name": "Upload unsigned native candidate v7.0.2",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "engineering-native-${{ inputs.os }}-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/native/*",
+            "if-no-files-found": "error",
+            "retention-days": 7
+          }
+        }
+      ],
+      "if": "${{ contains(fromJSON('[\"ubuntu-24.04\",\"windows-2022\",\"macos-15\"]'), inputs.os) }}"
+    }
+  }
+}

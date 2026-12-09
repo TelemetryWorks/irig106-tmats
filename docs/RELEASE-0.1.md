@@ -588,8 +588,12 @@ and the protected `crates-io` environment. The sole first-upload exception is
 the coordinator/owner CLI name-placeholder bootstrap in RELEASING.md under
 the existing 2026-11-15 policy; CI never performs it or stores its token.
 [RELEASING.md](RELEASING.md) governs the library/CLI lockstep,
-package order, binaries, checksums, SBOMs and provenance. Workflow creation,
-publisher-registration verification and release execution are later work.
+package order, binaries, checksums, SBOMs and provenance. The
+[inert engineering workflow](research/2026-12-09-trusted-publishing-engineering.md)
+adds unsigned candidate checks only. Actual publication/signing/release jobs
+remain unimplemented hard stops, with no write/OIDC permission or live upload
+path. Owner setup/authorization and reviewed activation engineering remain
+required; the workflow cannot publish even after registrations/settings change.
 
 Every PR is handed to the independent reviewer with its exact commit head
 before the owner merges. Changed heads require fresh review; no admin bypass,
