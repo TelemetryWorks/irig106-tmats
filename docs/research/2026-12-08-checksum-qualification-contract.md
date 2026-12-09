@@ -1,7 +1,7 @@
 # Private checksum-domain and flex-reference qualification
 
-Status: PROPOSED; docs only. Base: main `73cb49a7` (#286, APPROVE at
-`3b0358e1`). Stop for contract review and merge before implementation.
+Status: ACCEPTED in #287, merged as `b8a88848` (APPROVE at `15d08f98`).
+Option-C implementation and evidence: [#288 record](2026-12-09-checksum-qualification-implementation.md).
 The [checksum analysis](2026-11-28-checksum-domain-development-analysis.md)
 and [flex acceptance](2026-11-27-flex-compatibility-acceptance.md) establish
 policy but leave the concrete reference API, executable oracles and paged
@@ -87,8 +87,8 @@ disagree (L3-SUM-004). A placeholder stays unverified (L3-SUM-005).
 
 **Trust C stays a separate dimension.** Preserve core's DATA state unchanged:
 Verified/Passed, Mismatch/Failed, NotChecked, or absent. NotChecked maps to
-Unavailable, never Failed; absent is not-applicable for that dimension, not
-invented verification. Neither raw calculation, G\SHA nor flex substitutes
+Unavailable, never Failed; an absent DATA checksum satisfies ADR-0042's DATA
+condition without inventing a Passed state. Neither raw calculation, G\SHA nor flex substitutes
 for or upgrades DATA state, and DATA state does not change their independently
 determined outcome. Thus a matching G\SHA cannot make an SRCC=1 first
 fragment with DATA NotChecked eligible. DATA Failed cannot force G\SHA
@@ -373,8 +373,9 @@ labelled compatibility), with a recommendation. Do not silently choose.
 Registry activation and final record-facing verification/stamping remain
 separate review gates.
 
-This PR is Markdown only. Standard text/pins/hashes were inspected; NIST files
-were retrieved and hash-pinned. No C reference or redesigned checksum
-implementation ran, no dependency/workflow changed, and no qualification gap
-was closed. Stop for review and merge. The coordinator has selected C;
-SHA-256 remains deferred and future dependencies need owner approval.
+At #287 contract review, only Markdown changed: standard text/pins/hashes
+were inspected and NIST files retrieved/hash-pinned. No C reference or
+redesigned checksum implementation had run, and no qualification gap was
+then closed. #287 is now approved and merged; option-C execution is recorded
+in the linked implementation note. SHA-256 remains deferred and future
+dependencies need owner approval.

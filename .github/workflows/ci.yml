@@ -54,6 +54,30 @@ jobs:
       - name: Run bounded 32-bit library tests
         run: cargo test -p irig106-tmats --lib --target i686-unknown-linux-gnu -- --test-threads=2 --nocapture
 
+  checksum-reference:
+    name: Checksum reference qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install existing i686 reference compiler support
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y gcc-multilib
+      - name: Check immutable checksum vectors and refusal controls
+        run: python3 -m unittest discover -s scripts/checksum -p 'test_*.py' -v
+      - name: Qualify pinned original flex reference (CI only)
+        run: python3 scripts/checksum/qualify_reference.py --output "$RUNNER_TEMP/checksum-reference"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checksum-reference
+          path: ${{ runner.temp }}/checksum-reference
+          if-no-files-found: error
+      # Do not run required Rust tests after third-party code in this VM.
+
   msrv:
     name: MSRV (1.85)
     runs-on: ubuntu-latest

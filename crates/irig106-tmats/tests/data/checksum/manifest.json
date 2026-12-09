@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-09T00:03:14.073890+00:00",
+  "generator_sha256": "b8d7e697686085869bdf33bb72d60ccf56d6d264f73afddfc9835bdd6d1f6c4f",
+  "oracle_sha256": "252dda5e238d0b5a45630998e95ad6140c7123957b345fe671a1aac735b20b96",
+  "reference": "1e9c5d731566c20868e94d6617faa3e1f4d594a4",
+  "reference_files": {
+    "src/i106_decode_tmats.c": "2aeee0e61f42619292061398d06e8a641040017b9a92fad2c6621d745265a177",
+    "src/i106_decode_tmats.h": "7fa5357bb3ae88dabcc4b9256e00ef9106fa3929bacdf2cb8b222c8ade34a8dd",
+    "src/i106_decode_tmats_common.h": "f5841b5e36672d65e81da7b131693828c3e78f8661dce894d6b4fec6b8e965ee",
+    "src/config.h": "30e727d6d15227c099d7bf4a6267dc55adc53f3e82823be2d130327856ad5ce5",
+    "src/i106_stdint.h": "7d068b2566ed1d08033626cd7a8cbd288f24098b29b21ed9f9d7437bf449485b",
+    "src/irig106ch10.h": "4dc35f042828768370d601eebd1967a8304b22d2c9db5dfad44eee4e704f7fc8",
+    "src/i106_decode_tmats_g.h": "7561d6762ed9a04002b35eabc868d60229a1de37000d3af91d08dafc5d2f7713",
+    "src/i106_decode_tmats_r.h": "5e9de001467df8047799820f59772893395f4548452c69e13b3feda3de647915",
+    "src/i106_decode_tmats_m.h": "7154c92b406430f773860c1f8b945800ee0847d6d4d80903a44141f2884c9b90",
+    "src/i106_decode_tmats_p.h": "76658ae04b17743c4e19a577148bd3505b61883102dafac50582e468b7f63637",
+    "src/i106_decode_tmats_b.h": "c0aadd285605155e5ef839cbecfc7d8aa49138fbcdc4e6b501310cb7bc1a7d25",
+    "src/i106_decode_tmats_c.h": "5acaa2b4c396ccf063e46008aeedfac3163581eef1b70a1d16f4de804cb06011",
+    "src/i106_decode_tmats_d.h": "ce49b5680a0240c115c8d345ab59ffc67e3f544e01c87685d8e95f4c7f0c3cee"
+  },
+  "nist_sources": [
+    {
+      "name": "fips180-4.pdf",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+      "sha256": "0455b406d89648d20cbde375561e19c245b9815e894164c2670772e3d54deb82",
+      "retrieved_utc": "2026-12-08"
+    },
+    {
+      "name": "SHA256.pdf",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA256.pdf",
+      "sha256": "7006b6549dad2fc8c6f29417a921f2e48208157ef496a7e1e1d7d17c5cc1e7db",
+      "retrieved_utc": "2026-12-08"
+    },
+    {
+      "name": "shabytetestvectors.zip",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip",
+      "sha256": "929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8",
+      "retrieved_utc": "2026-12-08"
+    }
+  ],
+  "nist_member": {
+    "path": "shabytetestvectors/SHA256ShortMsg.rsp",
+    "sha256": "75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c",
+    "cases": 65
+  },
+  "domain_cases": 12,
+  "flex_cases": 1094,
+  "files": {
+    "SHA256ShortMsg.rsp": "75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c",
+    "domains.tsv": "12061a21c80176f28deb8483f8d2eeef96428276416e03af064ee2ddb17415ed",
+    "flex.json": "27b5fc3fe776a3c1caa6ef997f0afa40b290ec72b9294e39552adf95c8f39929",
+    "backend-provenance.json": "bbf29e7f417792dcac3483c3377ab3167ec86b00403d621c9f8670690d23fd1d"
+  },
+  "authority": "raw qualification only; no G\\SHA verification / registry activation",
+  "pin_expansion": {
+    "review": "#288 C1",
+    "note": "All 13 compiled upstream sources pinned before compile; expected vectors unchanged."
+  }
+}

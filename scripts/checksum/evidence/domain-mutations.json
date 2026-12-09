@@ -1,0 +1,1432 @@
+{
+  "commands": {
+    "lib": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--lib",
+      "checksum_"
+    ],
+    "integration": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--test",
+      "checksum_domain"
+    ],
+    "doc": [
+      "cargo",
+      "test",
+      "-p",
+      "irig106-tmats",
+      "--doc"
+    ]
+  },
+  "baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "1",
+          "0"
+        ]
+      ]
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "D01-ignore-exclusion",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D02-exclude-extra-byte",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D03-exclude-one-less",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "4",
+              "5"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D04-trim-outside-bytes",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D05-truncate-nul",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D06-truncate-high",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D07-rewrite-case",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D08-over-withhold",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D13-false-fail",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D14-receiver-unchecked",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D15-source-unchecked",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D16-extent-unchecked",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D17-bounds-unchecked",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D18-empty-exclusion",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D19-source-replay",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D20-query-alloc",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D21-query-zeroed",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D22-query-realloc",
+      "killed": [
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 0,
+          "results": [
+            [
+              "9",
+              "0"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D23-double-debit",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D24-refund-retained",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "3",
+              "6"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D25-omit-charge",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "6",
+              "3"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D26-late-preflight",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D30-reason-swap",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D09-wrong-PacketData",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D10-wrong-SecondaryHeader",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D11-wrong-Format4",
+      "killed": [
+        "lib",
+        "integration"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 101,
+          "results": [
+            [
+              "0",
+              "1"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D12-wrong-Flex",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D27-owner-id-reused",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D28-producer-unbound",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D29-owner-unbound",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "7",
+              "2"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D31-other-owner-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D32-receipt-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D33-frame-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "D34-map-archive",
+      "killed": [
+        "lib"
+      ],
+      "scopes": {
+        "lib": {
+          "exit": 101,
+          "results": [
+            [
+              "8",
+              "1"
+            ]
+          ]
+        },
+        "integration": {
+          "exit": 0,
+          "results": [
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "doc": {
+          "exit": 0,
+          "results": [
+            [
+              "4",
+              "0"
+            ],
+            [
+              "25",
+              "0"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "archive_baseline": {
+    "lib": {
+      "exit": 0,
+      "results": [
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    "integration": {
+      "exit": 0,
+      "results": [
+        [
+          "1",
+          "0"
+        ]
+      ]
+    },
+    "doc": {
+      "exit": 0,
+      "results": [
+        [
+          "4",
+          "0"
+        ],
+        [
+          "25",
+          "0"
+        ]
+      ]
+    }
+  }
+}

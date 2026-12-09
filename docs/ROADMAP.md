@@ -2064,9 +2064,13 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
    and usable operands remain gated.
 3. Activate definitions only after the owner's hash-bound 731-row/733-card
    export. Dependent field assessment and usable operands stay unavailable.
-4. Review the [private checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
-   before raw-domain/vector and pinned flex work; dependency approval is
-   explicit and registry-dependent verify/stamp remains separate. Finish
+4. The [private checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
+   is accepted in #287; track its
+   [option-C qualification evidence](research/2026-12-09-checksum-qualification-implementation.md).
+   SHA-256, the Rust flex port and registry-dependent verify/stamp remain
+   separate gates; dependency approval remains explicit. Remove the private
+   checksum-domain `cfg_attr(not(test), allow(dead_code))` at its first
+   production consumer (not during this qualification-only slice). Finish
    bounded time views, writing and the full CLI under their reviewed contracts.
 5. Complete copy/traversal measurements, platform/consumer, package/release
    evidence and trusted-publishing.yml. Route acceptance is not release approval.
