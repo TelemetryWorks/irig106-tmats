@@ -32,3 +32,9 @@ a newly reached header fails closed. The dedicated CI job has no repository
 permissions and runs no Rust tests after the reference. Children get only PATH
 and LC_ALL=C. Python-only JSON/RSP artifacts are excluded from Cargo packaging;
 `domains.tsv` remains shipped for the real Rust tests.
+
+Dependency discovery also runs before the real build: `gcc -M` uses the same
+profile/preprocessor flags, and its dependency set must pass the exact closure
+check. The existing `-MD` post-build check remains independent. An extra-include
+CI probe asserts refusal with neither a binary nor a build dependency file;
+removing preflight validation is killed by the compiler-spy Python control.
