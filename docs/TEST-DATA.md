@@ -177,6 +177,10 @@ completion seam never polls an armed error, and an oversized count after a
 short write returns InvalidData without slicing/panicking. These tests and
 the unchanged private replay tests close L3-WRT-007/008 for current adapters;
 L3-WRT-005 and the full writing gate stay open.
+The proposed [public qualification contract](research/2026-12-10-public-replay-qualification-contract.md)
+names future real-Host qualifier/progress oracles, borrow/Send+Sync controls
+and the same-implementation-PR three-entry-point allocator extension. These
+are planned tests, not new evidence or trace markers.
 
 Ownership and raw-range checks can first use storage fixtures constructed
 without parsing. Parser round trips and item classification remain blocked

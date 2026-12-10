@@ -454,3 +454,7 @@ dated record.
 - [2026-12-10: public write_to returns Interrupted immediately](2026-12-10-write-to-interrupted.md)
   — owner option C/ADR-0045, bounded reproduction, original failure/prefix
   preservation, short writes and pre-release semver evidence; WRT-005 held open.
+
+- [2026-12-10: public replay qualification contract](2026-12-10-public-replay-qualification-contract.md)
+  — proposed additive Record replay report, typed qualifications and partial-I/O
+  progress; docs only, with review and owner showing/authorization before code.
