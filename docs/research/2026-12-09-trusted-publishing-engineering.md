@@ -209,3 +209,61 @@ Four checker mutants ran separately through all 15 Python tests, with a
 The unmodified suite passes 15/15. These are script-level tests, not Rust lib,
 integration or doctest runs; workflows and Rust source have not changed in
 this revision. Normal PR CI retains the full workspace checks.
+
+## #292 R2: pin the execution context and workflow inventory
+
+The review at `0151cc6d` found that approved `run:` text could execute through
+an unapproved adjacent shell/default or environment hook. Repository variables
+and job containers/services also escaped the previous checker. Two new tests
+reproduced 86 accepted faults before this fix. The workflow files themselves
+remain unchanged and inert.
+
+Workflow, job and step keys are now closed allowlists. There is no workflow
+environment or default; no custom step shell, working directory or ignored
+failure; and no job container/service. The only job defaults/environment are
+the native core's exact bash shell and `CARGO_BUILD_JOBS=2`. Runner selection
+is pinned to the existing Ubuntu label or the core's guarded `inputs.os`; no
+self-hosted override is accepted. The only step
+environment is the preflight's exact `REQUESTED_PUBLISH` binding. Hook and alias
+variables therefore cannot alter an approved command. `vars` is rejected
+workflow-wide, including bracket, case-varied and multiline access, just like
+`secrets`. Two same-commit reusable calls and their inputs are pinned so a
+changed call cannot escape to an unchecked workflow.
+
+The policy CLI checks the directory inventory BEFORE loading any workflow:
+exactly `build-binaries-core.yml`, `build-binaries.yml`, `ci.yml`, `scorecard.yml`,
+`trusted-publishing.yml` and `zizmor.yml`, each a regular file, never a symlink.
+The release execution allowlists inspect only the three release file bodies;
+the other three retain their own reviews/audits. Adding a workflow forces a
+reviewed inventory/scope decision rather than silently escaping inspection.
+Tests cover extra `.yml`/`.yaml` files, missing entries, directories, symlinks,
+and CLI wiring. Positive controls accept the real configuration before faults.
+Secret references in permitted scalar fields pin the global scan independently
+of the stricter environment checks. The isolated Python baseline passes 21/21.
+
+This is checker/test/documentation work only. No workflow, Rust source, Cargo
+manifest, lockfile, provider setting or publisher registration changed. The
+WRT-007/008 owner decision is recorded separately on a local branch from main;
+its implementation remains gated on #292 merging, not stacked on this PR.
+
+Thirteen checker mutants each ran separately through all 21 isolated Python
+tests, with a 30-second timeout per run and no working-tree source mutation:
+
+| Removed check | Result | Failing subtests |
+| --- | --- | ---: |
+| step-keys | KILLED | 12 |
+| workflow-keys | KILLED | 15 |
+| job-keys | KILLED | 6 |
+| runner-selection | KILLED | 6 |
+| job-defaults | KILLED | 4 |
+| job-environment | KILLED | 12 |
+| step-environment | KILLED | 12 |
+| repository-variables | KILLED | 24 |
+| reusable-calls | KILLED | 3 |
+| inventory-set | KILLED | 9 |
+| inventory-file-types | KILLED | 2 |
+| inventory-cli-wiring | KILLED | 1 |
+| global-secret-scan | KILLED | 24 |
+
+These are full script-suite runs, not Rust lib/integration/doctest mutants.
+The original R1 table above records the earlier 15-test suite at its own head.

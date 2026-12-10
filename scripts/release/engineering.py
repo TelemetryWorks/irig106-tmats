@@ -42,6 +42,12 @@ RUN_COMMANDS = frozenset({
     'cargo install cargo-cyclonedx --version 0.5.9 --locked',
 })
 WORKFLOWS = ('trusted-publishing.yml', 'build-binaries.yml', 'build-binaries-core.yml')
+REVIEWED_WORKFLOW_FILES = frozenset({*WORKFLOWS, 'ci.yml', 'scorecard.yml', 'zizmor.yml'})
+WORKFLOW_KEYS = frozenset({'name', 'on', 'permissions', 'concurrency', 'jobs'})
+JOB_KEYS = frozenset({'name', 'needs', 'permissions', 'uses', 'with', 'strategy',
+                      'runs-on', 'timeout-minutes', 'outputs', 'steps', 'if',
+                      'environment', 'defaults', 'env'})
+STEP_KEYS = frozenset({'name', 'id', 'run', 'uses', 'with', 'env'})
 
 
 def require(ok, message):
@@ -110,7 +116,20 @@ def load_workflow(path):
     return json.loads('\n'.join(x for x in path.read_text().splitlines() if not x.startswith('#')),object_pairs_hook=unique)
 
 
+def check_workflow_inventory(directory):
+    entries=list(directory.iterdir())
+    require({p.name for p in entries}==REVIEWED_WORKFLOW_FILES,'workflow directory inventory requires review')
+    require(all(p.is_file() and not p.is_symlink() for p in entries),'reviewed workflows must be regular files')
+
+
+def policy():
+    directory=ROOT/'.github/workflows'
+    check_workflow_inventory(directory)
+    check_policy({x:load_workflow(directory/x) for x in WORKFLOWS})
+
+
 def check_policy(configs):
+    require(set(configs)==set(WORKFLOWS),'exact engineering policy scope')
     top,build,core=(configs[x] for x in WORKFLOWS)
     require(top['name']=='Trusted publishing', 'registered workflow name')
     require(top['on']=={'workflow_dispatch':{}}, 'no PR/push/release/call/arming input trigger')
@@ -118,15 +137,34 @@ def check_policy(configs):
     require(top['jobs']['build']['uses']=='$/.github/workflows/build-binaries.yml','self-contained reusable builder')
     require(build['on']=={'workflow_call':{'inputs':{'publish':{'type':'boolean','required':True}},'outputs':{'rust-version':{'value':'${{ jobs.bundle.outputs.rust-version }}'}}}}, 'builder inputs cannot select signing artifacts')
     require(core['on']=={'workflow_call':{'inputs':{'os':{'type':'string','required':True}}}}, 'core build input boundary')
-    for wf in configs.values():
+    calls={
+        ('trusted-publishing.yml','build'):('$/.github/workflows/build-binaries.yml',{'publish':"${{ needs.gate.outputs.publish == 'true' }}"}),
+        ('build-binaries.yml','native'):('$/.github/workflows/build-binaries-core.yml',{'os':'${{ matrix.os }}'}),
+    }
+    for workflow,wf in configs.items():
+        require(set(wf)<=WORKFLOW_KEYS,'only reviewed workflow keys; no env or defaults')
         serialized=json.dumps(wf)
         require(not re.search(r'\bsecrets\b',serialized,re.I),'no secret expression at any workflow scope')
+        require(not re.search(r'\bvars\b',serialized,re.I),'no repository variable context at any workflow scope')
         require(not re.search(r'\bCARGO_(?:REGISTRY|REGISTRIES_[A-Z0-9_]+)_TOKEN\b',serialized),'no registry credential variable at any workflow scope')
         require(wf['permissions']=={'contents':'read'}, 'no write/OIDC permission anywhere in engineering')
-        for job in wf['jobs'].values():
+        for name,job in wf['jobs'].items():
+            require(set(job)<=JOB_KEYS,'only reviewed job keys; no container or services')
+            if 'runs-on' in job:
+                expected='${{ inputs.os }}' if (workflow,name)==('build-binaries-core.yml','native') else 'ubuntu-24.04'
+                require(job['runs-on']==expected,'only reviewed hosted runner selection')
+            if 'defaults' in job:
+                require((workflow,name)==('build-binaries-core.yml','native') and job['defaults']=={'run':{'shell':'bash'}},'only exact core bash defaults')
+            if 'env' in job:
+                require((workflow,name)==('build-binaries-core.yml','native') and job['env']=={'CARGO_BUILD_JOBS':'2'},'only exact core build environment')
+            if 'uses' in job:
+                require((job['uses'],job.get('with'))==calls.get((workflow,name)),'only reviewed same-commit reusable calls and inputs')
             require(job.get('permissions',{'contents':'read'})=={'contents':'read'},'job must be read-only')
             require('secrets' not in job, 'no inherited secrets')
             for step in job.get('steps',[]):
+                require(set(step)<=STEP_KEYS,'only reviewed step keys; no shell override')
+                if 'env' in step:
+                    require((workflow,name)==('build-binaries.yml','preflight') and step.get('run')=='test "$REQUESTED_PUBLISH" = false' and step['env']=={'REQUESTED_PUBLISH':'${{ inputs.publish }}'},'only exact preflight step environment')
                 if 'run' in step:
                     require(step['run'] in RUN_COMMANDS,'only exact reviewed engineering commands; no shell publication route')
                 if 'uses' in step:
@@ -272,7 +310,7 @@ def known_good():
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('command',choices=['plan','policy','packages','binary','freeze','compare','known-good']);p.add_argument('--out',type=Path);p.add_argument('--inputs',type=Path);p.add_argument('--bundle',type=Path);a=p.parse_args()
-    if a.command=='policy':check_policy({x:load_workflow(ROOT/'.github/workflows'/x) for x in WORKFLOWS})
+    if a.command=='policy':policy()
     elif a.command=='plan':
         sha=identity();data=plan(os.environ.get('GITHUB_EVENT_NAME'),os.environ.get('GITHUB_REPOSITORY'),sha)
         require(os.environ.get('GITHUB_SHA')==sha,'event-bound plan')

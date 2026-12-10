@@ -104,6 +104,103 @@ class EngineeringPolicy(unittest.TestCase):
                     c=copy.deepcopy(self.configs);c[workflow]['env']={key:'placeholder'}
                     with self.assertRaises(ValueError):e.check_policy(c)
 
+    def test_execution_context_cannot_override_an_approved_command(self):
+        for workflow in e.WORKFLOWS:
+            for scope,key,value in [
+                ('step','shell','bash scripts/release/evil.sh {0}'),
+                ('step','shell','python3 scripts/evil.py {0}'),
+                ('step','working-directory','scripts/evil'),
+                ('step','continue-on-error',True),
+                ('job','defaults',{'run':{'shell':'python3 scripts/evil.py {0}'}}),
+                ('workflow','defaults',{'run':{'shell':'bash scripts/release/evil.sh {0}'}}),
+                ('job','container',{'image':'unreviewed:latest'}),
+                ('job','services',{'hook':{'image':'unreviewed:latest'}}),
+                ('job','runs-on','self-hosted'),
+                ('job','runs-on','${{ inputs.unchecked }}'),
+            ]:
+                with self.subTest(workflow=workflow,scope=scope,key=key,value=value):
+                    c=copy.deepcopy(self.configs);job=next(iter(c[workflow]['jobs'].values()))
+                    target=c[workflow] if scope=='workflow' else job if scope=='job' else job['steps'][0]
+                    target[key]=value
+                    with self.assertRaises(ValueError):e.check_policy(c)
+            for scope in ['workflow','job','step']:
+                for key,value in [('BASH_ENV','scripts/release/hook.sh'),('PYTHONPATH','scripts/evil'),('CARGO_ALIAS_CYCLONEDX','publish'),('UNREVIEWED','value')]:
+                    with self.subTest(workflow=workflow,scope=scope,env=key):
+                        c=copy.deepcopy(self.configs);job=next(iter(c[workflow]['jobs'].values()))
+                        target=c[workflow] if scope=='workflow' else job if scope=='job' else job['steps'][0]
+                        target['env']={key:value}
+                        with self.assertRaises(ValueError):e.check_policy(c)
+        # Existing core defaults are allowed ONLY at their reviewed value.
+        c=copy.deepcopy(self.configs)
+        c[e.WORKFLOWS[2]]['jobs']['native']['defaults']['run']['shell']='python3 scripts/evil.py {0}'
+        with self.assertRaises(ValueError):e.check_policy(c)
+        c=copy.deepcopy(self.configs)
+        c[e.WORKFLOWS[2]]['jobs']['native']['defaults']['run']['working-directory']='scripts/evil'
+        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_secret_context_is_rejected_even_in_allowed_name_keys(self):
+        # Environment-key restrictions must not hide removal of the global scan.
+        for workflow in e.WORKFLOWS:
+            for scope in ['workflow','job','step']:
+                for expression in ['${{ secrets.CRATES_TOKEN }}', "${{ SECRETS ['CRATES_TOKEN'] }}", "${{ secrets\n['CRATES_TOKEN'] }}"]:
+                    with self.subTest(workflow=workflow,scope=scope,expression=expression):
+                        c=copy.deepcopy(self.configs);job=next(iter(c[workflow]['jobs'].values()))
+                        target=c[workflow] if scope=='workflow' else job if scope=='job' else job['steps'][0]
+                        target['name']=expression
+                        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_repository_variables_are_rejected_even_in_allowed_name_keys(self):
+        for workflow in e.WORKFLOWS:
+            for scope in ['workflow','job','step']:
+                for expression in ['${{ vars.CRATES_TOKEN }}', "${{ VARS ['CRATES_TOKEN'] }}", "${{ vars\n['CRATES_TOKEN'] }}"]:
+                    with self.subTest(workflow=workflow,scope=scope,expression=expression):
+                        c=copy.deepcopy(self.configs);job=next(iter(c[workflow]['jobs'].values()))
+                        target=c[workflow] if scope=='workflow' else job if scope=='job' else job['steps'][0]
+                        target['name']=expression
+                        with self.assertRaises(ValueError):e.check_policy(c)
+        c=copy.deepcopy(self.configs)
+        c[e.WORKFLOWS[1]]['jobs']['packages']['env']={'T':'${{ vars.CRATES_TOKEN }}'}
+        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_reusable_calls_cannot_escape_the_reviewed_workflows(self):
+        for reference in ['attacker/release/.github/workflows/publish.yml@'+'a'*40,'./.github/workflows/unchecked.yml']:
+            with self.subTest(reference=reference):
+                c=copy.deepcopy(self.configs)
+                c[e.WORKFLOWS[1]]['jobs']['native']['uses']=reference
+                with self.assertRaises(ValueError):e.check_policy(c)
+        c=copy.deepcopy(self.configs)
+        c[e.WORKFLOWS[1]]['jobs']['native']['with']['os']='self-hosted'
+        with self.assertRaises(ValueError):e.check_policy(c)
+
+    def test_reviewed_workflow_inventory_is_closed_and_regular(self):
+        expected={'build-binaries-core.yml','build-binaries.yml','ci.yml','scorecard.yml','trusted-publishing.yml','zizmor.yml'}
+        self.assertEqual(e.REVIEWED_WORKFLOW_FILES,expected)
+        e.check_workflow_inventory(e.ROOT/'.github/workflows')
+        faults=[('extra',name) for name in ['extra.yml','extra.yaml','README.md']]
+        faults += [('missing',name) for name in sorted(expected)]
+        faults += [('directory','ci.yml'),('symlink','ci.yml')]
+        for fault,name in faults:
+            with self.subTest(fault=fault,name=name),tempfile.TemporaryDirectory() as d:
+                root=Path(d);directory=root/'workflows';directory.mkdir()
+                for filename in expected:(directory/filename).write_text('{}')
+                e.check_workflow_inventory(directory)  # Positive before each fault.
+                path=directory/name
+                if fault=='extra':path.write_text('{}')
+                else:
+                    path.unlink()
+                    if fault=='directory':path.mkdir()
+                    elif fault=='symlink':
+                        target=root/'outside.yml';target.write_text('{}')
+                        path.symlink_to(target)
+                with self.assertRaises(ValueError):e.check_workflow_inventory(directory)
+
+    def test_policy_cli_checks_inventory_before_loading_workflows(self):
+        with patch('sys.argv',['engineering.py','policy']):e.main()
+        with patch('sys.argv',['engineering.py','policy']),patch.object(e,'check_workflow_inventory',side_effect=ValueError('inventory')) as inventory,patch.object(e,'load_workflow') as loader:
+            with self.assertRaisesRegex(ValueError,'inventory'):e.main()
+            inventory.assert_called_once_with(e.ROOT/'.github/workflows')
+            loader.assert_not_called()
+
     def test_event_matrix_cannot_arm_a_manual_plan(self):
         sha='a'*40
         # Context shapes include PRs, forks, push/tag, release, call, schedule

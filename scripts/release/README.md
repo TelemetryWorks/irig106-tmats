@@ -5,8 +5,11 @@ No command here publishes, signs, obtains OIDC credentials or changes settings.
 `cargo publish` is permitted only with mandatory `--dry-run`; workflow slots
 for real release activity are unconditional hard stops, with read-only rights.
 
-- `python3 engineering.py policy`: inspect all three JSON-syntax YAML workflows;
-  reject workflow-wide secret/token references and every unapproved shell command.
+- `python3 engineering.py policy`: require the exact reviewed six-file workflow
+  inventory, then inspect the three JSON-syntax YAML release workflows. Reject
+  secret/variable/token references, unapproved commands and execution contexts.
+  Only the core bash default/build environment and preflight step environment
+  are permitted; custom shells, hooks, containers, services and runner overrides are rejected.
 - `python3 -m unittest discover -s scripts/release -p 'test_*.py' -v`: from repo
   root, positive and adversarial controls; no network or actual publication.
 - `known-good`: a GET from static.crates.io, compared with the checked-in fixture.
@@ -24,3 +27,13 @@ Cargo's cache and checked against main 4bb45d35's Cargo.lock SHA-256 before use.
 It is not two independent fresh downloads, an upload candidate, a new runtime
 dependency, or part of the published tmats crate. Its Apache-2.0 license is in
 the archive. Never regenerate expected bytes from a current server response.
+
+Execution-policy scope is the three release files (`trusted-publishing.yml`,
+`build-binaries.yml`, `build-binaries-core.yml`). The directory inventory also
+pins `ci.yml`, `scorecard.yml` and `zizmor.yml` as regular files, but does not
+inspect their bodies with the release allowlists: their own reviews/audits still
+apply. Any added, removed, renamed or nonregular entry requires a reviewed
+inventory update. Reusable release calls are pinned to the two same-commit
+paths and their current inputs; the checker cannot delegate to an unchecked
+remote workflow. Changes to the allowlisted Python code still require review;
+these regression controls are not a sandbox for arbitrary source changes.
