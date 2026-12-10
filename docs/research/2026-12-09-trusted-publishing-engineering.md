@@ -215,7 +215,7 @@ this revision. Normal PR CI retains the full workspace checks.
 The review at `0151cc6d` found that approved `run:` text could execute through
 an unapproved adjacent shell/default or environment hook. Repository variables
 and job containers/services also escaped the previous checker. Two new tests
-reproduced 86 accepted faults before this fix. The workflow files themselves
+reproduced 86 accepted faults before this fix. The three release workflow files themselves
 remain unchanged and inert.
 
 Workflow, job and step keys are now closed allowlists. There is no workflow
@@ -241,8 +241,8 @@ and CLI wiring. Positive controls accept the real configuration before faults.
 Secret references in permitted scalar fields pin the global scan independently
 of the stricter environment checks. The isolated Python baseline passes 21/21.
 
-This is checker/test/documentation work only. No workflow, Rust source, Cargo
-manifest, lockfile, provider setting or publisher registration changed. The
+No release workflow, Rust source, Cargo manifest, lockfile, provider setting
+or publisher registration changed. The
 WRT-007/008 owner decision is recorded separately on a local branch from main;
 its implementation remains gated on #292 merging, not stacked on this PR.
 
@@ -267,3 +267,15 @@ tests, with a 30-second timeout per run and no working-tree source mutation:
 
 These are full script-suite runs, not Rust lib/integration/doctest mutants.
 The original R1 table above records the earlier 15-test suite at its own head.
+
+### CI pin-comment maintenance
+
+At `41882941`, the online workflow audit found seven stale `# v1` comments in
+`ci.yml`: the upstream moving tag now points to
+`d915a31d3cb64096b97269d1c7dd6373c82e7d31`, verified by a GitHub GET on
+2026-12-10. The existing immutable pin remains
+`683b588c487a69d01f6c6ddf40f036ff682cc2c8`; only the comments now identify it
+as a pinned commit with the toolchain selected below. No action version,
+permission, trigger, command or executable workflow instruction changes.
+Zizmor's regular online audit passes with no ignores or audit suppression.
+The three release workflow files remain byte-identical to `0151cc6d`.
