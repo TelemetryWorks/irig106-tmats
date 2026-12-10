@@ -47,6 +47,16 @@ interpretation-review rule; ADR-0035 records the owner's W1 override.
 ADR-0034's W2/W3 remain coordinator-decided. Joey approved F1/F7 under ADR-0033,
 2026-11-23 (INT-021/030); development evidence remains outstanding. No implementation is claimed.
 
+### Public replay qualification gate
+
+L3-WRT-005 remains open after private replay and ADR-0045. The proposed
+[public replay contract](research/2026-12-10-public-replay-qualification-contract.md)
+keeps the record qualification with success, refusal and partial-write failure.
+Review and merge the docs contract, then show the owner the plain-English API
+summary and obtain implementation authorization. The first public exposure
+must include its whole-host allocator-gate extension; the full writing gate
+stays partial. No implementation is authorized by this proposal.
+
 ### Release-pipeline scheduling gate
 
 Family 12 must adopt the organization TRUSTED-PUBLISHING.md binary variant
@@ -2085,8 +2095,10 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
    regressions under accepted #290. Remove its non-test dead-code allowance at
    the first reviewed production consumer. Owner option C/ADR-0045 closes
    the standalone writer's automatic Interrupted retry. Public qualification
-   handoff remains open; no transformation, counter
-   rewriting or public addition is selected.
+   handoff remains open under the proposed
+   [public replay contract](research/2026-12-10-public-replay-qualification-contract.md);
+   review and owner showing/authorization precede implementation. No
+   transformation or counter rewriting is selected.
 5. Complete copy/traversal measurements, platform/consumer, package/release
    evidence and trusted-publishing.yml. Route acceptance is not release approval.
 

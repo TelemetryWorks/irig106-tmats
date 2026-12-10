@@ -571,8 +571,12 @@ writer API or full 0.1 writing acceptance. The standalone writer now follows
 including Interrupted, return immediately; callers own retry. The
 [implementation and pre-release checks](research/2026-12-10-write-to-interrupted.md)
 close current-adapter L3-WRT-007/008. A future public paged replay still must
-carry or require cut/partial qualification (L3-WRT-005); normalization, counter rewriting,
-stamping and packet output remain separate obligations.
+carry or require cut/partial qualification (L3-WRT-005). The proposed
+[public replay qualification contract](research/2026-12-10-public-replay-qualification-contract.md)
+adds no implementation or acceptance: independent review, contract merge and
+the coordinator's plain-English owner showing/authorization precede the
+same-PR public implementation and allocator gate. Normalization, counter
+rewriting, stamping and packet output remain separate obligations.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/
