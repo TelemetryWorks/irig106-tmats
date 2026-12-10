@@ -59,7 +59,6 @@ pub mod replay { // added inside the existing core_host module
         pub fn record(&self) -> core_host::Record<'_>;
         pub fn snapshot_ordinal(&self) -> Option<usize>;
         pub fn registry_basis(&self) -> &'static str;
-        pub fn library_version(&self) -> &'static str;
         pub fn structure(&self) -> Structure;
         pub fn aggregate(&self) -> Aggregate;
         pub fn cut(&self) -> Option<Span>;
@@ -67,7 +66,7 @@ pub mod replay { // added inside the existing core_host module
         pub fn possible_premature_seal(&self) -> Option<bool>;
         pub fn closure(&self) -> Option<Closure>;
         pub fn closure_terminal(&self) -> Option<core_host::Terminal<'_>>;
-        pub fn sha(&self) -> (core_host::ReadingStatus, Reason);
+        pub fn sha(&self) -> (core_host::ReadingStatus, Option<Reason>);
         pub fn reasons(&self)
             -> impl std::iter::FusedIterator<Item = Reason> + Send + Sync + '_;
     }
@@ -114,7 +113,9 @@ a usable Rc-backed non-Send sink whose returned Report remains Send + Sync.
 
 The single `'r` loan pins both the record and workspace. Qualification carries
 the workspace loan even after `into_parts`; its child record/views borrow the
-qualification. A workspace cannot serve another call until the qualification
+qualification. Delivery and the Copy Progress are loan-free after into_parts;
+their caller-side storage is accounted as specified in §5.
+A workspace cannot serve another call until the qualification
 and dependent views are gone. No stored cursor, busy flag or Drop refund is
 needed for safety; forgetting a report must not corrupt state/accounting.
 Prototype this shape early, before building the port on it, in safe Rust
@@ -193,7 +194,13 @@ each applicable kind appears once. Open/source refusals yield only the actual
 BytesNotFrozen/RequiredSourceUnavailable reason. No false Failed/Mismatch,
 missing-byte count, negative leading-loss proof or guessed governing target.
 
-registry_basis is `none/pending` today, with the actual library version.
+registry_basis is a DISPLAY LABEL, `none/pending` today, not a stable parsing,
+comparison or registry-identity key. Its wording has no compatibility promise;
+callers must not infer per-definition readiness from it. The actual snapshot
+basis remains bound privately. A future machine-readable basis requires a
+reviewed additive typed API, not parsing this label. Reports have no redundant
+library_version accessor: callers already have `irig106_tmats::VERSION` for
+this same in-memory process.
 The registry is compiled static data, activated per definition AND capability
 in later library versions, never during a run. This API exposes no field
 assessment, global readiness Boolean, defaults, cardinality or usable operands.
@@ -205,10 +212,16 @@ ordinal and static basis hash; it cannot rewrite structural snapshots or
 consume their 38 slots. Reports are in-memory live borrows, not importable
 certificates; another library version reassesses the source.
 
-`sha()` is currently (ReadingStatus::Unavailable, ShaPrerequisitesUnavailable)
-for a frozen valid snapshot; an open/source refusal uses its actual refusal
-reason instead. No computation, verification, placeholder stamping or flex
-signature occurs. No raw calculation/matching spelling clears SHA, QI,
+`sha()` is currently
+(ReadingStatus::Unavailable, Some(ShaPrerequisitesUnavailable)) for a frozen
+valid snapshot; an open/source refusal uses Some(actual refusal reason).
+Some is present exactly for Unavailable, including these source refusals.
+A future reviewed Passed/Failed SHA reading would carry None, never a fabricated
+unavailability reason; neither reading is implemented by this slice. Pin the
+status/Option relation in rustdoc and runtime tests, including isolated
+negative controls for a missing Unavailable reason or a reason on a future
+available reading (a private seam until that reading is implemented).
+No computation, verification, placeholder stamping or flex signature occurs. No raw calculation/matching spelling clears SHA, QI,
 governing or pending-registry reasons. No Complete variant exists in this
 slice; a future one needs all actual reviewed prerequisites, never delivery
 success or the absence of one finding.
@@ -254,6 +267,9 @@ starts at T[0]. Drop the qualification to release the workspace/Host loan,
 then choose a fresh/reset destination or manage the external prefix yourself.
 No automatic error retry, write_all/write_fmt/io::copy, flush, seek/close,
 destination selection or retained resume offset: L3-WRT-007/008 and ADR-0045.
+ErrorKind is not an error-origin tag: a sink may itself return WriteZero or
+InvalidData. Preserve that original error; callers inspect its cause and the
+reported progress rather than assuming the kind proves library generation.
 Existing public errors/methods are unchanged; adding Workspace admission does
 not make any existing error row newly reachable.
 
@@ -261,7 +277,9 @@ not make any existing error row newly reachable.
 
 Workspace is separate, inline, source-independent, exclusively borrowed
 capacity; admission itself needs no heap allocation (AllocationFailed is
-unreachable through this new constructor).
+unreachable through this new constructor). An admitted workspace always has
+an exact charge, so managed_bytes intentionally returns usize, unlike Host's
+Option<usize>; do not align those signatures.
 Its admission reserves the FULL public/private control inventory before any
 factory: one reserve -> prepare -> check_actual -> commit_replacing(K,0).
 Refactor private admission internally if needed; never nest a second ledger
@@ -270,6 +288,14 @@ real Revision/current-assessment binding, cursor/flight/work/error, Report,
 Qualification/loan, Delivery/Progress, admission result/reservation, and one
 query of each exposed view/iterator. Count embedded headers once, account
 actual simultaneous overlap and fixed prepaid operation capacities explicitly.
+Report, Delivery and Progress are returned in caller-side/stack storage, not
+stored in Workspace; their fixed single-flight control capacity is prepaid,
+not a second heap allocation. Qualification alone keeps the workspace loan.
+After into_parts, retaining a Delivery or copying Progress does not retain that
+loan: subsequent caller-owned errors/progress copies and error payloads are
+caller resources, not additional workspace-backed slots or a managed bound on
+all escaped values. Include the one returning report's controls once, never
+charge every later caller copy or imply the workspace owns escaped errors.
 Pin the independent actual native/i686 inventory in the SAME implementation PR.
 No guessed K, source double charge, hidden extra Host/Owner charge or late growth.
 
@@ -386,6 +412,8 @@ let report = record.replay_to(&mut output, &mut workspace);
 assert_eq!(output, b"A:b;");
 assert!(matches!(report.delivery(), Delivery::Accepted));
 assert!(matches!(report.qualification().aggregate(), Aggregate::Unavailable(_)));
+assert_eq!(report.qualification().sha(),
+    (ReadingStatus::Unavailable, Some(Reason::ShaPrerequisitesUnavailable)));
 assert_eq!(report.progress().acknowledged_bytes(), 4);
 let (qualification, delivery, progress) = report.into_parts();
 // Handle Failed(e) while retaining qualification and the known prefix count.
@@ -421,7 +449,7 @@ a counter is disabled; thresholds alone are insufficient.
 | False authority / over-withholding | Accepted becomes Complete/Verified/governing, or frozen cut/ambiguous/XML/pending/Failed-DATA bytes are refused: typed qualifications and byte oracles fail |
 | Qualification loss / stale binding | Return bare success/error, wrong owner/Host/reused slot/equal empty body, wrong current ordinal/basis, advance snapshot on query, suppress known cut or split/premature/terminal qualification: independent field/identity oracle fails |
 | Under-assessment / reason swaps | Hide structural ambiguity, supported ASCII -> Unknown, cut -> generic unavailable, BytesNotFrozen/Pending/format swapped, XML -> successful ASCII, missing reason erased: isolated positive/negative facet cases fail |
-| Trust-domain leakage both ways | DATA NotChecked -> Failed, replay/SHA upgrades DATA or first-SRCC trust, DATA failure -> SHA Mismatch/cut, flex/Format4 used as G\SHA: original evidence and separate SHA pair fail |
+| Trust-domain leakage both ways | DATA NotChecked -> Failed, replay/SHA upgrades DATA or first-SRCC trust, DATA failure -> SHA Mismatch/cut, flex/Format4 used as G\SHA: original evidence and the typed SHA status/optional-reason invariant fail |
 | Partial-output lies / retries | Offered length counted as acknowledged, lost/duplicated tail, oversized-after-short accepted or exact flag true, zero/Interrupted/WouldBlock retry, wrapped/lost cause/OS code, false rollback or hidden resume: every prefix/cap/boundary trace fails |
 | Over/under completion | Extra empty/completion poll or flush, empty falsely refused, one-byte accepts truncated, late-armed error polled: exact call counts and byte vectors fail |
 | Memory/work/source abuse | Unpaid/double/nested debit, missing public/result/query controls, refund on Drop, reservation held across error, allocation on first call/query, source/other-history rescan or implicit delivery replay, retained core credit: inventory/counters/global allocator/reader-drop fail |
