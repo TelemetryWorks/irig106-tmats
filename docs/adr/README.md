@@ -67,3 +67,5 @@ status line points to the later record.
 
 New records take the next number and use the same front matter
 (`status`, `date`, `decision-makers`).
+
+| [0045](0045-write-to-interrupted-without-auto-retry.md) | Public write_to returns the original Interrupted immediately; legal short writes continue, caller owns retry | accepted (owner choice dated 2026-12-09 as relayed) |
