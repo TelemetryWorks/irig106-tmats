@@ -159,14 +159,24 @@ pre-existing sink bytes are exercised. These source-only fixtures do not
 mark broader qualification/read-only-view output clauses as complete;
 semantic parsing and interpreted field results remain separate work.
 
-`replay_retries_transient_interrupted_without_changing_bytes` (L3-WRT-001
-only) injects three `Interrupted` errors before one-byte progress: literal
-`ab;` is delivered in six calls with source unchanged. Perpetual
-`Interrupted` follows std `write_all` and can retry without bound. Thus
-L3-WRT-007's no-unbounded-retry clause is NOT yet satisfied; L3-WRT-007/008
-remain deferred. That slice needs a reviewed policy (a bounded consecutive
-interruption count or treating interruption as terminal); neither is chosen
-here, and this finite fixture does not claim perpetual-interruption coverage.
+Owner option C is recorded in [ADR-0045](adr/0045-write-to-interrupted-without-auto-retry.md).
+`permanently_interrupted_writer_returns_the_original_error_without_retry`
+first failed on the old writer after the sink's four-call retry bound; it now
+returns the original error/cause after exactly one call. The updated
+`replay_leaves_transient_interruption_retry_to_the_caller` requires three
+explicit refused calls before the caller elects a fourth attempt with legal
+one-byte progress. No error retry is hidden inside the library.
+
+`errors_after_every_short_written_prefix_keep_cause_source_and_findings`
+checks every partial prefix at caps 1/2/3 for Interrupted, WouldBlock,
+PermissionDenied and BrokenPipe: exact remaining-byte offers, one error,
+original cause identity, existing sink prefix, source pointer/storage and
+nonempty framing/character/high-byte findings stay unchanged. An explicit
+fresh-sink retry starts at zero; no rollback is claimed. The empty/full
+completion seam never polls an armed error, and an oversized count after a
+short write returns InvalidData without slicing/panicking. These tests and
+the unchanged private replay tests close L3-WRT-007/008 for current adapters;
+L3-WRT-005 and the full writing gate stay open.
 
 Ownership and raw-range checks can first use storage fixtures constructed
 without parsing. Parser round trips and item classification remain blocked

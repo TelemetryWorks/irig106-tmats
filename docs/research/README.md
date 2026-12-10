@@ -450,3 +450,7 @@ dated record.
 - [2026-12-09: inert trusted-publishing engineering](2026-12-09-trusted-publishing-engineering.md)
   — unsigned candidate builds/comparisons, no-authority workflow locks and
   exact remaining owner/coordinator setup and activation steps.
+
+- [2026-12-10: public write_to returns Interrupted immediately](2026-12-10-write-to-interrupted.md)
+  — owner option C/ADR-0045, bounded reproduction, original failure/prefix
+  preservation, short writes and pre-release semver evidence; WRT-005 held open.

@@ -566,9 +566,12 @@ is accepted through #290 (`901d9bb1`). The
 [private implementation candidate](research/2026-12-09-paged-lossless-replay.md)
 adds exact retained-text replay with separately paid controls, bounded sink
 progress/errors and actual paged-source allocator tests. This is not a public
-writer API or full 0.1 writing acceptance. The legacy standalone writer's
-unbounded Interrupted retry remains open. A future public replay must carry or
-require cut/partial qualification (L3-WRT-005); normalization, counter rewriting,
+writer API or full 0.1 writing acceptance. The standalone writer now follows
+[ADR-0045](adr/0045-write-to-interrupted-without-auto-retry.md): original errors,
+including Interrupted, return immediately; callers own retry. The
+[implementation and pre-release checks](research/2026-12-10-write-to-interrupted.md)
+close current-adapter L3-WRT-007/008. A future public paged replay still must
+carry or require cut/partial qualification (L3-WRT-005); normalization, counter rewriting,
 stamping and packet output remain separate obligations.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;

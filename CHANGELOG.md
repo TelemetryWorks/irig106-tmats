@@ -18,6 +18,12 @@ rebuilt documentation first (`docs/ROADMAP.md`).
 
 ### Changed
 
+- Library: before the first 0.1.0 release, `TmatsDocument::write_to` now
+  returns the original `Interrupted` immediately instead of automatically
+  retrying it (owner option C, ADR-0045). Legal short writes still complete;
+  callers own retry and bytes already accepted by the sink are not rolled back.
+  Zero progress returns `WriteZero`; over-reported counts return `InvalidData`.
+
 - Library: the public core Host's private producer retains registry-independent
   structural assessment versions on frozen revisions. Exactly 38 prepaid slots
   per owner and incoming-only cache controls increase admission/owner charges;

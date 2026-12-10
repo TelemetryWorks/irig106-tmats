@@ -2119,16 +2119,17 @@ semantic writer already exist.
 **L3-WRT-007** · Parent: L2-WRT-003 · Verification: T
 *Output adapters SHALL report success only after the entire original source sequence is delivered according to the caller-supplied writer contract; legal partial acceptance SHALL result in delivery of the remaining bytes in order or an explicit failure, never duplicated/skipped bytes, truncated success or a non-progressing unbounded retry.*
 
-Concrete trait signatures and adapter implementation remain API review work.
-If the supplied interface already guarantees complete writes, test its error
-boundary without inventing a second short-write API. A mock sink with known
-accepted prefixes provides an independent delivery oracle.
+The current public `TmatsDocument::write_to` and private paged replay port use
+`std::io::Write`. [ADR-0045](adr/0045-write-to-interrupted-without-auto-retry.md)
+records owner option C: handle legal short writes, return the original error
+(including Interrupted) immediately, and leave retry to the caller. A mock
+sink with literal accepted prefixes is the independent delivery oracle.
 
-Implementation scope note: the private #290 replay port has bounded progress
-and returns Interrupted immediately. The legacy public TmatsDocument::write_to
-still retries Interrupted without a bound. Completion markers are withheld
-until that open public adapter obligation is closed; private passing tests
-must not roll the output parent up to Implemented.
+Implementation scope note: both current adapters have bounded progress and
+return errors without automatic retry. Markers cover these adapters, including
+perpetual interruption, zero progress, legal short writes and exact completion.
+The public qualification handoff in L3-WRT-005 remains unimplemented, so the
+output parent and full writing gate remain partial.
 
 **L3-WRT-008** · Parent: L2-WRT-003 · Verification: T
 *A supplied writer's failure SHALL remain an observable output failure with its cause retained rather than success or a fabricated complete buffer; the source document/revision and its findings SHALL remain unchanged, and any bytes already accepted by the caller's sink SHALL NOT be represented as rolled back by the library.*
@@ -2138,10 +2139,10 @@ retry is a caller choice with an appropriate sink, not an automatic append
 that hides a partial first attempt. It creates no promise of atomic files,
 flush/durability, filesystem rollback or automatic retry policy.
 
-Implementation scope note: current markers pin private frozen-replay failures,
-exact acknowledged prefixes, original causes, source/assessment immutability
-and explicit restart. They do not prove the separate public qualification
-handoff in L3-WRT-005 or close the legacy progress obligation in L3-WRT-007.
+Implementation scope note: current markers pin public standalone and private
+frozen-replay failures, exact acknowledged prefixes, original causes,
+source/findings/assessment immutability and explicit caller restart. They do not
+prove the separate public qualification handoff in L3-WRT-005.
 
 **L3-WRT-009** · Parent: L2-WRT-003 · Verification: T
 *The serialization operation SHALL use only the supplied document and output destination, without selecting files, standard streams, environment configuration, network endpoints or packet destinations; emitting a document source SHALL NOT add or rebuild setup CSDWs, packet headers, trailers or recording framing.*
