@@ -13,6 +13,7 @@
 *.icns binary
 *.pdf binary
 *.gz binary
+*.crate binary
 *.zip binary
 *.wasm binary
 *.woff binary

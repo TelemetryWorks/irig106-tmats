@@ -446,3 +446,7 @@ dated record.
 - [2026-12-09: private paged lossless replay](2026-12-09-paged-lossless-replay.md)
   — implementation candidate under #290; separately admitted workspace,
   exact bytes, caller-owned bounded I/O and full-source allocator qualification.
+
+- [2026-12-09: inert trusted-publishing engineering](2026-12-09-trusted-publishing-engineering.md)
+  — unsigned candidate builds/comparisons, no-authority workflow locks and
+  exact remaining owner/coordinator setup and activation steps.

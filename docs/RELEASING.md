@@ -9,12 +9,16 @@ Owner direction (2026-11-22): all repositories maintain the org
 This **supersedes** the 2026-09-25 separate release.yml/cargo-dist plan and
 its later separate attestation step. They are historical, not parallel paths.
 The org standard governs where this summary differs. The binary variant is
-required before the first real release; this docs PR implements no workflow.
+required before the first real release. The
+[inert engineering path](research/2026-12-09-trusted-publishing-engineering.md)
+builds unsigned candidates only; actual publication/signing/release jobs remain
+hard-disabled and unimplemented. It is not complete family-12 adoption.
 
 The 2026-11-21 owner decision keeps the full 0.1 release obligations and
 adds a bounded time view before `irig106-time` 0.8.0. See the
 [scope, API review and acceptance contract](RELEASE-0.1.md). This document
-specifies future release mechanics; it does not claim the workflow exists.
+specifies future release mechanics. The engineering workflow cannot publish;
+its activation/setup checklist is separate from the protocol below.
 
 ## Published dependency prerequisites for tmats 0.1
 
@@ -153,8 +157,8 @@ bootstrap below and verify both crates' Trusted Publisher registrations.
 These are future acceptance mechanics, not completed release evidence.
 The reusable builder builds binaries, SBOMs and attestations; it never
 publishes to crates.io. Only `publish` in `trusted-publishing.yml` with the
-`crates-io` environment uploads crates. No release workflow is implemented
-by this documentation change; build provenance alone claims no SLSA level.
+`crates-io` environment uploads crates. The current engineering workflow intentionally does not implement/enable
+those final release routes; build provenance alone claims no SLSA level.
 
 ## Credentials
 

@@ -53,7 +53,10 @@ Family 12 must adopt the organization TRUSTED-PUBLISHING.md binary variant
 before any 0.1 tag/publish: trusted-publishing.yml with reusable binary builder,
 crate/binary/SBOM checksums and attestations, draft-release asset verification
 and served-crate verification. Schedule this after component/evidence work
-and before release approval; tmats currently has no trusted-publishing.yml.
+and before release approval. The
+[inert trusted-publishing engineering](research/2026-12-09-trusted-publishing-engineering.md)
+adds unsigned candidate construction, comparisons and hard-disabled final jobs;
+it neither completes adoption nor authorizes activation/publication.
 The existing paired publish dry run is not pipeline adoption or publishing.
 
 ### Published dependency prerequisites for tmats 0.1
