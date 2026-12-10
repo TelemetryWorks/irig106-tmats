@@ -22,7 +22,7 @@ Add one method to #282's `core_host::Record` and one public nested module,
 registry, hash kernel, destination lookup, file/CLI writer, packet output,
 normalization, counter rewriting or stamping is included.
 
-The nine new public types are exactly the four structs and five enums below.
+The ten new public types are exactly the four structs and six enums below.
 Fields and constructors are private except `Workspace::admit`. No public
 traits, conversions from bytes/IDs, serialized certificates, source factories,
 coordinates, private revisions/assessments, page stores or permits are exported.
@@ -66,7 +66,7 @@ pub mod replay { // added inside the existing core_host module
         pub fn possible_premature_seal(&self) -> Option<bool>;
         pub fn closure(&self) -> Option<Closure>;
         pub fn closure_terminal(&self) -> Option<core_host::Terminal<'_>>;
-        pub fn sha(&self) -> (core_host::ReadingStatus, Option<Reason>);
+        pub fn sha(&self) -> Sha;
         pub fn reasons(&self)
             -> impl std::iter::FusedIterator<Item = Reason> + Send + Sync + '_;
     }
@@ -88,6 +88,9 @@ pub mod replay { // added inside the existing core_host module
     #[non_exhaustive]
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     pub enum Aggregate { Ambiguous, Unavailable(Reason) }
+    #[non_exhaustive]
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub enum Sha { Unavailable(Reason) }
     #[non_exhaustive]
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     pub enum Closure { TimeSeal, Terminal }
@@ -212,16 +215,17 @@ ordinal and static basis hash; it cannot rewrite structural snapshots or
 consume their 38 slots. Reports are in-memory live borrows, not importable
 certificates; another library version reassesses the source.
 
-`sha()` is currently
-(ReadingStatus::Unavailable, Some(ShaPrerequisitesUnavailable)) for a frozen
-valid snapshot; an open/source refusal uses Some(actual refusal reason).
-Some is present exactly for Unavailable, including these source refusals.
-A future reviewed Passed/Failed SHA reading would carry None, never a fabricated
-unavailability reason; neither reading is implemented by this slice. Pin the
-status/Option relation in rustdoc and runtime tests, including isolated
-negative controls for a missing Unavailable reason or a reason on a future
-available reading (a private seam until that reading is implemented).
-No computation, verification, placeholder stamping or flex signature occurs. No raw calculation/matching spelling clears SHA, QI,
+`sha()` returns Sha::Unavailable(ShaPrerequisitesUnavailable) for a frozen
+valid snapshot; an open/source refusal returns Sha::Unavailable(actual refusal
+reason). Choose this dedicated non-exhaustive enum rather than a status/Option
+pair: it cannot represent contradictory status/reason combinations, and future
+reviewed Passed/Failed variants can carry their own appropriate data without
+forcing a fabricated unavailable reason or changing the method signature.
+Those variants and verification are NOT implemented by this slice. Pin the
+current variant/reason mapping in rustdoc and runtime tests, with an external
+compile-fail control proving that matching Sha must allow future variants.
+No computation, verification, placeholder stamping or flex signature occurs.
+No raw calculation/matching spelling clears SHA, QI,
 governing or pending-registry reasons. No Complete variant exists in this
 slice; a future one needs all actual reviewed prerequisites, never delivery
 success or the absence of one finding.
@@ -270,6 +274,8 @@ destination selection or retained resume offset: L3-WRT-007/008 and ADR-0045.
 ErrorKind is not an error-origin tag: a sink may itself return WriteZero or
 InvalidData. Preserve that original error; callers inspect its cause and the
 reported progress rather than assuming the kind proves library generation.
+Counts/flags are the only library-provided progress distinction; there is no
+separate origin tag, and a sink can return the same kind at the same progress.
 Existing public errors/methods are unchanged; adding Workspace admission does
 not make any existing error row newly reachable.
 
@@ -413,7 +419,7 @@ assert_eq!(output, b"A:b;");
 assert!(matches!(report.delivery(), Delivery::Accepted));
 assert!(matches!(report.qualification().aggregate(), Aggregate::Unavailable(_)));
 assert_eq!(report.qualification().sha(),
-    (ReadingStatus::Unavailable, Some(Reason::ShaPrerequisitesUnavailable)));
+    Sha::Unavailable(Reason::ShaPrerequisitesUnavailable));
 assert_eq!(report.progress().acknowledged_bytes(), 4);
 let (qualification, delivery, progress) = report.into_parts();
 // Handle Failed(e) while retaining qualification and the known prefix count.
@@ -449,7 +455,7 @@ a counter is disabled; thresholds alone are insufficient.
 | False authority / over-withholding | Accepted becomes Complete/Verified/governing, or frozen cut/ambiguous/XML/pending/Failed-DATA bytes are refused: typed qualifications and byte oracles fail |
 | Qualification loss / stale binding | Return bare success/error, wrong owner/Host/reused slot/equal empty body, wrong current ordinal/basis, advance snapshot on query, suppress known cut or split/premature/terminal qualification: independent field/identity oracle fails |
 | Under-assessment / reason swaps | Hide structural ambiguity, supported ASCII -> Unknown, cut -> generic unavailable, BytesNotFrozen/Pending/format swapped, XML -> successful ASCII, missing reason erased: isolated positive/negative facet cases fail |
-| Trust-domain leakage both ways | DATA NotChecked -> Failed, replay/SHA upgrades DATA or first-SRCC trust, DATA failure -> SHA Mismatch/cut, flex/Format4 used as G\SHA: original evidence and the typed SHA status/optional-reason invariant fail |
+| Trust-domain leakage both ways | DATA NotChecked -> Failed, replay/SHA upgrades DATA or first-SRCC trust, DATA failure -> SHA Mismatch/cut, flex/Format4 used as G\SHA: original evidence and the typed Sha::Unavailable(actual reason) oracle fail |
 | Partial-output lies / retries | Offered length counted as acknowledged, lost/duplicated tail, oversized-after-short accepted or exact flag true, zero/Interrupted/WouldBlock retry, wrapped/lost cause/OS code, false rollback or hidden resume: every prefix/cap/boundary trace fails |
 | Over/under completion | Extra empty/completion poll or flush, empty falsely refused, one-byte accepts truncated, late-armed error polled: exact call counts and byte vectors fail |
 | Memory/work/source abuse | Unpaid/double/nested debit, missing public/result/query controls, refund on Drop, reservation held across error, allocation on first call/query, source/other-history rescan or implicit delivery replay, retained core credit: inventory/counters/global allocator/reader-drop fail |
