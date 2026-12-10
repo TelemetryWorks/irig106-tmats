@@ -68,7 +68,7 @@ fn fixture<'a>(chunks: &'a [&'a [u8]]) -> (Raw<'a>, Workspace, ManagedBudget) {
     let w = Workspace::admit::<Raw<'_>>(&mut b).unwrap();
     (source, w, b)
 }
-/// Requirements: L3-WRT-004, L3-WRT-006, L3-WRT-010
+/// Requirements: L3-WRT-004, L3-WRT-006, L3-WRT-007, L3-WRT-010
 #[test]
 fn replay_literal_bytes_survive_all_short_partitions_and_short_accepts() {
     for raw in [
@@ -113,9 +113,9 @@ fn replay_literal_bytes_survive_all_short_partitions_and_short_accepts() {
         }
     }
 }
-// Private #290 progress/error coverage; the legacy public Interrupted obligation
-// keeps L3-WRT-007 open.
-/// Requirements: L3-WRT-008
+// Private #290 coverage complements the public ADR-0045 retry policy.
+// Public qualification handoff remains the separate L3-WRT-005 gate.
+/// Requirements: L3-WRT-007, L3-WRT-008
 #[test]
 fn replay_errors_keep_exact_prefix_stop_once_and_never_probe_after_completion() {
     let chunks: [&[u8]; 5] = [b"A:", b"", b"b;G\\SHA:0;", b"tail", b""];

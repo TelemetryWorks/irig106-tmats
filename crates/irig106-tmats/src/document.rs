@@ -224,18 +224,31 @@ impl TmatsDocument {
 
     /// Replay all original bytes to the caller's writer without interpretation.
     ///
-    /// Success means `Write::write_all` accepted the full sequence. Partial
-    /// acceptance is handled by that contract; terminal errors are returned
-    /// without rolling back accepted bytes or changing this source. This does
-    /// not flush, select a destination or claim validation/completeness.
+    /// Success means the writer accepted the entire original byte sequence.
+    /// Legal short writes continue with the remaining bytes in order. The first
+    /// error, including `Interrupted` or `WouldBlock`, is returned unchanged;
+    /// this method does not retry errors or use `Write::write_all`.
     ///
-    /// `Interrupted` errors follow std `write_all`: transient interruptions are
-    /// retried, and a perpetually interrupted writer can retry without bound.
-    /// L3-WRT-007's no-unbounded-retry clause is not yet satisfied. Its policy
-    /// (a consecutive-interruption bound or terminal interruption) is deferred
-    /// to the reviewed L3-WRT-007/008 slice; no policy is selected here.
+    /// Callers own retry. An error does not roll back bytes already accepted by
+    /// the sink or change this document or its findings. A new call starts at
+    /// byte zero, so retrying into a partly written sink can duplicate its prefix.
+    /// No flush, destination choice or validation/completeness claim is made.
+    ///
+    /// Empty sources never call the writer. Zero progress on a nonempty slice
+    /// returns `WriteZero`; an over-reported count returns `InvalidData`.
     pub fn write_to(&self, writer: &mut dyn std::io::Write) -> std::io::Result<()> {
-        writer.write_all(&self.source)
+        let mut remaining = self.source.as_slice();
+        while !remaining.is_empty() {
+            let written = writer.write(remaining)?;
+            if written == 0 {
+                return Err(std::io::ErrorKind::WriteZero.into());
+            }
+            if written > remaining.len() {
+                return Err(std::io::ErrorKind::InvalidData.into());
+            }
+            remaining = &remaining[written..];
+        }
+        Ok(())
     }
 }
 
