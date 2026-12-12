@@ -42,6 +42,8 @@ RUN_COMMANDS = frozenset({
     'cargo install cargo-cyclonedx --version 0.5.9 --locked',
 })
 WORKFLOWS = ('trusted-publishing.yml', 'build-binaries.yml', 'build-binaries-core.yml')
+# ci.yml includes the reviewed plain-library WASM job; the six-file
+# inventory stays closed. Its body remains outside the three release files.
 REVIEWED_WORKFLOW_FILES = frozenset({*WORKFLOWS, 'ci.yml', 'scorecard.yml', 'zizmor.yml'})
 WORKFLOW_KEYS = frozenset({'name', 'on', 'permissions', 'concurrency', 'jobs'})
 JOB_KEYS = frozenset({'name', 'needs', 'permissions', 'uses', 'with', 'strategy',

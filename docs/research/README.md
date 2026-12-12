@@ -458,3 +458,8 @@ dated record.
 - [2026-12-10: public replay qualification contract](2026-12-10-public-replay-qualification-contract.md)
   — proposed additive Record replay report, typed qualifications and partial-I/O
   progress; docs only, with review and owner showing/authorization before code.
+
+- [2026-12-12: plain-library WASM qualification](2026-12-12-plain-library-wasm-qualification.md)
+  — explicit target/feature builds, separately pinned WASM control sizes and
+  hash-pinned WASI integration execution with six exact-name gaps; no bindings
+  or time-consumer claim.
