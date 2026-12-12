@@ -286,6 +286,13 @@ Q9 requires zero per-packet steady-state non-setup host allocation, analogous
 to core L2-HOT-008; qualify the real host paths with untimed instrumentation.
 This does not approve the full proposed ADR-0021 scanner design.
 
+The proposed [current-route measurement contract](research/2026-12-12-copy-traversal-measurement-contract.md)
+adapts those obligations to standalone ownership, the flat candidate, the paged
+public Host and explicit views. It fixes a bounded CI-only matrix and paired
+copy/allocation/work evidence; no timings or performance threshold are claimed.
+Review and merge it before implementation. Sample/idmptmat comparisons and
+full L1-PERF-001 acceptance remain separate.
+
 ### Remaining library guard-rail and coverage acceptance
 
 Review effective library lint enforcement and the existing 80% line-coverage

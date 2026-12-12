@@ -566,6 +566,14 @@ writing, CLI, copy/traversal measurements, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not
 close the full checksum gate.
 
+Copy/traversal measurement now has a proposed
+[current-route contract](research/2026-12-12-copy-traversal-measurement-contract.md).
+It is docs only: independent work/byte oracles, paired counters and bounded
+CI timing are required before a baseline is accepted. No local timing runs,
+new dependencies or throughput floor; review/merge precede implementation.
+Synthetic baseline work does not close sample/reference or full performance
+acceptance.
+
 The [frozen paged replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
 is accepted through #290 (`901d9bb1`). The
 [private implementation candidate](research/2026-12-09-paged-lossless-replay.md)

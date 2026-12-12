@@ -463,3 +463,7 @@ dated record.
   — explicit target/feature builds, separately pinned WASM control sizes and
   hash-pinned WASI integration execution with six exact-name gaps; no bindings
   or time-consumer claim.
+
+- [2026-12-12: current-route copy/traversal measurement contract](2026-12-12-copy-traversal-measurement-contract.md)
+  — proposed CI-only matrix, paired copy/allocation/work observations and
+  independent correctness oracles; no timings, dependency or throughput floor.
