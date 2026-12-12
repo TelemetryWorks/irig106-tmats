@@ -121,6 +121,11 @@ def check(root=ROOT, pin=PIN):
     unreviewed = [(p, s['line']) for p, f in actual['files'].items() for s in f['sites'] if s['category'] == 'UNREVIEWED']
     if unreviewed:
         raise ValueError('InvalidInstrumentation: UNREVIEWED copy attribution: ' + repr(unreviewed))
+    table = json.loads((root/'scripts/measurement/attributions.json').read_text())
+    live = {(p, s['fingerprint']) for p, f in actual['files'].items() for s in f['sites']}
+    stale = [(p, fingerprint) for p, entries in table.items() for fingerprint in entries if (p, fingerprint) not in live]
+    if stale:
+        raise ValueError('InvalidInstrumentation: stale copy attribution: ' + repr(stale))
     expected = json.loads(pin.read_text())
     if actual != expected:
         paths = sorted(k for k in actual['files'].keys() | expected['files'].keys() if actual['files'].get(k) != expected['files'].get(k))

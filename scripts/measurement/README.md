@@ -23,6 +23,8 @@ separate counting allocator crate, like #291. It is not published.
    and a real hook for a measured payload write. The generator never writes
    this table. Inline cfg(test) locations are fixture scope, not automatic
    approvals. Identical duplicate calls get separate occurrence fingerprints.
+   Explicitly remove stale approvals for removed/replaced sites; check()
+   refuses stale file/fingerprint keys even after hash regeneration.
    Re-run --review-update after explicit review to bind source AND approvals;
    check() refuses UNREVIEWED even when it matches the candidate hash file.
    These commands never run in CI. A new copy into reserved capacity cannot
@@ -110,3 +112,10 @@ all 36 completed cells before accepting it. Sample/private recordings,
 idmptmat comparisons and full L1-PERF-001 acceptance remain OPEN. No timing
 run is authorized in an agent sandbox. Replay (#291/#293/#294), CLI rendering,
 registry assessment and checksum computation are outside this read/find slice.
+
+The first accepted synthetic baseline is
+[recorded with source and evidence hashes](../../docs/research/2026-12-12-copy-traversal-measurement-implementation.md#accepted-synthetic-baseline)
+from main run 48951386539 at `7ba220eb`. Later diagnostic or attribution
+changes do not replace those historical observations. Expected-success TMATS
+cell calls use PolicyFailure-labelled expect messages, with a compiled Err
+control; transport/deadline and harness I/O errors remain unexpected execution.

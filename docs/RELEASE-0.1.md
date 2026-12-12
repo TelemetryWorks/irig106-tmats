@@ -562,18 +562,21 @@ is accepted through #287 (`b8a88848`). Its option-C
 adds no hash kernel or new dependency. SHA-256 and a production Rust flex port
 stay deferred; any new dependency still needs explicit owner approval.
 Record-facing verify/stamp, full R4/R5 acceptance, bounded time views,
-writing, CLI, copy/traversal measurements, platform/consumer, package/release
+writing, CLI, copy/traversal sample/reference evidence, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not
 close the full checksum gate.
 
 Copy/traversal measurement has an accepted
 [current-route contract](research/2026-12-12-copy-traversal-measurement-contract.md).
 The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
-adds a PR inventory gate and optional main-push-only timing job. A baseline
-requires all 36 cells and a cited completed matching-source main run; green PR
-controls are not timing evidence. No local timing, dependency or new floor.
-Synthetic baseline work does not close sample/reference or full performance
-acceptance.
+has an accepted synthetic baseline from
+[main run 48951386539](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/48951386539)
+at #297 merge `7ba220eb7a4fdcd4eff96d2d2e2d3d639e152cf8`: accepted_baseline
+true, outcome Complete, all 36 cells Complete, parents recorded, release
+flags verified, and the copy/allocation/inventory/work gates passed. Timings
+remain report-only; no local timing or new floor. Green PR controls remain
+separate from executed timing evidence. Sample/reference and full performance
+acceptance stay open; this is not full L1-PERF-001 or release closure.
 
 The [frozen paged replay contract](research/2026-12-09-paged-lossless-replay-contract.md)
 is accepted through #290 (`901d9bb1`). The

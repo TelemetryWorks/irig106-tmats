@@ -101,6 +101,20 @@ class Measurement(unittest.TestCase):
                 pin=root/'candidate.json';pin.write_text(json.dumps(candidate))
                 with self.assertRaisesRegex(ValueError,'UNREVIEWED'):inventory.check(root,pin)
                 self.assertEqual(approvals.read_bytes(),original_approvals)
+    def test_stale_approvals_refuse_even_after_hash_update(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for p in inventory.files(inventory.ROOT):
+                dest=root/p.relative_to(inventory.ROOT);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(p.read_bytes())
+            approvals=root/'scripts/measurement/attributions.json'
+            original=json.loads(approvals.read_text())
+            for path in ('crates/irig106-tmats/src/document.rs','crates/irig106-tmats/src/removed.rs'):
+                table=copy.deepcopy(original)
+                table.setdefault(path,{})['f'*64]=dict(category='metadata',hook=None,rationale='stale approval control')
+                approvals.write_text(json.dumps(table))
+                pin=root/'candidate.json';pin.write_text(json.dumps(inventory.describe(root)))
+                with self.subTest(path=path),self.assertRaisesRegex(ValueError,'stale copy attribution'):
+                    inventory.check(root,pin)
     def test_inline_test_module_location(self):
         text='fn prod(){v.clone();}\n#[cfg(test)]\nmod tests {fn case(){let s=r#"}"#;v.clone();}}\nfn prod2(){v.clone();}'
         ranges=inventory.fixture_ranges(text)

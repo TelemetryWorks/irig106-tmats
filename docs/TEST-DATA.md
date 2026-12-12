@@ -1920,10 +1920,11 @@ pins the current operation families, 36-cell synthetic matrix, actual copy-site
 categories, paired untimed allocator/work counts and two-sided sensitivity
 checks. The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
 checks inventory and small untimed controls on PRs; heavy cells run only on
-main pushes. These are not yet accepted measured rates, new trace
-markers or full L1-PERF-001 evidence. No private recording, heavy sandbox run,
-benchmark dependency or public API change is introduced. Cite a completed
-matching-source main run before accepting the synthetic baseline.
+main pushes. The first synthetic 36-cell baseline is accepted from main run
+48951386539 at `7ba220eb`; the implementation record pins its source, report
+hash, gates and timing qualifications. This adds no trace markers or full
+L1-PERF-001 acceptance. No private recording, heavy sandbox timing run,
+benchmark dependency or public API change is introduced.
 
 ## Planned performance-evidence inspection batch 29
 

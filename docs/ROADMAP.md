@@ -289,11 +289,13 @@ This does not approve the full proposed ADR-0021 scanner design.
 The accepted [current-route measurement contract](research/2026-12-12-copy-traversal-measurement-contract.md)
 adapts those obligations to standalone ownership, the flat candidate, the paged
 public Host and explicit views. It fixes a bounded CI-only matrix and paired
-copy/allocation/work evidence; no timings or performance threshold are claimed.
+copy/allocation/work evidence; timings remain informational, with no new
+performance threshold.
 The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
-checks inventory in PR CI; heavy observations run only after merge on main.
-Sample/idmptmat comparisons and
-full L1-PERF-001 acceptance remain separate.
+checks inventory in PR CI; heavy observations run only on main pushes. The
+first synthetic 36-cell baseline is accepted at main `7ba220eb` from run
+48951386539, as recorded in that implementation note. Sample/idmptmat
+comparisons and full L1-PERF-001 acceptance remain separate.
 
 ### Remaining library guard-rail and coverage acceptance
 

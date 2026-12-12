@@ -470,5 +470,5 @@ dated record.
 
 - [2026-12-12: copy/traversal measurement implementation](2026-12-12-copy-traversal-measurement-implementation.md)
   — reviewed copy-site closure, PR preflight and small untimed controls; optional
-  main-only release observations, with executed baseline acceptance held for
-  the matching completed main run.
+  main-only release observations; the first 36-cell synthetic baseline is
+  accepted from main run 48951386539 at #297 merge 7ba220eb.

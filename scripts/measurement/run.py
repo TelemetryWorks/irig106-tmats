@@ -202,6 +202,11 @@ overflow-checks=false
     try:require_control(code,log,'unmarked ME/MG regression')
     except PolicyFailure:controls.append(dict(fault='unmarked signed-policy assertion',outcome='PolicyFailure',exit=code))
     else:raise InvalidInstrumentation('signed-policy failure was not PolicyFailure')
+    log=out/'library-error-control.log'
+    code=child([str(exes[0]),'measurement::library_error_policy_control','--exact','--ignored','--nocapture','--test-threads=1'],60,log,limit=True)
+    outcome=child_outcome(code,log.read_text())
+    if outcome!='PolicyFailure':raise InvalidInstrumentation('library Err classifier control survived')
+    controls.append(dict(fault='expected library result is Err',outcome=outcome,exit=code))
     for name,env,expected in (
         ('measurement::observer_window_control',os.environ.copy(),'Complete'),
         ('measurement::observer_window_control',{**os.environ,'MEASURE_FAULT':'5'},'InvalidInstrumentation'),
