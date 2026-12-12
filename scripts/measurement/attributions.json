@@ -5852,6 +5852,11 @@
       "category": "fixture",
       "hook": null,
       "rationale": "Append the outcome of the deliberately failing signed-policy classifier child to its controller report, outside every measurement window."
+    },
+    "3d7d46fbc3d91d64cb52748563da7d90fdf01f6f9ff18cd890d7c96aa284d1d9": {
+      "category": "fixture",
+      "hook": null,
+      "rationale": "Append the outcome of a deliberately refused library-result classifier control to its report, outside every measured operation."
     }
   },
   "scripts/measurement/test_measurement.py": {

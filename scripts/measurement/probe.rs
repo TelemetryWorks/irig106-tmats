@@ -225,11 +225,11 @@ fn host_views(h: &Host<'_>) -> (u64, usize, usize) {
         for b in r.text_spans() {
             fold(b, &mut sum)
         }
-        let span = Span::new(0, r.text_len(), r.text_len()).unwrap();
-        for b in r.text_range(span).unwrap() {
+        let span = Span::new(0, r.text_len(), r.text_len()).expect("PolicyFailure: Host");
+        for b in r.text_range(span).expect("PolicyFailure: Host") {
             fold(b, &mut sum)
         }
-        for m in r.map_range(span).unwrap() {
+        for m in r.map_range(span).expect("PolicyFailure: Host") {
             sum = sum.wrapping_add(m.assembled.len() as u64)
         }
         for f in r.frames() {
@@ -252,7 +252,7 @@ fn host_views(h: &Host<'_>) -> (u64, usize, usize) {
 fn check_host(h: &Host<'_>, x: &Fixture) {
     assert_eq!(h.record_count(), x.text.len());
     for (id, expected) in x.text.iter().enumerate() {
-        let r = h.record(id).unwrap();
+        let r = h.record(id).expect("PolicyFailure: Host");
         assert_eq!(r.channel(), x.channels[id]);
         assert_eq!(
             r.text_spans().flatten().copied().collect::<Vec<_>>(),
@@ -268,17 +268,20 @@ fn check_host(h: &Host<'_>, x: &Fixture) {
             .frames()
             .enumerate()
             .map(|(i, f)| {
-                assert_eq!(f.raw_span(), Span::new(i * 4, 4, expected.len()).unwrap());
-                assert_eq!(f.code_name_span().unwrap().len(), 1);
-                assert_eq!(f.value_span().unwrap().len(), 1);
+                assert_eq!(
+                    f.raw_span(),
+                    Span::new(i * 4, 4, expected.len()).expect("PolicyFailure: Host")
+                );
+                assert_eq!(f.code_name_span().expect("PolicyFailure: Host").len(), 1);
+                assert_eq!(f.value_span().expect("PolicyFailure: Host").len(), 1);
                 1usize
             })
             .sum::<usize>();
         assert_eq!(frames, expected.len() / 4);
-        let span = Span::new(0, expected.len(), expected.len()).unwrap();
+        let span = Span::new(0, expected.len(), expected.len()).expect("PolicyFailure: Host");
         let mut at = 0;
         let mut split_piece = false;
-        for m in r.map_range(span).unwrap() {
+        for m in r.map_range(span).expect("PolicyFailure: Host") {
             split_piece |= m.piece_ordinal > 0;
             let (ordinal, offset, before, len) = x.pieces[id][m.fragment_ordinal];
             assert_eq!(m.observation.origin.packet_ordinal, Some(ordinal as u64));
@@ -296,7 +299,10 @@ fn check_host(h: &Host<'_>, x: &Fixture) {
             );
         }
     }
-    assert_eq!(h.terminal().unwrap().position(), x.wire.len() as u64);
+    assert_eq!(
+        h.terminal().expect("PolicyFailure: Host").position(),
+        x.wire.len() as u64
+    );
 }
 fn delta(a: g::Counts, b: g::Counts) -> [usize; 3] {
     [
@@ -327,13 +333,13 @@ fn host(
         if x.text.len() == 1 { 1 } else { 2 },
         &mut b,
     )
-    .unwrap();
+    .expect("PolicyFailure: Host");
     let mut a = 0;
     let mut pending = 0;
     {
         let mut scope = h
             .try_scope(&mut r, &mut buf, Some(1), Some(2), &mut b)
-            .unwrap();
+            .expect("PolicyFailure: Host");
         for step in x.steps.iter().chain(std::iter::once(&Step {
             ch: 0,
             kind: 0,
@@ -366,19 +372,22 @@ fn host(
             let cat = crate::work_counter::catalog_count();
             let freeze = crate::work_counter::freeze_count();
             let assessment = crate::work_counter::assessment_counts();
-            let (reader, packet, _) = scope.read_access().unwrap().into_parts();
+            let (reader, packet, _) = scope
+                .read_access()
+                .expect("PolicyFailure: Host")
+                .into_parts();
             let actual = reader.next_packet_into(packet, deadline());
-            let mut p = scope.project(&actual).unwrap();
+            let mut p = scope.project(&actual).expect("PolicyFailure: Host");
             assert_eq!(
-                p.outcome().unwrap(),
+                p.outcome().expect("PolicyFailure: Host"),
                 if step.kind == 0 {
                     Outcome::Terminal
                 } else {
                     Outcome::Packet
                 }
             );
-            p.try_apply(&mut b).unwrap();
-            black_box(p.changes().unwrap().count());
+            p.try_apply(&mut b).expect("PolicyFailure: Host");
+            black_box(p.changes().expect("PolicyFailure: Host").count());
             if paired && !views {
                 if step.kind != 1 {
                     g::observer(g::inject_observer_fault);
@@ -492,7 +501,7 @@ fn host(
         g::counts().dealloc - before_drop.dealloc,
         source_drop
     );
-    b.try_release(b.charged()).unwrap();
+    b.try_release(b.charged()).expect("PolicyFailure: Host");
     assert_eq!(b.charged(), 0);
     result
 }
@@ -535,13 +544,13 @@ fn flat(
     g::start(paired);
     let start = timed.then(Instant::now);
     let (mut r, mut buf, pool) = reader(&x.wire);
-    let mut c = CoreSetupCandidate::admit(7, &mut b).unwrap();
+    let mut c = CoreSetupCandidate::admit(7, &mut b).expect("PolicyFailure: flat");
     for (i, step) in x.steps.iter().enumerate() {
         assert!(matches!(
             r.next_packet_into(&mut buf, deadline()).unwrap(),
             Some(WholeEvent::Packet)
         ));
-        let p = CorePacketSource::new(&buf).unwrap();
+        let p = CorePacketSource::new(&buf).expect("PolicyFailure: flat");
         let o = observation(p, i);
         if step.kind == 1 {
             c.try_append_packet(
@@ -553,9 +562,10 @@ fn flat(
                 },
                 &mut b,
             )
-            .unwrap();
+            .expect("PolicyFailure: flat");
         } else {
-            c.try_observe_packet(p, o, &mut b).unwrap();
+            c.try_observe_packet(p, o, &mut b)
+                .expect("PolicyFailure: flat");
         }
     }
     assert!(r.next_packet_into(&mut buf, deadline()).unwrap().is_none());
@@ -607,11 +617,11 @@ fn flat(
             fold(b, &mut sum)
         }
         let n = c.sequence().text_len();
-        let s = Span::new(0, n, n).unwrap();
-        for b in c.sequence().text_range(s).unwrap() {
+        let s = Span::new(0, n, n).expect("PolicyFailure: flat");
+        for b in c.sequence().text_range(s).expect("PolicyFailure: flat") {
             fold(b, &mut sum)
         }
-        for m in c.sequence().map_range(s).unwrap() {
+        for m in c.sequence().map_range(s).expect("PolicyFailure: flat") {
             assert_eq!(m.assembled.start(), mapped);
             mapped += m.assembled.len();
             black_box(m);
@@ -660,7 +670,7 @@ fn flat(
         g::counts().dealloc - before_drop.dealloc,
         source_drop
     );
-    b.try_release(b.charged()).unwrap();
+    b.try_release(b.charged()).expect("PolicyFailure: flat");
     result
 }
 fn core(x: &Fixture, paired: bool, timed: bool) -> (u128, g::Counts, [usize; 4], u128) {
@@ -704,9 +714,9 @@ fn document(
     g::start(paired);
     let start = timed.then(Instant::now);
     let d = if admit || views {
-        TmatsDocument::admit_source(&input, &mut b).unwrap()
+        TmatsDocument::admit_source(&input, &mut b).expect("PolicyFailure: document")
     } else {
-        TmatsDocument::copy_source(&input).unwrap()
+        TmatsDocument::copy_source(&input).expect("PolicyFailure: document")
     };
     let mut out = (
         start.map_or(0, |s| s.elapsed().as_nanos()),
@@ -730,7 +740,9 @@ fn document(
         } else {
             "unbudgeted".to_string()
         },
-        d.storage_inventory().managed_document_bytes().unwrap()
+        d.storage_inventory()
+            .managed_document_bytes()
+            .expect("PolicyFailure: document")
     );
     if views {
         g::reset_window(paired);
@@ -775,7 +787,7 @@ fn document(
         g::counts().dealloc - before_drop.dealloc,
         out.3
     );
-    b.try_release(b.charged()).unwrap();
+    b.try_release(b.charged()).expect("PolicyFailure: document");
     out
 }
 #[test]
@@ -991,4 +1003,12 @@ fn plain_assert_policy_control() {
 #[ignore]
 fn unmarked_variant_policy_control() {
     std::assert!(false);
+}
+
+#[test]
+#[ignore]
+fn library_error_policy_control() {
+    let mut budget = ManagedBudget::new(0);
+    TmatsDocument::admit_source(b"A:b;", &mut budget)
+        .expect("PolicyFailure: expected fixture document admission");
 }

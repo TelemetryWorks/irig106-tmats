@@ -44,28 +44,47 @@ OUTSIDE observation windows. Flat work is report-only, never excused as Host
 Q9 work. Allocation, copy, work and oracle failures stay separate from
 incomplete execution and invalid instrumentation.
 
-## Evidence and remaining run acceptance
+## Accepted synthetic baseline
 
-Local validation is UNTIMED: Python inventory/classifier controls, the separate
-allocator positive control, four runtime copy-counter faults and small real
-Rust route/view/refusal checks. No local benchmark or large synthetic timing
-was run. Normal native/i686/WASM regressions remain in existing CI.
+The coordinator accepted the first main-push baseline from
+[run 48951386539, attempt 1](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/48951386539),
+following #297's merge. Both Copy inventory and controls and the main-only
+Copy traversal measurement job completed successfully.
 
-PR control run `48944247933` passed the inventory and initial untimed route
-checks at `e8289cca9`; it is not timing evidence. Further refinements add
-phase-counter attribution, strict observation/profile checks and a positive
-multi-span assertion. Final matching-head CI validation is linked from the PR. Heavy timing is guarded
-by main-push only, non-required. Consequently this PR cannot claim executed
-36-cell baseline evidence before merge. After merge, inspect the exact-source
-main run and cite its ID; incomplete, resolution-limited and NotRun outcomes
-remain explicit. All time/rate observations are informational, including slow
-completed runs. No claim about the historical 100 Mbit/s context is made.
+- Source: `7ba220eb7a4fdcd4eff96d2d2e2d3d639e152cf8` (main).
+- Parents: `b2bbfaafb58676b1dc5892f32f06ab81d2eb57a1` and
+  `02e938ad9f5041f54a262a098d13896c11b0fa9d`.
+- Artifact: `copy-traversal-measurement`, ID `16607396190`.
+  Its `report.json` SHA-256 is
+  `83b0e3325e32a3a74080fb3caf4a334138519f59e5ca5ed3435b01f144f0d76a`.
+- Report: releaseMeasurement, outcome Complete, accepted_baseline true;
+  exactly 36/36 cells Complete, in the fixed order, none NotRun or
+  resolution-limited; eight observations per cell with the paired pass last.
+- Gates: Host steady and observer allocations [0,0,0]; views allocate/copy
+  zero; document copies equal D and Host/flat copies equal S; live ledger and
+  inventory agree; fixture hashes match; Q22 and strict D1 checks pass.
+  Flat ingest allocation/work remains report-only.
+- Controls: counter faults 1–4 killed; assertion, observer, allocator,
+  refusal/retry and signed-policy controls pass their expected outcomes.
+- Build: Rust/Cargo 1.100.1, x86_64-unknown-linux-gnu, Ubuntu image
+  20261129.29.1; opt-level 3, fat LTO, one codegen unit, unwind, debug
+  assertions/overflow checks off, ambient compiler overrides null. The actual
+  release compiler invocation is archived, not inferred from a profile name.
 
-The runner retains raw observations, paired allocation/copy/work counts,
-independent fixture hashes, source/parent identity, compiler/profile/runner
-identity and source/probe deltas. It uploads partial artifacts on failure.
-The cfg(test) probe and disabled-but-compiled observer overhead are explicitly
-NOT exact production-binary latency. No idmptmat or private sample was used.
+All durations/rates are **report-only**, with no approved throughput floor.
+The largest individual timed observation was about 0.376 s. The longest
+recorded libtest whole-cell elapsed time was 3.04 s (view:host:q:4097), well
+inside the 300 s resource cap; these are different timing scopes. The release
+build took 1m 16s against the 600 s build cap. The large 4 MiB, 8,192-fragment,
+4,096-owner and 4,097-owner cells all completed within the bounded suite.
+
+This accepts the synthetic current-route baseline only. Authorized
+sample/reference and idmptmat comparisons, full L1-PERF-001 acceptance,
+#256 repair and other release gates remain open. The cfg(test) probe and
+disabled-but-compiled observers are NOT exact production-binary latency.
+No private recording or local timing run was used. The raw source, parent,
+compiler/profile/runner, probe-delta and paired observations remain tied to
+this historical run; subsequent diagnostic/checker changes do not rewrite it.
 
 ## #297 review corrections (R1–R4)
 
@@ -104,9 +123,26 @@ hook exists in those categories today. Reporting-layer faults 3/4 prove the
 zero gate, not detection of an uninstrumented new copy. New-site detection
 belongs to the independent attribution/inventory boundary.
 
-Validation remains untimed. The revised local smoke completed ten small
+The pre-merge validation was untimed. The revised local smoke completed ten small
 route/view cells, four reporting-counter faults, the two assertion classifier
 controls, baseline and faulty observer windows, allocator entry points,
-refusal/retry and the existing signed-policy variants. Heavy/LTO timings,
-large matrix cells and accepted-baseline evidence still await the matching
-main-push run after review and merge. No main run or rate is claimed here.
+refusal/retry and the existing signed-policy variants. The accepted main
+release/LTO run above now supplies the 36-cell timing evidence; it does not
+turn these local controls into timing observations.
+
+## Accepted-baseline follow-up
+
+Expected-success TMATS calls inside cells now use
+`.expect("PolicyFailure: ...")`, so a returned library error is a witnessed
+policy failure. A deliberately refused document admission pins that path in
+the untimed smoke. Core transport/deadline, artifact I/O and harness-argument
+failures remain unexpected execution failures rather than invented Q9/D1
+violations. No library implementation changes.
+
+The inventory checker now rejects stale attribution keys, including entries
+for removed files, even after candidate hashes are regenerated. Contributors
+must explicitly prune approvals for removed/replaced calls before updating
+the inventory; the updater never edits the review table. Two stale-entry
+controls pin this refusal. These are measurement-script corrections requested
+alongside the baseline documentation, not new measurement policy or a new
+accepted timing run.

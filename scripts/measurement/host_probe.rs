@@ -88,7 +88,7 @@ pub(crate) fn measurement_before(
     let mut ids: Vec<_> = p
         .index
         .iter(&mut super::PageWork::default())
-        .map(|k| k.unwrap().owner())
+        .map(|k| k.expect("PolicyFailure: owner").owner())
         .collect();
     if let Some(s) = p.recipient.destination() {
         if !ids.contains(&s.owner) {
@@ -99,7 +99,7 @@ pub(crate) fn measurement_before(
     // Zero-change static Q never scans the archive, even in the oracle.
     if r > 0 {
         for id in 0..p.owner_count() {
-            let o = get(&p.owners, id).unwrap();
+            let o = get(&p.owners, id).expect("PolicyFailure: owner");
             if o.phase.recent.is_some_and(|q| q.resolution.is_none())
                 && (terminal || o.mapped.state().channel() == ch)
                 && !ids.contains(&id)
@@ -111,7 +111,7 @@ pub(crate) fn measurement_before(
     MeasurementBefore(
         ids.into_iter()
             .map(|id| {
-                let o = get(&p.owners, id).unwrap();
+                let o = get(&p.owners, id).expect("PolicyFailure: owner");
                 (
                     id,
                     fact(o),
@@ -129,7 +129,7 @@ pub(crate) fn measurement_versions(
 ) {
     let mut changed = 0;
     for (id, key, frozen, n) in before.0 {
-        let o = get(&h.inner.owners, id).unwrap();
+        let o = get(&h.inner.owners, id).expect("PolicyFailure: owner");
         let now_frozen = o.mapped.frozen().is_some();
         let update = now_frozen && (!frozen || fact(o) != key);
         changed += usize::from(update);

@@ -11556,7 +11556,7 @@
       "sites": []
     },
     "scripts/measurement/attributions.json": {
-      "sha256": "44830dfbfff3e97d30be24563e6f2855b20655de04500d3f389890e40fb51ee8",
+      "sha256": "d7b2fb11e3366acc3c093e8e90b2831b66ab1a5fc322bae0a79148bf48fd2058",
       "total": 0,
       "sites": []
     },
@@ -11648,7 +11648,7 @@
       ]
     },
     "scripts/measurement/host_probe.rs": {
-      "sha256": "84a790ecd82c318b329bde22899351db75efafa67522d9be3656510fbc319183",
+      "sha256": "28673623427edbf26b63594da7810a2bbd5f88b785f65d3c80d4e4869d2e59ee",
       "total": 12,
       "sites": [
         {
@@ -11774,7 +11774,7 @@
       ]
     },
     "scripts/measurement/inventory.py": {
-      "sha256": "86df7a64bbc20285144d800cc143eadbdbcaeb8b2e0814c27ead2f781f26c60c",
+      "sha256": "e1ad91ce6b41136940bc84c28c854719cb4c85507a72dfd311948818baa2e1ef",
       "total": 2,
       "sites": [
         {
@@ -11810,7 +11810,7 @@
       "sites": []
     },
     "scripts/measurement/probe.rs": {
-      "sha256": "63a08382f33381fed76de42cf91753c276589c1d43b8e5a72c48189ac61f174c",
+      "sha256": "dd322c1b98c0a7df18a45ff1e003ae89bf2d44b5614960aae13369247ed9e35e",
       "total": 26,
       "sites": [
         {
@@ -11984,7 +11984,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 345,
+          "line": 351,
           "primitive": "from",
           "fingerprint": "826b389782f445e74cf49218cf9318cd4599db124fd4d7a0bc246089559c96ad",
           "source": "x.text.len() - usize::from(x.channels.last() == Some(&0xfffc))",
@@ -11994,7 +11994,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 588,
+          "line": 598,
           "primitive": "collect",
           "fingerprint": "bbdafa853b03cf57e984f025dc52cd6139da3455756eb9810ad7f42c2643c7c9",
           "source": ".collect::<Vec<_>>(),",
@@ -12004,7 +12004,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 796,
+          "line": 808,
           "primitive": "collect",
           "fingerprint": "3047bc0e59e882329539bb9f337b63f26b1816a4d251b3974dd5b2b2751b95c0",
           "source": "let parts: Vec<_> = name.split(':').collect();",
@@ -12014,7 +12014,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 798,
+          "line": 810,
           "primitive": "from",
           "fingerprint": "ee5589898c1432dcd7707fda4dda699429f632663db50df8a777cd1222676d28",
           "source": "let route = parts[usize::from(view)];",
@@ -12024,7 +12024,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 799,
+          "line": 811,
           "primitive": "from",
           "fingerprint": "d8068998af2e513bf52a6d8b40db074b0ee6c2d5bdbeccc16bf317fa7c6014ab",
           "source": "let kind = parts[usize::from(view) + 1];",
@@ -12034,7 +12034,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 800,
+          "line": 812,
           "primitive": "from",
           "fingerprint": "512d5471cd40f62b0f3ee77f2574ce28bb2ffd2e009222f0716b0db2f3a681a7",
           "source": "let n = parts[usize::from(view) + 2].parse::<usize>().unwrap();",
@@ -12044,7 +12044,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 808,
+          "line": 820,
           "primitive": "write",
           "fingerprint": "eee68af66628aeabd54729523aa0ba4e8973eb3bf01b275fb74099657d083414",
           "source": "std::fs::write(format!(\"{dir}/wire.bin\"), &x.wire).unwrap();",
@@ -12054,7 +12054,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 809,
+          "line": 821,
           "primitive": "write",
           "fingerprint": "689280ac85fcd1915fc6a05340c74e66e82d52e2e08538dcee8ba519416a661a",
           "source": "std::fs::write(",
@@ -12064,7 +12064,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 811,
+          "line": 823,
           "primitive": "collect",
           "fingerprint": "bb0db5a9e50285e15a5efc70c63b89181cdf44de7e2134452758d8cdbaf63140",
           "source": "x.text.iter().flatten().copied().collect::<Vec<_>>(),",
@@ -12076,8 +12076,8 @@
       ]
     },
     "scripts/measurement/run.py": {
-      "sha256": "3a8162e7334e718170f350e88c1d570b85e6660a6c7ed1eb28c85f7b9076e568",
-      "total": 15,
+      "sha256": "42ac4aa2b8ad36df22d2e9ef642fbb9d0dc3ea5d0d6d706624017413abdd29d6",
+      "total": 16,
       "sites": [
         {
           "line": 102,
@@ -12180,7 +12180,17 @@
           "rationale": "Append the outcome of the deliberately failing signed-policy classifier child to its controller report, outside every measurement window."
         },
         {
-          "line": 206,
+          "line": 209,
+          "primitive": "append",
+          "fingerprint": "3d7d46fbc3d91d64cb52748563da7d90fdf01f6f9ff18cd890d7c96aa284d1d9",
+          "source": "controls.append(dict(fault='expected library result is Err',outcome=outcome,exit=code))",
+          "scope": "fixture",
+          "category": "fixture",
+          "hook": null,
+          "rationale": "Append the outcome of a deliberately refused library-result classifier control to its report, outside every measured operation."
+        },
+        {
+          "line": 211,
           "primitive": "copy",
           "fingerprint": "9d7eeda36dc3a1324945a66597ff21cf918a109a52cef25bb099befe857ecb4d",
           "source": "('measurement::observer_window_control',os.environ.copy(),'Complete'),",
@@ -12190,7 +12200,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 212,
+          "line": 217,
           "primitive": "append",
           "fingerprint": "ba7a49e3c2664396afefbc5efb02a78317c300b732d4a6e47787909dff27afc7",
           "source": "if name.endswith('::cell'):args.append('--ignored')",
@@ -12200,7 +12210,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 217,
+          "line": 222,
           "primitive": "append",
           "fingerprint": "6c226a26020bd1df72c9d262b8ed3809b17814f55b8eae6dd6e2a06e58d73ac1",
           "source": "controls.append(dict(fault=name+':'+env.get('MEASURE_FAULT','none'),outcome=outcome,exit=code))",
@@ -12210,7 +12220,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 286,
+          "line": 291,
           "primitive": "append",
           "fingerprint": "2e7897bf3410e17669c6bb6438304c408d33296fefe0b2e4a1ec8aa455107ad4",
           "source": "result['cells'].append(row)",
@@ -12220,7 +12230,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 288,
+          "line": 293,
           "primitive": "append",
           "fingerprint": "280e49b3aa602ab83e0ee529e7b35a71132bc0c93f37d8b8216b8a5e0e5ba2fe",
           "source": "for name in names[len(result['cells']):]:result['cells'].append(dict(name=name,outcome='NotRun'))",
@@ -12232,7 +12242,7 @@
       ]
     },
     "scripts/measurement/test_measurement.py": {
-      "sha256": "ad55ef5b04217d243b3af417982a9c8575c4dc3969f21ac40e2d1c64991b83a6",
+      "sha256": "03285051a76bfafaf09db760d738ab0b27d44ec0911f94084d0db974e93666dd",
       "total": 10,
       "sites": [
         {
@@ -12296,7 +12306,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 105,
+          "line": 119,
           "primitive": "clone",
           "fingerprint": "7c421605eaf639b374b82f09b5ff36e269004c3d3d77c5381e272dc0c9e7c069",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12306,7 +12316,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 105,
+          "line": 119,
           "primitive": "clone",
           "fingerprint": "c5bc91bc9965dd0e6174ef9fe237db3295e490714350155dfd35188f924ee7b7",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12316,7 +12326,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 105,
+          "line": 119,
           "primitive": "clone",
           "fingerprint": "b694e340ae182d83a1ed7474a15bd21701bca829971234aa49e1f54d36a32491",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12326,7 +12336,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 109,
+          "line": 123,
           "primitive": "clone",
           "fingerprint": "e109e3b0eeeafae53ac46fea67883036f9941aa4f0b4b21751a6be30d0502b1e",
           "source": "self.assertIn('v.clone()',text[a:b])",
