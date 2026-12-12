@@ -7601,7 +7601,7 @@
       "sites": []
     },
     "scripts/measurement/probe.rs": {
-      "sha256": "65a2690477b6c0e337c1171b6b6fdeb334e76fa07ebf396e5a1fccfed0c45733",
+      "sha256": "4dee5e6fa5b71ce0adb402716fa5ab04f487eb43187c96d2def9d81b308d996f",
       "total": 26,
       "sites": [
         {
@@ -7749,7 +7749,7 @@
           "hook": null
         },
         {
-          "line": 574,
+          "line": 579,
           "primitive": "collect",
           "fingerprint": "566356904af34e4f6b9644b9f0bd88335a08cb61b51d9c26930b7c3d7f4d341f",
           "source": ".collect::<Vec<_>>(),",
@@ -7757,7 +7757,7 @@
           "hook": null
         },
         {
-          "line": 768,
+          "line": 787,
           "primitive": "collect",
           "fingerprint": "778dcfa0f60c3b097b9df614d898e41a5fe4bee5cb63c0013a2eb0ecbb0c910c",
           "source": "let parts: Vec<_> = name.split(':').collect();",
@@ -7765,7 +7765,7 @@
           "hook": null
         },
         {
-          "line": 770,
+          "line": 789,
           "primitive": "from",
           "fingerprint": "48a2f4b4cf0e39471a9bfa100f410188facff3fc7e8872f7ab45ece4ac97be6f",
           "source": "let route = parts[usize::from(view)];",
@@ -7773,7 +7773,7 @@
           "hook": null
         },
         {
-          "line": 771,
+          "line": 790,
           "primitive": "from",
           "fingerprint": "bc00b88849efd7ce68bda1aa4e147e14a23982bfb4cafa50cf0a968cbbefbfc9",
           "source": "let kind = parts[usize::from(view) + 1];",
@@ -7781,7 +7781,7 @@
           "hook": null
         },
         {
-          "line": 772,
+          "line": 791,
           "primitive": "from",
           "fingerprint": "bd149c1fcf07f3f0104b3481480d40f34d96b2bc02c0a6056d76b8ffd3a1b846",
           "source": "let n = parts[usize::from(view) + 2].parse::<usize>().unwrap();",
@@ -7789,7 +7789,7 @@
           "hook": null
         },
         {
-          "line": 780,
+          "line": 799,
           "primitive": "write",
           "fingerprint": "a3d6eecbd6beb0f87c85541d6176dffc4fea217d77917323117988be6ba58baa",
           "source": "std::fs::write(format!(\"{dir}/wire.bin\"), &x.wire).unwrap();",
@@ -7797,7 +7797,7 @@
           "hook": null
         },
         {
-          "line": 781,
+          "line": 800,
           "primitive": "write",
           "fingerprint": "b9d99ded22207b699a01502da60e890aed9dd188785f5459a5e5ffde8f05ddfd",
           "source": "std::fs::write(",
@@ -7805,7 +7805,7 @@
           "hook": null
         },
         {
-          "line": 783,
+          "line": 802,
           "primitive": "collect",
           "fingerprint": "be387800ffdfac432e60d9ab1439ce091c78f0f0f94a0dcdb289e4bbe2666dbc",
           "source": "x.text.iter().flatten().copied().collect::<Vec<_>>(),",
@@ -7815,7 +7815,7 @@
       ]
     },
     "scripts/measurement/run.py": {
-      "sha256": "df27fa8cd9ee2c1dfd28bfa76cb790c9a2bbd3e232a3afddb0cbc4c071a5f0a0",
+      "sha256": "8d97175897dd867dcf4a132206db7eacda1bb4a4f61cb570657bbb24fdaecb44",
       "total": 6,
       "sites": [
         {

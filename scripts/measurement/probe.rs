@@ -417,6 +417,11 @@ fn host(
         crate::setup_sequence::mapped::phase::paged::host::measurement_inventory(&h)
     );
     assert_eq!(h.managed_bytes(), Some(b.charged()));
+    println!(
+        "INVENTORY\t{}\t{}",
+        b.charged(),
+        crate::setup_sequence::mapped::phase::paged::host::measurement_inventory(&h)
+    );
     let source_drop = timed.then(Instant::now);
     if paired {
         g::resume();
@@ -575,6 +580,11 @@ fn flat(
         x.text[0]
     );
     assert_eq!(c.receipts().count(), x.receipts[0]);
+    println!(
+        "INVENTORY\t{}\t{}",
+        b.charged(),
+        crate::setup_sequence::mapped::public::measurement_inventory(&c)
+    );
     if views {
         let mut expected = 0;
         fold(&x.text[0], &mut expected);
@@ -704,6 +714,15 @@ fn document(
             Some(b.charged())
         );
     }
+    println!(
+        "INVENTORY\t{}\t{}",
+        if admit || views {
+            b.charged().to_string()
+        } else {
+            "unbudgeted".to_string()
+        },
+        d.storage_inventory().managed_document_bytes().unwrap()
+    );
     if views {
         g::reset_window(paired);
         let start = timed.then(Instant::now);

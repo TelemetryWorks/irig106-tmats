@@ -196,6 +196,7 @@ def main():
             outcome='Complete' if code==0 else 'PolicyFailure' if code==101 and witnessed else 'Incomplete'
             row=dict(name=name,outcome=outcome,exit=code)
             if 'InvalidInstrumentation:' in log_text:row['outcome']='InvalidInstrumentation'
+            row['inventories']=[l[l.index('INVENTORY\t'):].split('\t')[1:] for l in log_text.splitlines() if 'INVENTORY\t' in l]
             row['teardown']=[l[l.index('TEARDOWN\t'):].split('\t')[1:] for l in log_text.splitlines() if 'TEARDOWN\t' in l]
             row['fixtures']={p.name:dict(sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size) for p in path.glob('*.bin')}
             lines=[line[line.index('MEASURE\t'):].split('\t') for line in (path/'cell.log').read_text().splitlines() if 'MEASURE\t' in line]
