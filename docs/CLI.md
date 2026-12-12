@@ -226,7 +226,7 @@ five"):
 
 The Q26 format choice is settled. The proposed command-by-command reference
 now identifies the remaining selection, stamp destination, resource-default,
-outcome and native-path questions in its
+outcome, native-path and byte-stdout report-destination questions in its
 [owner-question table](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open).
 These do not reopen the accepted text/JSON spellings or exit classes. No command
 implementation is authorized by this draft.

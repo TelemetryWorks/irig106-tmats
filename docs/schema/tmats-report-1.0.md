@@ -32,8 +32,14 @@ as UNKNOWN, never as success. This rule applies recursively. Status/code
 vocabularies are open for consumers; adding a value is minor only when the
 old consumer can safely preserve it as unknown without changing the meaning
 of existing facts. Changing required fields, types, units, numbering, null
-meaning or outcome criteria is major. Adding a new required command-specific
-shape that an older reader cannot handle is not silently compatible.
+meaning or outcome criteria for an EXISTING supported shape is major. Adding
+a new command/mode (e.g. validate/diff), with its own payload requirements, is
+explicitly MINOR when the common envelope/outcome and existing shapes are
+unchanged. Older readers must recognize the envelope, retain the producer
+outcome and treat the unknown command/mode as unsupported; they must not claim
+to decode or successfully consume its result. Required members of that new
+payload do not become requirements on an old consumer. Changing an existing
+shape or the common envelope still requires major. Pin both cases in tests.
 Published predecessor documents/fixtures are retained; schema version is not
 the crate version. Breaking schema changes require breaking lockstep crate
 releases. No producer emits a version whose constraints it does not satisfy.
@@ -43,7 +49,7 @@ releases. No producer emits a version whose constraints it does not satisfy.
 | Type | Exact representation |
 | --- | --- |
 | Count | JSON integer 0..9007199254740991; only explicitly bounded catalogue counts such as ambiguous_g106 candidates. A producer outside this bound refuses rather than rounds. |
-| Nat | STRING matching `0|[1-9][0-9]*`, mathematical unsigned integer, no fixed-width truncation; used for all offsets, lengths, ordinals, IDs, resource counts and byte progress. |
+| Nat | STRING matching `0\|[1-9][0-9]*`, mathematical unsigned integer, no fixed-width truncation; used for all offsets, lengths, ordinals, IDs, resource counts and byte progress. |
 | HexBytes | `{ "encoding": "hex", "data": "..." }`; data has even length, lower-case digits `[0-9a-f]`, exactly two per original byte. Empty bytes = empty string. No implicit text decoding. |
 | Span | `{ "start": Nat, "length": Nat }`, half-open BYTE coordinates `[start,start+length)` in its explicitly named domain. Validate sum against the stated source extent. |
 | Location | `{ "record": Nat or null, "text": Span or null, "packet_ordinal": Nat or null, "file": Span or null }`; record is 1-based; packet ordinal is 0-based core ordinal. All-null means genuinely unlocated. No guessed zero. A joined text span may need several Locations; do not invent one contiguous file span. |
@@ -62,7 +68,7 @@ Hex is a reversible representation, not a repaired source or a display decoder.
 | `schema` | Literal `"tmats.cli.report"`. |
 | `schema_version` | `"1.0"` under this proposal. |
 | `versions` | `{ "cli": string, "library": string }`; actual build versions, no inferred equality. |
-| `command` | `"show"`, `"extract"`, `"checksum"`, `"verify"` or `"stamp"`; show mode is in result. Help/version remain text-only standalone requests, not hidden schema variants. |
+| `command` | Initial values `"show"`, `"extract"`, `"checksum"`, `"verify"` or `"stamp"`; show mode is in result. Unknown future command/mode is unsupported by an old reader, with the envelope/outcome still readable; it is never a decoded success. Help/version remain text-only standalone requests, not hidden schema variants. |
 | `outcome` | `{ "status": "success" or "failed_check", "exit_code": 0 or 1 }`; agree with returned process class, independent of findings severity. |
 | `input` | Input object below. |
 | `selection` | `{ "requested_record": Nat or null, "records": [Nat], "complete": boolean }`; null means the reviewed default, not record zero. A successful full report has complete=true; records are the exact selected 1-based inventory numbers. |
@@ -77,12 +83,23 @@ Input: `{ "kind": "text" or "recording", "origin": "path" or "stdin",
 Terminal is `clean`, `nonclean` or `not_applicable`; nonclean never hides its
 cause/evidence in diagnostics. Report scope explicitly preserves ADR-0043's
 reporting cutoff and the accepted exclusions, not an archive-wide reassessment.
-Path is `{ "encoding": "unix_bytes" or "windows_utf16le", "data": HexBytes }`,
+Path is `{ "encoding": "posix-bytes" or "windows-utf16le", "data": HexBytes }`,
 preserving native units (Windows data length multiple of two), no Unicode
 repair or portable-file-identity claim. Q-E determines whether non-Unicode
-arguments are accepted at all. For stdin path=null; path is not a source ID.
+arguments are accepted at all. Encoding labels align with the [pinned peer
+path contract](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L51-L54);
+no other peer envelope or revision convention is copied. For stdin path=null;
+path is not a source ID.
 
 ### Command-specific result shapes
+
+Raw show accepts `--format json` for this accompanying report exactly as
+extract/stamp do; their byte payloads stay unchanged. Report placement for byte
+stdout is the OPEN owner question Q-F in the command contract. Under recommended
+Q-F A the following raw shape WOULD be carried on stderr only if the owner
+approves that exception; it is not an existing Q26 permission. Other answers require revising the
+routing/request table before implementation; this is not an unreachable raw
+JSON variant behind a format prohibition.
 
 All fields shown are required. `entries` are in selected record order; every
 entry contains `record: Nat` and `status: "success"|"refused"|"unavailable"`
@@ -92,10 +109,10 @@ refusals use their diagnostic code, never a new structural Reason. A refusal/unk
 | Command / mode | Additional result members / entry members |
 | --- | --- |
 | show summary | `mode:"summary", entries:[{ record, status, reasons, channels: Collection<Channel> }]`. Channel = `{ identity: Location, raw_path: HexBytes, id:Facet<Nat>, data_type:Facet<string>, enabled:Facet<boolean>, data_source:Facet<HexBytes>, time:Collection<TimeField> }`. TimeField = `{ name:HexBytes, field:Facet<HexBytes>, interpretation:Facet<string> }`; retain disabled TIMEIN context and the original field locations. No resolved clock association. |
-| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"|"path"|"item"|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. |
+| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. Literal/pattern hex flags decode to the SAME query modes/bytes, not extra matching modes. |
 | raw show / extract | `mode:"raw" or "extract", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this envelope; this shape is the accompanying qualification report. |
-| checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"|"refused", domain:"g_sha"|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
-| verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"|"mismatch"|"absent"|"malformed"|"indeterminate"|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
+| checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha"\|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
+| verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"\|"mismatch"\|"absent"\|"malformed"\|"indeterminate"\|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
 | stamp | `entries:[{ record, status, reasons, final_verification:Verification, delivery:Delivery }]`. Success requires final-byte verification match and successful delivery; verification without delivery is not command success. |
 
 Collection<T> = `{ "status":"available"|"unavailable", "items":[T],
@@ -116,6 +133,15 @@ identity or reconstruct an arbitrary error object. Cause messages are display.
 
 ### Diagnostics (stderr on classes 2/3/4)
 
+This JSON envelope applies ONLY when JSON was selected by a complete,
+applicable, non-repeated `--format json` pair before any syntax failure. The
+parser stops at its first error; the command contract's accepted-prefix table
+is normative. Default/accepted text uses readable text diagnostics, not JSON.
+An invalid/missing initial --format or an error before it leaves text selected;
+a rejected repeated pair never changes the first accepted choice. There is no
+look-ahead for a later --format json and no input I/O to choose formatting.
+After valid parsing, input/output errors use that request's report format.
+
 The diagnostic-only envelope is `{ "schema":"tmats.cli.diagnostic",
 "schema_version":"1.0", "versions":{...}, "command":string or null,
 "exit_code":2|3|4, "diagnostics":[Diagnostic] }`. Exactly one such document,
@@ -129,8 +155,12 @@ is an explicitly mapped lower_snake_case standard I/O kind, not Debug; unknown
 future kinds map to `other` with the message retained. Non-I/O failures use null.
 No secrets, raw process environment, full payload copies or backtrace dump.
 Escaping/encoding obeys §1. A diagnostic write failure may leave incomplete or
-no stderr; class 4 remains authoritative. Consumers discard all result bytes
-on 4, including a visually complete JSON object.
+no stderr. Under recommended Q-D A, the first fatal operational class stays
+authoritative: an input failure followed by a diagnostic-write failure stays
+3; a first output failure is 4; usage remains 2 even if its diagnostic fails.
+No result report is delivered for class 3.
+Consumers discard all result bytes on 4, including a visually complete JSON
+object. This is pending TMATS owner selection, not inferred from the peer.
 
 ## 3. Record, qualifications and reasons
 
@@ -281,6 +311,10 @@ Full implementation goldens must independently specify every required envelope
 and payload field for text/recording, every command, all 11 reasons, exact raw
 bytes, input/usage/output failure, Quiet=0 and >0, and version evolution. Validate
 both accepted documents and mutations rejecting wrong type/version/missing
-fields; exercise an old reader with new minor fields and unknown status codes.
+fields; exercise an old reader with new minor fields/status codes and a new command/
+mode: the envelope remains readable but the unknown result is unsupported,
+never consumed as successful. Pin default-text and accepted-prefix JSON
+diagnostics (including invalid/repeated/missing --format), dash/./- source
+identity, and report placement according to the eventual Q-F decision.
 No fixture generated by the production renderer is its own oracle. Raw output
 is separately byte-compared; JSON encoding acceptance never replaces that test.
