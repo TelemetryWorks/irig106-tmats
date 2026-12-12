@@ -14,7 +14,11 @@ def files(root):
 
 def describe(root):
     result = {}
+    for directory in (root/"crates/irig106-tmats/src",root/"scripts/measurement"):
+        if any(p.is_symlink() for p in directory.rglob("*")):
+            raise ValueError("InvalidInstrumentation: symlink in source closure")
     for p in files(root):
+        if p.is_symlink():raise ValueError("InvalidInstrumentation: symlink source")
         source = p.read_bytes()
         text = source.decode()
         sites = []

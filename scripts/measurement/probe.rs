@@ -109,7 +109,7 @@ fn fixture(family: &str, n: usize) -> Fixture {
         "single" => {
             for i in 0..n {
                 let body = if i == 0 {
-                    b"A:b;".repeat((BLOCK_BYTES - 88) / 4)
+                    b"A:b;".repeat(BLOCK_BYTES / 4 + 1)
                 } else if i == 1 {
                     b"A:b;A:b;".to_vec()
                 } else if i % 31 == 0 {
@@ -165,7 +165,28 @@ fn fixture(family: &str, n: usize) -> Fixture {
     assert!(x.text.len() <= 4097);
     x
 }
-fn reader(wire: &[u8]) -> (WholePacketReader<Cursor<&[u8]>>, PacketBuf, BlockPool) {
+struct Stable<'a>(Cursor<&'a [u8]>);
+impl std::io::Read for Stable<'_> {
+    fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
+        std::io::Read::read(&mut self.0, b)
+    }
+}
+impl std::io::Seek for Stable<'_> {
+    fn seek(&mut self, p: std::io::SeekFrom) -> std::io::Result<u64> {
+        std::io::Seek::seek(&mut self.0, p)
+    }
+}
+// Immutable synthetic resident bytes, explicitly asserted stable; no packet parsing.
+impl irig106_core::StableSource for Stable<'_> {
+    fn source_stamp(&mut self) -> std::io::Result<irig106_core::SourceStamp> {
+        Ok(irig106_core::SourceStamp::new(
+            self.0.get_ref().len() as u64,
+            1,
+            0,
+        ))
+    }
+}
+fn reader(wire: &[u8]) -> (WholePacketReader<Stable<'_>>, PacketBuf, BlockPool) {
     let pool = BlockPool::new(8 * BLOCK_BYTES).unwrap();
     {
         let mut a = pool.try_begin(2).unwrap();
@@ -174,7 +195,12 @@ fn reader(wire: &[u8]) -> (WholePacketReader<Cursor<&[u8]>>, PacketBuf, BlockPoo
         drop((first, second));
     }
     let buf = PacketBuf::new(pool.clone()).unwrap();
-    let r = WholePacketReader::stream(Cursor::new(wire), WholePolicy::new(), pool.clone()).unwrap();
+    let r = WholePacketReader::seek_checked(
+        Stable(Cursor::new(wire)),
+        WholePolicy::new(),
+        pool.clone(),
+    )
+    .unwrap();
     (r, buf, pool)
 }
 fn deadline() -> Instant {
@@ -245,7 +271,9 @@ fn check_host(h: &Host<'_>, x: &Fixture) {
         assert_eq!(frames, expected.len() / 4);
         let span = Span::new(0, expected.len(), expected.len()).unwrap();
         let mut at = 0;
+        let mut split_piece = false;
         for m in r.map_range(span).unwrap() {
+            split_piece |= m.piece_ordinal > 0;
             let (ordinal, offset, before, len) = x.pieces[id][m.fragment_ordinal];
             assert_eq!(m.observation.origin.packet_ordinal, Some(ordinal as u64));
             assert_eq!(m.observation.origin.packet_offset, Some(offset as u64));
@@ -255,6 +283,12 @@ fn check_host(h: &Host<'_>, x: &Fixture) {
             at += m.assembled.len()
         }
         assert_eq!(at, expected.len());
+        if x.text.len() == 1 {
+            assert!(
+                split_piece,
+                "PolicyFailure: declared multi-span refill geometry"
+            );
+        }
     }
     assert_eq!(h.terminal().unwrap().position(), x.wire.len() as u64);
 }
@@ -276,10 +310,10 @@ fn host(
         None,
         "synthetic measurement",
     )];
-    let context = Context::explicit(&premises);
     let mut b = ManagedBudget::default();
     g::start(paired);
     let start = timed.then(Instant::now);
+    let context = Context::explicit(&premises);
     let (mut r, mut buf, pool) = reader(&x.wire);
     let mut h = Host::admit(
         &context,
@@ -320,6 +354,7 @@ fn host(
                 None
             };
             let before = g::counts();
+            let aux = g::phase_count();
             let raw = crate::work_counter::raw_count();
             let pages = crate::work_counter::page_count();
             let cat = crate::work_counter::catalog_count();
@@ -352,7 +387,7 @@ fn host(
                     step.k,
                     step.f,
                     step.new,
-                    (raw, pages, cat, freeze, assessment),
+                    (raw, pages, cat, freeze, assessment, aux),
                 );
                 g::pause(|| {
                     crate::setup_sequence::mapped::phase::paged::host::measurement_versions(
@@ -789,6 +824,7 @@ fn cell() {
             g::steady()[1],
             g::steady()[2]
         );
+        println!("PHASE\t{}", g::phase_count());
         println!(
             "WORK\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             crate::work_counter::raw_count() - work.0,

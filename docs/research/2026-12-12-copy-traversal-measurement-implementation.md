@@ -19,8 +19,9 @@ A hash mismatch alone is never called a runtime copy-policy kill.
 
 The 36-cell matrix fixes 4,097 static-Q owners (4,096 silent links plus 0xfffc),
 8,190 interleaved fragments at the largest scale, and default core DATA policy.
-Single-owner wires position the second setup body across a refill boundary
-without an oversoft packet or stream-policy opt-in. The Python builder uses
+Single-owner wires include an oversoft multi-span body corroborated by the
+next header using core's seek-checked reader. The immutable synthetic slice
+is explicitly stable; there is no stream opt-in or DATA-verification opt-out. The Python builder uses
 literal schedules and struct-packed headers; it does not implement a reader
 or derive expected text from production parsing. Both wire and original text
 must match its independent bytes and the precommitted matrix hashes.
@@ -48,7 +49,10 @@ allocator positive control, four runtime copy-counter faults and small real
 Rust route/view/refusal checks. No local benchmark or large synthetic timing
 was run. Normal native/i686/WASM regressions remain in existing CI.
 
-PR CI run IDs will be recorded here after completion. Heavy timing is guarded
+PR control run `48944247933` passed the inventory and initial untimed route
+checks at `e8289cca9`; it is not timing evidence. Further refinements add
+phase-counter attribution, strict observation/profile checks and a positive
+multi-span assertion. Final matching-head CI validation is linked from the PR. Heavy timing is guarded
 by main-push only, non-required. Consequently this PR cannot claim executed
 36-cell baseline evidence before merge. After merge, inspect the exact-source
 main run and cite its ID; incomplete, resolution-limited and NotRun outcomes

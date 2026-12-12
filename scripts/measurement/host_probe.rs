@@ -13,8 +13,14 @@ pub(crate) fn measurement_work(
     k: usize,
     f: usize,
     new: bool,
-    old: (usize, usize, usize, usize, (usize, usize, usize)),
+    old: (usize, usize, usize, usize, (usize, usize, usize), usize),
 ) {
+    let aux = measure_gate::phase_count() - old.5;
+    assert!(aux <= 20 * (a + r + 3), "phase D1 {aux}");
+    assert!(
+        aux >= usize::from(a + r > 0),
+        "PolicyFailure: phase counter lower bound"
+    );
     let raw = crate::work_counter::raw_count() - old.0;
     let pages = crate::work_counter::page_count() - old.1;
     let catalog = crate::work_counter::catalog_count() - old.2;

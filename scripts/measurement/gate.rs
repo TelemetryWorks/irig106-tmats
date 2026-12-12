@@ -24,6 +24,7 @@ thread_local! {
  static WORK:Cell<bool>=const{Cell::new(true)};
  static FAULT:Cell<u8>=const{Cell::new(0)};
  static STEADY:Cell<[usize;3]>=const{Cell::new([0;3])};
+ static PHASE:Cell<usize>=const{Cell::new(0)};
  static COUNT:Cell<Counts>=Cell::new(Counts::default());
  static COPY:Cell<[usize;4]>=const{Cell::new([0;4])};
  static SLOTS:RefCell<Vec<Slot>>=const{RefCell::new(Vec::new())};
@@ -48,6 +49,14 @@ pub fn copy(kind: usize, n: usize) {
             c.set(a)
         })
     }
+}
+pub fn phase(n: usize) {
+    if enabled() {
+        PHASE.with(|c| c.set(c.get() + n))
+    }
+}
+pub fn phase_count() -> usize {
+    PHASE.with(Cell::get)
 }
 pub fn steady() -> [usize; 3] {
     STEADY.with(Cell::get)

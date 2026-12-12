@@ -50,6 +50,27 @@ class Measurement(unittest.TestCase):
             p.write_text(before)
             unknown=root/'scripts/measurement/generated.rs'; unknown.write_text('// unreviewed generated source')
             with self.assertRaises(ValueError): inventory.check(root)
+            unknown.unlink()
+            p.unlink();p.symlink_to(inventory.ROOT/'crates/irig106-tmats/src/document.rs')
+            with self.assertRaises(ValueError):inventory.check(root)
+    def test_profile_and_observation_modes_fail_closed(self):
+        import run
+        run.validate_environment({'CARGO_TERM_COLOR':'always'})
+        flags='Running `rustc --crate-name tmats_measure_probe --test -C opt-level=3 -C lto -C codegen-units=1`'
+        run.release_flags(flags)
+        for bad in (flags.replace('opt-level=3','opt-level=0'),flags.replace('-C lto',''),flags+'\n'+flags):
+            with self.assertRaises(ValueError):run.release_flags(bad)
+        for key in ('CARGO_PROFILE_RELEASE_OPT_LEVEL','CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS','RUSTFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER'):
+            with self.subTest(key=key),self.assertRaises(ValueError):run.validate_environment({key:'override'})
+        rows=[['MEASURE','document:admit:4096',str(i)]+['1' if 2<=i<7 else '0']+['0']*12+[str(i==7).lower()] for i in range(8)]
+        run.observations(rows,'document:admit:4096',True)
+        for mutation in ('missing','paired','identity','scope'):
+            bad=copy.deepcopy(rows)
+            if mutation=='missing':bad.pop()
+            elif mutation=='paired':bad[-1][-1]='false'
+            elif mutation=='identity':bad[0][1]='core:single:2'
+            else:bad[0][3]='123'
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):run.observations(bad,'document:admit:4096',True)
     def test_matrix_literal_inventory(self):
         import run
         self.assertEqual(len(run.cells()),36)

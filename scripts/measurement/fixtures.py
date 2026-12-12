@@ -27,7 +27,7 @@ def literal(kind,n):
     def ordinary(ch):packet(ch,1,2,False,b'')
     if kind=='single':
         for i in range(n):
-            body=b'A:b;'*((524288-88)//4) if i==0 else b'A:b;A:b;' if i==1 else b'' if i%31==0 else b'A:b;'
+            body=b'A:b;'*(524288//4+1) if i==0 else b'A:b;A:b;' if i==1 else b'' if i%31==0 else b'A:b;'
             setup(0,7,i,False,body,i==0)
             if i%64==0:ordinary(65534)
     elif kind=='interleaved':

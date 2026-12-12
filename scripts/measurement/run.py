@@ -36,6 +36,38 @@ def child(cmd,timeout,log,env=None,limit=False):
         except subprocess.TimeoutExpired:
             os.killpg(p.pid,signal.SIGKILL);p.wait();return 124
 
+def validate_environment(env):
+    if any(k.startswith('CARGO_PROFILE_') or (k.startswith('CARGO_TARGET_') and k.endswith('_RUSTFLAGS')) for k in env):
+        raise ValueError('ambient profile override')
+    if any(env.get(k) for k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')):
+        raise ValueError('ambient compiler override')
+
+def observations(lines,name,timings):
+    expected=8 if timings else 1
+    if len(lines)!=expected:raise ValueError('missing observations')
+    for i,line in enumerate(lines):
+        if len(line)!=17 or line[0]!='MEASURE' or line[1]!=name or line[2]!=str(i):raise ValueError('observation identity/extent')
+        if line[-1]!=str(not timings or i==7).lower():raise ValueError('paired mode mismatch')
+        if any(int(x)<0 for x in line[3:16]):raise ValueError('negative counter')
+        if (not timings or i not in range(2,7)) and int(line[3])!=0:raise ValueError('untimed sample mislabelled')
+
+def release_flags(log):
+    import re,shlex
+    lines=[re.sub(r'\x1b\[[0-9;]*m','',l) for l in log.splitlines() if '--crate-name tmats_measure_probe ' in l]
+    if len(lines)!=1:raise ValueError('missing verbose probe compiler identity')
+    command=lines[0].split('Running `',1)[-1].rsplit('`',1)[0]
+    args=shlex.split(command)
+    flags={}
+    for i,arg in enumerate(args[:-1]):
+        if arg=='-C':
+            key,_,value=args[i+1].partition('=');flags[key]=value or True
+    if flags.get('opt-level')!='3' or flags.get('codegen-units')!='1' or flags.get('lto') not in (True,'fat'):
+        raise ValueError('actual release compiler profile mismatch')
+    for name in ('debug-assertions','overflow-checks'):
+        if flags.get(name,'off') not in ('off','false','no'):raise ValueError('actual '+name+' mismatch')
+    if flags.get('panic','unwind')!='unwind':raise ValueError('actual panic profile mismatch')
+    return dict(command=command,codegen=flags,effective_defaults=dict(panic='unwind',debug_assertions=False,overflow_checks=False))
+
 def build(out,release):
     original_inventory=inventory.check()
     build_deadline=time.monotonic()+600
@@ -86,17 +118,22 @@ overflow-checks=false
             assert n==1,name
         return s
     rewrite('work_counter.rs',toggle)
-    rewrite('setup_sequence/mapped/phase/paged/host.rs',lambda s:s+'\n'+(HERE/'host_probe.rs').read_text())
+    def host_hooks(s):
+        for call in ('self.inner.dispatch(r, b, w)','self.inner.terminal(o, b, w)'):
+            s=s.replace(call,'{ let result='+call+'; measure_gate::phase(w.targets+w.roles+w.validations+w.captures+w.publications); result }')
+        return s+'\n'+(HERE/'host_probe.rs').read_text()
+    rewrite('setup_sequence/mapped/phase/paged/host.rs',host_hooks)
     rewrite('setup_sequence/mapped/public.rs',lambda s:s+'\n'+(HERE/'flat_probe.rs').read_text())
     shutil.copy(HERE/'probe.rs',dest/'src/measurement.rs')
     rewrite('lib.rs',lambda s:s+'\n#[cfg(test)] mod measurement;\n')
     (out/'probe-deltas.json').write_text(json.dumps(changes,indent=2)+'\n')
-    (out/'effective-profile.json').write_text(json.dumps(dict(opt_level=3,codegen_units=1,lto='fat',panic='unwind',debug_assertions=False,overflow_checks=False,features=['std'],overhead='cfg(test), disabled-but-compiled hooks and allocator wrapper; NOT production-binary latency',ambient={k:os.environ.get(k) for k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER')}),indent=2)+'\n')
-    if any(os.environ.get(k) for k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER')):raise ValueError('ambient compiler override')
+    (out/'effective-profile.json').write_text(json.dumps(dict(opt_level=3,codegen_units=1,lto='fat',panic='unwind',debug_assertions=False,overflow_checks=False,features=['std'],overhead='cfg(test), disabled-but-compiled hooks and allocator wrapper; NOT production-binary latency',ambient={k:os.environ.get(k) for k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}),indent=2)+'\n')
+    validate_environment(os.environ)
     cmd=['cargo','test','--manifest-path',str(dest/'Cargo.toml'),'--lib','--no-run','-j2','-vv']
     if release:cmd.append('--release')
     status=child(cmd,max(1,build_deadline-time.monotonic()),out/'build.log')
     if status:raise RuntimeError(f'build incomplete ({status}); see build.log')
+    if release:(out/'actual-release-flags.json').write_text(json.dumps(release_flags((out/'build.log').read_text()),indent=2)+'\n')
     # Cargo test executable name is content-addressed; no invocation of Cargo in cell.
     mode='release' if release else 'debug'
     exes=[p for p in (dest/'target'/mode).rglob('tmats_measure_probe-*') if p.is_file() and os.access(p,os.X_OK) and p.suffix=='']
@@ -139,7 +176,7 @@ def main():
     inventory.check()
     if fixtures.manifest(cells()) != json.loads((HERE/'matrix.json').read_text()):raise ValueError('fixture manifest drift')
     if not(args.timings or args.smoke):return
-    result=dict(outcome='Incomplete',cells=[],source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),parents=subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip(),run_id=os.environ.get('GITHUB_RUN_ID'),attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),image={k:os.environ.get(k) for k in ('ImageOS','ImageVersion','RUNNER_OS','RUNNER_ARCH')},reference='idmptmat NotRun')
+    result=dict(mode='releaseMeasurement' if args.timings else 'untimedControls',accepted_baseline=False,outcome='Incomplete',cells=[],source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),parents=subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip(),run_id=os.environ.get('GITHUB_RUN_ID'),attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),image={k:os.environ.get(k) for k in ('ImageOS','ImageVersion','RUNNER_OS','RUNNER_ARCH')},reference='idmptmat NotRun',policy=dict(core_reader='seek_checked immutable synthetic StableSource',whole_policy='WholePolicy::new()',verify_DATA=True,stream_opt_in=False,layout='V24R1 explicit premise',budget_limit=512<<20))
     try:
         result['tools']={cmd[0]:subprocess.check_output(cmd,text=True) for cmd in (['rustc','-Vv'],['cargo','-V'],['uname','-a'])}
         result['run_url']='https://github.com/'+os.environ.get('GITHUB_REPOSITORY','TelemetryWorks/irig106-tmats')+'/actions/runs/'+os.environ.get('GITHUB_RUN_ID','not-run')
@@ -155,15 +192,16 @@ def main():
             env={**os.environ,'MEASURE_CELL':name,'MEASURE_TIMING':'1' if args.timings else '0','MEASURE_OUTPUT':str(path)}
             code=child([str(exe),'measurement::cell','--exact','--ignored','--nocapture','--test-threads=1'],min(300,max(1,900-(time.monotonic()-start))),path/'cell.log',env,limit=True)
             log_text=(path/'cell.log').read_text()
-            witnessed=any(k in log_text for k in ('PolicyFailure:','Host steady nonsetup Q9','raw D1','page D1','catalog D1','independent freeze count','independent changed-fact'))
+            witnessed=any(k in log_text for k in ('PolicyFailure:','Host steady nonsetup Q9','raw D1','page D1','catalog D1','phase D1','independent freeze count','independent changed-fact'))
             outcome='Complete' if code==0 else 'PolicyFailure' if code==101 and witnessed else 'Incomplete'
             row=dict(name=name,outcome=outcome,exit=code)
             if 'InvalidInstrumentation:' in log_text:row['outcome']='InvalidInstrumentation'
-            row['teardown']=[l.split('\t')[1:] for l in log_text.splitlines() if l.startswith('TEARDOWN\t')]
+            row['teardown']=[l[l.index('TEARDOWN\t'):].split('\t')[1:] for l in log_text.splitlines() if 'TEARDOWN\t' in l]
             row['fixtures']={p.name:dict(sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size) for p in path.glob('*.bin')}
             lines=[line[line.index('MEASURE\t'):].split('\t') for line in (path/'cell.log').read_text().splitlines() if 'MEASURE\t' in line]
             row['observations']=lines
             row['steady_max']=[list(map(int,l.split('\t')[1:])) for l in log_text.splitlines() if l.startswith('STEADY\t')]
+            row['phase']=[int(l.split('\t')[1]) for l in log_text.splitlines() if l.startswith('PHASE\t')]
             row['work']=[l.split('\t')[1:] for l in log_text.splitlines() if l.startswith('WORK\t')]
             if code==0 and ':document:' not in ':'+name:
                 parts=name.split(':');off=int(parts[0]=='view');wire,text,info=fixtures.literal(parts[off+1],int(parts[off+2]))
@@ -182,14 +220,15 @@ def main():
                     if route=='host' and not view:
                         if len(row['steady_max'])!=len(lines):raise ValueError('missing steady windows')
                         policy_gate(dict(check,steady=True,allocations=row['steady_max'][-1]))
-                expected=8 if args.timings else 1
-                if len(lines)!=expected:raise ValueError('missing observations')
+                observations(lines,name,args.timings)
                 if args.timings:
                     ns=[int(a[3]) for a in lines[2:7]]
                     row['nanoseconds']=dict(raw=ns,min=min(ns),median=statistics.median(ns),max=max(ns))
                     data=json.loads((HERE/'matrix.json').read_text())[name]
                     row['dimensions']=data
-                    row['rates']={basis:dict(MiB_per_second=(data[basis]/(1<<20))/(statistics.median(ns)/1e9),decimal_Mbit_per_second=(data[basis]*8/1e6)/(statistics.median(ns)/1e9)) for basis in ('wire_bytes','text_bytes') if data[basis] and min(ns)>0}
+                    row['rate_basis']='original retained-text basis; not hardware bytes read' if view else 'core wire only' if route=='core' else 'supplied wire and retained text'
+                    bases=('text_bytes',) if view else ('wire_bytes',) if route=='core' else ('wire_bytes','text_bytes')
+                    row['rates']={basis:dict(MiB_per_second=(data[basis]/(1<<20))/(statistics.median(ns)/1e9),decimal_Mbit_per_second=(data[basis]*8/1e6)/(statistics.median(ns)/1e9)) for basis in bases if data[basis] and min(ns)>0}
                     row['timing']='ReportOnly' if min(ns)>0 else 'ResolutionLimited'
                     if not min(ns):row['outcome']='Incomplete'
             if time.monotonic()-cell_start>300:row['outcome']='Incomplete'
@@ -201,6 +240,7 @@ def main():
     except PolicyFailure as e:result.update(outcome="PolicyFailure",error=str(e))
     except (ValueError,InvalidInstrumentation) as e:result.update(outcome='InvalidInstrumentation',error=str(e))
     except (RuntimeError,OSError,AssertionError) as e:result.update(outcome='Incomplete',error=str(e))
+    result['accepted_baseline']=args.timings and result['outcome']=='Complete' and [r['name'] for r in result['cells']]==cells()
     shutil.rmtree(out/'probe/target',ignore_errors=True)
     (out/'report.json').write_text(json.dumps(result,indent=2)+'\n')
     return {'Complete':0,'PolicyFailure':1,'Incomplete':2,'InvalidInstrumentation':3}[result['outcome']]
