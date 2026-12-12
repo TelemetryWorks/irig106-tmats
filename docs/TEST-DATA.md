@@ -6263,3 +6263,12 @@ a single Interrupted retry. The focused report includes isolated behavioural
 kills for M03, constant-time C05 and M13, with separate nonzero scopes and
 source restoration. L3-WRT-005/007 markers are withheld: private evidence is not
 completion of the outstanding public-writing obligations.
+
+## CLI command tables and schema acceptance plan
+
+The [docs-only CLI contract](research/2026-12-12-cli-command-schema-contract.md#6-acceptance-and-two-sided-must-fail-probes)
+and [schema 1.0](schema/tmats-report-1.0.md) specify independent token tables,
+synthetic byte/model oracles, complete valid/invalid reports and two-sided
+format/exit/qualification mutations. These are planned acceptance, not new
+fixtures, executed schema validation or command coverage. Implementation waits
+for review and explicit owner go-ahead; no test markers are added here.

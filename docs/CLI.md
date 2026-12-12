@@ -6,6 +6,10 @@
 > document and the matching requirements are reviewed. Use case: UC-17 in
 > `docs/USE-CASES.md`. Release rules: `docs/RELEASING.md`.
 
+Proposed command tables, exit mapping and JSON schema: [CLI contract](research/2026-12-12-cli-command-schema-contract.md)
+and [schema 1.0](schema/tmats-report-1.0.md). These are docs-only proposals;
+review and explicit owner go-ahead precede implementation.
+
 ## 1. Purpose and scope
 
 `tmats` is a focused tool for looking at, extracting, and checking TMATS. It
@@ -150,13 +154,19 @@ existing content-based recording/text input route. The 0.1 scope is unchanged.
 ADR-0038 records Q4/5: exact literal raw lookup for ANY name, including
 vendor/unknown; wildcard patterns use only reviewed registry metadata.
 Each * matches one whole name part or index, e.g. R-*\TK1-*; no partial
-wildcards or regex in 0.1. No other query/CLI escaping form is invented.
+wildcards or regex in 0.1. That decision selected no additional query/CLI
+escaping form; the proposed hex forms are now an OPEN owner option in
+[Q-G](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open),
+not grammar authorized by ADR-0038.
 The library distinguishes literal raw names from interpreted canonical keys.
 Literal lookup keeps digit spelling: R-01\TK1-003 does not match R-1\TK1-3.
 The explicit-pattern canonical-key/binding path applies INT-038, so those
 index spellings agree. Both keep original raw text and duplicates. CLI help
-must explain this distinction when it exposes both modes; no mode-selection
-flag or additional argument/escaping syntax is selected here.
+must explain this distinction when it exposes both modes. This historical
+policy section selects no mode-selection flag or additional escape syntax;
+the proposed request table supplies the literal/pattern flag spellings, while
+Q-G separately asks whether hex query escapes may join them. Implementation
+and conditional hex acceptance remain held for review and owner go-ahead.
 
 Q23 permits stdin only through an explicit '-' operand, never an implicit
 fallback. Q14 confirms first-fragment inventory order, separately from
@@ -220,5 +230,10 @@ five"):
 5. **Release binaries:** built and uploaded by `cargo-dist` (Windows, Linux,
    macOS binaries and SHA-256 checksums from one tag), set up before 0.1.
 
-No CLI design decisions remain open; the command-by-command reference
-(reviewed request tables, schema artifacts, output layouts and renderer/exit acceptance) follows the owner Q26 policy and L2/L3 requirements.
+The Q26 format choice is settled. The proposed command-by-command reference
+now identifies the remaining selection, stamp destination, resource-default,
+outcome, native-path, byte-stdout report-destination and query-byte syntax
+questions in its
+[owner-question table](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open).
+These do not reopen the accepted text/JSON spellings or exit classes. No command
+implementation is authorized by this draft.
