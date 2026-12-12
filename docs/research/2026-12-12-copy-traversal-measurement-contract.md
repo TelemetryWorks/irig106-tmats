@@ -27,14 +27,18 @@ This adaptation supplies those details without approving proposed ADR-0021.
 Use the real locked core/types dependencies, explicit layout/session premises
 and core-default DATA verification. Record all policy flags; opt-outs are not
 silently substituted into the baseline. No trust/qualification is upgraded
-for performance. No local packet reader, fake ingress, alternate producer, stream reordering,
+for performance. No local packet reader, fake ingress, alternate producer,
+stream reordering,
 source-less fallback, or new public measurement hook. Flat/paged comparison is
 limited to their common fixture subset and names their different semantics;
 no ratio presented as equal-work speedup where the work differs. Existing
 #256 flat growth-repair obligations remain open, whatever its measured rate.
 Private building blocks are attributed through these routes, not substitutes
-for the public host. Public replay remains owner-held; writing, checksums,
-registry lookup/validation and CLI rendering are outside this measurement.
+for the public host. L1-PERF-001 is read/find work: #291 private replay,
+#293 TmatsDocument::write_to and future #294 public qualified replay are ALL
+out of scope. Replay measurement belongs with the owner-held #294
+implementation, not this baseline. Checksums, registry lookup/validation and
+CLI rendering are also outside this measurement.
 
 ## 2. Authorized fixtures and independent work oracle
 
@@ -53,7 +57,7 @@ Do not recreate core's packet-finding algorithm to compute the oracle.
 | Standalone text | Repeated opaque A:b; units at 4 KiB, 256 KiB and 4 MiB; empty, layout, malformed, controls/high bytes and unterminated suffix variants from existing fixtures. Literal bytes/physical region inventories, not valid-field claims. |
 | Single logical owner | 2, 128 and 8,192 setup fragments, empty contributors included, plus other-channel ordinary traffic and actual core EOF; fragments are not records. Include a multi-span/refill-boundary packet. |
 | Interleaved lifetimes | At least two long histories; append, new-owner activation, seal, free-first membership reuse and terminal. Include SRCC 0/1, continuous per-channel sequences, gaps, nonclean tails, and logical S distinct from append target. |
-| Static Q | Adapt the existing 4,096 silent-link / 65,536 ordinary-delivery wire fixture with A=0 to public Host. Same-channel resolution touches only its channel; terminal closes remaining links once. Follow changes with zero-change deliveries. |
+| Static Q | Adapt the existing 4,096 silent-link / 65,536 ordinary-delivery wire fixture with A=0 to public Host, preserving real core wire and its later owner on channel 0xfffc (4,097 logical owners total). Same-channel resolution touches only its channel; terminal closes remaining links once. Follow changes with zero-change deliveries. |
 | Refusal/retry | Exact preflight refusal and late actual-capacity refusal, state/ledger unchanged, same Pending plus explicit relief/retry once. A refused/partial scan is never a completed whole-wire rate. |
 
 Physical byte geometry follows existing cited builders: RCC 106-24R1 Ch11
@@ -61,7 +65,8 @@ Physical byte geometry follows existing cited builders: RCC 106-24R1 Ch11
 Ch9 §9.4.1/2 p.9-2 supplies physical text syntax. Opaque example names assert
 no dictionary meaning. INT-011/034/035/045/048 and the accepted route fixtures
 supply joining/framing/qualification policy, never a reference tool's output.
-Check small literal cases first, then closed-form repetitions of those cases. The old #279 unknown-delivery
+Check small literal cases first, then closed-form repetitions of those cases.
+The old #279 unknown-delivery
 loop uses DeliveryScope::unavailable_unknown_for_test, not real core packets.
 Keep that private diagnostic as an untimed D1 regression; never put its
 synthetic observations into a public-Host wire-rate numerator/denominator.
@@ -72,9 +77,14 @@ The timed matrix has EXACTLY 36 cells: document copy/admit at all three text
 sizes (6); flat single-owner at all three fragment counts (3); Host single-owner
 (3), interleaved lifetimes (3), static Q (1); core-only over those same seven
 Host wires (7); and explicit view walks over the three document, three flat
-and seven Host results (13). Interleaved scales have 2/64/4,096 owners with
+and seven Host results (13). The document walks use admit_source results,
+not copy_source results. The three flat cells use the IDENTICAL three
+single-owner wires as the Host cells, hence core-only covers those too.
+Interleaved scales have 2/64/4,096 owners with
 2/128/2,048 receipts on EACH of the first two owners before subsequent reuse;
-keep total fragments within the cap below. The remaining byte/qualification
+at the largest scale, 2 * 2,048 + 4,094 = 8,190 fragments, leaving only
+two fragments for additional continuations under the 8,192 cap.
+The remaining byte/qualification
 variants and refusal/retry probes are untimed acceptance controls, not missing
 timed cells. Freeze exact body sizes/chunks and ordinary-traffic schedules in
 the implementation manifest before its first CI timing, within these rules.
@@ -92,9 +102,22 @@ Baseline is a native release-profile informational IGNORED test harness,
 explicitly invoked by CI, not Criterion. Reuse the actual-source private-probe
 and separate test-allocator mechanism already used by #291 where needed;
 normal library forbid(unsafe_code) and public exports stay unchanged. No new
-Rust dependency, committed manifest/lock change or benchmark crate. Compile once per source/configuration, not once per case; compilation and
+Rust dependency, committed manifest/lock change or benchmark crate. Compile
+once per source/configuration, not once per case; compilation and
 fixture construction are outside timers. Fingerprint copied source and record
 every measurement-only hook/probe delta; do not time a rewritten kernel.
+The copied-source probe must use Cargo --release with the workspace release
+profile mirrored in its temporary manifest, not #291's direct-rustc debug
+build. Archive the actual verbose rustc invocations and resolved settings:
+opt-level=3, codegen-units=1, lto=fat (workspace lto=true), panic=unwind,
+debug-assertions=off and overflow-checks=off. Validate against Cargo.toml and
+record target/features, dependency build configuration and ambient flags;
+omitted default flags must still have a recorded effective value. A direct
+rustc build is not accepted unless all these settings and release dependency
+artifacts are shown equal. A mismatch is invalid measurement, never a release
+latency. These are the [Cargo release defaults](https://doc.rust-lang.org/cargo/reference/profiles.html#release)
+plus the existing [workspace profile](../../Cargo.toml) overrides.
+No profile/manifest change to the published crate is authorized.
 
 The SAME measurement build, fixture, core policy, budget and operation run with
 counters disabled for timing, then enabled in an untimed paired pass. Retain
@@ -139,15 +162,39 @@ entries. Empty text contributes a fragment/receipt, but zero payload-copy bytes.
 | Core transport/metadata | Read transfer bytes and descriptor/scalar work, separately named, never pooled into setup-text copies or a hardware memory-bandwidth claim. |
 | Allocation | Separate alloc/alloc_zeroed/realloc/dealloc calls and requested sizes; live/high-water requested storage with pairing, by initialization/setup/non-setup/view/teardown window. Retained capacities and managed charge are separate quantities. |
 
-Copy counters fire at the actual copy/materialization sites, including fragment
-copy helpers and document construction, not merely text_len or input visits.
-Maintain a reviewed site/category inventory; unknown allocations/materializing
-paths must be attributed before accepting the result. Cover exactly one pre-sized payload-buffer construction for a nonempty
-text-copy attempt and borrowed-view zero-allocation with the allocator as an
-independent check. An allocator cannot observe arbitrary memcpy, and neither
-counter measures allocator-internal relocation, private overhead or memory-bus
-traffic: retain that uncertainty explicitly. New materialization requires new
-attribution; an uninstrumented site is not evidence of zero copying.
+Copy counters fire at actual copy/materialization sites, not text_len or input
+visits. BEFORE compilation/timing, mechanically check a committed reviewed
+inventory over the exact copied library/probe/harness source closure. Pin the
+complete file set, per-file hashes/totals and per-site location, call fingerprint,
+category and counter hook. Inventory copy_from_slice, extend_from_slice,
+to_vec/to_owned/clone of byte containers, Vec/Box From<&[u8]> (including into),
+write/write_all into Vec and io::copy; include byte-iterator extend/collect
+materialization too. Conservatively list ambiguous clone,
+From/into/write calls too and explicitly classify nonpayload sites; no silent
+exclusion based on guessed types. Include generated source and macros; refuse
+any source form the inventory cannot account for. This uses no new Rust parser
+dependency. Reviewed fingerprints cover manual loops/aliases and same-count
+site substitutions as well as named primitives. Unknown file/site/hash/count
+or missing attribution FAILS CLOSED before the measurement child runs.
+
+Do not regenerate expected inventory from candidate source at run time. A new
+site (even a nonallocating copy into reserved storage) requires reviewed
+attribution plus an updated pinned inventory. Recheck copied source before
+execution and record hashes/deltas with artifacts. Sensitivity inserts such a
+new copy_from_slice/extend_from_slice site with no allocator event and proves
+preflight refusal. Site removal/substitution and unknown generated files must
+also refuse. This mechanical check, rather than the allocator or final bytes,
+covers the previously invisible new-copy case.
+
+Use allocation checks independently for one pre-sized payload-buffer
+construction per nonempty text-copy attempt and zero-allocation borrowed
+views. An allocator cannot observe arbitrary memcpy; neither counter measures
+allocator-internal relocation, private overhead or memory-bus traffic. Keep
+that uncertainty explicit. The site inventory is a reviewed source boundary,
+not permission to claim a hardware-copy count or trust arbitrary dependency
+internals. Runtime sensitivity must independently exercise counters/gates via
+declared test seams after a valid inventory check; a fingerprint rejection
+alone is not proof that a Q9 or copy-byte assertion is load-bearing.
 
 For refusal, count actual attempted/discarded copies separately from committed
 text. Preflight budget refusal must copy zero text; a late refusal may copy
@@ -178,24 +225,53 @@ walks are output-sensitive explicit queries, never a dispatch allowance.
 
 ## 5. Finite CI plan and artifacts
 
-The implementation must freeze the exact matrix/hash before its first timing:
-the 36 required route/fixture/scope cells above;
-at most 16 MiB wire, 4 MiB text, 8,192 setup fragments and 4,096 logical owners
-per input. Retained setup uses the existing configurable Memory-A budget,
-recorded explicitly (512 MiB default, never a new production default).
+The heavy job is MAIN-PUSH ONLY in existing ci.yml, with the literal job guard
+`github.event_name == 'push' && github.ref == 'refs/heads/main'`. It does not
+run timings on pull_request; PR CI runs the small untimed oracle/counter/
+classifier controls. The measurement job is NOT a required status context.
+Making it required needs separate owner/coordinator ruleset action. First
+measurement evidence therefore follows implementation merge: inspect/cite that
+main run before accepting the baseline, not a skipped PR job or an older head.
+No workflow_dispatch or new event trigger is introduced by this plan.
+
+Freeze the 36-cell matrix/hash before its first timing: at most 16 MiB wire,
+4 MiB text, 8,192 setup fragments and **4,097 logical owners** per input.
+The last bound allows static Q's 4,096 links PLUS the later 0xfffc owner;
+interleaved cells still use at most 4,096 owners and 8,190+2 fragments.
+The public-Host adaptation keeps real core packets, not unknown-hook events.
+Retained setup uses the existing configurable Memory-A budget, recorded
+explicitly (512 MiB default, never a new production default).
 
 Initial native Ubuntu 24.04 plan: Rust 1.100.1, release profile, default std,
-two build workers, one measurement child at a time; two unmeasured warm-ups,
-five raw timed observations and one paired untimed observation per cell.
-Warm-ups use fresh state too. Each cell runs in an owned child with an external
-20-second wall timeout and a 2 GiB address-space ceiling; compilation is outside
-that child limit. Cleanup targets only that owned child/process group, never
-global pkill/killall. Outer job deadline 30 minutes; no auto-extension, retries or
-background loop. These are private experiment safety caps, NOT a throughput
-floor. Missing/timed-out/failed cells stay distinct and invalidate a claim of a
-completed full matrix; upload diagnostics even on failure. Change a safety cap
-only through a reviewed run-plan update, never discard slow cells after seeing
-their times. Run heavy work only in GitHub CI; local checks stay lightweight.
+two build workers, one child at a time; two unmeasured warm-ups, five timed
+observations and one paired untimed observation = EIGHT operations per cell.
+All use fresh state. Replace the unjustified 20-second cap with a 300-second
+external child wall cap and a 2 GiB address-space ceiling. Its scope is the
+ENTIRE cell: fixture generation/hashing, tracker initialization, all eight
+operations, complete oracle checks, teardown and result serialization.
+Compilation/tool setup are outside the cell and capped separately at 10 min.
+
+Planning allowance: eight passes over at most 16 MiB = 128 MiB input work;
+at a deliberately conservative 1 MiB/s that is 128 s. Allow another 128 s for
+bounded metadata/framing, allocator/tracker work, generation/oracles/teardown,
+then 44 s scheduling/startup margin: 300 s total. This is a generous experiment
+allowance, NOT a proven runtime bound, minimum rate or performance policy.
+Metadata/flat work may take longer; classify that honestly as incomplete.
+The suite runner has an additional 15-min wall cap, leaving 5 min for artifacts
+within a 30-min outer job. A cell timeout stops dispatching new cells; label
+remaining cells NotRun, retain partial diagnostics and upload on failure.
+Cleanup targets only owned children/process groups, never global pkill/killall.
+
+Timeout, runner/resource interruption, unexpected execution failure or missing
+output is Incomplete/Infrastructure (runner exit 2), NOT Copy/Q9/D1 failure.
+A witnessed policy/correctness violation is PolicyFailure (exit 1); unknown
+sites/counter/window/build mismatches are InvalidInstrumentation (exit 3).
+Only complete valid evidence exits 0. The optional job can be red for incomplete
+evidence without claiming the library violates a policy. Timing values remain
+report-only; do not infer zero work/counters from killed or unresolved cells.
+No automatic retries/extensions/background loop; caps or matrix changes need
+a reviewed run-plan update, never post-hoc removal of slow cells. Heavy work
+runs only in GitHub CI; local checks stay lightweight.
 
 Record source HEAD and checkout/merge parents, CI run/job/attempt URLs, rustc -Vv,
 Cargo/target features and target-cpu, OS/architecture/runner image/CPU, fixture
@@ -225,21 +301,44 @@ baseline evidence does not close the full performance/release gate. Historical
 
 ## 6. Pass/fail and sensitivity
 
-Pass means the full declared matrix completes with the independent work/byte
-oracle, existing copy/ownership/Q9/Q22/D1 rules and trustworthy paired counters.
-There is NO ns/byte, latency, allocation-for-setup or speedup threshold here.
-Measured slow behavior is reported, not optimized or waived by this PR.
+A baseline is accepted only when all 36 cells complete with valid observation
+windows/build/site inventory and the independent work oracle. Incomplete or
+invalid instrumentation is not policy failure and is not accepted evidence.
+The following mapping is normative; report-only fields never decide a policy
+verdict. All timings/rates are informational, including slow completed runs.
+
+| Family/window | FAIL gate (completed, valid observations) | REPORT ONLY / not applicable |
+| --- | --- | --- |
+| Document ownership | Extent/bytes/regions oracle; new source copy == D, old-retained/other payload copies == 0. admit_source: ledger == independent inventory at live checkpoints, explicit release/no Drop refund. | Initialization/setup allocations and work. copy_source is unbudgeted: report its storage inventory; do not invent a managed-ledger guarantee. |
+| Flat ingest (three cells) | Oracle and actual receipt/qualification scope; successful no-refusal new setup copy == S, old-retained/other payload == 0; ledger == inventory; Q22 post-reader/buffer/pool-drop views. | ALL flat ingest allocation/work counts, including #256 growth behavior. Q9 is NOT applied to these candidate cells; no whole-host or strict-D1 claim. Existing #241/#256 correctness tests/obligations are not waived. |
+| Host single/interleaved/static-Q paired passes | Oracle; no-refusal setup copy == S, old-retained/other payload == 0; ledger == inventory; Q22 post-drop views; existing strict D1 bounds; STEADY non-setup alloc == alloc_zeroed == realloc == 0. | Initialization/setup allocation counts and timings; they are outside the steady Q9 window and separately labelled. |
+| ALL 13 view rows, including flat views | Byte/entry/qualification oracle; alloc == alloc_zeroed == realloc == 0; old-retained/other payload copies == 0. Budgeted source stays consistent with its live inventory. | Output-sensitive traversal work and timings; flat INGEST's report-only rule does not exempt flat VIEW allocation. |
+| Core-only (seven cells) | Actual input extent/packet/core-integrity oracle only; a valid attributed window. | All core-only allocation/copy/work/time observations; no TMATS owner, Memory-A, Q9 or record-discovery claim. |
+| Refusal/retry controls (untimed) | Expected refusal, same-Pending/state/ledger snapshots; preflight copy 0; explicit retry once. Attribute late discarded copies per attempt, not against successful-only S. | Discarded-plus-retry aggregate bytes, reported separately from committed text. |
+| Teardown | Existing ownership/release invariants still hold; no new Drop refund. | Teardown allocations/work/durations; no new zero-allocation teardown rule. Compare live ledger/inventory before destruction and after explicit caller release, not a transient unreleased charge after Drop. |
+
+Q9 in this matrix is the public HOST only; no flat allocation is silently
+relabelled Host work. Conversely a Host steady window cannot be excused as
+#256. There is no ns/byte, latency, setup-allocation or speedup threshold.
+Instrumentation/observer events inside a window invalidate the measurement;
+do not subtract them afterwards or blame the library's policy counter.
 
 | Must-fail mutation (both directions) | Required sensitivity |
 | --- | --- |
 | Skip/duplicate later fragment, owner, byte or terminal; invent work | Manifest extent/counts, exact original bytes and qualifications disagree |
 | Replace ingest with prebuilt output or move setup copy/admission outside timer | Explicit timer-boundary trace and actual operation/copy-site audit fail |
-| Add a second text clone/coalescing or copy non-setup DATA; remove required owned copy | Copy-site ledger, text-construction allocation check, lifetime/byte oracle fail |
+| Add a second text clone/coalescing (including an uninstrumented copy into existing capacity) or copy non-setup DATA; remove required owned copy | Mechanical file/site inventory refuses a new/unattributed site even with no allocation; declared runtime fault seams separately trip copy-byte/lifetime oracles |
 | Copy or allocator counter becomes a no-op or double counts | Known one-copy/empty-copy controls and independent three-entry-point allocation controls fail |
 | Hide failed-copy/retry work, auto-retry, or refund retained storage | Per-attempt trace, same-Pending snapshots and independent ledger inventory fail |
 | Walk archive/Q per delivery or hide history in freeze/assessment | Existing route counters fail despite acceptable timing |
 | Report zero/partial/timeout/reference NotRun as full traversal or speedup | Artifact validation rejects outcome/extent/scope mismatch and zero denominator |
 | Drop a mandatory/slow case or instrument a rewritten kernel | Frozen matrix/source fingerprints and required cell/result inventory fail |
+| Count core transport or header/CSDW/filler bytes as tmats setup text | Known W/S/domain-range control keeps those categories separate; changing only observer attribution is InvalidInstrumentation, not a production Copy-A verdict |
+| Move harness/oracle/report allocation or tracker growth inside a window | Empty/zero-allocation operation with an injected observer allocation rejects the window as InvalidInstrumentation; never subtract it or call it a Host Q9 failure |
+| Flag known flat #256 growth as Host Q9 failure | Flat-ingest classifier control with positive allocation/work counts remains report-only; the corresponding Host steady-allocation control must fail Q9 |
+| Treat runner slowness, timeout or clock resolution as policy failure or zero work | Valid slow completed trace remains report-only; timeout and resolution-limited controls are incomplete/unavailable with partial/unknown counts, never PolicyFailure or fabricated zero |
+| Present disabled-hook/allocator-wrapper timings as production latency | Build/probe manifest and report-label control require the instrumentation-overhead qualification; false production label is InvalidInstrumentation |
+| Flag a late refusal's discarded S plus retry's S as forbidden double copying | Per-attempt control accepts one discarded S then one committed S (total 2S), with state preserved; a second copy WITHIN either attempt still fails |
 
 Owner questions (ADR-0033): **none for this measurement-only adaptation**.
 It applies existing copy/allocation/ownership policies; it selects no semantic
