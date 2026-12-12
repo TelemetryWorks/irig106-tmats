@@ -25,7 +25,7 @@ class Measurement(unittest.TestCase):
     def test_false_alarms_and_missing_work(self):
         r=self.row()
         # Core transport/header/filler must NOT increase S=4.
-        with self.assertRaises(PolicyFailure): gate(dict(r,copies=[0,36,0,0]))
+        with self.assertRaises(InvalidInstrumentation): gate(dict(r,copies=[0,36,0,0],copy_domain_misattributed=True))
         for key in ('observer_allocation','tracker_growth','production_latency'):
             with self.assertRaises(InvalidInstrumentation): gate(dict(r,**{key:True}))
         for outcome in ('Timeout','Infrastructure','NotRun','ResolutionLimited'):

@@ -201,6 +201,7 @@ def main():
             lines=[line[line.index('MEASURE\t'):].split('\t') for line in (path/'cell.log').read_text().splitlines() if 'MEASURE\t' in line]
             row['observations']=lines
             row['steady_max']=[list(map(int,l.split('\t')[1:])) for l in log_text.splitlines() if l.startswith('STEADY\t')]
+            row['core_transport_bytes']=[int(l.split('\t')[1]) for l in log_text.splitlines() if l.startswith('TRANSPORT\t')]
             row['phase']=[int(l.split('\t')[1]) for l in log_text.splitlines() if l.startswith('PHASE\t')]
             row['work']=[l.split('\t')[1:] for l in log_text.splitlines() if l.startswith('WORK\t')]
             if code==0 and ':document:' not in ':'+name:

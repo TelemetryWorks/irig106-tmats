@@ -5,7 +5,7 @@ class InvalidInstrumentation(Exception):
     pass
 
 def gate(row):
-    if row.get('observer_allocation') or row.get('tracker_growth') or row.get('production_latency'):
+    if row.get('observer_allocation') or row.get('tracker_growth') or row.get('production_latency') or row.get('copy_domain_misattributed'):
         raise InvalidInstrumentation('observer/window/build attribution')
     if row['outcome'] != 'Complete':
         return 'Incomplete'

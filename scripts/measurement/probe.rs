@@ -168,7 +168,9 @@ fn fixture(family: &str, n: usize) -> Fixture {
 struct Stable<'a>(Cursor<&'a [u8]>);
 impl std::io::Read for Stable<'_> {
     fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
-        std::io::Read::read(&mut self.0, b)
+        let n = std::io::Read::read(&mut self.0, b)?;
+        g::transport(n);
+        Ok(n)
     }
 }
 impl std::io::Seek for Stable<'_> {
@@ -824,6 +826,13 @@ fn cell() {
             g::steady()[1],
             g::steady()[2]
         );
+        println!("TRANSPORT\t{}", g::transport_count());
+        if paired && route != "document" && !view {
+            assert!(
+                g::transport_count() >= x.as_ref().unwrap().wire.len(),
+                "InvalidInstrumentation: core transport coverage"
+            );
+        }
         println!("PHASE\t{}", g::phase_count());
         println!(
             "WORK\t{}\t{}\t{}\t{}\t{}\t{}\t{}",

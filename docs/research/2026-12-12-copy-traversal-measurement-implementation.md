@@ -30,6 +30,8 @@ The copied source keeps its existing test-only work counters. A separate
 allocator has prepaid pointer/size tracking and counts all three allocation
 entry points, requests, live/peak storage and deallocation pairing. Hooks
 at the two real payload sites count standalone and new setup TEXT separately.
+The forwarding stable-source Read counts actual core transport transfers in
+a separate dimension, including lookahead reads; it is never setup-copy work.
 Returned reports and independent oracles run outside observed windows. Views
 are checked after reader, buffer and pool destruction. Memory A checkpoints
 use recursive live inventories; drop still never refunds.

@@ -25,6 +25,7 @@ thread_local! {
  static FAULT:Cell<u8>=const{Cell::new(0)};
  static STEADY:Cell<[usize;3]>=const{Cell::new([0;3])};
  static PHASE:Cell<usize>=const{Cell::new(0)};
+ static TRANSPORT:Cell<usize>=const{Cell::new(0)};
  static COUNT:Cell<Counts>=Cell::new(Counts::default());
  static COPY:Cell<[usize;4]>=const{Cell::new([0;4])};
  static SLOTS:RefCell<Vec<Slot>>=const{RefCell::new(Vec::new())};
@@ -49,6 +50,14 @@ pub fn copy(kind: usize, n: usize) {
             c.set(a)
         })
     }
+}
+pub fn transport(n: usize) {
+    if enabled() {
+        TRANSPORT.with(|c| c.set(c.get() + n))
+    }
+}
+pub fn transport_count() -> usize {
+    TRANSPORT.with(Cell::get)
 }
 pub fn phase(n: usize) {
     if enabled() {
@@ -85,6 +94,7 @@ pub fn counts() -> Counts {
     COUNT.with(Cell::get)
 }
 pub fn start(on: bool) {
+    TRANSPORT.with(|c| c.set(0));
     STEADY.with(|c| c.set([0; 3]));
     SLOTS.with(|s| {
         let mut s = s.borrow_mut();
@@ -102,6 +112,7 @@ pub fn resume() {
     WORK.with(|c| c.set(true));
 }
 pub fn reset_window(on: bool) {
+    TRANSPORT.with(|c| c.set(0));
     let live = counts().live;
     COUNT.with(|c| {
         c.set(Counts {
