@@ -68,7 +68,7 @@ Synthetic core-reader coverage does not certify every reader/platform operation.
 
 Library UNIT tests stay native-only for two separate reasons: several controls
 in active_index, retirement and revision replay deliberately unwind, which
-aborts under WASI; and the runtime inventory pins gated by
+aborts under WASI; and the 14 runtime inventory pins gated by
 `#[cfg(target_pointer_width = "32")]` in src/**/tests.rs mean i686 layout, not
 all 32-bit ABIs. For example,
 `revision::tests::freeze_descriptor_staging_and_borrow_controls_have_native_and_i686_inventory_pins`
@@ -105,6 +105,11 @@ This deliberately reviews a new job INSIDE the existing ci.yml entry in
 #292's six-file inventory. No workflow file is added, and the three release
 workflow bodies/allowlists, authority checks and filename inventory are
 unchanged. The release policy command and all 21 Python regression tests pass.
+The checker inspects the BODIES of only trusted-publishing.yml,
+build-binaries.yml and build-binaries-core.yml. For ci.yml it checks only the
+filename/regular-file inventory entry, NOT permissions, secrets or commands.
+Human review and zizmor guard the ci.yml body; passing the release checker
+must not be presented as a body-policy check of this WASM job.
 No publishing capability or setup change is introduced.
 
 Acceptance is the completed WASM job at the reviewed PR head, together with
