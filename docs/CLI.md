@@ -6,6 +6,10 @@
 > document and the matching requirements are reviewed. Use case: UC-17 in
 > `docs/USE-CASES.md`. Release rules: `docs/RELEASING.md`.
 
+Proposed command tables, exit mapping and JSON schema: [CLI contract](research/2026-12-12-cli-command-schema-contract.md)
+and [schema 1.0](schema/tmats-report-1.0.md). These are docs-only proposals;
+review and explicit owner go-ahead precede implementation.
+
 ## 1. Purpose and scope
 
 `tmats` is a focused tool for looking at, extracting, and checking TMATS. It
@@ -220,5 +224,9 @@ five"):
 5. **Release binaries:** built and uploaded by `cargo-dist` (Windows, Linux,
    macOS binaries and SHA-256 checksums from one tag), set up before 0.1.
 
-No CLI design decisions remain open; the command-by-command reference
-(reviewed request tables, schema artifacts, output layouts and renderer/exit acceptance) follows the owner Q26 policy and L2/L3 requirements.
+The Q26 format choice is settled. The proposed command-by-command reference
+now identifies the remaining selection, stamp destination, resource-default,
+outcome and native-path questions in its
+[owner-question table](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open).
+These do not reopen the accepted text/JSON spellings or exit classes. No command
+implementation is authorized by this draft.

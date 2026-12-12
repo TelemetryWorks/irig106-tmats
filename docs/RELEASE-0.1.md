@@ -60,6 +60,11 @@ The `tmats` command scope remains `show` (raw, tree, channel summary),
 `extract`, `checksum` (SHA and flex), `verify`, and `stamp`, with every
 complete setup record addressable, plain text and versioned JSON output.
 [CLI.md](CLI.md) governs command behavior. Help/version alone is insufficient.
+The [command-table/schema contract](research/2026-12-12-cli-command-schema-contract.md)
+and [schema 1.0](schema/tmats-report-1.0.md) are docs-only proposals, with open
+owner questions. Independent review and explicit owner go-ahead must precede
+implementation. Missing checksum/registry/time/replay prerequisites remain
+0.1 gates; the contract does not move required commands to a later release.
 
 Full registry generation and validation, general resolved format/measurement
 views, time-word conversion views, configuration timelines, general edits,

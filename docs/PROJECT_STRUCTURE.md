@@ -812,3 +812,7 @@ points and pairs allocations through teardown. No production fault hook exists.
   `assessment/tests.rs`, fed by the incoming `mapped/framed.rs` cache and the
   prospective R3c projection. See the [implementation candidate](research/2026-12-08-paged-structural-assessments.md)
   for the 38-slot inventory, source-bound transactions and independent oracles.
+
+- `docs/schema/tmats-report-1.0.md`: proposed normative CLI wire types and
+  compatibility rules, linked from the docs-only command contract; not an
+  implemented encoder, machine-readable schema or library serialization API.

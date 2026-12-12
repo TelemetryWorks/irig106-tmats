@@ -472,3 +472,8 @@ dated record.
   — reviewed copy-site closure, PR preflight and small untimed controls; optional
   main-only release observations; the first 36-cell synthetic baseline is
   accepted from main run 48951386539 at #297 merge 7ba220eb.
+
+- [2026-12-12: CLI command tables and versioned schema contract](2026-12-12-cli-command-schema-contract.md)
+  — docs-only 0.1 request/report proposal, stable wire compatibility, distinct
+  qualifications and diagnostics, prerequisites and open owner questions;
+  implementation requires review and explicit owner go-ahead.

@@ -1,0 +1,286 @@
+# tmats CLI JSON schema 1.0
+
+Status: **PROPOSED normative documentation**, not implemented JSON output.
+Read with the [command contract](../research/2026-12-12-cli-command-schema-contract.md).
+Owner Q26/ADR-0039 fixes the report policy; this document proposes its exact
+wire encoding. No Rust serialization API or dependency is approved. A matching
+machine-readable schema and independent valid/invalid instances must land with
+first implementation; Markdown alone is not schema-validation evidence.
+
+## 1. Encoding and compatibility
+
+One JSON object per report, UTF-8 containing only ASCII bytes. Non-ASCII
+CHARACTERS in labels/messages use `\uXXXX` escapes, with surrogate pairs for
+supplementary characters. Reject unpaired surrogates. Source BYTES are never
+decoded as Unicode or converted lossily; they use HexBytes below. Object key
+order and whitespace are not significant; duplicate keys are invalid. Array
+order is significant. No NaN/infinity, Rust Debug names or localization in
+machine identifiers. Human messages/labels/layout are not matchable identities.
+
+Every object field listed below is required unless marked optional. `null`
+means the named value is unavailable/not applicable only where explicitly
+allowed; it never means false, zero, absent source item or successful check.
+Empty arrays mean a complete empty collection ONLY when its extent is complete.
+Unknown collections must name an unavailable state and reason, not use `[]`
+as proof of absence. No omitted required field substituted with a default.
+
+`schema_version` is a STRING `MAJOR.MINOR`, initially `"1.0"`, with canonical
+unsigned decimal components. Readers reject unsupported major versions and
+malformed versions; for a supported major they may accept newer minor output
+by ignoring unknown object members and retaining unknown code/status strings
+as UNKNOWN, never as success. This rule applies recursively. Status/code
+vocabularies are open for consumers; adding a value is minor only when the
+old consumer can safely preserve it as unknown without changing the meaning
+of existing facts. Changing required fields, types, units, numbering, null
+meaning or outcome criteria is major. Adding a new required command-specific
+shape that an older reader cannot handle is not silently compatible.
+Published predecessor documents/fixtures are retained; schema version is not
+the crate version. Breaking schema changes require breaking lockstep crate
+releases. No producer emits a version whose constraints it does not satisfy.
+
+### Shared scalar and byte types
+
+| Type | Exact representation |
+| --- | --- |
+| Count | JSON integer 0..9007199254740991; only explicitly bounded catalogue counts such as ambiguous_g106 candidates. A producer outside this bound refuses rather than rounds. |
+| Nat | STRING matching `0|[1-9][0-9]*`, mathematical unsigned integer, no fixed-width truncation; used for all offsets, lengths, ordinals, IDs, resource counts and byte progress. |
+| HexBytes | `{ "encoding": "hex", "data": "..." }`; data has even length, lower-case digits `[0-9a-f]`, exactly two per original byte. Empty bytes = empty string. No implicit text decoding. |
+| Span | `{ "start": Nat, "length": Nat }`, half-open BYTE coordinates `[start,start+length)` in its explicitly named domain. Validate sum against the stated source extent. |
+| Location | `{ "record": Nat or null, "text": Span or null, "packet_ordinal": Nat or null, "file": Span or null }`; record is 1-based; packet ordinal is 0-based core ordinal. All-null means genuinely unlocated. No guessed zero. A joined text span may need several Locations; do not invent one contiguous file span. |
+| Reason | `{ "code": string, "label": string, "definition": HexBytes or null, "capability": string or null }`; code/label catalogue in §3. Definition/capability identify exactly what is pending, rather than a global registry-ready flag. |
+| Facet | `{ "status": string, "value": typed value or null, "reasons": [Reason], "evidence": [Location] }`; each field below defines its value type. `available` requires a value; `unavailable`/`unknown` require null and a reason; `absent` requires null and actual evaluated absence. `invalid`/`ambiguous` keep originals in their enclosing occurrences, not a fabricated selected value. |
+
+Nat strings deliberately avoid IEEE-754 rounding of large file offsets.
+`candidates` is a numeric Count, preserving the existing ambiguous_g106
+obligation. Sizes are bytes, not KiB, characters, samples or clock ticks.
+Hex is a reversible representation, not a repaired source or a display decoder.
+
+## 2. Envelope, command data and operational diagnostics
+
+| Report member | Type / meaning |
+| --- | --- |
+| `schema` | Literal `"tmats.cli.report"`. |
+| `schema_version` | `"1.0"` under this proposal. |
+| `versions` | `{ "cli": string, "library": string }`; actual build versions, no inferred equality. |
+| `command` | `"show"`, `"extract"`, `"checksum"`, `"verify"` or `"stamp"`; show mode is in result. Help/version remain text-only standalone requests, not hidden schema variants. |
+| `outcome` | `{ "status": "success" or "failed_check", "exit_code": 0 or 1 }`; agree with returned process class, independent of findings severity. |
+| `input` | Input object below. |
+| `selection` | `{ "requested_record": Nat or null, "records": [Nat], "complete": boolean }`; null means the reviewed default, not record zero. A successful full report has complete=true; records are the exact selected 1-based inventory numbers. |
+| `resources` | `{ "managed_limit": Nat, "managed_charged": Nat, "active_limit": Nat or null, "core_retained_credits": Nat }`; null active limit only on standalone text; managed charge is the named Memory A ledger, not RSS or mmap size. |
+| `records` | Array of Record objects in first-fragment order; distinct occurrences retained even when bytes match. |
+| `result` | Exactly the command-specific shape below. |
+| `diagnostics` | Array of operational Diagnostic objects, normally empty on success; source findings stay per record. |
+
+Input: `{ "kind": "text" or "recording", "origin": "path" or "stdin",
+"path": Path or null, "wire_bytes": Nat, "inventory_complete": boolean,
+"terminal": string, "report_scope": "retained_first_facts" }`.
+Terminal is `clean`, `nonclean` or `not_applicable`; nonclean never hides its
+cause/evidence in diagnostics. Report scope explicitly preserves ADR-0043's
+reporting cutoff and the accepted exclusions, not an archive-wide reassessment.
+Path is `{ "encoding": "unix_bytes" or "windows_utf16le", "data": HexBytes }`,
+preserving native units (Windows data length multiple of two), no Unicode
+repair or portable-file-identity claim. Q-E determines whether non-Unicode
+arguments are accepted at all. For stdin path=null; path is not a source ID.
+
+### Command-specific result shapes
+
+All fields shown are required. `entries` are in selected record order; every
+entry contains `record: Nat` and `status: "success"|"refused"|"unavailable"`
+plus `reasons:[Reason]` and `diagnostics:[Diagnostic]`. Non-assessment command
+refusals use their diagnostic code, never a new structural Reason. A refusal/unknown never masquerades as an empty success.
+
+| Command / mode | Additional result members / entry members |
+| --- | --- |
+| show summary | `mode:"summary", entries:[{ record, status, reasons, channels: Collection<Channel> }]`. Channel = `{ identity: Location, raw_path: HexBytes, id:Facet<Nat>, data_type:Facet<string>, enabled:Facet<boolean>, data_source:Facet<HexBytes>, time:Collection<TimeField> }`. TimeField = `{ name:HexBytes, field:Facet<HexBytes>, interpretation:Facet<string> }`; retain disabled TIMEIN context and the original field locations. No resolved clock association. |
+| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"|"path"|"item"|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. |
+| raw show / extract | `mode:"raw" or "extract", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this envelope; this shape is the accompanying qualification report. |
+| checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"|"refused", domain:"g_sha"|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
+| verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"|"mismatch"|"absent"|"malformed"|"indeterminate"|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
+| stamp | `entries:[{ record, status, reasons, final_verification:Verification, delivery:Delivery }]`. Success requires final-byte verification match and successful delivery; verification without delivery is not command success. |
+
+Collection<T> = `{ "status":"available"|"unavailable", "items":[T],
+"reasons":[Reason] }`. Available means enumeration complete, not semantically
+usable. Unavailable may contain known items but cannot prove absence/completeness;
+at least one reason is required. `Facet<T>` denotes the shared Facet with its
+value type restricted to T, not a wire property named T.
+
+Delivery = `{ "status":"delivered"|"refused"|"error", "acknowledged_bytes":Nat,
+"write_calls":Nat, "prefix_is_exact":boolean, "error":Diagnostic or null }`.
+Refused before writing means zero bytes/calls and exact prefix; delivered means
+the full selected text/final stamped bytes. Oversized sink counts make prefix
+inexact; acknowledged bytes count only previously accepted honest progress.
+ErrorKind is not an origin tag: library WriteZero/InvalidData may share it with
+a sink error. Counts/prefix evidence distinguish progress, not a wrapped cause.
+The mounted API preserves the original io::Error; JSON cannot preserve pointer
+identity or reconstruct an arbitrary error object. Cause messages are display.
+
+### Diagnostics (stderr on classes 2/3/4)
+
+The diagnostic-only envelope is `{ "schema":"tmats.cli.diagnostic",
+"schema_version":"1.0", "versions":{...}, "command":string or null,
+"exit_code":2|3|4, "diagnostics":[Diagnostic] }`. Exactly one such document,
+no text preamble. Diagnostic = `{ "code":string, "message":string,
+"locations":[Location], "io_kind":string or null, "cause":string or null,
+"inventory_complete":boolean, "retained_records":[Nat],
+"acknowledged_bytes":Nat or null, "write_calls":Nat or null,
+"prefix_is_exact":boolean or null }`. Initial codes are the exact §3 command
+contract table; future codes follow the open-code compatibility rule. `io_kind`
+is an explicitly mapped lower_snake_case standard I/O kind, not Debug; unknown
+future kinds map to `other` with the message retained. Non-I/O failures use null.
+No secrets, raw process environment, full payload copies or backtrace dump.
+Escaping/encoding obeys §1. A diagnostic write failure may leave incomplete or
+no stderr; class 4 remains authoritative. Consumers discard all result bytes
+on 4, including a visually complete JSON object.
+
+## 3. Record, qualifications and reasons
+
+Record = `{ "number":Nat, "first":Location, "text_length":Nat,
+"fragments":Collection<Fragment>, "items":Collection<Item>,
+"declarations":Declarations, "qualification":Qualification,
+"findings":[Finding], "choices":[Choice], "choice_level":string,
+"suppressed_bad_data_findings":Nat }`.
+Fragment = `{ "ordinal":Nat, "text":Span, "source":[Location],
+"data_checksum":string, "secondary_checksum":string, "framing":Reading }`.
+Fragment ordinal is 0-based within record; empty fragments are retained. Core
+checksum readings are `passed`, `failed`, `not_checked`, `absent`, `unavailable`;
+no calculation here overwrites them. Framing Reading = `{ "status":string,
+"label":string, "offset":Nat or null }`, matching ADR-0042: WithinSoft/NextHeader
+Passed, NextHeader exact offset, ExactEof Supported labelled `unconfirmed, last
+packet`, stream opt-in Withheld. Unknown future reading is not Passed.
+
+Item = `{ "ordinal":Nat, "raw":Span, "name":Span or null,
+"value":Span or null, "terminator":Span or null }`, 0-based physical-item
+order including raw-only/malformed regions; no invented parsed item for an
+unterminated suffix. Each span is in original assembled record text, not
+relative to a pair. Names/values for tree/query come from those spans as
+HexBytes when requested; byte order, spelling and duplicates remain source facts.
+
+Declarations = `{ "tmats": { "raw":Collection<HexBytes>, "reading":Facet<string> },
+"recording_format": { "raw":Collection<HexBytes>, "reading":Facet<string> },
+"basis": { "status":"not_evaluated"|"evaluated", "edition":string or null,
+"kind":"override"|"declared"|"fallback"|"compatibility"|null,
+"reason":string or null, "candidates":Count or null } }`.
+G\106 and RCCVER are different declarations, not an automatic conflict or a
+layout premise. `ambiguous_g106` is the stable basis reason, with numeric
+candidate count, including mixed recognised/unrecognised duplicates. Evaluated
+basis follows ADR-0028/INT-044; not_evaluated leaves edition/kind/reason/count
+null and never claims a compatibility check actually ran.
+
+Qualification = `{ "snapshot_ordinal":Nat or null, "structure":string, "aggregate":string,
+"structural_split":boolean or null, "cuts":[Location], "premature_seal":Facet<boolean>,
+"closure":Facet<string>, "closure_terminal":ClosureTerminal or null, "reasons":[Reason], "registry_basis":string,
+"registry_pending":Collection<Pending>, "sha":ReadingWithReason,
+"qi":ReadingWithReason, "governing":ReadingWithReason }`.
+Structure vocabulary is `no_substantive_attributes`, `closed_terminated`, `cut`, `unknown`,
+`unavailable`. Aggregate is `ambiguous` or `unavailable`; **no Complete
+claim from the current structural slice**. A future reviewed Complete result
+needs its real prerequisites and schema compatibility review, never termination
+alone. Cut remains fully blocking alongside Ambiguous (INT-034/048); source
+uncertainty is not replaced by a boolean false. Frozen snapshots have the actual
+ordinal and split bool; open/refused sources have null for both, no closure,
+and their actual unavailable reason. `cuts` contains independently known cut
+locations; an empty array does NOT establish absence of loss. Closure values
+are `time_seal` or `terminal` with their actual cited basis; ClosureTerminal =
+`{ "status":"clean"|"nonclean", "evidence":[Location], "cause":Diagnostic or null }`.
+It is non-null only for an actual terminal closure; a later input terminal
+never becomes an older seal's closure. No report import/authentication or stable
+serialized owner identity is promised by a snapshot ordinal. `registry_basis` is display-only,
+currently `none/pending`, never parsed as a machine identity. Pending =
+`{ "definition":HexBytes, "capability":string, "reason":Reason }`, per reviewed
+request, not invented full-registry enumeration. If that enumeration itself
+cannot be performed, the collection is unavailable, never empty-ready.
+
+ReadingWithReason = `{ "status":string, "reason":Reason or null }`.
+Current SHA is unavailable with its real reason. Some reason exactly when
+unavailable; future evaluated Passed/Failed have null, following the merged
+#294 contract, not an always-required reason or the unreviewed enum draft.
+QI/governing keep their distinct missing prerequisites. Raw calculation does
+not clear any of these. DATA is only in fragments above, not a SHA alias.
+
+The following is the COMPLETE initial structural reason catalogue. Labels
+render exactly as in #285 (the em dash is escaped in ASCII JSON). No reason
+is added to the library by this wire mapping. Operational diagnostic codes
+are a separate namespace; a reason is never a generic Failed/Mismatch.
+
+| Wire code | Private counterpart | Exact label |
+| --- | --- | --- |
+| pending_reviewed_registry | PendingReviewedRegistry | Unavailable — pending reviewed registry |
+| bytes_not_frozen | BytesNotFrozen | Unavailable — bytes not frozen |
+| xml_format | XmlFormat | Unknown — XML completeness not assessed |
+| unsupported_format | UnsupportedFormat | Unavailable — unsupported setup format |
+| format_unavailable | FormatUnavailable | Unavailable — setup format unavailable |
+| unsupported_encoding_marker | UnsupportedEncodingMarker | Unavailable — unsupported leading encoding marker |
+| leading_proof_unavailable | LeadingProofUnavailable | Unavailable — leading-loss proof unavailable |
+| required_source_unavailable | RequiredSourceUnavailable | Unavailable — required source bytes or bounds unavailable |
+| sha_prerequisites_unavailable | ShaPrerequisitesUnavailable | Unavailable — sealed-domain SHA prerequisites unavailable |
+| qi_prerequisites_unavailable | QiPrerequisitesUnavailable | Unavailable — byte-identity exception prerequisites unavailable |
+| governing_prerequisites_unavailable | GoverningPrerequisitesUnavailable | Unavailable — governing target or adoption proof unavailable |
+
+Reasons stay ordered as the structural/replay contract: pending, leading proof,
+SHA, QI, governing, then the applicable format reason, with only applicable
+members. Never suppress a cut because a higher-level aggregate is unavailable.
+XML Unknown differs from unsupported/unavailable format; BytesNotFrozen differs
+from pending definitions. Missing definitions/capabilities cannot establish
+absence, validity, NonAmbiguous, usable operands or a governing description.
+
+## 4. Findings and caller choices
+
+Finding = `{ "code":string, "severity":"information"|"warning"|"error"|"unavailable",
+"class":"bad_data"|"information"|"unavailable", "message":string,
+"locations":[Location], "basis":string }`. Codes are explicit wire mappings,
+not enum Debug strings or registry code-name guesses. Severity unavailable
+means no reviewed severity assignment exists; it is not an error threshold.
+Class is separately derived from signed policy, never from severity. One source
+finding can have several provenance locations, with no fake contiguous span.
+
+Initial physical-framing mappings (INT-035/036, Chapter 9 106-24R1
+§9.4.1/9.4.2, p.9-2) are:
+
+| Wire code | Source kind | Severity / class |
+| --- | --- | --- |
+| framing.missing_colon | MissingColon | unavailable / unavailable until a reviewed classification supplies it |
+| framing.empty_code_name | EmptyCodeName | unavailable / unavailable until reviewed classification |
+| framing.missing_terminator | MissingTerminator | unavailable / unavailable until reviewed classification; does not by itself invent an INT-045 packet cut |
+| framing.empty_region_run | EmptyRegionRunInformation | information / information |
+
+Before implementation acceptance, commit a reviewed mapping row for EVERY
+additional emitted source finding (integrity, character, marker, assembly,
+field and edition), with its source interpretation and exact severity/class.
+An unmapped kind is a readiness failure; do not silently drop it, serialize
+Debug, mint registry identities, or pass a placeholder code off as coverage.
+Adding a code later follows §1, not automatic reclassification of old findings.
+Extract's strict eligibility uses its typed six-class policy, independently
+of these severity assignments. This schema does not settle open classifications.
+
+Choice = `{ "kind":string, "level":"strict"|"warn"|"quiet",
+"status":"accepted"|"refused", "basis":"explicit"|"default"|"fallback"|"assumed",
+"value":HexBytes or null, "source":[Location], "reason":string or null,
+"suppressed_bad_data_findings":Nat }`.
+Kind names the reviewed query/choice, not a guessed target or remembered clock.
+Explicit/default/fallback/assumed are distinct; a cited default has its citation
+in reason. Assumed always keeps its label and the target's invalid/ambiguous/
+unavailable states. Record `choice_level` is the requested/default level even
+when choices is empty. Quiet's count is the exact Warn bad-data set suppressed
+from choice-attached findings of any severity; the record count is its total,
+including 0. Source findings remain in Record.findings and field results.
+Text always prints `suppressed: N bad-data findings` for Quiet, not “clean”.
+
+## 5. Independent schema examples and implementation pins
+
+For the synthetic original bytes `41 3a ff 3b`, HexBytes is exactly
+`{"encoding":"hex","data":"413aff3b"}`. This is not the character string
+`"A:\u00ff;"` and never changes raw replay. A Location in assembled text
+`{"record":"1","text":{"start":"2","length":"1"},"packet_ordinal":null,
+"file":null}` does not pretend the standalone file is packet 0.
+A basis fragment `{"status":"evaluated","edition":"106-24R1",
+"kind":"fallback","reason":"ambiguous_g106","candidates":2}` retains
+numeric candidates independently of the human label. These are typed FRAGMENTS,
+not full report goldens or claims that those bytes establish semantic validity.
+
+Full implementation goldens must independently specify every required envelope
+and payload field for text/recording, every command, all 11 reasons, exact raw
+bytes, input/usage/output failure, Quiet=0 and >0, and version evolution. Validate
+both accepted documents and mutations rejecting wrong type/version/missing
+fields; exercise an old reader with new minor fields and unknown status codes.
+No fixture generated by the production renderer is its own oracle. Raw output
+is separately byte-compared; JSON encoding acceptance never replaces that test.

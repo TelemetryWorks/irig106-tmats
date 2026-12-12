@@ -449,6 +449,14 @@ explicitly gates incomplete/ambiguous record access; enumeration never approves
 its optional labelled split. Owner Q14 confirms first-fragment order (2026-11-28); takeover follows
 INT-028 closure, never inventory/completion order by itself.
 
+### CLI command tables and schema review
+
+The [proposed command contract](research/2026-12-12-cli-command-schema-contract.md)
+and [schema 1.0](schema/tmats-report-1.0.md) define request/format applicability,
+exit and diagnostic shapes, compatibility rules and pending owner options.
+Docs only: review, an owner-facing summary and explicit implementation go-ahead
+remain required. Registry-dependent readiness is not inferred from this work.
+
 ### Remaining argument-parser acceptance
 
 Review the hand-rolled table-driven mechanism over caller-supplied tokens,
