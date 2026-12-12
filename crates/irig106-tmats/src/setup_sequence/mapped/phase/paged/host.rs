@@ -556,9 +556,16 @@ const _: () = {
     assert!(size_of::<Scope<'_, '_, std::io::Cursor<&[u8]>>>() == 168);
     assert!(size_of::<Pending<'_, '_, std::io::Cursor<&[u8]>>>() == 192);
 };
-#[cfg(target_pointer_width = "32")]
+#[cfg(all(target_pointer_width = "32", not(target_arch = "wasm32")))]
 const _: () = {
     assert!(size_of::<Host<'_>>() == 37884);
     assert!(size_of::<Scope<'_, '_, std::io::Cursor<&[u8]>>>() == 136);
     assert!(size_of::<Pending<'_, '_, std::io::Cursor<&[u8]>>>() == 120);
+};
+// wasm32 has a different aggregate layout from i686; keep its pins separate.
+#[cfg(target_arch = "wasm32")]
+const _: () = {
+    assert!(size_of::<Host<'_>>() == 44808);
+    assert!(size_of::<Scope<'_, '_, std::io::Cursor<&[u8]>>>() == 152);
+    assert!(size_of::<Pending<'_, '_, std::io::Cursor<&[u8]>>>() == 144);
 };

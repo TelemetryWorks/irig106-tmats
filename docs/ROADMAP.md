@@ -229,10 +229,11 @@ choices are recorded; independent review and development gates remain.
 
 ### Remaining build-compatibility acceptance
 
-Review MSRV, plain-library WASM, native-platform and isolated consumer
-acceptance before implementing their checks against the redesigned packages.
-Add the WASM check with the first new library code and the exact std-only
-consumer build once the time view exists. Inspect actual source/toolchain/
+The [plain-library WASM qualification](research/2026-12-12-plain-library-wasm-qualification.md)
+adds explicit redesigned-library builds for both wasm32 targets and selected
+WASI execution, keeping the panic-catching gap visible. Review actual MSRV,
+native-platform and isolated consumer evidence separately; add the exact
+std-only consumer build once the time view exists. Inspect actual source/toolchain/
 target/feature binding and completed CI results; prototype checks do not
 verify replacement code. Keep dependency publication/API and semantic-use
 gates separate from compile success.

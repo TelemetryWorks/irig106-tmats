@@ -37,3 +37,8 @@ inventory update. Reusable release calls are pinned to the two same-commit
 paths and their current inputs; the checker cannot delegate to an unchecked
 remote workflow. Changes to the allowlisted Python code still require review;
 these regression controls are not a sandbox for arbitrary source changes.
+
+The plain-library WASM job is a reviewed change inside the existing `ci.yml`
+entry, not an additional workflow. The six-file inventory and three-file
+release execution allowlists are unchanged. Its Wasmtime archive is hash-pinned
+and checked before extraction/execution; this adds no publishing capability.
