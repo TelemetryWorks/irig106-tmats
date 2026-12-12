@@ -70,7 +70,44 @@ class Measurement(unittest.TestCase):
             elif mutation=='paired':bad[-1][-1]='false'
             elif mutation=='identity':bad[0][1]='core:single:2'
             else:bad[0][3]='123'
-            with self.subTest(mutation=mutation),self.assertRaises(ValueError):run.observations(bad,'document:admit:4096',True)
+            with self.subTest(mutation=mutation),self.assertRaises((ValueError,RuntimeError)):run.observations(bad,'document:admit:4096',True)
+    def test_child_classification_and_hook_mismatch(self):
+        import run
+        self.assertEqual(run.child_outcome(101,'PolicyFailure: plain assert'),'PolicyFailure')
+        self.assertEqual(run.child_outcome(101,'InvalidInstrumentation: observer'),'InvalidInstrumentation')
+        for code in (124,-6):self.assertEqual(run.child_outcome(code,'PolicyFailure: before crash'),'Incomplete')
+        with tempfile.TemporaryDirectory() as td:
+            log=Path(td)/'variant.log'
+            log.write_text('panicked at assertion failed\ntest result: FAILED. 0 passed; 1 failed')
+            with self.assertRaises(PolicyFailure):run.require_control(101,log,'ME/MG signed-policy regression')
+            log.write_text('')
+            with self.assertRaises(RuntimeError):run.require_control(0,log,'missing output')
+        for source in ('missing','hook hook'):
+            with self.assertRaises(InvalidInstrumentation):run.checked_replace(source,'hook','instrumented')
+    def test_attribution_is_explicit_even_after_hash_update(self):
+        # New calls AND duplicate identical calls remain UNREVIEWED after the
+        # candidate inventory is regenerated. The updater never writes approvals.
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for p in inventory.files(inventory.ROOT):
+                dest=root/p.relative_to(inventory.ROOT);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(p.read_bytes())
+            p=root/'crates/irig106-tmats/src/owned_setup.rs'
+            original=p.read_text();needle='text.extend_from_slice(piece);'
+            approvals=root/'scripts/measurement/attributions.json';original_approvals=approvals.read_bytes()
+            for extra in ('text.extend_from_slice(&piece[..]);',needle):
+                p.write_text(original.replace(needle,needle+'\n'+extra,1))
+                candidate=inventory.describe(root)
+                self.assertTrue(any(s['category']=='UNREVIEWED' for f in candidate['files'].values() for s in f['sites']))
+                pin=root/'candidate.json';pin.write_text(json.dumps(candidate))
+                with self.assertRaisesRegex(ValueError,'UNREVIEWED'):inventory.check(root,pin)
+                self.assertEqual(approvals.read_bytes(),original_approvals)
+    def test_inline_test_module_location(self):
+        text='fn prod(){v.clone();}\n#[cfg(test)]\nmod tests {fn case(){let s=r#"}"#;v.clone();}}\nfn prod2(){v.clone();}'
+        ranges=inventory.fixture_ranges(text)
+        self.assertEqual(len(ranges),1)
+        a,b=ranges[0]
+        self.assertIn('v.clone()',text[a:b])
+        self.assertNotIn('prod2',text[a:b])
     def test_matrix_literal_inventory(self):
         import run
         self.assertEqual(len(run.cells()),36)

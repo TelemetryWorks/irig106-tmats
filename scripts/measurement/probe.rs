@@ -1,8 +1,12 @@
 //! Copied-source ONLY: ignored release harness. No hook is added to the library.
 use crate::core_host::*;
 macro_rules! assert_eq {
- ($l:expr,$r:expr $(,)?)=>{std::assert_eq!($l,$r,"PolicyFailure: oracle/copy/view/inventory")};
- ($l:expr,$r:expr,$($arg:tt)+)=>{std::assert_eq!($l,$r,$($arg)+)};
+ ($a:expr,$b:expr $(,)?)=>{std::assert_eq!($a,$b,"PolicyFailure: measurement oracle")};
+ ($a:expr,$b:expr,$($args:tt)+)=>{std::assert_eq!($a,$b,"PolicyFailure: {}",format_args!($($args)+))};
+}
+macro_rules! assert {
+ ($cond:expr $(,)?)=>{std::assert!($cond,"PolicyFailure: measurement oracle")};
+ ($cond:expr,$($args:tt)+)=>{std::assert!($cond,"PolicyFailure: {}",format_args!($($args)+))};
 }
 use crate::*;
 use irig106_core::{BLOCK_BYTES, BlockPool, PacketBuf, WholeEvent, WholePacketReader, WholePolicy};
@@ -355,7 +359,7 @@ fn host(
             } else {
                 None
             };
-            let before = g::counts();
+            let before = g::observer(g::counts);
             let aux = g::phase_count();
             let raw = crate::work_counter::raw_count();
             let pages = crate::work_counter::page_count();
@@ -376,9 +380,14 @@ fn host(
             p.try_apply(&mut b).unwrap();
             black_box(p.changes().unwrap().count());
             if paired && !views {
-                let now = g::counts();
                 if step.kind != 1 {
-                    g::note_steady(delta(before, now));
+                    g::observer(g::inject_observer_fault);
+                }
+                let now = g::observer(g::counts);
+                g::check_observer();
+                if step.kind != 1 {
+                    g::observer(|| g::note_steady(delta(before, now)));
+                    g::check_observer();
                     assert_eq!(g::steady(), [0; 3], "Host steady nonsetup Q9");
                 }
                 crate::setup_sequence::mapped::phase::paged::host::measurement_work(
@@ -845,6 +854,12 @@ fn cell() {
             g::steady()[1],
             g::steady()[2]
         );
+        println!(
+            "OBSERVER\t{}\t{}\t{}",
+            g::observer_allocations()[0],
+            g::observer_allocations()[1],
+            g::observer_allocations()[2]
+        );
         println!("TRANSPORT\t{}", g::transport_count());
         if paired && route != "document" && !view {
             assert!(
@@ -948,4 +963,32 @@ fn refusal_controls() {
     drop((h, r, buf, pool));
     b.try_release(b.charged()).unwrap();
     assert_eq!(b.charged(), 0);
+}
+
+#[test]
+fn observer_window_control() {
+    g::set_fault(
+        std::env::var("MEASURE_FAULT")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(0),
+    );
+    g::start(true);
+    g::observer(g::inject_observer_fault);
+    let observed = g::observer_allocations();
+    // Detection must precede any library Q9 check. With fault 5 this is an
+    // actual allocation in an otherwise empty operation, not a Python flag.
+    g::stop();
+    assert_eq!(observed, [0; 3]);
+}
+#[test]
+#[ignore]
+fn plain_assert_policy_control() {
+    assert!(false);
+}
+
+#[test]
+#[ignore]
+fn unmarked_variant_policy_control() {
+    std::assert!(false);
 }

@@ -17,19 +17,35 @@ separate counting allocator crate, like #291. It is not published.
    complete file hashes bind the remaining syntax. Dependencies remain bound
    by Cargo.lock, not claimed as internally copy-instrumented.
 3. Run `python3 scripts/measurement/inventory.py --review-update` to write a
-   CANDIDATE list. Review its complete file/site/count/hash diff with the code.
-   The command never runs in CI. A new source file or uninstrumented copy into
-   existing capacity must fail until this review is complete. Never approve an
-   attribution merely because the generator produced it.
+   CANDIDATE list. New/changed calls remain **UNREVIEWED**, even after hashes
+   are regenerated. Inspect the source and hand-edit the separate
+   `attributions.json` entry keyed by file/fingerprint: category, rationale,
+   and a real hook for a measured payload write. The generator never writes
+   this table. Inline cfg(test) locations are fixture scope, not automatic
+   approvals. Identical duplicate calls get separate occurrence fingerprints.
+   Re-run --review-update after explicit review to bind source AND approvals;
+   check() refuses UNREVIEWED even when it matches the candidate hash file.
+   These commands never run in CI. A new copy into reserved capacity cannot
+   become approved just by regenerating hashes.
 4. Run `python3 -m unittest discover -s scripts/measurement -p 'test_*.py' -v`.
    Small untimed Rust smoke controls: `python3 scripts/measurement/run.py
    --smoke --output /tmp/tmats-copy-controls` (one process, two build workers).
+   The runner invokes `cargo +1.100.1` and `rustc +1.100.1` explicitly;
+   install that exact toolchain first, rather than relying on rustup's default.
    These are correctness controls, not baseline timing evidence.
 5. Submit code and inventory together. Changes to `matrix.json` require a
    reviewed run-plan change. The independent `fixtures.py` program creates
    literal bytes/schedules; it never imports/builds the crate or parses its
    output. Its wire/text hashes and dimensions are checked against the frozen
    matrix, and against the Rust fixture's dumped original inputs.
+
+Dependabot Cargo.lock or action updates deliberately fail the pinned hash
+check too. A maintainer must review the dependency/action change (including
+its checksum/SHA and existing dependency-approval policy), check out the PR,
+update any genuinely new/changed attributions explicitly, regenerate the
+candidate hashes and commit the reviewed inventory update on that PR. A pure
+lock/checksum or workflow pin change normally needs only reviewed file hashes.
+There is no bot-name exception or automatic approval route.
 
 ## CI and scope
 
@@ -38,13 +54,19 @@ any probe. The cheap Python preflight includes an inserted nonallocating
 copy, removal/substitution and unknown-source controls. Runtime copy no-op,
 double-count, old-retained and other-payload faults run in separate bounded
 children AFTER a valid inventory; each must fail the real byte counter check.
+Plain assertion and unmarked signed-policy failures are compiled runtime
+classifier controls. A real observer-allocation fault is exercised in both
+an empty operation and a Host window: the allocator's observer guard records
+it separately and refuses as InvalidInstrumentation BEFORE the Q9 check.
+This is not inferred from a hand-set Python flag.
 The allocator positive control exercises alloc, alloc_zeroed, realloc and
 paired deallocation. Refusal controls distinguish preflight zero copy from a
 late discarded copy, then an explicit retry; the public same-Pending control
 checks unchanged charge/owner state and AlreadyAccepted after one retry.
 
 The optional `Copy traversal measurement (informational)` job runs ONLY on
-main pushes. It is not added to required checks. PRs run no timings. It uses
+main pushes. Both probe checkouts fetch depth 2, and missing parents makes
+the report incomplete. It is not added to required checks. PRs run no timings. It uses
 Cargo release opt-level=3, codegen-units=1, fat LTO, unwind, debug assertions
 off and overflow checks off; verbose compiler commands and effective settings
 are artifacts. Both passes use the SAME cfg(test) build, with disabled hooks
@@ -73,6 +95,12 @@ all explicit views require alloc=alloc_zeroed=realloc=0. Exact payload copies,
 ledger/inventory checkpoints, post-reader views, current strict D1 bounds and
 independent extent/byte oracles gate the corresponding routes. Oracle scans
 and reports are outside timed and per-delivery allocation/work windows.
+Only standalone and new setup TEXT have runtime write hooks today. Old
+retained and other payload zeros mean **zero by reviewed inventory, not
+observed writes**. Faults 3/4 alter the reporting layer and test the zero gate;
+they do not detect a new uninstrumented payload write. The fail-closed
+source/attribution boundary supplies that detection.
+
 Copy counters describe tmats payload writes, not hardware bandwidth, core's
 transport Read, allocator relocation or arbitrary dependency copies.
 

@@ -30,6 +30,38 @@ thread_local! {
  static COPY:Cell<[usize;4]>=const{Cell::new([0;4])};
  static SLOTS:RefCell<Vec<Slot>>=const{RefCell::new(Vec::new())};
  static BAD:Cell<bool>=const{Cell::new(false)};
+ static OBSERVER:Cell<usize>=const{Cell::new(0)};
+ static OBSERVED_ALLOCS:Cell<[usize;3]>=const{Cell::new([0;3])};
+}
+// Only measurement bookkeeping is attributed here. Library work/oracle
+// assertions stay outside this guard, so their failures cannot be relabelled.
+pub fn observer<T>(f: impl FnOnce() -> T) -> T {
+    struct End;
+    impl Drop for End {
+        fn drop(&mut self) {
+            OBSERVER.with(|c| c.set(c.get() - 1));
+        }
+    }
+    OBSERVER.with(|c| c.set(c.get() + 1));
+    let end = End;
+    let value = f();
+    drop(end);
+    value
+}
+pub fn observer_allocations() -> [usize; 3] {
+    OBSERVED_ALLOCS.with(Cell::get)
+}
+pub fn check_observer() {
+    assert_eq!(
+        observer_allocations(),
+        [0; 3],
+        "InvalidInstrumentation: observer/harness allocation inside measured window"
+    );
+}
+pub fn inject_observer_fault() {
+    if FAULT.with(Cell::get) == 5 {
+        std::hint::black_box(vec![0u8; 64]);
+    }
 }
 pub fn enabled() -> bool {
     WORK.with(Cell::get)
@@ -94,6 +126,7 @@ pub fn counts() -> Counts {
     COUNT.with(Cell::get)
 }
 pub fn start(on: bool) {
+    OBSERVED_ALLOCS.with(|c| c.set([0; 3]));
     TRANSPORT.with(|c| c.set(0));
     STEADY.with(|c| c.set([0; 3]));
     SLOTS.with(|s| {
@@ -112,6 +145,7 @@ pub fn resume() {
     WORK.with(|c| c.set(true));
 }
 pub fn reset_window(on: bool) {
+    OBSERVED_ALLOCS.with(|c| c.set([0; 3]));
     TRANSPORT.with(|c| c.set(0));
     let live = counts().live;
     COUNT.with(|c| {
@@ -129,6 +163,7 @@ pub fn reset_window(on: bool) {
 pub fn stop() {
     ON.with(|c| c.set(false));
     WORK.with(|c| c.set(false));
+    check_observer();
     assert!(
         !BAD.with(Cell::get),
         "InvalidInstrumentation: allocation tracker pairing/overflow"
@@ -164,6 +199,13 @@ fn event(kind: u8, old: usize, new: usize, size: usize) {
     let _ = ON.try_with(|on| {
         if !on.get() {
             return;
+        }
+        if kind < 3 && OBSERVER.try_with(|c| c.get() > 0).unwrap_or(false) {
+            let _ = OBSERVED_ALLOCS.try_with(|c| {
+                let mut a = c.get();
+                a[kind as usize] += 1;
+                c.set(a)
+            });
         }
         let _ = COUNT.try_with(|c| {
             let mut n = c.get();

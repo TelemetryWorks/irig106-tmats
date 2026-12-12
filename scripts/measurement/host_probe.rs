@@ -1,6 +1,13 @@
 use crate::setup_sequence::mapped::producer_port::Read as _;
 // Appended ONLY in the copied source; never an API or production hook.
-macro_rules! assert_eq {($a:expr,$b:expr $(,)?)=>{std::assert_eq!($a,$b,"PolicyFailure: independent assessment oracle")};($a:expr,$b:expr,$($args:tt)+)=>{std::assert_eq!($a,$b,$($args)+)};}
+macro_rules! assert_eq {
+ ($a:expr,$b:expr $(,)?)=>{std::assert_eq!($a,$b,"PolicyFailure: measurement oracle")};
+ ($a:expr,$b:expr,$($args:tt)+)=>{std::assert_eq!($a,$b,"PolicyFailure: {}",format_args!($($args)+))};
+}
+macro_rules! assert {
+ ($cond:expr $(,)?)=>{std::assert!($cond,"PolicyFailure: measurement oracle")};
+ ($cond:expr,$($args:tt)+)=>{std::assert!($cond,"PolicyFailure: {}",format_args!($($args)+))};
+}
 pub(crate) fn measurement_inventory(h: &Host<'_>) -> usize {
     super::tests::inventory(&h.inner) + h.extra
 }

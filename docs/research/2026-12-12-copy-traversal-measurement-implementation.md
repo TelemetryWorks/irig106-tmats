@@ -66,3 +66,47 @@ independent fixture hashes, source/parent identity, compiler/profile/runner
 identity and source/probe deltas. It uploads partial artifacts on failure.
 The cfg(test) probe and disabled-but-compiled observer overhead are explicitly
 NOT exact production-binary latency. No idmptmat or private sample was used.
+
+## #297 review corrections (R1–R4)
+
+The original `734ff4d01` smoke run did not pin three outcome distinctions or
+checkout parents correctly. It also generated nonpayload approvals instead
+of recording independent per-site review. Those claims are superseded here:
+
+- Every measurement `assert!` and `assert_eq!`, including matches/caps/D1
+  checks, now emits PolicyFailure. Existing signed-policy libtest controls
+  have an explicit assertion-control classifier: a witnessed failure is
+  PolicyFailure, never a counter/configuration error. Hook-needle mismatches
+  are InvalidInstrumentation; timeouts, signals and missing results remain
+  Incomplete. The smoke includes compiled plain-assert and unmarked-variant
+  failures, not only Python log strings.
+- `attributions.json` is separate, explicit review data keyed by file and
+  scoped call fingerprint (including duplicate occurrence). Discovery writes
+  UNREVIEWED for new/changed sites; updating the candidate hash inventory
+  cannot approve them. Existing production sites were reviewed as scalar/
+  descriptor work, bounded stack proofs, the two actual payload writes, or
+  specifically excluded output/display operations. Inline test modules and
+  test helpers are located as fixtures; classification still needs an entry.
+- A nonallocating allocator-side observer guard records allocations made by
+  measurement bookkeeping separately from library work. Actual injected
+  observer allocations in an empty operation and in a Host no-text window
+  both produce InvalidInstrumentation before a Q9 assertion. The production
+  allocation gate remains independent. This supersedes the earlier reliance
+  on Python flags alone for this false-alarm control.
+- Both measurement checkouts use depth 2. An empty parent list now prevents
+  measurement acceptance. The first completed main baseline must contain
+  the actual merge/source SHA and its nonempty parents.
+
+The primitive inventory also includes append, slice-internal copies,
+read_exact/read_to_end, splice, resize and concat. Old-retained/other payload
+zeros are **zero by reviewed inventory, not observed writes**; no runtime
+hook exists in those categories today. Reporting-layer faults 3/4 prove the
+zero gate, not detection of an uninstrumented new copy. New-site detection
+belongs to the independent attribution/inventory boundary.
+
+Validation remains untimed. The revised local smoke completed ten small
+route/view cells, four reporting-counter faults, the two assertion classifier
+controls, baseline and faulty observer windows, allocator entry points,
+refusal/retry and the existing signed-policy variants. Heavy/LTO timings,
+large matrix cells and accepted-baseline evidence still await the matching
+main-push run after review and merge. No main run or rate is claimed here.
