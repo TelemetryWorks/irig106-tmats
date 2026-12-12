@@ -147,7 +147,7 @@ permissions without Q-B. No input is ever edited in place.
 | 0 success | Completed requested inventory/delivery/calculation; verify positively matches | Complete report, with all qualifications; findings alone do not turn inventory into a failed check. |
 | 1 failed check | `check.refused`, `check.wrong_domain`, `check.mismatch`, `check.unavailable`, `check.strict_findings`, `check.stamp_not_verified` | Complete report including per-record unsuccessful results; no bytes written for a refused selection/strict check/stamp preparation. No severity-driven exit threshold. |
 | 2 usage | `usage.unknown_command`, `usage.unknown_option`, `usage.invalid_value`, `usage.missing_operand`, `usage.conflict`, `usage.repeated_option` | No input or output opened. Diagnostic only; no execution. |
-| 3 input | `input.open`, `input.read`, `input.record_not_found`, `input.wrong_route`, `input.capacity`, `input.budget`, `input.source_order` | Scan incomplete or selection impossible; report extent and original cause. Not a bad-data/mismatch verdict, clean EOF or successful full inventory. No silent rescan with looser limits. |
+| 3 input | `input.open`, `input.read`, `input.configuration_required`, `input.record_not_found`, `input.wrong_route`, `input.capacity`, `input.budget`, `input.source_order` | Scan incomplete or selection impossible; report extent and original cause. Not a bad-data/mismatch verdict, clean EOF or successful full inventory. No silent rescan with looser limits. |
 | 4 output | `output.open`, `output.exists`, `output.input_alias`, `output.identity_unproved`, `output.write`, `output.flush` | Output not successfully delivered; acknowledge any prefix, never roll it back or claim success even if bytes look complete. |
 
 The table's command-success criteria and simultaneous-failure precedence are
@@ -161,7 +161,12 @@ NotChecked is Unavailable, never Failed. Absent DATA satisfies ADR-0042's DATA
 condition without inventing Passed. No flex/SHA result changes DATA or vice
 versa. No raw calculation clears pending registry or SHA prerequisite facets.
 
-Usage precedes acquisition. Proposed selection/reporting is final traversal
+Usage precedes acquisition. A condition known only AFTER content routing is
+not a parser failure: under Q-C option A, a recording with no explicit active
+limit returns `input.configuration_required` (class 3), before Host admission
+or output acquisition, without guessing a capacity or claiming a scan occurred.
+The same syntactic request can be valid for standalone text.
+Proposed selection/reporting is final traversal
 first, then delivery; on input class 3 no output file is truncated and stdout
 contains no result report. Stderr may contain a structured input diagnostic
 with `inventory_complete:false` and retained record numbers, never a fabricated
