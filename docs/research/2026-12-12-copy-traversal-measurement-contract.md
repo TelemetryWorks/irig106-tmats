@@ -320,8 +320,10 @@ verdict. All timings/rates are informational, including slow completed runs.
 Q9 in this matrix is the public HOST only; no flat allocation is silently
 relabelled Host work. Conversely a Host steady window cannot be excused as
 #256. There is no ns/byte, latency, setup-allocation or speedup threshold.
-Instrumentation/observer events inside a window invalidate the measurement;
-do not subtract them afterwards or blame the library's policy counter.
+Harness/oracle/report allocations or tracker storage growth inside a window
+invalidate the measurement; do not subtract them or blame the library. The
+declared NONALLOCATING counter-recording events inside the paired window
+are expected and are not contamination.
 
 | Must-fail mutation (both directions) | Required sensitivity |
 | --- | --- |
