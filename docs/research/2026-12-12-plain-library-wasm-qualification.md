@@ -40,26 +40,42 @@ formulas (which use actual sizes), source layout and behavior stay unchanged.
 Both targets then build in both feature modes. No assertion is deleted or
 replaced with a permissive inequality; a wrong WASM pin still refuses a build.
 
-## WASI execution and the explicit gap
+## WASI execution and explicit coverage gaps
 
-After the four builds, the same job runs existing library integration targets
-`spans`, `raw_items`, `replay` and `public_core_host`, in both feature modes,
-under Wasmtime 48.0.11, serially (`--test-threads=1`). Locally each mode passes
-**35 tests**: 3 spans, 7 raw-item, 9 replay and 16 public-host tests. The host
-suite uses actual core readers over synthetic in-memory bytes, checks typed
-refusals/retirement and executes first-boundary zero-allocation windows.
-This exercises those specific paths; it is not a blanket core/WASI certificate.
+After the four builds, the same job runs EVERY library integration target
+(`--test '*'`), in both feature modes, under Wasmtime 48.0.11, serially
+(`--test-threads=1`). No four-target sample or substring skip is used.
+`--exact` applies to the six skip filters below; these are actual libtest names,
+not names prefixed with the integration binary. Local execution confirms
+**551 passed across all 96 integration binaries, with exactly 6 filtered out**
+per feature mode. The initial 35-test subset was insufficient and is superseded.
 
-Exactly one test is filtered out by its full name:
-`public_core_host::allocator::all_allocator_entry_points_and_realloc_only_defects_are_visible`.
-Its sensitivity control deliberately panics and expects catch_unwind to catch
-that panic. The first unfiltered WASI attempt aborted at that control; the
-WASI panic strategy does not unwind. The test source is unchanged and the
-control remains unfiltered in all native jobs. WASI allocation windows and
-failed-realloc pairing still run; the missing WASI panic-catching sensitivity
-is a coverage gap, not a passed control. No private unit/compiler-subprocess
-harness or rustdoc execution is claimed for WASI. All existing native suites
-remain required. The bare unknown-unknown target is compile-only.
+| Integration binary | Exact libtest name skipped | Unsupported requirement |
+| --- | --- | --- |
+| checksum_domain | `checksum_private_actual_source_has_zero_allocation_and_enforces_exclusive_live_loans` | std::env::temp_dir for the actual-source/compiler harness |
+| paged_replay | `replay_actual_source_zero_allocations_preserves_errors_and_progress` | std::env::temp_dir for the actual-source/compiler harness |
+| paged_replay | `replay_whole_paged_adapter_has_zero_allocations_after_reader_teardown` | std::env::temp_dir for the actual-source/compiler harness |
+| document_admission | `threads_share_one_ledger_with_one_lock_covering_each_whole_admission` | thread spawn, unsupported by wasip1 |
+| public_setup_candidate | `allocation_oracle_observes_alloc_and_realloc_and_stays_thread_local` | thread spawn, unsupported by wasip1 |
+| public_core_host | `public_core_host::allocator::all_allocator_entry_points_and_realloc_only_defects_are_visible` | catches an intentional panic with catch_unwind; this target aborts |
+
+These are six coverage gaps, NOT passes. The test sources are unchanged; all
+six remain enabled in native jobs. Binaries containing only skipped cases still
+run and report their exclusions; they are not claimed as positive execution.
+The remaining public-Host allocation windows and failed-realloc pairing run,
+as do source replay, raw preservation and every other integration test.
+Synthetic core-reader coverage does not certify every reader/platform operation.
+
+Library UNIT tests stay native-only for two separate reasons: several controls
+in active_index, retirement and revision replay deliberately unwind, which
+aborts under WASI; and the runtime inventory pins gated by
+`#[cfg(target_pointer_width = "32")]` in src/**/tests.rs mean i686 layout, not
+all 32-bit ABIs. For example,
+`revision::tests::freeze_descriptor_staging_and_borrow_controls_have_native_and_i686_inventory_pins`
+would assert the wrong WASM inventory. That is a unit-test portability gap,
+not permission to weaken those pins or alter test/library behavior in this PR.
+Compiler/subprocess harnesses and rustdoc execution are not claimed for WASI.
+All existing native suites remain required. Bare unknown-unknown is compile-only.
 
 Rust documents the target boundaries separately:
 [unknown-unknown](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html),
@@ -95,3 +111,11 @@ Acceptance is the completed WASM job at the reviewed PR head, together with
 native/i686 and security checks, not this candidate note alone. Keep exact
 commands, runtime/compiler identities, skipped coverage and source head visible
 in the job log; time-view consumer and other release gates remain separate.
+
+## Remaining ruleset setup (owner/coordinator)
+
+The review found that `Plain library (WASM)` is not among main's required
+status contexts. After merge, the owner/coordinator must add that exact check
+name to the main ruleset to make a failure block merging. Until then, running
+the job on every PR/main push is not the same as enforced merge protection.
+No repository settings are changed by this PR.

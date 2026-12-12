@@ -461,4 +461,5 @@ dated record.
 
 - [2026-12-12: plain-library WASM qualification](2026-12-12-plain-library-wasm-qualification.md)
   — explicit target/feature builds, separately pinned WASM control sizes and
-  selected hash-pinned WASI execution; no bindings or time-consumer claim.
+  hash-pinned WASI integration execution with six exact-name gaps; no bindings
+  or time-consumer claim.
