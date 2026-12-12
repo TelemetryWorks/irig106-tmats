@@ -1,7 +1,8 @@
 # Current-route copy and traversal measurement contract
 
-Status: **PROPOSED — docs only**, base main `5879efc9` (#295 merge).
-Stop for review/merge before implementing the harness or running timings.
+Status: **ACCEPTED** through #296, merged `b2bbfaaf` (reviewed at `044ebaa8`).
+Implementation: [current-route harness](2026-12-12-copy-traversal-measurement-implementation.md).
+The original contract base was main `5879efc9` (#295 merge).
 No measurement, dependency, public API, optimization or throughput floor is
 introduced here. Heavy runs belong in GitHub CI, never the agent sandbox.
 

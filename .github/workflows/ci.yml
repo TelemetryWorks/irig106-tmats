@@ -13,6 +13,64 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  copy-inventory:
+    name: Copy inventory and controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned commit
+        with:
+          toolchain: "1.100.1"
+      - name: Refuse unreviewed copy sites before compiling or running probes
+        run: |
+          python3 scripts/measurement/inventory.py
+          python3 -m unittest discover -s scripts/measurement -p 'test_*.py' -v
+      - name: Small untimed copied-source controls (not performance evidence)
+        run: python3 scripts/measurement/run.py --smoke --output "$RUNNER_TEMP/copy-controls"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: copy-controls
+          path: ${{ runner.temp }}/copy-controls
+          if-no-files-found: warn
+
+  copy-measurement:
+    name: Copy traversal measurement (informational)
+    # Intentionally NOT required. No timing runs on a PR or synthetic merge ref.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: copy-inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned commit
+        with:
+          toolchain: "1.100.1"
+      - name: Record compiler, runner and source identity
+        run: |
+          rustc -Vv
+          cargo -V
+          git show -s --format=fuller HEAD
+          uname -a
+          lscpu
+      - name: Finite release-profile measurement (timeouts are incomplete)
+        run: python3 scripts/measurement/run.py --timings --output "$RUNNER_TEMP/copy-measurement"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: copy-traversal-measurement
+          path: ${{ runner.temp }}/copy-measurement
+          if-no-files-found: warn
+
   test:
     name: Test (stable)
     runs-on: ${{ matrix.os }}
