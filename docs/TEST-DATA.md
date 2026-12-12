@@ -1913,15 +1913,17 @@ resource budget, test framework or full ADR-0020 acceptance is selected.
 Owner decisions now select std/pattern/extraction/report/access policies;
 their development/review/test gates remain independent of these planned checks.
 
-## Current-route measurement adaptation (proposed)
+## Current-route measurement adaptation
 
 The [copy/traversal measurement contract](research/2026-12-12-copy-traversal-measurement-contract.md)
 pins the current operation families, 36-cell synthetic matrix, actual copy-site
 categories, paired untimed allocator/work counts and two-sided sensitivity
-checks. These are planned CI measurements, not measured rates, new trace
+checks. The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
+checks inventory and small untimed controls on PRs; heavy cells run only on
+main pushes. These are not yet accepted measured rates, new trace
 markers or full L1-PERF-001 evidence. No private recording, heavy sandbox run,
-benchmark dependency or public API change is introduced. Stop for contract
-review before implementing; cite actual completed run/job IDs afterwards.
+benchmark dependency or public API change is introduced. Cite a completed
+matching-source main run before accepting the synthetic baseline.
 
 ## Planned performance-evidence inspection batch 29
 

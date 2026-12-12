@@ -566,11 +566,12 @@ writing, CLI, copy/traversal measurements, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not
 close the full checksum gate.
 
-Copy/traversal measurement now has a proposed
+Copy/traversal measurement has an accepted
 [current-route contract](research/2026-12-12-copy-traversal-measurement-contract.md).
-It is docs only: independent work/byte oracles, paired counters and bounded
-CI timing are required before a baseline is accepted. No local timing runs,
-new dependencies or throughput floor; review/merge precede implementation.
+The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
+adds a PR inventory gate and optional main-push-only timing job. A baseline
+requires all 36 cells and a cited completed matching-source main run; green PR
+controls are not timing evidence. No local timing, dependency or new floor.
 Synthetic baseline work does not close sample/reference or full performance
 acceptance.
 
