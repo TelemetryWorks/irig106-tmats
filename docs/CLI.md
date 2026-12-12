@@ -154,13 +154,19 @@ existing content-based recording/text input route. The 0.1 scope is unchanged.
 ADR-0038 records Q4/5: exact literal raw lookup for ANY name, including
 vendor/unknown; wildcard patterns use only reviewed registry metadata.
 Each * matches one whole name part or index, e.g. R-*\TK1-*; no partial
-wildcards or regex in 0.1. No other query/CLI escaping form is invented.
+wildcards or regex in 0.1. That decision selected no additional query/CLI
+escaping form; the proposed hex forms are now an OPEN owner option in
+[Q-G](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open),
+not grammar authorized by ADR-0038.
 The library distinguishes literal raw names from interpreted canonical keys.
 Literal lookup keeps digit spelling: R-01\TK1-003 does not match R-1\TK1-3.
 The explicit-pattern canonical-key/binding path applies INT-038, so those
 index spellings agree. Both keep original raw text and duplicates. CLI help
-must explain this distinction when it exposes both modes; no mode-selection
-flag or additional argument/escaping syntax is selected here.
+must explain this distinction when it exposes both modes. This historical
+policy section selects no mode-selection flag or additional escape syntax;
+the proposed request table supplies the literal/pattern flag spellings, while
+Q-G separately asks whether hex query escapes may join them. Implementation
+and conditional hex acceptance remain held for review and owner go-ahead.
 
 Q23 permits stdin only through an explicit '-' operand, never an implicit
 fallback. Q14 confirms first-fragment inventory order, separately from
@@ -226,7 +232,8 @@ five"):
 
 The Q26 format choice is settled. The proposed command-by-command reference
 now identifies the remaining selection, stamp destination, resource-default,
-outcome, native-path and byte-stdout report-destination questions in its
+outcome, native-path, byte-stdout report-destination and query-byte syntax
+questions in its
 [owner-question table](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open).
 These do not reopen the accepted text/JSON spellings or exit classes. No command
 implementation is authorized by this draft.

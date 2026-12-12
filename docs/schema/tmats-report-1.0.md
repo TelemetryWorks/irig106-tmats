@@ -109,7 +109,7 @@ refusals use their diagnostic code, never a new structural Reason. A refusal/unk
 | Command / mode | Additional result members / entry members |
 | --- | --- |
 | show summary | `mode:"summary", entries:[{ record, status, reasons, channels: Collection<Channel> }]`. Channel = `{ identity: Location, raw_path: HexBytes, id:Facet<Nat>, data_type:Facet<string>, enabled:Facet<boolean>, data_source:Facet<HexBytes>, time:Collection<TimeField> }`. TimeField = `{ name:HexBytes, field:Facet<HexBytes>, interpretation:Facet<string> }`; retain disabled TIMEIN context and the original field locations. No resolved clock association. |
-| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. Literal/pattern hex flags decode to the SAME query modes/bytes, not extra matching modes. |
+| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. ONLY if owner Q-G B is approved, literal/pattern hex flags decode to the SAME query modes/bytes, not extra matching modes; Q-G A has no hex flags. |
 | raw show / extract | `mode:"raw" or "extract", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this envelope; this shape is the accompanying qualification report. |
 | checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha"\|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
 | verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"\|"mismatch"\|"absent"\|"malformed"\|"indeterminate"\|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
@@ -134,13 +134,17 @@ identity or reconstruct an arbitrary error object. Cause messages are display.
 ### Diagnostics (stderr on classes 2/3/4)
 
 This JSON envelope applies ONLY when JSON was selected by a complete,
-applicable, non-repeated `--format json` pair before any syntax failure. The
-parser stops at its first error; the command contract's accepted-prefix table
-is normative. Default/accepted text uses readable text diagnostics, not JSON.
-An invalid/missing initial --format or an error before it leaves text selected;
-a rejected repeated pair never changes the first accepted choice. There is no
-look-ahead for a later --format json and no input I/O to choose formatting.
-After valid parsing, input/output errors use that request's report format.
+valid, non-repeated `--format json` pair accepted during token scanning. The
+command contract's two phases and format table are normative: a local scan
+error stops immediately and uses its accepted prefix; order-independent
+operand/required-output/conflict/applicability checks follow a successful FULL
+scan and use that scan's selected format. Default/accepted text uses readable
+text diagnostics, not JSON. An invalid/missing initial format value or an
+unknown option before it leaves text selected; a rejected repeated pair never
+changes the first accepted choice. A missing INPUT/-o or final-mode conflict
+AFTER a full scan uses the accepted JSON format. No look-ahead past a local
+error and no input I/O is allowed to choose formatting. After valid parsing,
+input/output errors use that request's report format.
 
 The diagnostic-only envelope is `{ "schema":"tmats.cli.diagnostic",
 "schema_version":"1.0", "versions":{...}, "command":string or null,
@@ -314,7 +318,8 @@ both accepted documents and mutations rejecting wrong type/version/missing
 fields; exercise an old reader with new minor fields/status codes and a new command/
 mode: the envelope remains readable but the unknown result is unsupported,
 never consumed as successful. Pin default-text and accepted-prefix JSON
-diagnostics (including invalid/repeated/missing --format), dash/./- source
+diagnostics (including invalid/repeated/missing --format and deferred whole-
+request failures), conditional Q-G query forms, dash/./- source
 identity, and report placement according to the eventual Q-F decision.
 No fixture generated by the production renderer is its own oracle. Raw output
 is separately byte-compared; JSON encoding acceptance never replaces that test.

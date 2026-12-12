@@ -68,12 +68,15 @@ command per invocation; no abbreviation, case folding or trimming.
 - Command/option names and enumerated value words (format, level, include)
   are exact ASCII. NAME/PATTERN are Unicode tokens encoded as their exact UTF-8
   bytes, with no normalization, folding or trimming; they may contain high
-  bytes. `--literal-hex HEX` and `--pattern-hex HEX` supply arbitrary bytes,
-  including non-UTF-8: HEX is an even-length ASCII hexadecimal token (either
-  hex case accepted), with no separators/prefix. Decode pairs once, never
-  interpret Unicode escapes. Empty literal bytes are allowed; an empty pattern
-  is invalid. A non-Unicode NAME/PATTERN token refuses explicitly with guidance
-  to use the hex form, independently of the path choice in Q-E.
+  bytes. Non-Unicode NAME/PATTERN tokens refuse without lossy conversion.
+  Whether to add a way to query arbitrary non-UTF-8 bytes in 0.1 is OPEN Q-G,
+  separate from filesystem paths in Q-E; no hex query syntax is authorized yet.
+  Under Q-G B ONLY, the proposed `--literal-hex HEX` / `--pattern-hex HEX`
+  decode an even-length ASCII hexadecimal token (either hex case), no prefix
+  or separators, once into bytes; no Unicode-escape interpretation. Empty
+  literal bytes are allowed and empty patterns invalid. Guidance to use these
+  flags is conditional on B being approved; under A the diagnostic states the
+  query representation limitation without suggesting an unavailable option.
 - Path-token representation is Q-E below; neither proposal allows lossy
   conversion or trimming of paths.
 
@@ -89,7 +92,7 @@ A standalone input has one record, numbered 1; any other selection refuses.
 | Request | Additional options | Output and criterion |
 | --- | --- | --- |
 | `show INPUT` | `--level strict\|warn\|quiet` | R-entry summary, retained time-view context, declarations, qualifications and findings; diagnostic inventory rather than a governing-description claim. |
-| `show --tree INPUT` | `--level strict\|warn\|quiet`, one of `--literal NAME`, `--literal-hex HEX`, `--pattern PATTERN`, `--pattern-hex HEX` | Physical group/path/occurrence tree with opaque/unavailable branches retained; an optional query returns every matching occurrence with original names/locations. |
+| `show --tree INPUT` | `--level strict\|warn\|quiet`, one of `--literal NAME` / `--pattern PATTERN`; ONLY if Q-G B is approved, also `--literal-hex HEX` / `--pattern-hex HEX` | Physical group/path/occurrence tree with opaque/unavailable branches retained; an optional query returns every matching occurrence with original names/locations. |
 | `show --raw INPUT` | none | Original selected text bytes only on stdout. No labels, separators, newline, JSON wrapper or checksum exclusion. Accompanying report destination is Q-F; --format selects that report only. Multiple-record policy is Q-A. |
 | `extract INPUT -o OUT` | `--force`, `--strict` | Original selected text bytes at OUT; qualification/report on stdout for a file destination, Q-F for stdout bytes. Selection is Q-A. Recording input required; a text input is an input-route error, not silently copied. |
 | `checksum INPUT` | none | One SHA calculation result per selected record; a calculation is not verification. Exact G\SHA domain from the reviewed checksum contract. |
@@ -97,11 +100,12 @@ A standalone input has one record, numbered 1; any other selection refuses.
 | `verify INPUT` | none | Embedded G\SHA verification: match, mismatch, malformed, absent, duplicate/indeterminate or unavailable, preserving the library's reasons and every occurrence. |
 | `stamp INPUT -o OUT` | destination flags pending Q-B | New final-byte-verified output, original input unchanged. Selected record only; no implicit batch rewriting of a recording. Destination policy is Q-B. |
 
-`--raw` and `--tree` conflict. All four query flags conflict with one another
-and apply only to tree. The literal forms preserve exact raw spelling, unknown/
-vendor names and duplicate occurrences. Hex forms are explicit CLI byte syntax,
-not additional TMATS name grammar. Both pattern forms accept only whole-part/
-index `*` using reviewed metadata, never
+`--raw` and `--tree` conflict. Enabled query flags conflict with one another
+and apply only to tree; Q-G decides whether two hex flags join the two token
+forms. Literal lookup preserves exact raw spelling, unknown/vendor names and
+duplicate occurrences. Q-G B would add CLI query escape syntax, which ADR-0038
+has NOT selected; calling it byte syntax does not remove that owner question.
+Pattern lookup accepts only whole-part/index `*` using reviewed metadata, never
 partial globs/regex or a fallback to literal matching. Missing registry support
 is Unavailable, not zero matches. Original and interpreted canonical names
 remain distinct under INT-038; arguments are never normalized into source text.
@@ -226,12 +230,27 @@ does not alter #291 replay's no-flush contract.
 
 ### Diagnostic format, including syntax failures
 
-Process syntax left to right and stop at the first usage error, before any
-execution. Diagnostic format starts as TEXT; only a complete, applicable,
-non-repeated `--format json` or `--format text` pair in the ACCEPTED PREFIX
-sets it. Never scan later tokens to guess an intended format. The failing
-pair does not change it. This formatting state is not a partially executable
-request and permits no input/output acquisition on class 2.
+Parsing has two phases, both before I/O or execution:
+
+1. Scan tokens left to right, stopping at the first LOCAL error: unknown option,
+   invalid/overflowing value, missing option value, repeated option or invalid
+   token representation. Diagnostic format starts as TEXT. A complete, valid,
+   non-repeated `--format json|text` pair in the accepted prefix sets it; a
+   failing pair never changes it. Do not scan beyond a local error to discover
+   a later format. Recognition of Q-G's hex flags is conditional on its answer.
+2. If the entire token scan succeeds, perform order-independent WHOLE-REQUEST
+   checks: operand count, required `-o`, conflicts, then applicability to the
+   final command/mode, in that fixed category order and request-table order
+   within each category. Use the format accepted by the completed scan for
+   any such error. This accepts `checksum --include all --flex IN` regardless
+   of flag order. Nonapplicability of --level to raw show is checked here, not
+   while encountering --raw or --level. Both `show --level warn --raw --format
+   json IN` and its option permutations therefore produce a JSON usage
+   diagnostic. Missing input or required -o after --format json does too.
+
+This formatting state is not a partially executable request and permits no
+input/output acquisition on class 2. Complete help/version requests retain
+§2's text-only rule; invalid mixtures follow these same error phases.
 
 | Tokens after `tmats show` | Diagnostic format on the stated usage failure |
 | --- | --- |
@@ -240,6 +259,12 @@ request and permits no input/output acquisition on class 2.
 | `--format json --unknown IN` | JSON: earlier pair accepted. |
 | `--format json --format text IN` or `--format json --format` | JSON: repeated/missing second pair never changes the first. |
 | `--format text --format json IN` | Text: repeated pair never changes the first. |
+| `--level warn --raw --format json IN` (either option order) | JSON: nonapplicable level is a whole-request failure after the full scan. |
+| `--format json` | JSON: missing input is a whole-request failure. |
+
+`tmats extract --format json IN` likewise reports missing required -o as a
+JSON usage diagnostic after the scan. `tmats checksum --include all --flex
+--format json IN` is valid, not a deferred diagnostic case.
 
 Input/output diagnostics after a valid request use its selected/default report
 format. JSON diagnostics are the schema's ONE diagnostic-only envelope on
@@ -317,11 +342,11 @@ as the oracle. No private recordings or new test/benchmark dependencies.
 | --- | --- |
 | Parsing | Command not first accepted; dash stream operand after -- treated as a file or ./- treated as a stream; -o ./- refused or -o - treated as a file; unknown/trailing/repeated/conflicting tokens accepted; valid options or explicit '-' refused; source opened on usage error; lossy path/number repair; record 0/overflow accepted; full 1-based record selection rejected or slot-reuse misselection. |
 | Bytes and records | Raw wrapped/labelled/normalized, high bytes lost, empty contributors removed; cut/XML/ambiguous/DATA-failed bytes over-withheld by default extract; --strict accepts the six classes or refuses information alone; known alias allowed by --force or unrelated new output refused. |
-| Source identity | Record reordering/deduplication, unavailable branch hidden, exact lookup canonicalized, wildcard guessed without registry; UTF-8 query normalized, arbitrary literal-hex bytes repaired, or hex pattern treated as a different matching policy; disabled TIMEIN filtered or DSI/order used as a clock association. |
+| Source identity | Record reordering/deduplication, unavailable branch hidden, exact lookup canonicalized, wildcard guessed without registry; UTF-8 query normalized; under Q-G A, hex flags accepted or unrepresentable queries silently repaired; under Q-G B, arbitrary literal-hex bytes repaired, decoded pattern given different matching semantics, or valid hex flags refused; disabled TIMEIN filtered or DSI/order used as a clock association. |
 | Schema | Missing/wrong version, incompatible change labelled minor, character/byte confusion, all 256 bytes not round-tripping hex, non-BMP escaping wrong, count/offset beyond 2^53 rounded, unknown optional field breaking a compatible reader; unknown status treated as Passed; a compatible new command/mode forces a major bump, breaks an old reader's envelope, or is treated as a decoded success by that reader. |
 | Qualification | Cut lost beside Ambiguous; pending/Unknown flattened to clean/Complete; false Unavailable for available structural facts; missing reason treated as mismatch or vice versa; DATA and SHA status leakage in either direction; Format 4/flex accepted as G\SHA. |
 | Choice/report parity | Default/declared/assumed/fallback swapped; Quiet count missing at 0 or counting fields rather than exact findings; suppression deletes source diagnostics; text and JSON select different facts or exits; basis ambiguity reason/candidate count lost. |
-| I/O and exits | Wrong diagnostic format for any accepted-prefix table case (including invalid, missing or repeated --format); raw report format changes payload or differs from extract's report rule; pending Q-F exception treated as settled; under recommended Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
+| I/O and exits | Wrong diagnostic format for any accepted-prefix/whole-request table case (including invalid, missing or repeated --format); nonapplicability checked before a later --flex or --raw establishes the final mode; raw report format changes payload or differs from extract's report rule; pending Q-F exception treated as settled; under recommended Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
 | Work and memory | Host delivery allocates or scans archives for reports; uncharged renderer/workspace copy; budget refusal changes previous state; post-drop view/replay fails; read-only reports mutate assessment/version/terminal state. |
 
 Each enabling implementation PR records nonzero baselines and separate lib,
@@ -365,6 +390,12 @@ asking permission to implement.
 | Q-D: outcome criterion and competing failures | Use the proposed §3 criteria: multi-record calculation/verify is 1 if any selected result is unsuccessful; diagnostic show/extract findings alone do not fail it. Precedence A: usage wins before I/O (2 even if its diagnostic write fails); FIRST fatal operational failure fixes 3 or 4, later failures are diagnostics (**recommended** on the basis of the owner's Q26 match-irigtime direction and the pinned accepted peer rule cited in §3). B: any output failure overrides an earlier input failure; this DEPARTS from the peer by returning 4 instead of 3 if an input-error diagnostic cannot be written, and is not recommended. Both retain failed check 1 when no fatal operational error occurs, else success 0; neither permits a delivery failure to claim success. The owner may request a different explicit finding-kind criterion; no severity threshold is invented here. |
 | Q-E: non-Unicode filesystem arguments | A: reject non-Unicode tokens explicitly in 0.1, preserving the current String-token host boundary. B: preserve native path tokens losslessly; flags remain ASCII (**recommended**); review an additive native-token host entry point before code, keeping the current entry point usable. No lossy conversion in either option. The [peer's native-token parser](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/apps/irig106-time-cli/src/args.rs#L80-L94) and [lossless path representation](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L51-L54) support B; they do not decide it for TMATS. |
 | Q-F: report destination when stdout carries bytes | A: put the accompanying text/JSON RESULT report on stderr as an EXPLICIT exception to Q26/L2-CLI-019/L3-CLI-072 (**recommended**, no additional destination needed; qualification still accompanies delivery). B: no result report, only exit status and stderr operational diagnostics; not recommended and would need a separate reconciliation with L3-WRT-005's public qualification handoff, not an implicit waiver. C: a report-carrying run must send bytes to a named file, keeping the report on stdout; raw show would need a reviewed output-file request form. D: require a separate report destination; its flag/identity/delivery table must be reviewed before implementation. This applies uniformly to raw show and extract/stamp with -o -, and none is already owner-approved. |
+| Q-G: arbitrary-byte query arguments in 0.1 | A: keep only UTF-8 NAME/PATTERN tokens, encoded without normalization; non-UTF-8 queries refuse explicitly. Cost: simpler parser/help, but a script cannot select every retained raw name in 0.1; the library's any-name raw lookup remains unchanged. B: add the proposed --literal-hex HEX / --pattern-hex HEX forms (**recommended** for lossless cross-platform querying). Cost: two additional flags, explicit byte-escape grammar, conflict/decoder/help tests and more CLI surface; this is NEW syntax requiring owner approval, not part of ADR-0038's prior decision. Both keep original bytes and reviewed-only wildcard metadata. |
+
+The former Q-D option C, stopping at the first unsuccessful record, is
+withdrawn because L2-CLI-010 requires retaining/reporting the complete selected
+record inventory. A semantic failed check must not hide later records; actual
+fatal acquisition failures still report their incomplete extent under §3.
 
 Schema hex bytes, decimal-string offsets and display-only labels are engineering
 proposals in this review, not claimed owner decisions. Existing owner decisions
