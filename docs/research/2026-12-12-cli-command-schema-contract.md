@@ -398,15 +398,17 @@ of implementation approval, release readiness or approval of audit deferrals.
 
 Q-A retains report-mode show's existing all-record default and the independent
 checksum/verify results; no first-failed-record shortcut. Under Q-G the extra
-query escape proposal is removed. Q-G rationale: owner accepted coordinator
-recommendation (Joey, 2026-12-13); engineering rationale: Ch9 §9.4.1 p.9-2
+query escape proposal is removed. Q-G:
+Rationale: coordinator recommendation, accepted by the owner (Joey, 2026-12-13).
+Engineering rationale: Ch9 §9.4.1 p.9-2
 requires 7-bit ASCII. This rationale is not a verbatim owner statement. The
 library's any-name raw lookup remains unchanged. Retaining malformed/high
 bytes for lossless replay does not assert their conformance.
 The audit verifies the [hash-pinned page](2026-12-13-cli-practicality-audit.md#source-verification).
 
-Q-F rationale: owner accepted coordinator recommendation (Joey, 2026-12-13);
-engineering rationale: the industry convention separates stdout payload bytes
+Q-F:
+Rationale: coordinator recommendation, accepted by the owner (Joey, 2026-12-13).
+Engineering rationale: the industry convention separates stdout payload bytes
 from the accompanying stderr report. This rationale is not a verbatim owner
 statement or an IRIG rule. The owner explicitly authorizes this exception;
 these industry examples support its practicality, not the shape of our JSON
