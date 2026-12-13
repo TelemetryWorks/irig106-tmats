@@ -3908,6 +3908,11 @@ selector, escaping or repetition grammar beyond the owner-approved spelling.
 **L3-CLI-072** · Parent: L2-CLI-019 · Verification: T
 *Text and JSON SHALL render the same supplied command results, findings, locations and qualifications without rerunning parsing/interpretation or selecting different candidates; results SHALL be written only to the selected result sink/stdout, and operational diagnostics to stderr, without plaintext/progress/diagnostic interleaving corrupting JSON or raw payload bytes.*
 
+**Dated owner exception, Joey, 2026-12-13 (Q-F A)**: raw show and
+extract/stamp with byte stdout place their result report on stderr, keeping
+payload bytes exact. See [contract §8](research/2026-12-12-cli-command-schema-contract.md#8-owner-decisions-adr-0033--joey-2026-12-13); the exception is not backdated into Q26.
+No implementation/verification status follows from recording it.
+
 Owner-confirmed Q26 “matching irigtime” (Joey, 2026-11-28): JSON stdout is ASCII-only, with non-ASCII characters represented
 by Unicode escapes including surrogate pairs (ADR-0039’s pinned citation).
 This owner-confirmed encoding arm never transforms raw show/extract payloads. Non-UTF-8 source-byte representation remains a schema-review item,
@@ -3945,6 +3950,9 @@ tag, publication, initial wire-version encoding or unreviewed schema artifact.
 Use the supplied typed command outcome, not a new severity/default-threshold
 rule. Usage/input/output classes remain distinct; no --fail-on spelling or
 new simultaneous-failure precedence is selected by this format decision.
+The later owner Q-D A decision (Joey, 2026-12-13), recorded in [contract §8](research/2026-12-12-cli-command-schema-contract.md#8-owner-decisions-adr-0033--joey-2026-12-13),
+now settles that hold: usage wins (2), otherwise the first fatal operational
+failure fixes 3 or 4; later failures remain diagnostics.
 
 **L3-CLI-077** · Parent: L2-CLI-021 · Verification: T
 *JSON delivered with exit class 0 or 1 SHALL be a complete schema-conforming report, retaining findings/qualifications even on a failed check; writer/flush failure SHALL produce class 4 and make the output unusable/discarded, even if the bytes look complete, without claiming completed delivery or rolling back an arbitrary sink.*
@@ -3952,6 +3960,8 @@ new simultaneous-failure precedence is selected by this format decision.
 Caller/consumer documentation must say to discard output on 4. This does not
 promise atomic stdout, force a temp-file policy or authorize buffering outside
 existing resource bounds. The report choice adds no whole-file retention rule.
+This clause concerns result-report delivery, not replacing an earlier fatal
+input class 3 with a later diagnostic-write failure; Q-D A preserves that 3.
 
 **L3-CLI-078** · Parent: L2-CLI-020 · Verification: T
 *Acceptance SHALL use independently specified source/model facts, exact raw-byte oracles, text expectations, parsed JSON/schema validation and invalid-version/field mutations to verify raw/tree/channel views, unavailable/qualified data, every caller level/Quiet count, all five exit classes and writer failures; two renderers agreeing with each other or a production-generated golden SHALL NOT supply their own oracle.*
