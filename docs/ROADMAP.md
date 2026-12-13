@@ -453,9 +453,12 @@ INT-028 closure, never inventory/completion order by itself.
 
 The [proposed command contract](research/2026-12-12-cli-command-schema-contract.md)
 and [schema 1.0](schema/tmats-report-1.0.md) define request/format applicability,
-exit and diagnostic shapes, compatibility rules and pending owner options.
-Docs only: review, an owner-facing summary and explicit implementation go-ahead
-remain required. Registry-dependent readiness is not inferred from this work.
+exit and diagnostic shapes and compatibility rules, reviewed through #299.
+Joey's seven 2026-12-13 answers are recorded in contract §8. The docs-only
+[practicality audit](research/2026-12-13-cli-practicality-audit.md) identifies
+standard-backed tasks, missing samples and recommended scope choices. It
+changes no release obligation; implementation still needs explicit go-ahead.
+Registry-dependent readiness is not inferred from this work.
 
 ### Remaining argument-parser acceptance
 

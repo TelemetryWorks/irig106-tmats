@@ -1,8 +1,11 @@
 # CLI command tables and report-schema contract
 
-Status: **PROPOSED — docs only**, based on main `0ffb29a3` (#298).
-Independent review, an owner-facing summary and explicit owner go-ahead are
-required before implementation. The owner questions in §8 are unanswered.
+Status: **Reviewed docs-only contract**, approved through #299 at `129936b7`,
+merged `c9eae991`. Original base: main `0ffb29a3` (#298). Joey's seven owner
+decisions, relayed by the coordinator on 2026-12-13, are recorded in §8.
+They settle those questions, not implementation or wider release readiness.
+The owner authorized the [practicality audit](2026-12-13-cli-practicality-audit.md),
+not code; explicit implementation go-ahead remains required.
 No new public Rust signature, dependency, command implementation, requirement
 identifier, test marker or release-readiness claim is introduced here.
 
@@ -69,22 +72,20 @@ command per invocation; no abbreviation, case folding or trimming.
   are exact ASCII. NAME/PATTERN are Unicode tokens encoded as their exact UTF-8
   bytes, with no normalization, folding or trimming; they may contain high
   bytes. Non-Unicode NAME/PATTERN tokens refuse without lossy conversion.
-  Whether to add a way to query arbitrary non-UTF-8 bytes in 0.1 is OPEN Q-G,
-  separate from filesystem paths in Q-E; no hex query syntax is authorized yet.
-  Under Q-G B ONLY, the proposed `--literal-hex HEX` / `--pattern-hex HEX`
-  decode an even-length ASCII hexadecimal token (either hex case), no prefix
-  or separators, once into bytes; no Unicode-escape interpretation. Empty
-  literal bytes are allowed and empty patterns invalid. Guidance to use these
-  flags is conditional on B being approved; under A the diagnostic states the
-  query representation limitation without suggesting an unavailable option.
-- Path-token representation is Q-E below; neither proposal allows lossy
-  conversion or trimming of paths.
+  Q-G A restricts 0.1 query arguments to UTF-8 NAME/PATTERN; there is no byte
+  escape query form. Diagnostics state that limitation without suggesting
+  removed flags. Ch9 §9.4.1 p.9-2 requires 7-bit ASCII TMATS: accepting a UTF-8
+  token for literal inspection does not make non-ASCII source conforming.
+  All retained source bytes and the library's any-name raw lookup are unchanged.
+- Q-E B requires native path tokens to remain lossless using Rust std only
+  (OsString, PathBuf, args_os); no new dependency, lossy conversion or trimming.
 
 ### Command and applicability table
 
 `INPUT` is a path or explicit `-`. Common report options are `--format text|json`
 (default text), `--record N`, `--memory-limit N` (managed bytes), and
-`--active-limit N` (recording-owner capacity). Limit defaults are Q-C.
+`--active-limit N` (recording-owner capacity), required explicitly on recordings.
+Under Q-C A the managed-byte default is 536870912; no active-count default exists.
 Routing uses the first two logical bytes `25 eb`, irrespective of extension,
 under L3-CLI-014. Failure on the recording route never retries as text.
 A standalone input has one record, numbered 1; any other selection refuses.
@@ -92,19 +93,18 @@ A standalone input has one record, numbered 1; any other selection refuses.
 | Request | Additional options | Output and criterion |
 | --- | --- | --- |
 | `show INPUT` | `--level strict\|warn\|quiet` | R-entry summary, retained time-view context, declarations, qualifications and findings; diagnostic inventory rather than a governing-description claim. |
-| `show --tree INPUT` | `--level strict\|warn\|quiet`, one of `--literal NAME` / `--pattern PATTERN`; ONLY if Q-G B is approved, also `--literal-hex HEX` / `--pattern-hex HEX` | Physical group/path/occurrence tree with opaque/unavailable branches retained; an optional query returns every matching occurrence with original names/locations. |
-| `show --raw INPUT` | none | Original selected text bytes only on stdout. No labels, separators, newline, JSON wrapper or checksum exclusion. Accompanying report destination is Q-F; --format selects that report only. Multiple-record policy is Q-A. |
-| `extract INPUT -o OUT` | `--force`, `--strict` | Original selected text bytes at OUT; qualification/report on stdout for a file destination, Q-F for stdout bytes. Selection is Q-A. Recording input required; a text input is an input-route error, not silently copied. |
+| `show --tree INPUT` | `--level strict\|warn\|quiet`, one of `--literal NAME` / `--pattern PATTERN` (UTF-8 arguments only, Q-G A) | Physical group/path/occurrence tree with opaque/unavailable branches retained; an optional query returns every matching occurrence with original names/locations. |
+| `show --raw INPUT` | none | Original selected text bytes only on stdout. No labels, separators, newline, JSON wrapper or checksum exclusion. Accompanying report is on stderr under Q-F A; --format selects that report only. Q-A A requires --record N for multi-record input. |
+| `extract INPUT -o OUT` | `--force`, `--strict` | Original selected text bytes at OUT; qualification/report on stdout for a file destination, stderr for stdout bytes (Q-F A). Q-A A requires --record N for multi-record input. Recording input required; a text input is an input-route error, not silently copied. |
 | `checksum INPUT` | none | One SHA calculation result per selected record; a calculation is not verification. Exact G\SHA domain from the reviewed checksum contract. |
 | `checksum --flex INPUT` | `--include LIST` | Explicit non-standard flex result, `OO-SSSSSSSS`, never substituted for G\SHA. LIST is `all` or comma-separated distinct `comments,vendor,g` in any order; absent LIST includes none. Empty/unknown/duplicate entries and mixing `all` with names refuse. |
 | `verify INPUT` | none | Embedded G\SHA verification: match, mismatch, malformed, absent, duplicate/indeterminate or unavailable, preserving the library's reasons and every occurrence. |
-| `stamp INPUT -o OUT` | destination flags pending Q-B | New final-byte-verified output, original input unchanged. Selected record only; no implicit batch rewriting of a recording. Destination policy is Q-B. |
+| `stamp INPUT -o OUT` | no --force (Q-B B) | New final-byte-verified output, original input unchanged. Selected record only; no implicit batch rewriting of a recording. Only a new output file or stdout; existing files/aliases refuse (Q-B B). |
 
-`--raw` and `--tree` conflict. Enabled query flags conflict with one another
-and apply only to tree; Q-G decides whether two hex flags join the two token
-forms. Literal lookup preserves exact raw spelling, unknown/vendor names and
-duplicate occurrences. Q-G B would add CLI query escape syntax, which ADR-0038
-has NOT selected; calling it byte syntax does not remove that owner question.
+`--raw` and `--tree` conflict. The two query flags conflict with one another
+and apply only to tree. Literal lookup preserves exact raw spelling, unknown/
+vendor names and duplicate occurrences. Q-G A adds no query escape syntax;
+non-UTF-8 query arguments refuse while their source bytes remain retained.
 Pattern lookup accepts only whole-part/index `*` using reviewed metadata, never
 partial globs/regex or a fallback to literal matching. Missing registry support
 is Unavailable, not zero matches. Original and interpreted canonical names
@@ -116,18 +116,17 @@ No `--json`, `--fail-on`, `--in-place`, `--all` or implicit ambiguity override.
 and ignored by these 0.1 commands.
 
 Raw show, extract and stamp ALL accept `--format text|json` for their
-accompanying report ONLY. No option encodes their byte payload. Q-F explicitly
-asks where the report goes when stdout carries bytes: under recommended option
-A it goes to stderr as an owner-authorized exception, NOT an interpretation
-already permitted by Q26. Until Q-F is answered, that routing is a conditional
-proposal and implementation remains blocked. With a file byte destination the
-report stays on stdout. JSON reports are ASCII-only as specified in the schema.
+accompanying report ONLY. No option encodes their byte payload. Q-F A sends the
+result report to stderr when stdout carries bytes, as the explicit owner
+exception to Q26/L2-CLI-019/L3-CLI-072 recorded in §8. With a file byte destination
+the report stays on stdout. JSON reports are ASCII-only as specified in the schema.
 Text output is readable, not idmptmat-compatible; layout is not a stable API.
 
 Summary/tree always enumerate selected records in first-fragment file order,
 not closure, retirement or latest-owner order. With no `--record`, show's
-report modes include every record (already owner-approved); other commands'
-defaults are Q-A. Public numbers are 1-based within the input, never active-slot
+report modes include every record. Q-A A also reports checksum/verify per
+selected record independently; raw show/extract/stamp require --record N on
+multi-record input. A single-record input needs no explicit selector. Public numbers are 1-based within the input, never active-slot
 coordinates. Range misses are `input.record_not_found` after input traversal.
 There is no successful empty selection substituted for an unavailable inventory.
 
@@ -160,8 +159,9 @@ Extract follows ADR-0037 exactly: unrelated existing output refuses without
 truncation through the SAME opened handle; no tempfile+rename. Stdout/pipes
 are allowed without identity proof. Unproven regular-file identity requires
 `--force`, reported as an override, never as proved identity. Shell redirection
-is outside the tool's open/identity transaction. Stamp inherits NONE of these
-permissions without Q-B. No input is ever edited in place.
+is outside the tool's open/identity transaction. Stamp does not inherit
+extract's overwrite permissions: Q-B B permits only a new file or stdout, refuses existing files
+and aliases, and supplies no --force for stamp. No input is edited in place.
 
 | Class | Named cases / proposed stable diagnostic codes | State and result |
 | --- | --- | --- |
@@ -171,10 +171,8 @@ permissions without Q-B. No input is ever edited in place.
 | 3 input | `input.open`, `input.read`, `input.configuration_required`, `input.record_not_found`, `input.wrong_route`, `input.capacity`, `input.budget`, `input.source_order` | Scan incomplete or selection impossible; report extent and original cause. Not a bad-data/mismatch verdict, clean EOF or successful full inventory. No silent rescan with looser limits. |
 | 4 output | `output.open`, `output.exists`, `output.input_alias`, `output.identity_unproved`, `output.write`, `output.flush` | When output is the first fatal failure under Q-D A, return 4; a prior usage/input failure retains 2/3. Acknowledge any prefix, never roll it back or claim success even if bytes look complete. |
 
-The table names failure kinds; their precedence and command-success criteria
-remain proposed under Q-D. We recommend first-fatal precedence because the
-owner's Q26 direction is to match irigtime (ADR-0039); departing from its
-accepted rule would need an explicit justification and owner choice. The
+The table names failure kinds and command-success criteria. Their priority
+follows Q-D A, decided by Joey on 2026-12-13 to match irigtime. The
 [pinned peer precedence](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/analysis/Q-CLI-EXIT-2026-11-12.md#failure-precedence-accepted-2026-11-13-plan-q6):
 syntax before acquisition, then the first fatal operational failure fixes 3
 or 4; later failures are diagnostics and never replace it. Usage stays 2 even
@@ -183,8 +181,9 @@ the [peer runner](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae6
 An input error followed by a failed stderr write therefore remains 3; an output error followed
 by an input failure remains 4. Failed checks are semantic class 1, not fatal
 operational errors; a subsequent first output failure takes 4. This peer rule
-is evidence for a recommendation, NOT a TMATS owner answer: CLI.md §4 and
-L3-CLI-076 explicitly left the tie rule open. No IRIG exit rule is inferred.
+was the basis of the recommendation; §8 now records TMATS's owner answer.
+The earlier CLI.md §4 / L3-CLI-076 tie-rule hold is resolved by Q-D A. No IRIG
+exit rule is inferred.
 Show can return 0 with clearly unavailable field facets;
 a requested calculation/query that cannot be performed returns 1, never an
 empty success or guessed digest. Verify's absent/malformed/duplicate or missing
@@ -196,7 +195,7 @@ condition without inventing Passed. No flex/SHA result changes DATA or vice
 versa. No raw calculation clears pending registry or SHA prerequisite facets.
 
 Usage precedes acquisition. A condition known only AFTER content routing is
-not a parser failure: under Q-C option A, a recording with no explicit active
+not a parser failure: under Q-C A, a recording with no explicit active
 limit returns `input.configuration_required` (class 3), before Host admission
 or output acquisition, without guessing a capacity or claiming a scan occurred.
 The same syntactic request can be valid for standalone text.
@@ -210,11 +209,11 @@ Large stdin must obey the finite acquisition contract; no implicit spill,
 private recording fixture or unbounded whole-input fallback is authorized.
 
 On classes 0/1 a JSON report uses ONE complete document, not NDJSON. For byte
-stdout the proposed report stream is stderr ONLY under Q-F A; operational
+stdout the report stream is stderr under owner decision Q-F A; operational
 diagnostics are members of that report, not a second interleaved document. On
 2/3 stdout contains no result and stderr uses the diagnostic rule below. Class
 4 makes all result output unusable: inspect exit status and discard it even if
-it parses. Diagnostic delivery itself may fail; under Q-D A this never replaces
+it parses. Diagnostic delivery itself may fail; Q-D A never replaces
 an already established class 3. Reports/diagnostics never enter a raw payload
 or a file containing extracted/stamped bytes.
 
@@ -237,7 +236,7 @@ Parsing has two phases, both before I/O or execution:
    token representation. Diagnostic format starts as TEXT. A complete, valid,
    non-repeated `--format json|text` pair in the accepted prefix sets it; a
    failing pair never changes it. Do not scan beyond a local error to discover
-   a later format. Recognition of Q-G's hex flags is conditional on its answer.
+   a later format. Q-G A supplies no query escape flags to recognize.
 2. If the entire token scan succeeds, perform order-independent WHOLE-REQUEST
    checks: operand count, required `-o`, conflicts, then applicability to the
    final command/mode, in that fixed category order and request-table order
@@ -271,10 +270,10 @@ format. JSON diagnostics are the schema's ONE diagnostic-only envelope on
 stderr, without text preamble. Text diagnostics use a readable message and
 stable code, not a JSON document. Diagnostic writes follow the no-retry rule;
 if they fail, usage remains 2 and an established input/output failure retains
-its first fatal class as proposed in Q-D A.
+its first fatal class under owner decision Q-D A.
 Help/version remain text-only, including errors in mixtures for which no
 format pair has been accepted. Nothing in this rule authorizes the Q-F stderr
-RESULT-report exception; that is a separate pending owner choice.
+RESULT-report exception; Q-F A is its separate owner authorization.
 
 ## 4. Wire schema and readable reports
 
@@ -308,8 +307,10 @@ the existing three exclusions without broadening them. See the
 
 The mounted runner returns a classification; only standalone main exits.
 Parser and direct command paths share computation. This contract chooses no
-new Rust signature or library serialization trait. Non-Unicode paths and any
-necessary extension to the String-token scaffold must be reviewed explicitly.
+new Rust signature or library serialization trait. Q-E B fixes native path
+handling using Rust std. Any additive mounted API extending the String-token
+scaffold still requires signature review before implementation; path-losslessness
+itself is no longer an open policy choice.
 
 Use the current memory-mapped path acquisition/core reader policy, copied
 setup text once and other DATA zero-copy (ADR-0036). Stdin's explicit route
@@ -342,11 +343,11 @@ as the oracle. No private recordings or new test/benchmark dependencies.
 | --- | --- |
 | Parsing | Command not first accepted; dash stream operand after -- treated as a file or ./- treated as a stream; -o ./- refused or -o - treated as a file; unknown/trailing/repeated/conflicting tokens accepted; valid options or explicit '-' refused; source opened on usage error; lossy path/number repair; record 0/overflow accepted; full 1-based record selection rejected or slot-reuse misselection. |
 | Bytes and records | Raw wrapped/labelled/normalized, high bytes lost, empty contributors removed; cut/XML/ambiguous/DATA-failed bytes over-withheld by default extract; --strict accepts the six classes or refuses information alone; known alias allowed by --force or unrelated new output refused. |
-| Source identity | Record reordering/deduplication, unavailable branch hidden, exact lookup canonicalized, wildcard guessed without registry; UTF-8 query normalized; under Q-G A, hex flags accepted or unrepresentable queries silently repaired; under Q-G B, arbitrary literal-hex bytes repaired, decoded pattern given different matching semantics, or valid hex flags refused; disabled TIMEIN filtered or DSI/order used as a clock association. |
+| Source identity | Record reordering/deduplication, unavailable branch hidden, exact lookup canonicalized, wildcard guessed without registry; UTF-8 query normalized; under Q-G A, a removed query escape accepted, unrepresentable queries silently repaired, or valid UTF-8 query tokens over-refused; disabled TIMEIN filtered or DSI/order used as a clock association. |
 | Schema | Missing/wrong version, incompatible change labelled minor, character/byte confusion, all 256 bytes not round-tripping hex, non-BMP escaping wrong, count/offset beyond 2^53 rounded, unknown optional field breaking a compatible reader; unknown status treated as Passed; a compatible new command/mode forces a major bump, breaks an old reader's envelope, or is treated as a decoded success by that reader. |
 | Qualification | Cut lost beside Ambiguous; pending/Unknown flattened to clean/Complete; false Unavailable for available structural facts; missing reason treated as mismatch or vice versa; DATA and SHA status leakage in either direction; Format 4/flex accepted as G\SHA. |
 | Choice/report parity | Default/declared/assumed/fallback swapped; Quiet count missing at 0 or counting fields rather than exact findings; suppression deletes source diagnostics; text and JSON select different facts or exits; basis ambiguity reason/candidate count lost. |
-| I/O and exits | Wrong diagnostic format for any accepted-prefix/whole-request table case (including invalid, missing or repeated --format); nonapplicability checked before a later --flex or --raw establishes the final mode; raw report format changes payload or differs from extract's report rule; pending Q-F exception treated as settled; under recommended Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
+| I/O and exits | Wrong diagnostic format for any accepted-prefix/whole-request table case (including invalid, missing or repeated --format); nonapplicability checked before a later --flex or --raw establishes the final mode; raw report format changes payload or differs from extract's report rule; Q-F's byte-stdout exception applied to ordinary result stdout; under Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
 | Work and memory | Host delivery allocates or scans archives for reports; uncharged renderer/workspace copy; budget refusal changes previous state; post-drop view/replay fails; read-only reports mutate assessment/version/terminal state. |
 
 Each enabling implementation PR records nonzero baselines and separate lib,
@@ -375,28 +376,47 @@ cargo-semver-checks against merged main, document any approved additive CLI
 APIs, and add CHANGELOG entries. This PR changes no API or dependencies and
 claims no semver tool run. Review approval alone is not owner authorization.
 
-## 8. Owner questions (ADR-0033) — OPEN
+## 8. Owner decisions (ADR-0033) — Joey, 2026-12-13
 
-These are proposed user-facing policies left by the earlier tables, not new
-interpretations of Chapter 9. No owner answer or wider approval is inferred.
-The coordinator should show the reviewed contract and these options before
-asking permission to implement.
+Relayed by the coordinator on 2026-12-13; the supplied date has no separately
+specified local time zone. The following are the supplied answers, not a claim
+of implementation approval, release readiness or approval of audit deferrals.
 
-| Question | Options and recommendation |
+> Q-A: A, require --record N for raw show/extract/stamp on multi-record input.
+>
+> Q-B: B, stamp writes only a new file or stdout in 0.1; no --force; refuse existing files and aliases.
+>
+> Q-C: A, recordings require explicit --active-limit N; --memory-limit defaults to 536870912.
+>
+> Q-D: A, usage wins (2); the first fatal operational failure fixes 3 or 4 (irigtime Q-CLI-EXIT).
+>
+> Q-E: B, keep native path tokens losslessly using only Rust std (OsString/PathBuf/args_os); no new dependency.
+>
+> Q-F: A, the result report goes on stderr when stdout carries bytes, as an explicit exception to Q26/L2-CLI-019/L3-CLI-072.
+>
+> Q-G: A, UTF-8 NAME/PATTERN only in 0.1; refuse non-UTF-8 queries.
+
+Q-A retains report-mode show's existing all-record default and the independent
+checksum/verify results; no first-failed-record shortcut. Under Q-G the extra
+query escape proposal is removed. Owner rationale: Ch9 §9.4.1 p.9-2 requires
+7-bit ASCII; the library's any-name raw lookup remains unchanged. Retaining
+malformed/high bytes for lossless replay does not assert their conformance.
+The audit verifies the [hash-pinned page](2026-12-13-cli-practicality-audit.md#source-verification).
+
+Q-F follows an established command-line convention, not an IRIG rule. The
+owner explicitly authorizes this exception; these industry examples support
+its practicality, not the shape of our JSON or their retry/overwrite policies:
+
+| Industry example | Verified source / limited claim |
 | --- | --- |
-| Q-A: selection when more than one setup record exists | A: summary/tree show all (already decided); checksum/verify report all independently; require --record N for raw show/extract/stamp on multi-record input (**recommended**). B: raw concatenation without separators, with boundary metadata only in the report; this is new combination policy. C: a new directory/batch-output grammar, requiring another table. A deliberately asks an exception to all-record show for the byte mode; do not assume that exception was already approved. Single-record inputs need no --record. |
-| Q-B: stamp destination and overwrite | A: extend extract's ADR-0037 same-handle/no-alias/--force rules explicitly to stamp. B: allow only a new output file or stdout in 0.1, no --force; refuse every existing file/known alias (**recommended**, smaller permission surface). C: transactional temporary-file replacement, requiring separate identity/commit policy. In every option final bytes must verify before delivery; no in-place input edits. |
-| Q-C: CLI resource defaults | A: require explicit --active-limit N on recordings, use the existing configurable managed-byte default (536870912 bytes) for --memory-limit (**recommended**; no new active-count default). B: owner chooses a finite active-limit default and recovery guidance. C: require both limits explicitly. The Host has no implicit active_limit; no age eviction, auto-growth beyond the limit or retry without caller relief. All configured/effective limits appear in the report. |
-| Q-D: outcome criterion and competing failures | Use the proposed §3 criteria: multi-record calculation/verify is 1 if any selected result is unsuccessful; diagnostic show/extract findings alone do not fail it. Precedence A: usage wins before I/O (2 even if its diagnostic write fails); FIRST fatal operational failure fixes 3 or 4, later failures are diagnostics (**recommended** on the basis of the owner's Q26 match-irigtime direction and the pinned accepted peer rule cited in §3). B: any output failure overrides an earlier input failure; this DEPARTS from the peer by returning 4 instead of 3 if an input-error diagnostic cannot be written, and is not recommended. Both retain failed check 1 when no fatal operational error occurs, else success 0; neither permits a delivery failure to claim success. The owner may request a different explicit finding-kind criterion; no severity threshold is invented here. |
-| Q-E: non-Unicode filesystem arguments | A: reject non-Unicode tokens explicitly in 0.1, preserving the current String-token host boundary. B: preserve native path tokens losslessly; flags remain ASCII (**recommended**); review an additive native-token host entry point before code, keeping the current entry point usable. No lossy conversion in either option. The [peer's native-token parser](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/apps/irig106-time-cli/src/args.rs#L80-L94) and [lossless path representation](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L51-L54) support B; they do not decide it for TMATS. |
-| Q-F: report destination when stdout carries bytes | A: put the accompanying text/JSON RESULT report on stderr as an EXPLICIT exception to Q26/L2-CLI-019/L3-CLI-072 (**recommended**, no additional destination needed; qualification still accompanies delivery). B: no result report, only exit status and stderr operational diagnostics; not recommended and would need a separate reconciliation with L3-WRT-005's public qualification handoff, not an implicit waiver. C: a report-carrying run must send bytes to a named file, keeping the report on stdout; raw show would need a reviewed output-file request form. D: require a separate report destination; its flag/identity/delivery table must be reviewed before implementation. This applies uniformly to raw show and extract/stamp with -o -, and none is already owner-approved. |
-| Q-G: arbitrary-byte query arguments in 0.1 | A: keep only UTF-8 NAME/PATTERN tokens, encoded without normalization; non-UTF-8 queries refuse explicitly. Cost: simpler parser/help, but a script cannot select every retained raw name in 0.1; the library's any-name raw lookup remains unchanged. B: add the proposed --literal-hex HEX / --pattern-hex HEX forms (**recommended** for lossless cross-platform querying). Cost: two additional flags, explicit byte-escape grammar, conflict/decoder/help tests and more CLI surface; this is NEW syntax requiring owner approval, not part of ADR-0038's prior decision. Both keep original bytes and reviewed-only wildcard metadata. |
+| curl -o - | [curl manual, --output and progress](https://curl.se/docs/manpage.html#-o): payload goes to stdout; diagnostics/progress use stderr. |
+| GNU tar -cvf - | [GNU tar 1.35 manual, verbose output, p.64](https://www.gnu.org/software/tar/manual/tar.pdf#page=68): listing moves to stderr when archive bytes use stdout. |
+| gzip -c -v | [gzip manual, -c and -v](https://manpages.debian.org/trixie/gzip/gzip.1.en.html): stdout payload with verbose information. Lightweight observation of installed gzip 1.12 on synthetic text confirmed distinct stdout compressed bytes and stderr ratio; no TMATS product test is claimed. |
+| zstd -c -v | [zstd v1.5.7 options](https://github.com/meta/zstd/blob/v1.5.7/programs/zstd.1.md) and [display routing](https://github.com/meta/zstd/blob/v1.5.7/programs/fileio_common.h#L32-L35): compressed bytes use stdout; normal display uses stderr. |
+| ffmpeg pipe output | [pipe:1 output](https://ffmpeg.org/ffmpeg-protocols.html#pipe) and [default stderr logging](https://ffmpeg.org/ffmpeg.html#Generic-options): binary output and human logs are separated. |
 
-The former Q-D option C, stopping at the first unsuccessful record, is
-withdrawn because L2-CLI-010 requires retaining/reporting the complete selected
-record inventory. A semantic failed check must not hide later records; actual
-fatal acquisition failures still report their incomplete extent under §3.
-
-Schema hex bytes, decimal-string offsets and display-only labels are engineering
-proposals in this review, not claimed owner decisions. Existing owner decisions
-on text/JSON, ASCII JSON, explicit stdin, no auto-retry and byte retention stand.
+The former Q-D option C, stopping at the first unsuccessful record, remains
+withdrawn under L2-CLI-010. These seven questions are closed; new practicality
+judgements are listed separately in the [audit](2026-12-13-cli-practicality-audit.md).
+No new Rust dependency or public signature is approved here. Schema hex source
+BYTES remain a JSON representation, not a CLI query-escape mechanism.

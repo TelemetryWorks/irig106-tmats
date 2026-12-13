@@ -85,9 +85,9 @@ cause/evidence in diagnostics. Report scope explicitly preserves ADR-0043's
 reporting cutoff and the accepted exclusions, not an archive-wide reassessment.
 Path is `{ "encoding": "posix-bytes" or "windows-utf16le", "data": HexBytes }`,
 preserving native units (Windows data length multiple of two), no Unicode
-repair or portable-file-identity claim. Q-E determines whether non-Unicode
-arguments are accepted at all. Encoding labels align with the [pinned peer
-path contract](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L51-L54);
+repair or portable-file-identity claim. Owner Q-E B requires lossless native
+path tokens using Rust std only; query-token restrictions are separate.
+Encoding labels align with the [pinned peer path contract](https://github.com/TelemetryWorks/irig106-time/blob/5899806ae684ed38d8cad8f422cabb3d47c6be0f/docs/cli-report-schema.md#L51-L54);
 no other peer envelope or revision convention is copied. For stdin path=null;
 path is not a source ID.
 
@@ -95,11 +95,9 @@ path is not a source ID.
 
 Raw show accepts `--format json` for this accompanying report exactly as
 extract/stamp do; their byte payloads stay unchanged. Report placement for byte
-stdout is the OPEN owner question Q-F in the command contract. Under recommended
-Q-F A the following raw shape WOULD be carried on stderr only if the owner
-approves that exception; it is not an existing Q26 permission. Other answers require revising the
-routing/request table before implementation; this is not an unreachable raw
-JSON variant behind a format prohibition.
+stdout follows owner Q-F A (Joey, 2026-12-13): carry the raw result report on
+stderr as an explicit exception to Q26/L2-CLI-019/L3-CLI-072. A file payload's
+report stays on stdout. The owner answer does not authorize implementation.
 
 All fields shown are required. `entries` are in selected record order; every
 entry contains `record: Nat` and `status: "success"|"refused"|"unavailable"`
@@ -109,7 +107,7 @@ refusals use their diagnostic code, never a new structural Reason. A refusal/unk
 | Command / mode | Additional result members / entry members |
 | --- | --- |
 | show summary | `mode:"summary", entries:[{ record, status, reasons, channels: Collection<Channel> }]`. Channel = `{ identity: Location, raw_path: HexBytes, id:Facet<Nat>, data_type:Facet<string>, enabled:Facet<boolean>, data_source:Facet<HexBytes>, time:Collection<TimeField> }`. TimeField = `{ name:HexBytes, field:Facet<HexBytes>, interpretation:Facet<string> }`; retain disabled TIMEIN context and the original field locations. No resolved clock association. |
-| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. ONLY if owner Q-G B is approved, literal/pattern hex flags decode to the SAME query modes/bytes, not extra matching modes; Q-G A has no hex flags. |
+| show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. Owner Q-G A permits UTF-8 NAME/PATTERN tokens only; no query escape syntax. The HexBytes report value preserves the exact UTF-8 query bytes, not an alternative CLI input syntax. |
 | raw show / extract | `mode:"raw" or "extract", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this envelope; this shape is the accompanying qualification report. |
 | checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha"\|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
 | verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"\|"mismatch"\|"absent"\|"malformed"\|"indeterminate"\|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
@@ -159,12 +157,12 @@ is an explicitly mapped lower_snake_case standard I/O kind, not Debug; unknown
 future kinds map to `other` with the message retained. Non-I/O failures use null.
 No secrets, raw process environment, full payload copies or backtrace dump.
 Escaping/encoding obeys §1. A diagnostic write failure may leave incomplete or
-no stderr. Under recommended Q-D A, the first fatal operational class stays
-authoritative: an input failure followed by a diagnostic-write failure stays
-3; a first output failure is 4; usage remains 2 even if its diagnostic fails.
+no stderr. Under owner decision Q-D A, the first fatal operational class stays
+authoritative: an input failure followed by a diagnostic-write failure stays 3;
+a first output failure is 4; usage remains 2 even if its diagnostic fails.
 No result report is delivered for class 3.
 Consumers discard all result bytes on 4, including a visually complete JSON
-object. This is pending TMATS owner selection, not inferred from the peer.
+object. This is TMATS's 2026-12-13 owner choice, supported by the peer citation.
 
 ## 3. Record, qualifications and reasons
 
@@ -319,7 +317,7 @@ fields; exercise an old reader with new minor fields/status codes and a new comm
 mode: the envelope remains readable but the unknown result is unsupported,
 never consumed as successful. Pin default-text and accepted-prefix JSON
 diagnostics (including invalid/repeated/missing --format and deferred whole-
-request failures), conditional Q-G query forms, dash/./- source
-identity, and report placement according to the eventual Q-F decision.
+request failures), Q-G A query rejection/preservation cases, dash/./- source
+identity, and report placement according to owner decision Q-F A.
 No fixture generated by the production renderer is its own oracle. Raw output
 is separately byte-compared; JSON encoding acceptance never replaces that test.
