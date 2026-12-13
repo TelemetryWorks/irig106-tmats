@@ -6272,3 +6272,13 @@ synthetic byte/model oracles, complete valid/invalid reports and two-sided
 format/exit/qualification mutations. These are planned acceptance, not new
 fixtures, executed schema validation or command coverage. Implementation waits
 for review and explicit owner go-ahead; no test markers are added here.
+
+## CLI practicality proof gaps — 2026-12-13
+
+The [practicality audit](research/2026-12-13-cli-practicality-audit.md#proof-and-sample-catalogue)
+links existing component fixtures and explicitly separates missing end-to-end
+CLI proof. Its descriptive .tmt/.ch10 sample names are proposed requests, NOT
+files present in the repository or promised by the owner. Real authorized
+material stays outside Git and CI; synthetic counterparts need independent
+review. The exact C-6\DCN sample described earlier in this document is a plan,
+not an exact case located in the current Rust tests. No test markers/statuses change.

@@ -1647,6 +1647,11 @@ configuration timeline or validate/diff commands. All verification is planned.
 
 **Rationale**: Owner Q26 A/ADR-0039 and the pinned irigtime parser establish this spelling. The ASCII-only JSON/Unicode-escape arm is owner-confirmed (Joey, 2026-11-28), following Q26 “matching irigtime”. No new alias, severity threshold or implicit source choice is introduced. Raw/extract payload delivery remains its separate byte contract; mode/format applicability must be explicit in the reviewed request table, never silently ignored or converted to a different payload.
 
+**Dated owner exception, Joey, 2026-12-13 (Q-F A)**: when stdout carries
+raw show or extract/stamp bytes, its accompanying result report uses stderr,
+as explicitly authorized in [contract §8](research/2026-12-12-cli-command-schema-contract.md#8-owner-decisions-adr-0033--joey-2026-12-13). This qualifies the general stdout rule;
+it does not mix report bytes into the payload or authorize implementation.
+
 **Verification Method**: Test (T)
 
 #### L2-CLI-020

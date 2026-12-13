@@ -7,8 +7,11 @@
 > `docs/USE-CASES.md`. Release rules: `docs/RELEASING.md`.
 
 Proposed command tables, exit mapping and JSON schema: [CLI contract](research/2026-12-12-cli-command-schema-contract.md)
-and [schema 1.0](schema/tmats-report-1.0.md). These are docs-only proposals;
-review and explicit owner go-ahead precede implementation.
+and [schema 1.0](schema/tmats-report-1.0.md) were reviewed through #299.
+The seven owner answers are recorded in contract §8 (Joey, 2026-12-13). The
+[practicality audit](research/2026-12-13-cli-practicality-audit.md) makes no
+scope reduction or implementation/readiness claim; explicit go-ahead for code
+remains required.
 
 ## 1. Purpose and scope
 
@@ -154,19 +157,19 @@ existing content-based recording/text input route. The 0.1 scope is unchanged.
 ADR-0038 records Q4/5: exact literal raw lookup for ANY name, including
 vendor/unknown; wildcard patterns use only reviewed registry metadata.
 Each * matches one whole name part or index, e.g. R-*\TK1-*; no partial
-wildcards or regex in 0.1. That decision selected no additional query/CLI
-escaping form; the proposed hex forms are now an OPEN owner option in
-[Q-G](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open),
-not grammar authorized by ADR-0038.
+wildcards or regex in 0.1. Joey chose Q-G A on 2026-12-13: UTF-8 NAME/PATTERN
+arguments only; refuse non-UTF-8 queries and add no query escaping form. Ch9
+§9.4.1 p.9-2 requires 7-bit ASCII TMATS. This limits CLI argument representation,
+not retained source bytes or the library's any-name raw lookup.
 The library distinguishes literal raw names from interpreted canonical keys.
 Literal lookup keeps digit spelling: R-01\TK1-003 does not match R-1\TK1-3.
 The explicit-pattern canonical-key/binding path applies INT-038, so those
 index spellings agree. Both keep original raw text and duplicates. CLI help
 must explain this distinction when it exposes both modes. This historical
 policy section selects no mode-selection flag or additional escape syntax;
-the proposed request table supplies the literal/pattern flag spellings, while
-Q-G separately asks whether hex query escapes may join them. Implementation
-and conditional hex acceptance remain held for review and owner go-ahead.
+the reviewed request table supplies literal/pattern flag spellings, and
+Q-G A excludes additional query escapes in 0.1. Implementation remains held
+for explicit owner go-ahead.
 
 Q23 permits stdin only through an explicit '-' operand, never an implicit
 fallback. Q14 confirms first-fragment inventory order, separately from
@@ -179,6 +182,8 @@ text verbatim and immutable irigtime citations. Readable text is the default;
 `--format json` selects JSON and `--format text` selects text, matching the
 peer's actual parser. No --json alias is introduced. Results use stdout;
 operational diagnostics use stderr, without corrupting structured/raw output.
+Owner Q-F A (Joey, 2026-12-13) explicitly excepts raw show and extract/stamp
+with byte stdout: their result report uses stderr; the payload stays byte-exact.
 
 The minimal published JSON schema carries stable finding codes, severity/
 locations, explicit unavailable states and record qualifications, separate
@@ -190,8 +195,10 @@ implementation is review work, not a remaining owner-format hold.
 
 Exit classes are 0 success, 1 failed check, 2 usage, 3 input and 4 output.
 JSON on 0/1 is complete; discard partial or unsuccessfully delivered output
-on 4. The host runner returns a class without exiting. This selects no new
-check threshold, --fail-on flag or simultaneous-failure tie rule.
+on 4. The host runner returns a class without exiting. Q-D A (Joey,
+2026-12-13) now resolves the earlier tie-rule hold: usage wins; the first fatal
+operational failure fixes 3 or 4, later failures are diagnostics.
+This selects no new check threshold or --fail-on flag.
 
 Show's existing 0.1 raw/tree/R-channel-summary forms and CLI-002/006 are
 unblocked. Text/JSON share semantic facts, while byte-exact raw/extract output
@@ -229,11 +236,11 @@ five"):
    schema change is a breaking release of both crates (docs/RELEASING.md).
 5. **Release binaries:** built and uploaded by `cargo-dist` (Windows, Linux,
    macOS binaries and SHA-256 checksums from one tag), set up before 0.1.
+   This historical tooling choice is superseded by the current trusted-publishing
+   protocol in [RELEASING](RELEASING.md); no new release dependency is selected here.
 
-The Q26 format choice is settled. The proposed command-by-command reference
-now identifies the remaining selection, stamp destination, resource-default,
-outcome, native-path, byte-stdout report-destination and query-byte syntax
-questions in its
-[owner-question table](research/2026-12-12-cli-command-schema-contract.md#8-owner-questions-adr-0033--open).
-These do not reopen the accepted text/JSON spellings or exit classes. No command
-implementation is authorized by this draft.
+The Q26 format choice and the seven follow-up choices are settled. See the
+[2026-12-13 owner decisions](research/2026-12-12-cli-command-schema-contract.md#8-owner-decisions-adr-0033--joey-2026-12-13).
+The [practicality audit](research/2026-12-13-cli-practicality-audit.md) proposes
+scope judgements separately; none silently reduces accepted 0.1 obligations.
+No command implementation is authorized by this docs-only audit.

@@ -475,5 +475,10 @@ dated record.
 
 - [2026-12-12: CLI command tables and versioned schema contract](2026-12-12-cli-command-schema-contract.md)
   — docs-only 0.1 request/report proposal, stable wire compatibility, distinct
-  qualifications and diagnostics, prerequisites and open owner questions;
-  implementation requires review and explicit owner go-ahead.
+  qualifications and diagnostics; #299 is merged and Joey's seven 2026-12-13
+  answers are recorded in §8. No implementation go-ahead is inferred.
+
+- [2026-12-13: CLI and 0.1 practicality audit](2026-12-13-cli-practicality-audit.md)
+  — verified baseline clauses, concrete user tasks, current component proof
+  versus missing CLI/owner samples, policy versus standards, engineering
+  necessity and explicit scope recommendations; no scope/readiness change.

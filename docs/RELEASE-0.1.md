@@ -61,9 +61,12 @@ The `tmats` command scope remains `show` (raw, tree, channel summary),
 complete setup record addressable, plain text and versioned JSON output.
 [CLI.md](CLI.md) governs command behavior. Help/version alone is insufficient.
 The [command-table/schema contract](research/2026-12-12-cli-command-schema-contract.md)
-and [schema 1.0](schema/tmats-report-1.0.md) are docs-only proposals, with open
-owner questions. Independent review and explicit owner go-ahead must precede
-implementation. Missing checksum/registry/time/replay prerequisites remain
+and [schema 1.0](schema/tmats-report-1.0.md) were reviewed through #299. Joey's
+seven answers are recorded in contract §8, dated 2026-12-13; they are not code
+approval. The [practicality audit](research/2026-12-13-cli-practicality-audit.md)
+separates standard-backed tasks, policy and missing proof. Its deferrals are
+recommendations only; explicit owner scope changes and implementation go-ahead
+remain required. Missing checksum/registry/time/replay prerequisites remain
 0.1 gates; the contract does not move required commands to a later release.
 
 Full registry generation and validation, general resolved format/measurement
@@ -642,7 +645,9 @@ These choices unblock dependent fixture expectations, not source/API proof,
 reference vectors, development analyses/reviews or executable acceptance.
 Std A is owner-decided and recorded separately through #59/ADR-0015.
 Q25 A precedence is recorded separately, and Q26 A selects report/show
-policy through ADR-0039; no release, dependency install or publication occurs here.
+policy through ADR-0039; the 2026-12-13 Q-D/Q-F decisions now settle first-fatal
+precedence and the byte-stdout stderr-result exception. See contract §8. No
+release, dependency install or publication occurs here.
 
 ## std feature decision — 2026-11-28
 
@@ -657,7 +662,10 @@ evidence remain prerequisites; a prepublication CI override does not satisfy the
 ## Q26 A report/show decision — 2026-11-28
 
 ADR-0039 records Joey's choice verbatim and pins irigtime's --format text|json
-spelling. CLI-002/006 and 0.1 raw/tree/R-channel show are unblocked for reviewed
+spelling. The later 2026-12-13 Q-F decision explicitly excepts result-report
+placement when stdout carries bytes, and Q-D settles first-fatal precedence;
+those decisions are recorded in the CLI contract, not backdated into Q26.
+CLI-002/006 and 0.1 raw/tree/R-channel show are unblocked for reviewed
 development: text default; JSON on request; result stdout/operational stderr;
 minimum versioned schema preserving finding identity, availability, qualifiers,
 assumption/default/fallback, caller level and Quiet's suppression count (zero
