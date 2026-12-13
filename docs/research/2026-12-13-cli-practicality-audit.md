@@ -47,6 +47,10 @@ Important limits on what these sources prove:
   bytes and diagnosing them is our lossless-tool policy, not conformance of
   those bytes. Q-G's UTF-8 argument restriction does not reinterpret TMATS as
   UTF-8 or remove the library's arbitrary-byte raw lookup.
+- Ch9 §9.5 p.9-4 requires only information essential to define the system;
+  nonapplicable information need not be included, but supplied attributes must
+  follow their specified format. KEEP-0.1 does not mean every attribute/group
+  must occur in every setup, or permission to manufacture absent configuration.
 - Ch9 §9.4.2 pp.9-2–3 supplies attribute delimiters, case insensitivity,
   ordering freedom, multiple entries and COMMENT. Ch9 §9.5.1(a), Table 9-1,
   p.9-5 supplies groups and index conventions; it does not require a tree UI.
@@ -70,7 +74,7 @@ The links below are reused in each row to keep the inventory readable.
 
 | Evidence shorthand | Exists where; what it proves and does not prove |
 | --- | --- |
-| [Read] | [source.rs](../../crates/irig106-tmats/tests/source.rs), [framing.rs](../../crates/irig106-tmats/tests/framing.rs), [framing_findings.rs](../../crates/irig106-tmats/tests/framing_findings.rs), [comparison.rs](../../crates/irig106-tmats/tests/comparison.rs), [projection.rs](../../crates/irig106-tmats/tests/projection.rs), [groups.rs](../../crates/irig106-tmats/tests/groups.rs), [non_ascii.rs](../../crates/irig106-tmats/tests/non_ascii.rs), [encoding_marker.rs](../../crates/irig106-tmats/tests/encoding_marker.rs): in-repo synthetic byte/grammar cases, not a conforming recorder setup or CLI acceptance. The isolated `C-6\DCN :DMC;` case is described in TEST-DATA, but no current Rust test contains those bytes; that particular executable proof is missing. Appendix 9-E §E.9(c) p.E-12 (viewer 248) is the verified source, not a conforming annotated-file fixture. |
+| [Read] | [source.rs](../../crates/irig106-tmats/tests/source.rs), [framing.rs](../../crates/irig106-tmats/tests/framing.rs), [framing_findings.rs](../../crates/irig106-tmats/tests/framing_findings.rs), [comparison.rs](../../crates/irig106-tmats/tests/comparison.rs), [projection.rs](../../crates/irig106-tmats/tests/projection.rs), [groups.rs](../../crates/irig106-tmats/tests/groups.rs), [non_ascii.rs](../../crates/irig106-tmats/tests/non_ascii.rs), [encoding_marker.rs](../../crates/irig106-tmats/tests/encoding_marker.rs): in-repo synthetic byte/grammar cases, not a conforming recorder setup or CLI acceptance. The isolated `C-6\DCN :DMC;` case is described in TEST-DATA, but that exact case was not located in current Rust tests; its specific executable proof is missing. Appendix 9-E §E.9(c) p.E-12 (viewer 248) is the verified source, not a conforming annotated-file fixture. |
 | [Query] | [literal_name_candidates.rs](../../crates/irig106-tmats/tests/literal_name_candidates.rs), [name_patterns.rs](../../crates/irig106-tmats/tests/name_patterns.rs), [index_tokens.rs](../../crates/irig106-tmats/tests/index_tokens.rs): raw matching, nested/canonical indices and explicit-definition pattern mechanics. Not reviewed source-driven registry or CLI flags. |
 | [Wire] | [setup_data.rs](../../crates/irig106-tmats/tests/setup_data.rs), [setup_join.rs](../../crates/irig106-tmats/tests/setup_join.rs), [public_core_host.rs](../../crates/irig106-tmats/tests/public_core_host.rs), [trust guide fixtures](../../crates/irig106-tmats/src/phase_trust/guide_examples.rs): in-repo synthetic real-core wire, joins, refusals and trust readings. Bodies such as `A:b;` are grammar fixtures, not reviewed valid field inventories. |
 | [Replay] | [replay.rs](../../crates/irig106-tmats/tests/replay.rs), [paged_replay.rs](../../crates/irig106-tmats/tests/paged_replay.rs), [private replay tests](../../crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/revision/replay/tests.rs): exact byte/sink-fault tests. Not a CLI extract or public qualified-replay implementation. |

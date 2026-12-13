@@ -6281,4 +6281,4 @@ CLI proof. Its descriptive .tmt/.ch10 sample names are proposed requests, NOT
 files present in the repository or promised by the owner. Real authorized
 material stays outside Git and CI; synthetic counterparts need independent
 review. The exact C-6\DCN sample described earlier in this document is a plan,
-not a current Rust test containing those bytes. No test markers/statuses change.
+not an exact case located in the current Rust tests. No test markers/statuses change.
