@@ -398,8 +398,10 @@ of implementation approval, release readiness or approval of audit deferrals.
 
 Q-A retains report-mode show's existing all-record default and the independent
 checksum/verify results; no first-failed-record shortcut. Under Q-G the extra
-query escape proposal is removed. Owner rationale: Ch9 §9.4.1 p.9-2 requires
-7-bit ASCII; the library's any-name raw lookup remains unchanged. Retaining
+query escape proposal is removed. Recorded engineering rationale, supplied
+with the coordinator's 2026-12-13 practicality-audit assignment (not a separate verbatim
+statement attributed to Joey): Ch9 §9.4.1 p.9-2 requires 7-bit ASCII; the
+library's any-name raw lookup remains unchanged. Retaining
 malformed/high bytes for lossless replay does not assert their conformance.
 The audit verifies the [hash-pinned page](2026-12-13-cli-practicality-audit.md#source-verification).
 
@@ -410,7 +412,7 @@ its practicality, not the shape of our JSON or their retry/overwrite policies:
 | Industry example | Verified source / limited claim |
 | --- | --- |
 | curl -o - | [curl manual, --output and progress](https://curl.se/docs/manpage.html#-o): payload goes to stdout; diagnostics/progress use stderr. |
-| GNU tar -cvf - | [GNU tar 1.35 manual, verbose output, p.64](https://www.gnu.org/software/tar/manual/tar.pdf#page=68): listing moves to stderr when archive bytes use stdout. |
+| GNU tar -cvf - | [GNU tar manual, chapter 3, “Invoking GNU tar,” verbose-output discussion](https://www.gnu.org/software/tar/manual/tar.html) (live manual, no fixed version/page claim): listing moves to stderr when archive bytes use stdout. |
 | gzip -c -v | [gzip manual, -c and -v](https://manpages.debian.org/trixie/gzip/gzip.1.en.html): stdout payload with verbose information. Lightweight observation of installed gzip 1.12 on synthetic text confirmed distinct stdout compressed bytes and stderr ratio; no TMATS product test is claimed. |
 | zstd -c -v | [zstd v1.5.7 options](https://github.com/meta/zstd/blob/v1.5.7/programs/zstd.1.md) and [display routing](https://github.com/meta/zstd/blob/v1.5.7/programs/fileio_common.h#L32-L35): compressed bytes use stdout; normal display uses stderr. |
 | ffmpeg pipe output | [pipe:1 output](https://ffmpeg.org/ffmpeg-protocols.html#pipe) and [default stderr logging](https://ffmpeg.org/ffmpeg.html#Generic-options): binary output and human logs are separated. |
