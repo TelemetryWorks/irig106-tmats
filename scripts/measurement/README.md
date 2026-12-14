@@ -66,8 +66,10 @@ paired deallocation. Refusal controls distinguish preflight zero copy from a
 late discarded copy, then an explicit retry; the public same-Pending control
 checks unchanged charge/owner state and AlreadyAccepted after one retry.
 
-The optional `Copy traversal measurement (informational)` job runs ONLY on
-main pushes. Both probe checkouts fetch depth 2, and missing parents makes
+Owner-authorized cadence change, 2026-12-14 (audit items D/E): the optional
+`Copy traversal measurement (informational)` job runs ONLY on explicit
+`workflow_dispatch` with `copy_measurement=true`, at the selected workflow ref.
+It never runs on a PR or a push to main. Both probe checkouts fetch depth 2, and missing parents makes
 the report incomplete. It is not added to required checks. PRs run no timings. It uses
 Cargo release opt-level=3, codegen-units=1, fat LTO, unwind, debug assertions
 off and overflow checks off; verbose compiler commands and effective settings
@@ -106,9 +108,12 @@ source/attribution boundary supplies that detection.
 Copy counters describe tmats payload writes, not hardware bandwidth, core's
 transport Read, allocator relocation or arbitrary dependency copies.
 
-A successful PR smoke run is NOT a completed baseline. The first baseline
-can exist only after merge; cite the matching main-push run ID and inspect
-all 36 completed cells before accepting it. Sample/private recordings,
+A successful PR smoke run is NOT a completed baseline. Cite the manual run
+ID, exact source and parents, and inspect all 36 completed cells before
+accepting a new baseline. A branch qualification does not replace the accepted
+main baseline. Compare the same matrix, oracle hashes, release flags and
+policy counters against the accepted baseline below; timing differences stay
+report-only, never a speed threshold. Sample/private recordings,
 idmptmat comparisons and full L1-PERF-001 acceptance remain OPEN. No timing
 run is authorized in an agent sandbox. Replay (#291/#293/#294), CLI rendering,
 registry assessment and checksum computation are outside this read/find slice.
@@ -119,3 +124,26 @@ from main run 48951386539 at `7ba220eb`. Later diagnostic or attribution
 changes do not replace those historical observations. Expected-success TMATS
 cell calls use PolicyFailure-labelled expect messages, with a compiled Err
 control; transport/deadline and harness I/O errors remain unexpected execution.
+
+## On-demand operation
+
+From a checkout with `gh` authenticated to this repository:
+
+```sh
+gh workflow run ci.yml --ref main -f copy_measurement=true
+# To qualify a reviewed branch, replace main with that branch name.
+gh run list --workflow ci.yml --event workflow_dispatch --limit 5
+gh run download RUN_ID --name copy-traversal-measurement --dir /tmp/tmats-measurement
+```
+
+The workflow checks out the immutable event SHA at that ref (no shell ref
+input), records parents and runner/tool identities, and retains the same
+report/artifact and 36-cell release-profile checks. The exact script invocation
+inside GitHub is `python3 scripts/measurement/run.py --timings --output
+"$RUNNER_TEMP/copy-measurement"`. Locally use `python3
+scripts/measurement/run.py --smoke --output /tmp/tmats-copy-controls` after the
+inventory check. Full timing is deliberately refused outside GitHub Actions;
+do not spoof its environment or run heavy timings in an agent sandbox.
+Recommend a manual comparison before each release and after a deliberate
+performance-affecting change. No cron: the tool needs an intentional source
+selection and evidence review, and has no new recurring throughput gate.

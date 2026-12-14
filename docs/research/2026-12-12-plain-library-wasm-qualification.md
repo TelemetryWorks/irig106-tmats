@@ -42,13 +42,16 @@ replaced with a permissive inequality; a wrong WASM pin still refuses a build.
 
 ## WASI execution and explicit coverage gaps
 
-After the four builds, the same job runs EVERY library integration target
+Owner-authorized cadence change, 2026-12-14 (practicality audit E): the
+per-change `Plain library (WASM)` job now performs only the four builds above.
+A separate `Plain library (WASI tests, on demand)` job runs EVERY library integration target
 (`--test '*'`), in both feature modes, under Wasmtime 48.0.11, serially
 (`--test-threads=1`). No four-target sample or substring skip is used.
 `--exact` applies to the six skip filters below; these are actual libtest names,
 not names prefixed with the integration binary. Local execution confirms
 **551 passed across all 96 integration binaries, with exactly 6 filtered out**
-per feature mode. The initial 35-test subset was insufficient and is superseded.
+per feature mode. The initial 35-test subset was insufficient and is superseded. These are the
+#295 qualified counts, not an assertion that future tests cannot grow.
 
 | Integration binary | Exact libtest name skipped | Unsupported requirement |
 | --- | --- | --- |
@@ -124,3 +127,38 @@ status contexts. After merge, the owner/coordinator must add that exact check
 name to the main ruleset to make a failure block merging. Until then, running
 the job on every PR/main push is not the same as enforced merge protection.
 No repository settings are changed by this PR.
+
+## Run the retained full suite on demand
+
+```sh
+gh workflow run ci.yml --ref main -f wasi_tests=true
+gh run list --workflow ci.yml --event workflow_dispatch --limit 5
+```
+
+Use a reviewed branch in place of `main` to qualify its immutable event SHA.
+The full test commands and six exclusions now live in
+[scripts/wasm/run-wasi-tests.sh](../../scripts/wasm/run-wasi-tests.sh), shared by
+CI and developer reproduction. The versioned download and hash-before-extract
+pin above are retained. Nothing is enabled by a PR or push. To re-enable
+per-change execution later requires a reviewed workflow guard change, not a
+new test implementation.
+
+In a Linux x86_64 development environment with bash, curl, tar, sha256sum, git
+and rustup (outside the guest):
+
+```sh
+rustup toolchain install 1.100.1 --profile minimal
+rustup target add --toolchain 1.100.1 wasm32-wasip1
+bash scripts/wasm/run-wasi-tests.sh
+```
+
+The script fetches/verifies only the existing hash-pinned Linux x86_64 runtime,
+prints identities, runs both modes and cleans its temporary runtime directory.
+It does not grant the guest preopens, environment forwarding or network.
+Other platforms can use a Linux x86_64 development VM; the aarch64 archive pin
+above remains evidence, not a claim that this x86_64 script supports every host.
+Recommend the full suite before every release and after portability/toolchain
+changes. No cron is added: with no demonstrated WASM consumer, an intentional
+release check keeps the retained runtime coverage available without recurring
+per-change cost. Plain WASM compilation remains per change; consumer acceptance
+still waits on time views.

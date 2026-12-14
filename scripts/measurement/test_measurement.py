@@ -7,6 +7,14 @@ import inventory
 from policy import gate, InvalidInstrumentation, PolicyFailure
 
 class Measurement(unittest.TestCase):
+    def test_timings_are_manual_github_only(self):
+        import run
+        self.assertTrue(run.timing_allowed({'GITHUB_ACTIONS':'true', 'GITHUB_EVENT_NAME':'workflow_dispatch'}))
+        for event in ('push', 'pull_request', 'schedule', ''):
+            with self.subTest(event=event):
+                self.assertFalse(run.timing_allowed({'GITHUB_ACTIONS':'true', 'GITHUB_EVENT_NAME':event}))
+        self.assertFalse(run.timing_allowed({'GITHUB_EVENT_NAME':'workflow_dispatch'}))
+
     def row(self):
         return dict(family='host', steady=True, outcome='Complete', oracle=True, ledger=True, q22=True, d1=True, allocations=[0,0,0], copies=[0,4,0,0], expected_copies=[0,4,0,0])
     def test_fail_and_report_table(self):

@@ -1,4 +1,4 @@
-"""Finite measurement executor. Default is cheap preflight; timings require GitHub main push."""
+"""Finite measurement executor. Default is cheap preflight; timings require explicit GitHub workflow_dispatch."""
 import argparse
 import hashlib
 import json
@@ -223,9 +223,13 @@ overflow-checks=false
     (out/'counter-controls.json').write_text(json.dumps(controls,indent=2)+'\n')
     return exes[0],dest,copied
 
+def timing_allowed(env):
+    return env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+
+
 def main():
     p=argparse.ArgumentParser(__doc__);p.add_argument('--output',type=Path,required=True);p.add_argument('--timings',action='store_true');p.add_argument('--smoke',action='store_true');args=p.parse_args()
-    if args.timings and not (os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='push' and os.environ.get('GITHUB_REF')=='refs/heads/main'):p.error('timings only on GitHub main pushes')
+    if args.timings and not timing_allowed(os.environ):p.error('timings only on explicit GitHub workflow_dispatch')
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     inventory.check()
     if fixtures.manifest(cells()) != json.loads((HERE/'matrix.json').read_text()):raise ValueError('fixture manifest drift')

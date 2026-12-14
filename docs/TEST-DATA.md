@@ -1919,8 +1919,12 @@ The [copy/traversal measurement contract](research/2026-12-12-copy-traversal-mea
 pins the current operation families, 36-cell synthetic matrix, actual copy-site
 categories, paired untimed allocator/work counts and two-sided sensitivity
 checks. The [implementation](research/2026-12-12-copy-traversal-measurement-implementation.md)
-checks inventory and small untimed controls on PRs; heavy cells run only on
-main pushes. The first synthetic 36-cell baseline is accepted from main run
+checks inventory and small untimed controls on PRs/main; owner-authorized
+2026-12-14 heavy cells run only via explicit workflow_dispatch, not pushes.
+The [WASM qualification](research/2026-12-12-plain-library-wasm-qualification.md#run-the-retained-full-suite-on-demand)
+retains the full two-mode WASI suite and six exact exclusions on demand;
+`Plain library (WASM)` retains both-target/two-mode compilation per change.
+The first synthetic 36-cell baseline is accepted from main run
 48951386539 at `7ba220eb`; the implementation record pins its source, report
 hash, gates and timing qualifications. This adds no trace markers or full
 L1-PERF-001 acceptance. No private recording, heavy sandbox timing run,

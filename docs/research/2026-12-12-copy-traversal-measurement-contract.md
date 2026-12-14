@@ -226,14 +226,19 @@ walks are output-sensitive explicit queries, never a dispatch allowance.
 
 ## 5. Finite CI plan and artifacts
 
-The heavy job is MAIN-PUSH ONLY in existing ci.yml, with the literal job guard
-`github.event_name == 'push' && github.ref == 'refs/heads/main'`. It does not
-run timings on pull_request; PR CI runs the small untimed oracle/counter/
+Owner-authorized cadence amendment, 2026-12-14 (practicality audit D): the
+heavy job is ON-DEMAND ONLY in existing ci.yml, with the literal guard
+`github.event_name == 'workflow_dispatch' && inputs.copy_measurement`.
+This supersedes #296's main-push-only cadence. It runs neither on PR nor main
+push. PR/main CI retains the same small untimed inventory/oracle/counter/
 classifier controls. The measurement job is NOT a required status context.
-Making it required needs separate owner/coordinator ruleset action. First
-measurement evidence therefore follows implementation merge: inspect/cite that
-main run before accepting the baseline, not a skipped PR job or an older head.
-No workflow_dispatch or new event trigger is introduced by this plan.
+Making it required needs separate owner/coordinator ruleset action.
+Manual runs can qualify a selected branch before merge: record its exact
+source and parents, run ID and all 36 completed cells. The accepted main
+baseline remains historical evidence, not silently replaced by a branch run.
+Compare its matrix, byte hashes, flags and gates, with timings still report-only.
+See [run commands](../../scripts/measurement/README.md#on-demand-operation).
+No schedule is added; run before releases and deliberate performance reviews.
 
 Freeze the 36-cell matrix/hash before its first timing: at most 16 MiB wire,
 4 MiB text, 8,192 setup fragments and **4,097 logical owners** per input.
