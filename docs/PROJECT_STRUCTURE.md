@@ -20,6 +20,7 @@ irig106-tmats/
 ├── .github/workflows/scorecard.yml  Main/scheduled Scorecard analysis, SARIF and public results
 ├── .github/workflows/zizmor.yml     PR workflow security audit (regular persona, failing mode)
 ├── .github/workflows/ci.yml  CI: tests (Linux, Windows, macOS), MSRV 1.85, clippy, fmt, rustdoc, publish dry run
+├── .github/workflows/on-demand.yml  Dispatch-only copy/traversal measurement and full two-mode WASI execution; distinct non-required check names
 ├── AGENTS.md              Pointer for coding agents; the two things most likely to trip one up
 ├── CHANGELOG.md           One changelog for the library and the CLI (released in lockstep)
 ├── CLAUDE.md              Working context for any coding agent: state, commands, conventions, git rules
