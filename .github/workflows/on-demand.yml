@@ -97,4 +97,3 @@ jobs:
           targets: wasm32-wasip1
       - name: Run all library integration targets under hash-pinned WASI
         run: bash scripts/wasm/run-wasi-tests.sh
-
