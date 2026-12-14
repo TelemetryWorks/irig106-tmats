@@ -75,8 +75,11 @@ and generation remain in their existing later releases. XML is reported as
 unsupported; XML support and WebAssembly bindings are not added by this scope.
 The [plain-library WASM qualification](research/2026-12-12-plain-library-wasm-qualification.md)
 adds an explicit library-only CI build for wasm32-unknown-unknown and wasip1,
-plus all integration targets under hash-pinned WASI with six exact-name
-platform exclusions. It does not supply bindings,
+with the stable per-change check name `Plain library (WASM)`. Owner-authorized
+2026-12-14: full integration execution under hash-pinned WASI (both std modes,
+six exact-name platform exclusions) is retained on demand via workflow_dispatch,
+recommended before each release; it is no longer per change. It does not supply
+bindings,
 no_std support or the exact irigtime consumer acceptance; that still needs
 the bounded time views and its isolated fixture.
 
@@ -582,7 +585,11 @@ has an accepted synthetic baseline from
 at #297 merge `7ba220eb7a4fdcd4eff96d2d2e2d3d639e152cf8`: accepted_baseline
 true, outcome Complete, all 36 cells Complete, parents recorded, release
 flags verified, and the copy/allocation/inventory/work gates passed. Timings
-remain report-only; no local timing or new floor. Green PR controls remain
+remain report-only; no local timing or new floor. Owner-authorized 2026-12-14:
+the timing job is on demand via workflow_dispatch, not main pushes; cheap
+`Copy inventory and controls` stays per change. Run commands and comparison
+instructions are in the [measurement guide](../scripts/measurement/README.md#on-demand-operation).
+Green PR controls remain
 separate from executed timing evidence. Sample/reference and full performance
 acceptance stay open; this is not full L1-PERF-001 or release closure.
 

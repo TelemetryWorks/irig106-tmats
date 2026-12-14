@@ -470,7 +470,7 @@ dated record.
 
 - [2026-12-12: copy/traversal measurement implementation](2026-12-12-copy-traversal-measurement-implementation.md)
   — reviewed copy-site closure, PR preflight and small untimed controls; optional
-  main-only release observations; the first 36-cell synthetic baseline is
+  on-demand release-profile observations; the first 36-cell synthetic baseline is
   accepted from main run 48951386539 at #297 merge 7ba220eb.
 
 - [2026-12-12: CLI command tables and versioned schema contract](2026-12-12-cli-command-schema-contract.md)

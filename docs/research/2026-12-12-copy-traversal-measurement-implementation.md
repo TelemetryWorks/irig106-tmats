@@ -44,11 +44,20 @@ OUTSIDE observation windows. Flat work is report-only, never excused as Host
 Q9 work. Allocation, copy, work and oracle failures stay separate from
 incomplete execution and invalid instrumentation.
 
+## Current cadence (owner-authorized 2026-12-14)
+
+Timing is now an explicit workflow_dispatch tool, not a main-push job.
+[Commands and baseline comparison](../../scripts/measurement/README.md#on-demand-operation)
+retain the same release flags, report/artifact, counter controls and acceptance
+checks. Cheap inventory/untimed controls remain per change. The historical
+accepted main-push run below is unchanged; manual branch evidence is not a
+replacement baseline or full performance acceptance.
+
 ## Accepted synthetic baseline
 
 The coordinator accepted the first main-push baseline from
 [run 48951386539, attempt 1](https://github.com/TelemetryWorks/irig106-tmats/actions/runs/48951386539),
-following #297's merge. Both Copy inventory and controls and the main-only
+following #297's merge. Both Copy inventory and controls and the then-main-only
 Copy traversal measurement job completed successfully.
 
 - Source: `7ba220eb7a4fdcd4eff96d2d2e2d3d639e152cf8` (main).

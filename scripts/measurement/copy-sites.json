@@ -2,7 +2,12 @@
   "version": 2,
   "files": {
     ".github/workflows/ci.yml": {
-      "sha256": "19cc5b0f732a0aa9091491cd02eac675dce9a596c672b590b0c61e98d1c74396",
+      "sha256": "2fb1cc4e097098b658f08353c705f52ca41fd785e7ee06ba80201ecfa8468ff3",
+      "total": 0,
+      "sites": []
+    },
+    ".github/workflows/on-demand.yml": {
+      "sha256": "6b97b53a73be38ed6a92b166ad7010bc7e11af18cdbb8f8c70dd1f0465ab69a2",
       "total": 0,
       "sites": []
     },
@@ -11774,7 +11779,7 @@
       ]
     },
     "scripts/measurement/inventory.py": {
-      "sha256": "e1ad91ce6b41136940bc84c28c854719cb4c85507a72dfd311948818baa2e1ef",
+      "sha256": "2c2afd458b41bb754cbca0ad8e08165aee3f3ee8f61d08bee6cdfff48faaf17c",
       "total": 2,
       "sites": [
         {
@@ -12076,7 +12081,7 @@
       ]
     },
     "scripts/measurement/run.py": {
-      "sha256": "42ac4aa2b8ad36df22d2e9ef642fbb9d0dc3ea5d0d6d706624017413abdd29d6",
+      "sha256": "43245796155bcfd6b87b716352e65860c5114cd52da45bbed1016923820d60d1",
       "total": 16,
       "sites": [
         {
@@ -12220,7 +12225,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 291,
+          "line": 299,
           "primitive": "append",
           "fingerprint": "2e7897bf3410e17669c6bb6438304c408d33296fefe0b2e4a1ec8aa455107ad4",
           "source": "result['cells'].append(row)",
@@ -12230,7 +12235,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 293,
+          "line": 301,
           "primitive": "append",
           "fingerprint": "280e49b3aa602ab83e0ee529e7b35a71132bc0c93f37d8b8216b8a5e0e5ba2fe",
           "source": "for name in names[len(result['cells']):]:result['cells'].append(dict(name=name,outcome='NotRun'))",
@@ -12242,11 +12247,11 @@
       ]
     },
     "scripts/measurement/test_measurement.py": {
-      "sha256": "03285051a76bfafaf09db760d738ab0b27d44ec0911f94084d0db974e93666dd",
+      "sha256": "43d7d233a31b6b7cb333874e5bc6ab44a9e48864531145fb5dadd1fcc5bc4a80",
       "total": 10,
       "sites": [
         {
-          "line": 47,
+          "line": 79,
           "primitive": "copy_from_slice",
           "fingerprint": "fe89eaa907d7dd24b615e1974e4d09fee0858c50673a3db93d25e3b30a3e612f",
           "source": "for mutation in (before+'\\nfn unexpected(a: &mut [u8], b: &[u8]) { a.copy_from_slice(b); }\\n',before.replace('owned.extend_from_slice(source);','',1),before.replace('owned.extend_from_slice(source);','owned.extend_from_slice(&source[..]);',1)):",
@@ -12256,7 +12261,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 47,
+          "line": 79,
           "primitive": "extend_from_slice",
           "fingerprint": "87300bb39d1334b96b46d1e3589af4f1eee4fa27d0d5282cdc0fbe3ee4f8b65f",
           "source": "for mutation in (before+'\\nfn unexpected(a: &mut [u8], b: &[u8]) { a.copy_from_slice(b); }\\n',before.replace('owned.extend_from_slice(source);','',1),before.replace('owned.extend_from_slice(source);','owned.extend_from_slice(&source[..]);',1)):",
@@ -12266,7 +12271,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 47,
+          "line": 79,
           "primitive": "extend_from_slice",
           "fingerprint": "8036461a993de50c612418bf29b82d6534fd7161e9eff3a84d6ccd1d898c203b",
           "source": "for mutation in (before+'\\nfn unexpected(a: &mut [u8], b: &[u8]) { a.copy_from_slice(b); }\\n',before.replace('owned.extend_from_slice(source);','',1),before.replace('owned.extend_from_slice(source);','owned.extend_from_slice(&source[..]);',1)):",
@@ -12276,7 +12281,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 47,
+          "line": 79,
           "primitive": "extend_from_slice",
           "fingerprint": "7cb60eeb17ddcc6d3863f3143703a7b214aace3996af859214e00a3fd62af118",
           "source": "for mutation in (before+'\\nfn unexpected(a: &mut [u8], b: &[u8]) { a.copy_from_slice(b); }\\n',before.replace('owned.extend_from_slice(source);','',1),before.replace('owned.extend_from_slice(source);','owned.extend_from_slice(&source[..]);',1)):",
@@ -12286,7 +12291,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 95,
+          "line": 127,
           "primitive": "extend_from_slice",
           "fingerprint": "381301c0cb6e4db6e83b03f6c88c94be28b1d779c846931915cee592d7cd2a67",
           "source": "original=p.read_text();needle='text.extend_from_slice(piece);'",
@@ -12296,7 +12301,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 97,
+          "line": 129,
           "primitive": "extend_from_slice",
           "fingerprint": "f887bb671fa3be06e63598d7ea7ff1c975980c1c785c532024563c2cbae78fe3",
           "source": "for extra in ('text.extend_from_slice(&piece[..]);',needle):",
@@ -12306,7 +12311,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 119,
+          "line": 151,
           "primitive": "clone",
           "fingerprint": "7c421605eaf639b374b82f09b5ff36e269004c3d3d77c5381e272dc0c9e7c069",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12316,7 +12321,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 119,
+          "line": 151,
           "primitive": "clone",
           "fingerprint": "c5bc91bc9965dd0e6174ef9fe237db3295e490714350155dfd35188f924ee7b7",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12326,7 +12331,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 119,
+          "line": 151,
           "primitive": "clone",
           "fingerprint": "b694e340ae182d83a1ed7474a15bd21701bca829971234aa49e1f54d36a32491",
           "source": "text='fn prod(){v.clone();}\\n#[cfg(test)]\\nmod tests {fn case(){let s=r#\"}\"#;v.clone();}}\\nfn prod2(){v.clone();}'",
@@ -12336,7 +12341,7 @@
           "rationale": "Explicit fixture/oracle/measurement/report or test-only code; location is recorded in the inventory, not a production payload-copy exemption."
         },
         {
-          "line": 123,
+          "line": 155,
           "primitive": "clone",
           "fingerprint": "e109e3b0eeeafae53ac46fea67883036f9941aa4f0b4b21751a6be30d0502b1e",
           "source": "self.assertIn('v.clone()',text[a:b])",

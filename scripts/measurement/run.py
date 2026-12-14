@@ -1,4 +1,4 @@
-"""Finite measurement executor. Default is cheap preflight; timings require GitHub main push."""
+"""Finite measurement executor. Default is cheap preflight; timings require explicit GitHub workflow_dispatch."""
 import argparse
 import hashlib
 import json
@@ -223,14 +223,22 @@ overflow-checks=false
     (out/'counter-controls.json').write_text(json.dumps(controls,indent=2)+'\n')
     return exes[0],dest,copied
 
+def timing_allowed(env):
+    return env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+
+
+def accepted_baseline(timings, outcome, names, env):
+    return timings and outcome == 'Complete' and names == cells() and env.get('GITHUB_REF') == 'refs/heads/main'
+
+
 def main():
     p=argparse.ArgumentParser(__doc__);p.add_argument('--output',type=Path,required=True);p.add_argument('--timings',action='store_true');p.add_argument('--smoke',action='store_true');args=p.parse_args()
-    if args.timings and not (os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='push' and os.environ.get('GITHUB_REF')=='refs/heads/main'):p.error('timings only on GitHub main pushes')
+    if args.timings and not timing_allowed(os.environ):p.error('timings only on explicit GitHub workflow_dispatch')
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     inventory.check()
     if fixtures.manifest(cells()) != json.loads((HERE/'matrix.json').read_text()):raise ValueError('fixture manifest drift')
     if not(args.timings or args.smoke):return
-    result=dict(mode='releaseMeasurement' if args.timings else 'untimedControls',accepted_baseline=False,outcome='Incomplete',cells=[],source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),parents=subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip(),run_id=os.environ.get('GITHUB_RUN_ID'),attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),image={k:os.environ.get(k) for k in ('ImageOS','ImageVersion','RUNNER_OS','RUNNER_ARCH')},reference='idmptmat NotRun',policy=dict(core_reader='seek_checked immutable synthetic StableSource',whole_policy='WholePolicy::new()',verify_DATA=True,stream_opt_in=False,layout='V24R1 explicit premise',budget_limit=512<<20))
+    result=dict(mode='releaseMeasurement' if args.timings else 'untimedControls',accepted_baseline=False,outcome='Incomplete',cells=[],source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),ref=os.environ.get('GITHUB_REF'),ref_name=os.environ.get('GITHUB_REF_NAME'),parents=subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip(),run_id=os.environ.get('GITHUB_RUN_ID'),attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),image={k:os.environ.get(k) for k in ('ImageOS','ImageVersion','RUNNER_OS','RUNNER_ARCH')},reference='idmptmat NotRun',policy=dict(core_reader='seek_checked immutable synthetic StableSource',whole_policy='WholePolicy::new()',verify_DATA=True,stream_opt_in=False,layout='V24R1 explicit premise',budget_limit=512<<20))
     try:
         if not result['parents']:raise RuntimeError('checkout parents missing; require fetch-depth 2')
         result['tools']={cmd[0]:subprocess.check_output(cmd,text=True) for cmd in (['rustc','+1.100.1','-Vv'],['cargo','+1.100.1','-V'],['uname','-a'])}
@@ -296,7 +304,7 @@ def main():
     except PolicyFailure as e:result.update(outcome="PolicyFailure",error=str(e))
     except (ValueError,InvalidInstrumentation) as e:result.update(outcome='InvalidInstrumentation',error=str(e))
     except (RuntimeError,OSError,AssertionError) as e:result.update(outcome='Incomplete',error=str(e))
-    result['accepted_baseline']=args.timings and result['outcome']=='Complete' and [r['name'] for r in result['cells']]==cells()
+    result['accepted_baseline']=accepted_baseline(args.timings,result['outcome'],[r['name'] for r in result['cells']],os.environ)
     shutil.rmtree(out/'probe/target',ignore_errors=True)
     (out/'report.json').write_text(json.dumps(result,indent=2)+'\n')
     return {'Complete':0,'PolicyFailure':1,'Incomplete':2,'InvalidInstrumentation':3}[result['outcome']]

@@ -16,7 +16,7 @@ CATEGORIES = {'fixture', 'metadata', 'standalone source', 'new setup TEXT', 'old
 
 
 def files(root):
-    return sorted(set(root.glob('crates/irig106-tmats/src/**/*.rs')) | set(root.glob('scripts/measurement/*.rs')) | set(root.glob('scripts/measurement/*.py')) | set(root.glob('crates/irig106-tmats/src/**/*.md')) | {root / p for p in ('crates/irig106-tmats/tests/public_core_host/allocator.rs','crates/irig106-tmats/tests/data/checksum/domains.tsv','Cargo.toml','Cargo.lock','.github/workflows/ci.yml','scripts/measurement/matrix.json','scripts/measurement/attributions.json')})
+    return sorted(set(root.glob('crates/irig106-tmats/src/**/*.rs')) | set(root.glob('scripts/measurement/*.rs')) | set(root.glob('scripts/measurement/*.py')) | set(root.glob('crates/irig106-tmats/src/**/*.md')) | {root / p for p in ('crates/irig106-tmats/tests/public_core_host/allocator.rs','crates/irig106-tmats/tests/data/checksum/domains.tsv','Cargo.toml','Cargo.lock','.github/workflows/ci.yml','.github/workflows/on-demand.yml','scripts/measurement/matrix.json','scripts/measurement/attributions.json')})
 
 
 def rust_mask(text):

@@ -30,7 +30,7 @@ the archive. Never regenerate expected bytes from a current server response.
 
 Execution-policy scope is the three release files (`trusted-publishing.yml`,
 `build-binaries.yml`, `build-binaries-core.yml`). The directory inventory also
-pins `ci.yml`, `scorecard.yml` and `zizmor.yml` as regular files, but does not
+pins `ci.yml`, `on-demand.yml`, `scorecard.yml` and `zizmor.yml` as regular files, but does not
 inspect their bodies with the release allowlists: their own reviews/audits still
 apply. Any added, removed, renamed or nonregular entry requires a reviewed
 inventory update. Reusable release calls are pinned to the two same-commit
@@ -38,7 +38,10 @@ paths and their current inputs; the checker cannot delegate to an unchecked
 remote workflow. Changes to the allowlisted Python code still require review;
 these regression controls are not a sandbox for arbitrary source changes.
 
-The plain-library WASM job is a reviewed change inside the existing `ci.yml`
-entry, not an additional workflow. The six-file inventory and three-file
-release execution allowlists are unchanged. Its Wasmtime archive is hash-pinned
-and checked before extraction/execution; this adds no publishing capability.
+The per-change plain-library WASM compile job remains in `ci.yml`; full WASI
+execution and copy timing are manual jobs in `on-demand.yml`. The seven-file
+inventory includes that reviewed new file; the three-file release execution
+allowlists are unchanged. Wasmtime remains hash-pinned and verified before
+execution. Manual job names cannot collide with required CI contexts, and CI
+has no workflow_dispatch trigger or dispatch-skip guards. This adds no
+publishing capability.

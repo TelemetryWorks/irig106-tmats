@@ -7,6 +7,38 @@ import inventory
 from policy import gate, InvalidInstrumentation, PolicyFailure
 
 class Measurement(unittest.TestCase):
+    def test_timings_are_manual_github_only(self):
+        import run
+        self.assertTrue(run.timing_allowed({'GITHUB_ACTIONS':'true', 'GITHUB_EVENT_NAME':'workflow_dispatch'}))
+        for event in ('push', 'pull_request', 'schedule', ''):
+            with self.subTest(event=event):
+                self.assertFalse(run.timing_allowed({'GITHUB_ACTIONS':'true', 'GITHUB_EVENT_NAME':event}))
+        self.assertFalse(run.timing_allowed({'GITHUB_EVENT_NAME':'workflow_dispatch'}))
+
+    def test_branch_qualification_is_not_an_accepted_main_baseline(self):
+        import run
+        main = {'GITHUB_REF':'refs/heads/main'}
+        self.assertTrue(run.accepted_baseline(True, 'Complete', run.cells(), main))
+        for ref in ('refs/heads/review-branch', 'refs/tags/v0.1.0', ''):
+            self.assertFalse(run.accepted_baseline(True, 'Complete', run.cells(), {'GITHUB_REF':ref}))
+        self.assertFalse(run.accepted_baseline(False, 'Complete', run.cells(), main))
+        self.assertFalse(run.accepted_baseline(True, 'Incomplete', run.cells(), main))
+        self.assertFalse(run.accepted_baseline(True, 'Complete', [], main))
+
+    def test_dispatch_cannot_post_per_change_check_names(self):
+        import re
+        ci = (inventory.ROOT / '.github/workflows/ci.yml').read_text()
+        manual = (inventory.ROOT / '.github/workflows/on-demand.yml').read_text()
+        self.assertNotIn('workflow_dispatch', ci)
+        self.assertNotIn('inputs.', ci)
+        events = re.findall(r'^  ([a-z_]+):', manual.split('permissions:', 1)[0], re.M)
+        self.assertEqual(events, ['workflow_dispatch'])
+        ci_names = set(re.findall(r'^    name: (.+)$', ci, re.M))
+        manual_names = set(re.findall(r'^    name: (.+)$', manual, re.M))
+        self.assertEqual(len(manual_names), 3)
+        self.assertFalse(ci_names & manual_names)
+        self.assertIn('Plain library (WASM)', ci_names)
+
     def row(self):
         return dict(family='host', steady=True, outcome='Complete', oracle=True, ledger=True, q22=True, d1=True, allocations=[0,0,0], copies=[0,4,0,0], expected_copies=[0,4,0,0])
     def test_fail_and_report_table(self):

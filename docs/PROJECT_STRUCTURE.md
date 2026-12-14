@@ -20,6 +20,7 @@ irig106-tmats/
 ├── .github/workflows/scorecard.yml  Main/scheduled Scorecard analysis, SARIF and public results
 ├── .github/workflows/zizmor.yml     PR workflow security audit (regular persona, failing mode)
 ├── .github/workflows/ci.yml  CI: tests (Linux, Windows, macOS), MSRV 1.85, clippy, fmt, rustdoc, publish dry run
+├── .github/workflows/on-demand.yml  Dispatch-only copy/traversal measurement and full two-mode WASI execution; distinct non-required check names
 ├── AGENTS.md              Pointer for coding agents; the two things most likely to trip one up
 ├── CHANGELOG.md           One changelog for the library and the CLI (released in lockstep)
 ├── CLAUDE.md              Working context for any coding agent: state, commands, conventions, git rules
@@ -170,6 +171,7 @@ irig106-tmats/
 │   └── FOR_IRIG106_DOCS_REPO.md  prototype: cross-crate contract notes intended for irig106-docs
 ├── scripts/
 │   ├── build-trace-matrix.py  Regenerates docs/TRACE-MATRIX.md; --check fails CI if it drifted
+│   ├── wasm/run-wasi-tests.sh  On-demand full two-mode integration suite under hash-pinned Wasmtime; six exact platform gaps
 │   └── check-packaged-tests.py  Checks archived license text and runs the packaged CLI tests against the packaged library in CI
 ├── crates/irig106-tmats/   Library skeleton (workspace member)
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature
