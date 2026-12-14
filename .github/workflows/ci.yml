@@ -5,16 +5,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      copy_measurement:
-        description: Run the 36-cell release-profile measurement
-        type: boolean
-        default: false
-      wasi_tests:
-        description: Run the full WASI integration suite in both std modes
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -24,7 +14,6 @@ env:
 
 jobs:
   copy-inventory:
-    if: github.event_name != 'workflow_dispatch' || inputs.copy_measurement
     name: Copy inventory and controls
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -51,41 +40,7 @@ jobs:
           path: ${{ runner.temp }}/copy-controls
           if-no-files-found: warn
 
-  copy-measurement:
-    name: Copy traversal measurement (informational)
-    # Intentionally NOT required. Explicit manual run at the selected ref only.
-    if: github.event_name == 'workflow_dispatch' && inputs.copy_measurement
-    needs: copy-inventory
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CARGO_BUILD_JOBS: 2
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned commit
-        with:
-          toolchain: "1.100.1"
-      - name: Record compiler, runner and source identity
-        run: |
-          rustc -Vv
-          cargo -V
-          git show -s --format=fuller HEAD
-          uname -a
-          lscpu
-      - name: Finite release-profile measurement (timeouts are incomplete)
-        run: python3 scripts/measurement/run.py --timings --output "$RUNNER_TEMP/copy-measurement"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: copy-traversal-measurement
-          path: ${{ runner.temp }}/copy-measurement
-          if-no-files-found: warn
-
   test:
-    if: github.event_name != 'workflow_dispatch'
     name: Test (stable)
     runs-on: ${{ matrix.os }}
     strategy:
@@ -106,7 +61,6 @@ jobs:
       - run: cargo test --workspace --no-default-features --features std
 
   admission32:
-    if: github.event_name != 'workflow_dispatch'
     name: Admission overflow (i686)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -128,7 +82,6 @@ jobs:
         run: cargo test -p irig106-tmats --lib --target i686-unknown-linux-gnu -- --test-threads=2 --nocapture
 
   wasm:
-    if: github.event_name != 'workflow_dispatch'
     name: Plain library (WASM)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -155,26 +108,7 @@ jobs:
           cargo build --locked -p irig106-tmats --lib --target wasm32-wasip1
           cargo build --locked -p irig106-tmats --lib --target wasm32-wasip1 --no-default-features --features std
 
-  wasi-tests:
-    name: Plain library (WASI tests, on demand)
-    if: github.event_name == 'workflow_dispatch' && inputs.wasi_tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      CARGO_BUILD_JOBS: 2
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned commit
-        with:
-          toolchain: "1.100.1"
-          targets: wasm32-wasip1
-      - name: Run all library integration targets under hash-pinned WASI
-        run: bash scripts/wasm/run-wasi-tests.sh
-
   checksum-reference:
-    if: github.event_name != 'workflow_dispatch'
     name: Checksum reference qualification
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -199,7 +133,6 @@ jobs:
       # Do not run required Rust tests after third-party code in this VM.
 
   msrv:
-    if: github.event_name != 'workflow_dispatch'
     name: MSRV (1.85)
     runs-on: ubuntu-latest
     steps:
@@ -213,7 +146,6 @@ jobs:
       - run: cargo check --workspace --all-features
 
   clippy:
-    if: github.event_name != 'workflow_dispatch'
     name: Clippy
     runs-on: ubuntu-latest
     steps:
@@ -227,7 +159,6 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
   fmt:
-    if: github.event_name != 'workflow_dispatch'
     name: Format
     runs-on: ubuntu-latest
     steps:
@@ -241,7 +172,6 @@ jobs:
       - run: cargo fmt --all -- --check
 
   doc:
-    if: github.event_name != 'workflow_dispatch'
     name: Documentation
     runs-on: ubuntu-latest
     steps:
@@ -256,7 +186,6 @@ jobs:
           RUSTDOCFLAGS: "-D warnings"
 
   package:
-    if: github.event_name != 'workflow_dispatch'
     name: Publish dry run (lockstep pair)
     runs-on: ubuntu-latest
     steps:
@@ -276,7 +205,6 @@ jobs:
         run: python3 scripts/check-packaged-tests.py
 
   trace-matrix:
-    if: github.event_name != 'workflow_dispatch'
     name: Trace matrix up to date
     runs-on: ubuntu-latest
     steps:
@@ -291,7 +219,6 @@ jobs:
         run: python docs/research/retransmission-matrix/spec.py --check
 
   deny:
-    if: github.event_name != 'workflow_dispatch'
     name: Dependency policy (cargo-deny)
     runs-on: ubuntu-latest
     steps:
@@ -303,7 +230,6 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@70f81531115945ba6eb6b941ec9d39d063438eb9 # v2.1.2
 
   registry-source:
-    if: github.event_name != 'workflow_dispatch'
     name: Registry source extraction
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -360,7 +286,6 @@ jobs:
         run: python3 scripts/registry/extract-source.py --check --output registry/source
 
   release-engineering:
-    if: github.event_name != 'workflow_dispatch'
     name: Release engineering (no publication)
     runs-on: ubuntu-24.04
     timeout-minutes: 5

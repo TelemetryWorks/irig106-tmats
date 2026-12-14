@@ -173,7 +173,7 @@ class EngineeringPolicy(unittest.TestCase):
         with self.assertRaises(ValueError):e.check_policy(c)
 
     def test_reviewed_workflow_inventory_is_closed_and_regular(self):
-        expected={'build-binaries-core.yml','build-binaries.yml','ci.yml','scorecard.yml','trusted-publishing.yml','zizmor.yml'}
+        expected={'build-binaries-core.yml','build-binaries.yml','ci.yml','on-demand.yml','scorecard.yml','trusted-publishing.yml','zizmor.yml'}
         self.assertEqual(e.REVIEWED_WORKFLOW_FILES,expected)
         e.check_workflow_inventory(e.ROOT/'.github/workflows')
         faults=[('extra',name) for name in ['extra.yml','extra.yaml','README.md']]

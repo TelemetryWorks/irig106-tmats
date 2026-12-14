@@ -104,16 +104,14 @@ The runner grants no filesystem preopens, guest environment forwarding or
 network. The Ubuntu 24.04 job has read-only repository rights, nonpersisted
 checkout credentials, two build workers and a 15-minute deadline.
 
-This deliberately reviews a new job INSIDE the existing ci.yml entry in
-#292's six-file inventory. No workflow file is added, and the three release
-workflow bodies/allowlists, authority checks and filename inventory are
-unchanged. The release policy command and all 21 Python regression tests pass.
-The checker inspects the BODIES of only trusted-publishing.yml,
-build-binaries.yml and build-binaries-core.yml. For ci.yml it checks only the
-filename/regular-file inventory entry, NOT permissions, secrets or commands.
-Human review and zizmor guard the ci.yml body; passing the release checker
-must not be presented as a body-policy check of this WASM job.
-No publishing capability or setup change is introduced.
+The per-change compile job stays in ci.yml; full runtime execution lives in
+on-demand.yml, added deliberately to #292's closed seven-file inventory.
+The three release bodies/allowlists are unchanged. The checker inspects the
+BODIES of only trusted-publishing.yml, build-binaries.yml and
+build-binaries-core.yml; for CI/on-demand it checks only filename/regular-file
+inventory, NOT permissions, secrets or commands. Human review and zizmor guard
+both bodies. Manual jobs use distinct non-required names and cannot post
+skipped required CI successes. No publishing capability or setup change.
 
 Acceptance is the completed WASM job at the reviewed PR head, together with
 native/i686 and security checks, not this candidate note alone. Keep exact
@@ -131,8 +129,8 @@ No repository settings are changed by this PR.
 ## Run the retained full suite on demand
 
 ```sh
-gh workflow run ci.yml --ref main -f wasi_tests=true
-gh run list --workflow ci.yml --event workflow_dispatch --limit 5
+gh workflow run on-demand.yml --ref main -f wasi_tests=true
+gh run list --workflow on-demand.yml --event workflow_dispatch --limit 5
 ```
 
 Use a reviewed branch in place of `main` to qualify its immutable event SHA.

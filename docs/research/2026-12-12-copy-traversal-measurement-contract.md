@@ -227,7 +227,7 @@ walks are output-sensitive explicit queries, never a dispatch allowance.
 ## 5. Finite CI plan and artifacts
 
 Owner-authorized cadence amendment, 2026-12-14 (practicality audit D): the
-heavy job is ON-DEMAND ONLY in existing ci.yml, with the literal guard
+heavy job is ON-DEMAND ONLY in separate on-demand.yml, with the literal guard
 `github.event_name == 'workflow_dispatch' && inputs.copy_measurement`.
 This supersedes #296's main-push-only cadence. It runs neither on PR nor main
 push. PR/main CI retains the same small untimed inventory/oracle/counter/
@@ -291,9 +291,12 @@ The artifact format is internal evidence, not a new public/CLI schema. Cite
 completed matching-head CI run IDs in the implementation record; an ignored
 test, job declaration or older-head pass is not executed measurement evidence.
 
-Add the measurement job to existing ci.yml, retaining #292's closed filename
-inventory and the three inert release workflows. Their checker does not body-
-check ci.yml: review and zizmor guard it. Reuse existing SHA-pinned actions;
+Keep manual jobs in separate on-demand.yml, with no names colliding with
+required checks. ci.yml keeps its normal per-change triggers, never dispatch
+skips that could satisfy required contexts. Add on-demand.yml deliberately to
+#292's closed filename inventory (seven files); the three inert release bodies
+are unchanged. Their checker does not body-check CI/tool workflows: review and
+zizmor guard them. Reuse existing SHA-pinned actions;
 any new tool/action needs a reviewed SHA/hash pin, not an install-script pipe.
 No workflow publishing authority or repository settings change.
 
@@ -307,6 +310,10 @@ baseline evidence does not close the full performance/release gate. Historical
 
 ## 6. Pass/fail and sensitivity
 
+The report records GITHUB_REF/GITHUB_REF_NAME as ref/ref_name. Its
+accepted_baseline flag requires refs/heads/main as well as a completed full
+matrix; branch qualification always reports false. Superseding the historical
+accepted baseline still requires explicit human review.
 A baseline is accepted only when all 36 cells complete with valid observation
 windows/build/site inventory and the independent work oracle. Incomplete or
 invalid instrumentation is not policy failure and is not accepted evidence.

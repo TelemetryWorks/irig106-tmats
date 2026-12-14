@@ -170,6 +170,7 @@ irig106-tmats/
 │   └── FOR_IRIG106_DOCS_REPO.md  prototype: cross-crate contract notes intended for irig106-docs
 ├── scripts/
 │   ├── build-trace-matrix.py  Regenerates docs/TRACE-MATRIX.md; --check fails CI if it drifted
+│   ├── wasm/run-wasi-tests.sh  On-demand full two-mode integration suite under hash-pinned Wasmtime; six exact platform gaps
 │   └── check-packaged-tests.py  Checks archived license text and runs the packaged CLI tests against the packaged library in CI
 ├── crates/irig106-tmats/   Library skeleton (workspace member)
 │   ├── Cargo.toml         Shared version/metadata; default-on required std feature

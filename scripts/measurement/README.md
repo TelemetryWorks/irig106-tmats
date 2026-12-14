@@ -78,9 +78,12 @@ for timing and enabled hooks for paired observations. Thus timings include
 compiled-outcome branches, test-configuration and allocator-wrapper overhead:
 they are NOT production-binary latency or a new throughput requirement.
 
-`ci.yml` remains in #292's six-file workflow inventory; that checker guards
-only the three inert release workflow bodies. The measurement inventory now
-also pins the reviewed CI body. Human review and zizmor remain necessary; no
+`on-demand.yml` is a reviewed addition to #292's closed workflow inventory
+(now seven files); that checker guards only the three inert release workflow
+bodies. The measurement inventory pins both CI and on-demand workflow bodies.
+Manual jobs have distinct non-required check names. `ci.yml` has no dispatch
+trigger or dispatch-skip guards, so a manual run cannot post skipped successes
+under its required check names. Human review and zizmor remain necessary; no
 publication permission, secret, tool/action or registry dependency is added.
 
 The runner admits exactly 36 cells, two warm-ups, five informational timing
@@ -111,7 +114,10 @@ transport Read, allocator relocation or arbitrary dependency copies.
 A successful PR smoke run is NOT a completed baseline. Cite the manual run
 ID, exact source and parents, and inspect all 36 completed cells before
 accepting a new baseline. A branch qualification does not replace the accepted
-main baseline. Compare the same matrix, oracle hashes, release flags and
+main baseline. Reports record `ref`/`ref_name`; `accepted_baseline` can be true
+only for a Complete, full-matrix timed run on `refs/heads/main`. Branch runs
+always report false even when Complete. Main eligibility still needs human
+acceptance before superseding the historical baseline. Compare the same matrix, oracle hashes, release flags and
 policy counters against the accepted baseline below; timing differences stay
 report-only, never a speed threshold. Sample/private recordings,
 idmptmat comparisons and full L1-PERF-001 acceptance remain OPEN. No timing
@@ -130,9 +136,9 @@ control; transport/deadline and harness I/O errors remain unexpected execution.
 From a checkout with `gh` authenticated to this repository:
 
 ```sh
-gh workflow run ci.yml --ref main -f copy_measurement=true
+gh workflow run on-demand.yml --ref main -f copy_measurement=true
 # To qualify a reviewed branch, replace main with that branch name.
-gh run list --workflow ci.yml --event workflow_dispatch --limit 5
+gh run list --workflow on-demand.yml --event workflow_dispatch --limit 5
 gh run download RUN_ID --name copy-traversal-measurement --dir /tmp/tmats-measurement
 ```
 
