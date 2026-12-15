@@ -18,6 +18,34 @@ Earlier slice-local pending statements below are historical; use that status.
 > They drift the moment they are written; the trace matrix is the source of
 > truth for coverage.
 
+## Frozen machinery
+
+Maintain these boundaries under the owner's recorded freeze decisions. Keep
+existing safe behavior and regressions; this is not a rewrite or permission to
+remove a guard. Reopen only for demonstrated use or a concrete defect, with
+review before broader implementation.
+
+| Item | What is frozen | What stays maintained | Reopen trigger / decision |
+| --- | --- | --- | --- |
+| A — Paged owner generality | Concurrent-owner routing/storage, pending-link catalog and the existing flood/scale envelope. No further generality work. | Record identity, stale-reference rejection, capacity refusals and all current regressions. The mandatory `--active-limit` for recordings remains a visible user cost. | A real recording or defect requiring more; a distributed-multiplexer multi-setup recording from before the channel-zero setup rule would reopen the question. [Owner decision](research/2026-12-13-cli-practicality-audit.md#freeze-a--paged-multi-owner-generality). |
+| B — Structural-version staging | The prepaid structural-version bank and its staging architecture. No new features are planned. | Atomic publication, retained qualifications, immutable historical versions and their regressions. No architectural unwind. | A concrete defect or demonstrated task that cannot use the frozen behavior; review before new features. [Owner decision](research/2026-12-13-cli-practicality-audit.md#freeze-b--prepaid-structural-versions). |
+| C — Work-counter taxonomy | Test-only work, freeze, snapshot and catalog counter kinds/subtotals. | Correct increments when real code changes, the [counter reference](research/2026-12-14-work-counters.md), bound sensitivity and existing tests. | A concrete regression requiring a new kind/subtotal; no speculative instrumentation. [Owner decision](research/2026-12-13-cli-practicality-audit.md#freeze-c--work-counters). |
+| D — Measurement campaign | Automatic timing cadence; the existing matrix stays an on-demand tool. | Cheap per-change copy inventory/controls, release-profile reports, artifacts and the accepted historical baseline. | A deliberate performance review, release check or concrete regression; broader campaigns need reviewed justification. [Owner decision and commands](research/2026-12-13-cli-practicality-audit.md#freeze-d--copytraversal-cadence). |
+| E — WASI runtime campaign | Automatic full-suite execution cadence. | Per-change plain-WASM compilation plus the retained, pinned full WASI suite, exclusions and shared script on demand. | A release/portability check or actual consumer/defect; re-enable per-change runtime execution only through a reviewed cadence change. [Owner decision and commands](research/2026-12-13-cli-practicality-audit.md#freeze-e--wasm-and-wasi-cadence). |
+
+Run the retained heavier tools intentionally, preferably before a release;
+choose a reviewed ref and inspect its evidence. No cron is implied:
+
+```sh
+gh workflow run on-demand.yml --ref main -f copy_measurement=true
+gh workflow run on-demand.yml --ref main -f wasi_tests=true
+```
+
+[Measurement usage](../scripts/measurement/README.md#on-demand-operation) and
+[WASI reproduction](research/2026-12-12-plain-library-wasm-qualification.md#run-the-retained-full-suite-on-demand)
+cover local controls, runtime setup, exclusions and evidence review. A freeze
+changes investment/cadence, not the qualifications callers must receive.
+
 ## Where the project stands
 
 The original implementation was a prototype. A review against IRIG 106

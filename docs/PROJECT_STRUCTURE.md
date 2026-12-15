@@ -32,7 +32,7 @@ irig106-tmats/
 │   ├── PROJECT_STRUCTURE.md   This file
 │   ├── evals/2026-11-15-supply-chain-rollout.md  Workflow pin evidence and rollout validation
 │   ├── RELEASE-0.1.md         Full 0.1 scope, bounded time-view/API contract, uncertainty and review gates
-│   ├── ROADMAP.md             Forward-looking plan, decisions to record, releases, deferred features
+│   ├── ROADMAP.md             Forward-looking plan, frozen-machinery boundaries, decisions to record, releases, deferred features
 │   ├── USE-CASES.md           Actors, library boundary, use cases UC-01..UC-17 (design draft)
 │   ├── CLI.md                 `tmats` command design; Q26 text/JSON contract in ADR-0039
 │   ├── TEST-DATA.md           Real data and test oracles (local-only policy); reference-tool defects
@@ -53,6 +53,7 @@ irig106-tmats/
 │                              includes the registry pipeline (team review T1), derived parameters (T2),
 │                              setup-record assembly (T3), link resolution (T4), edition basis (T6),
 │                              and edit transactions (T7)
+│   ├── research/2026-12-14-work-counters.md  Existing counter units, real increment sites, test bounds, cfg(test) elision and maintenance freeze
 │   ├── research/              Dated review/discussion records and analysis drafts (history, not specification);
 │   │                          2026-11-29-budgeted-document-admission.md derives checked document admission and rollback, with thread sharing and remaining aggregate gates;
 │   │                          2026-11-29-budget-default-atomicity-resume-owner-decision.md records signed 512 MiB, atomic refusal and explicit retry, with ledger/production scope;

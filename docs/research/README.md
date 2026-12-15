@@ -482,3 +482,9 @@ dated record.
   — verified baseline clauses, concrete user tasks, current component proof
   versus missing CLI/owner samples, policy versus standards, engineering
   necessity and explicit scope recommendations; no scope/readiness change.
+
+- [2026-12-14: frozen work-counter reference](2026-12-14-work-counters.md)
+  — existing units, real increment sites, named readers/bounds, test-only
+  elision and update discipline; no new instrumentation or work allowance.
+  [Owner A–E freeze record](2026-12-13-cli-practicality-audit.md#owner-freeze-decisions-2026-12-14)
+  separates maintained guarantees from investment to reopen only on evidence.
