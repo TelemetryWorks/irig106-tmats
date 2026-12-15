@@ -329,6 +329,73 @@ use them to reduce the accepted release scope without an owner decision.
 | Public replay API weight before code | Implement #294's nine-type design as reviewed; or reopen the API contract for a smaller qualification/progress handoff for the actual CLI task. Recommend the smaller-surface review and no implementation investment in the nine-type shape meanwhile. Qualifications, original errors and prefix evidence remain mandatory, never a bare success. |
 | Evidence package for actual usability | Use only synthetic/library tests; or additionally obtain authorized [text], [flight], [time] and, if retained, [legacy] samples for operator confirmation outside CI. Recommend the latter, with synthetic counterparts for CI; missing access is an explicit proof gap, not permission to fabricate examples. |
 
+## Owner freeze decisions (2026-12-14)
+
+These owner decisions were relayed in the coordinator's 2026-12-15 assignment,
+following this audit. They supersede the A–E investment/cadence recommendations
+above; the built-weight assessment remains the dated audit, not a new feature
+request. This records the authorized freeze only, not wider implementation,
+release readiness, removal of safety gates or approval of unrelated OWNER
+items. No verbatim owner quotation is supplied for these entries.
+
+### Freeze A — paged multi-owner generality
+
+Freeze concurrent-owner routing/storage generality, the pending-link catalog,
+the existing 4096-owner envelope and flood-scale cases. Keep record identities,
+stale-reference guards and **all** existing regressions. No new routing or
+storage generality until a real recording or concrete defect justifies it.
+The mandatory `--active-limit` from Q-C is a real CLI user cost and remains
+binding; this freeze neither picks a default nor hides capacity refusal.
+A pre-106-11 distributed-multiplexer multi-setup recording would reopen it;
+none is fabricated or claimed available. The historical context and missing
+[legacy sample](#missing-samples-that-would-make-the-audit-operational) remain
+as assessed above. Malformed modern traffic can still leave several unsealed
+owners, so identity guards remain useful even without that legacy sample.
+
+### Freeze B — prepaid structural versions
+
+Freeze the R4/R5 38-slot prepaid structural-version bank and its staging
+architecture. The owner plans no new features for it. Do not unwind it; keep
+atomicity, qualification behavior, immutable history and tests. A concrete
+regression or demonstrated task may reopen the design through review, not
+through speculative feature additions or a weaker capacity/atomicity gate.
+
+### Freeze C — work counters
+
+Freeze `crate::work_counter`, FreezeAudit and the catalog/snapshot subtotals.
+Maintain correct existing instrumentation and all regressions, with **full
+reference documentation** of units, increment sites, test readers/bounds,
+non-test elision and update discipline. The
+[work-counter reference](2026-12-14-work-counters.md) supplies that inventory.
+No new counter kinds or subtotal taxonomy without a concrete regression.
+This authorizes documentation and maintenance, not more observability design.
+
+### Freeze D — copy/traversal cadence
+
+Retain the accepted matrix, release flags, reports/artifacts, historical
+baseline and cheap per-change inventory/controls. Timing is an on-demand tool,
+not a main-push campaign. The authorized cadence change is in
+[#302, merged as 04ee95ae](https://github.com/TelemetryWorks/irig106-tmats/pull/302).
+Use `gh workflow run on-demand.yml --ref main -f copy_measurement=true`;
+[the guide](../../scripts/measurement/README.md#on-demand-operation) covers
+local smoke controls, evidence comparison and main/branch baseline labels.
+Before-release or concrete regression/performance review can request a run;
+matrix/campaign expansion needs reviewed justification, not a new speed floor.
+No timing is authorized in an agent sandbox by this record.
+
+### Freeze E — WASM and WASI cadence
+
+Keep `Plain library (WASM)` compilation per change. Retain the full two-mode
+WASI suite, hash-pinned Wasmtime, six exact exclusions and shared script;
+full execution is on demand through the same #302 cadence change. Use
+`gh workflow run on-demand.yml --ref main -f wasi_tests=true`.
+The [WASM evidence/reproduction guide](2026-12-12-plain-library-wasm-qualification.md#run-the-retained-full-suite-on-demand)
+keeps local commands and coverage gaps explicit. Recommend execution before
+releases and after portability changes. An actual consumer or concrete defect
+can justify reopening cadence/runtime coverage through review; no cron or
+further tool/matrix expansion is authorized. Compilation is not time-consumer
+acceptance, bindings or a claim that every WASI operation is supported.
+
 ## Owner summary (15 lines)
 
 1. Practical: raw/tree/channel views, extraction and standard SHA verify/stamp.
