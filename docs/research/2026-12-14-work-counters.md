@@ -11,7 +11,14 @@ is dated 2026-12-14 and was relayed by the coordinator on 2026-12-15.
 Its thread-local Cells and audit/lookup guard types exist only under
 `cfg(test)`. A test takes before/after deltas on the SAME thread; counters are
 cumulative, not reset per packet. No global cross-thread sum is implied.
-They count specific visits, bytes or publications, not CPU instructions, wall
+Adjacent cfg(test) thread-local counters are **outside Freeze C's scope**:
+[checksum_domain.rs][checksum-domain] `QUERIES` / `query_count()`,
+[replay.rs][replay] `QUERIES` / `query_count()`, and
+[setup_sequence.rs][sequence] `SLOT_MOVES` (the adoption, mapped-pair and
+mapped-receipt header-move counts). Their existing query/copy contracts remain
+separate; this page is not an inventory of every test instrument in the crate.
+
+The work_counter ledgers count specific visits, bytes or publications, not CPU instructions, wall
 time, allocations or semantic validity. Oracle enumeration belongs outside the
 measured interval: even a test's read of stored owners can increment PAGES.
 
@@ -90,7 +97,7 @@ because forwarding a made-up lookup cost would invalidate PAGES.
 | [phase/recipient.rs][recipient] | text, observe_with, validate and apply: INPUT at recipient/context or destination validation/publication visits. |
 | [phase/dynamic.rs][dynamic] | inherit: INPUT per inherited item; page_work forwards actual PageWork.steps to PAGES. Its dispatch/unknown/terminal wrappers collect phase Work.inputs. |
 | [mapped/strict.rs][strict] | track forwards actual PageWork.steps to PAGES after get/get_mut and other strict store operations. |
-| [paged_slots.rs][slots], [paged_slots/split.rs][split], [active_index.rs][index] | Work::step at actual page-count planning, radix lookup, prepare/validate/apply, split path/binding and active-index traversal/mutation visits; all use the same paged_slots::Work. The adapter forwards accumulated steps, not a history-length estimate. |
+| [paged_slots.rs][slots], [paged_slots/batch.rs][batch], [paged_slots/split.rs][split], [active_index.rs][index] | Work::step at actual page-count planning, generated batch tree construction/lookup/install, radix lookup, prepare/validate/apply, split path/binding and active-index traversal/mutation visits; all use the same paged_slots::Work. The adapter forwards accumulated steps, not a history-length estimate. |
 | [paged.rs][paged] | Both PagedSlots<Owner> and SplitLinks Store::links/write bracket the real access in CatalogLookup. Producer dispatch/unknown/terminal wrappers collect Work.inputs. |
 | [retirement/locator.rs][locator] | step adds one CATALOG and one PAGES at actual locator planning, path validation and application visits. |
 | [retirement/queues.rs][queues] | step adds one CATALOG and one PAGES at actual queue/cursor/transaction visits. The primitive PagedSlots<Links> Store::links/write use CatalogLookup plus actual PageWork.steps, matching the producer adapter. |
@@ -106,8 +113,14 @@ The primitive `Work::step` locations are: paged_slots.rs `counts`,
 `get_mut_counted`, `validate_receiver`, `apply`, `chain` and `insert`;
 split.rs `split`, `divide`, `push`, `get_mut`, `descend`, `get` and `read_rest`;
 active_index.rs `spot`, `validate_chain`, iterator `next`, batch `apply` and
-batch-guard `drop`. A loop's repeated step calls are intentional, not one
-constant charge per function. Preserve them when refactoring the loops.
+batch-guard `drop`. In [paged_slots/batch.rs][batch], the step sites are
+`plan_batch` (one), `prepare_generated_with` (five), `install` (three), `tree`
+(four), `existing` (four), `generated` (two), `validate_receiver` (two), `apply`
+(two), `height_for` (one), `new_branch` (one) and `read` (one). These are source
+sites, not a constant invocation cost: loops may visit a site repeatedly.
+[framed.rs][framed] calls `plan_batch` and `prepare_generated` on the real
+incoming frame path; these batch steps therefore feed FRAME's local
+PageWork.steps delta. Preserve them when refactoring the loops.
 
 ### Phase-local Work fields
 
@@ -369,6 +382,9 @@ the real primitive steps subsequently forwarded to PAGES by the adapters.
 | Source / existing test | Bound |
 | --- | --- |
 | [paged_slots/tests.rs][slot-tests] `real_paged_insertions_are_bounded_across_multiple_radix_levels` | Each actual insertion delta <=32*LEVELS. |
+| [batch/tests.rs][batch-tests] `generated_batches_match_ordered_oracle_at_every_residue_and_multi_root_wrap` | Each generated batch delta <=96*(n+LEVELS). |
+| batch/tests.rs `tiny_generated_batches_have_no_old_item_term_and_preserve_retained_inventory` | Each single append delta <=96*(LEVELS+1), without an old-item term. |
+| batch/tests.rs `staged_generated_lookup_matches_every_new_item_without_touching_old_pages` | Each staged generated lookup delta <=2*LEVELS+3. |
 | [split/tests.rs][split-tests] `disjoint_target_and_rest_are_the_actual_items_across_every_boundary` | Split creation <=8*LEVELS+8; each disjoint get/get_mut <=3*LEVELS+5. |
 | [active_index/tests.rs][index-tests] `actual_page_plans_moves_and_mutable_walks_are_bounded_across_four_radix_levels` | Each append <=256*L; each coordinate/owner lookup exactly slots.identity().2+2; mutable walk <=64*(count+1)*L. |
 | active_index/tests.rs `reuse_and_batch_cleanup_work_do_not_grow_with_retired_owner_history` | Reuse <=256*L and batch cleanup <=64*2*L despite retired history. |
@@ -495,3 +511,8 @@ expansion.
 [probe]: ../../scripts/measurement/probe.rs
 [host-probe]: ../../scripts/measurement/host_probe.rs
 [measure-run]: ../../scripts/measurement/run.py
+[batch]: ../../crates/irig106-tmats/src/paged_slots/batch.rs
+[batch-tests]: ../../crates/irig106-tmats/src/paged_slots/batch/tests.rs
+[checksum-domain]: ../../crates/irig106-tmats/src/checksum_domain.rs
+[replay]: ../../crates/irig106-tmats/src/replay.rs
+[sequence]: ../../crates/irig106-tmats/src/setup_sequence.rs
