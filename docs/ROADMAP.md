@@ -103,24 +103,21 @@ other owner questions open.
 
 ### Public replay qualification gate
 
-L3-WRT-005 remains open after private replay and ADR-0045. The proposed
-[public replay contract](research/2026-12-10-public-replay-qualification-contract.md)
-keeps the record qualification with success, refusal and partial-write failure.
-Review and merge the docs contract, then show the owner the plain-English API
-summary and obtain implementation authorization. The first public exposure
-must include its whole-host allocator-gate extension; the full writing gate
-stays partial. No implementation is authorized by this proposal.
-
-The [smaller-handoff option paper](research/2026-12-20-smaller-replay-handoff-options.md)
-asks the owner to retain that reviewed surface or reopen it for an indivisible
-report. It changes no contract; await a direction and, if selected, a replacement
-contract review before implementation authorization.
+L3-WRT-005 remains open after private replay and ADR-0045. Owner decision,
+2026-12-20: **replay option A — keep the reviewed #294 contract**. Option B
+will not be pursued. The
+[appended decision](research/2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)
+settles the earlier options paper without changing the
+[public replay contract](research/2026-12-10-public-replay-qualification-contract.md).
+Keep its qualification, original errors and acknowledged-prefix evidence
+together. Implementation still needs a separate explicit owner go-ahead;
+the choice is not code authorization. The first public exposure must include
+its whole-host allocator-gate extension, and the full writing gate stays partial.
 
 The [strict-extraction preflight contract](research/2026-12-20-strict-extract-preflight-contract.md)
-proposes the missing pre-write inspection for either replay direction. Review
-its class mapping, source binding and destination fence separately. Await the
-owner's answer on unassessed-class eligibility and the replay choice before
-finalizing signatures/conditional behavior; the draft authorizes no code.
+now reuses option A's Qualification and Closure. Its separate unassessed-class
+policy options remain open; replay A does not select one. Await that answer,
+final inspection-contract review and explicit implementation authorization.
 
 ### Release-pipeline scheduling gate
 
@@ -2197,8 +2194,9 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
    the first reviewed production consumer. Owner option C/ADR-0045 closes
    the standalone writer's automatic Interrupted retry. Public qualification
    handoff remains open under the proposed
-   [public replay contract](research/2026-12-10-public-replay-qualification-contract.md);
-   review and owner showing/authorization precede implementation. No
+   [public replay contract](research/2026-12-10-public-replay-qualification-contract.md),
+   retained by the owner as replay option A on 2026-12-20; separate explicit
+   implementation go-ahead and the required acceptance still precede code. No
    transformation or counter rewriting is selected.
 5. Complete copy/traversal measurements, platform/consumer, package/release
    evidence and trusted-publishing.yml. Route acceptance is not release approval.

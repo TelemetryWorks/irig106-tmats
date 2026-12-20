@@ -234,3 +234,24 @@ Until then, #294 and the CLI/schema contracts are unchanged, L3-WRT-005 stays
 open, and no public replay implementation is authorized. No ADR is amended and
 no answer is recorded by this paper. Flex, mmap, samples and other owner items
 are outside this choice.
+
+
+## Owner decision — 2026-12-20
+
+Owner decision, relayed by the coordinator on 2026-12-20: **option A — KEEP
+the reviewed #294 nine-type contract. Option B will not be pursued.**
+The [#294 contract](2026-12-10-public-replay-qualification-contract.md) is
+retained without text changes. The earlier comparison, recommendation for B
+and statements that no answer was recorded remain the historical proposal;
+this appended decision supersedes that recommendation and settles the replay
+handoff choice under ADR-0033.
+
+This is not implementation authorization. Code still requires a **separate,
+explicit owner go-ahead**, and the existing lifetime, original-error,
+qualification/progress and allocator acceptance gates remain. No smaller
+replacement contract or option-B implementation is commissioned. No owner
+rationale beyond the relayed choice is asserted here.
+
+The separate strict-preflight question about unassessed classes (its policy
+options A/B/C) remains OPEN; selecting replay option A does not answer it.
+Other pending questions and the dated flex deferral are unchanged.
