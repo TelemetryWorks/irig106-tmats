@@ -2,9 +2,10 @@
 
 Date: 2026-12-20. **Draft contract for review, docs only.** No implementation,
 new requirement/interpretation, test marker, public API or readiness claim.
-The owner-held replay choice and §2's unassessed-class policy are not settled
-here. Implementation requires a reviewed additive public contract and explicit
-owner go-ahead.
+Owner decision, 2026-12-20: **replay handoff option A** retains #294 unchanged;
+Replay option B will not be pursued. This does NOT answer §2's separate strict-policy A/B/C
+question, which remains open. Public preflight signatures are still proposals;
+implementation requires final review and separate explicit owner go-ahead.
 
 ## 1. Policy and scope
 
@@ -84,7 +85,7 @@ for DATA, clears a class, upgrades trust C or grants Complete/governing use.
 The current private structural slice supplies structural facts only. It has
 no activated field-ambiguity/INT-055 discovery inventory. Those portions stay
 unassessed until their separate reviewed registry/assessment dispatch exists;
-this contract does not approximate them. Both replay options expose only a
+this contract does not approximate them. The selected replay option A exposes only a
 coarse PendingReviewedRegistry, not per-definition/capability payloads.
 Schema registry_pending remains unavailable pending its separate additive facet.
 Nothing here activates pending definitions or bypasses the comparison-review/
@@ -105,7 +106,7 @@ not new CLI flags or runtime defaults; **no answer is recorded here**.
 | B — fail closed | Any unassessed row gives check.unavailable, exit 1 and zero payload; it never becomes a demonstrated bad-data finding | No strict delivery after an unperformed class check; a simple, auditable promise | Current INT-055/field-discovery gaps block general strict delivery until reviewed capability exists; NotChecked DATA also blocks |
 | C — distinguish evidence gaps from missing capabilities | Missing/unperformed source evidence (e.g. DATA NotChecked) blocks with check.unavailable/1; proven capability-only gaps may proceed with explicit unassessed rows | Separates damaged/unverified source evidence from features not yet implemented | Needs a reviewed typed cause split; mixed or unknown causes take the blocking branch in this proposed option. The coarse pending-registry reason alone cannot establish that split |
 
-**Engineering recommendation: B.** A strict request should not silently pass
+**Engineering recommendation: strict-policy B.** A strict request should not silently pass
 an unperformed class check. Its cost is real: current unassessed INT-055 and
 field-ambiguity coverage would prevent general --strict success. This does
 not defer the required command, remove its positive acceptance cases or make
@@ -166,7 +167,9 @@ clean-data claims. Source inspection failure itself never permits delivery.
 
 On any owner-permitted path, capture the six readings, class codes, decision,
 current snapshot ordinal and actual coarse reasons (Copy values) in a private
-CLI report memo BEFORE dropping StrictCheck. Include the memo's fixed control
+CLI report memo BEFORE dropping StrictCheck. Qualification facts come from
+check.qualification(), never a different record or an independently recreated
+qualification. Include the memo's fixed control
 capacity and its overlap with inspection/replay/report in Memory A's admitted
 peak; it is not a new public type or an uncharged escape from the workspace.
 Then release the inspection loan before borrowing the same workspace for
@@ -190,16 +193,19 @@ mutants must pin this sequence in the implementation.
 
 The current #282 Record does not expose its private structural assessment.
 CLI must not reimplement completeness/field classification or access private
-snapshots. An additive library port is therefore proposed, separate from
-replay's result ownership choice. Names/signatures below are for review only;
-none exists today. They use the COMMON proposed Workspace, Reason, Structure
-and Aggregate vocabulary of A/B without selecting either ownership facade.
-The flat qualification accessors below illustrate the B-compatible projection.
-If A is selected, prefer exposing its borrowed Qualification (and closure()
-plus Closure) rather than repeating that view's accessors; time_seal() is not
-claimed as A's existing API. Reconcile this in the final signatures, not by
-silently changing #294. C may need an additional typed unassessed-cause view;
-that surface/count and the wire cause mapping would need explicit review.
+snapshots. An additive library port is proposed on the owner's selected
+**replay option A**. Names/signatures below remain for review only; none exists
+today. StrictCheck reuses A's existing proposed Qualification rather than
+copying its record/snapshot, structure, aggregate, cut, uncertainty, registry,
+SHA or reason accessors. A's Qualification::closure() and Closure enum remain
+the closure interface, alongside Qualification::closure_terminal(); there is
+no B-style time_seal() accessor on this preflight view.
+
+The #294 contract text is unchanged. This only reconciles the additional
+inspection-port proposal to that selected handoff. The separate strict-policy
+option C, if chosen for §2, may still need a typed unassessed-cause view; its
+surface/count and wire mapping would require explicit review. Selecting
+replay option A is not approval of that or of these proposed new signatures.
 
 ```rust
 impl<'a> core_host::Record<'a> {
@@ -217,26 +223,13 @@ pub mod extract { // proposed inside core_host; fields/constructors private
     }
     #[must_use]
     pub struct StrictCheck<'a> { /* private */ }
-    impl StrictCheck<'_> {
-        pub fn record(&self) -> core_host::Record<'_>;
-        pub fn snapshot_ordinal(&self) -> Option<usize>;
+    impl<'a> StrictCheck<'a> {
+        pub fn qualification(&self) -> &core_host::replay::Qualification<'a>;
         pub fn decision(&self) -> core_host::ReadingStatus;
         pub fn class_reading(&self, class: StrictClass) -> core_host::ReadingStatus;
         pub fn source_reason(&self) -> Option<core_host::replay::Reason>;
         pub fn evidence(&self, class: StrictClass) -> impl std::iter::FusedIterator<
             Item = (Option<Span>, Option<SetupPacketOrigin>)
-        > + Send + Sync + '_;
-        pub fn structure(&self) -> core_host::replay::Structure;
-        pub fn aggregate(&self) -> core_host::replay::Aggregate;
-        pub fn cut(&self) -> Option<Span>;
-        pub fn structural_split(&self) -> Option<bool>;
-        pub fn possible_premature_seal(&self) -> Option<bool>;
-        pub fn time_seal(&self) -> Option<core_host::Seal<'_>>;
-        pub fn closure_terminal(&self) -> Option<core_host::Terminal<'_>>;
-        pub fn registry_basis(&self) -> &'static str;
-        pub fn sha(&self) -> (core_host::ReadingStatus, Option<core_host::replay::Reason>);
-        pub fn reasons(&self) -> impl std::iter::FusedIterator<
-            Item = core_host::replay::Reason
         > + Send + Sync + '_;
     }
 }
@@ -249,35 +242,42 @@ Finding/NoFinding/Unavailable as defined in §2. Future unknown values must not
 be treated as permission to write. source_reason is Some(actual existing
 reason) for source-binding/inspection failure; it is not filled merely to
 explain a class-policy block, and no new structural Reason is invented.
-On an open owner
-snapshot_ordinal/flags/closure are absent; preserve the actual unknown state.
+For an open owner, the borrowed Qualification's snapshot ordinal, flags and
+closure are absent; preserve the actual unknown state.
 Evidence tuples carry owner-text spans and/or original packet origins, not
 new identities. Missing coordinates remain None; use existing map/receipt
 views for exact piecewise file locations rather than inventing a contiguous
 range. Iteration retains all positive witnesses, not just the first packet.
 Original unassessed readings stay visible in the selected Record/qualification.
 
-The remaining qualification accessors mean the same facts as #294/#307,
-including the exact eleven Reason labels and SHA's Some-reason-exactly-for-
-Unavailable rule. time_seal must come from the snapshot's actual closure;
-Record::seal() alone is not proof. registry_basis is display-only. No field
-readiness list, Complete state or new structural Reason is introduced.
+All qualification facts are read through check.qualification(): its record()
+and snapshot_ordinal() retain the original binding; closure() returns A's
+Option<core_host::replay::Closure>, and closure_terminal() supplies the actual
+terminal only for that closure. These are the snapshot's actual closure, not
+a guess from Record::seal(). Reuse all of #294's remaining accessors unchanged,
+including the eleven Reason labels, display-only registry_basis and SHA's
+Some-reason-exactly-for-Unavailable rule. No field readiness list, Complete
+state or new structural Reason is introduced. StrictCheck adds no public
+qualification constructor, clone, into_parts or detached qualification escape hatch.
+
+Inspect using the exclusive workspace first, then construct the borrowed
+Qualification/StrictCheck handoff after inspection mutation is finished.
+Do not hold a qualification's workspace loan while attempting to mutate that
+same workspace. Actual-source safe-Rust lifetime controls must prove this
+construction; this signature sketch alone is not such a proof.
 StrictCheck has bounded Debug, no Clone/Copy or outcome-only conversion; it
 pins the Record/workspace loan. It and its iterators remain Send + Sync under
 ADR-0044. Lifetime/auto-trait/negative-construction tests must prove the sketch
 in actual safe source before implementation acceptance.
 
-The standalone sketch proposes **two shared inspection types in addition to**
-either replay option's count; neither is hidden within #307's six or nine.
-Final reuse under A and any extra cause type under C must be counted in the
-reconciled public contract. The owner's
-replay choice determines final module integration and workspace inventory;
-review/choice of this query does not approve either replay API. With A it can
-project the same qualification facts; with B it projects them before the
-indivisible replay report exists. No into_parts or new delivery state is
-required in either option. Final signatures/inventory must be reconciled with
-the owner-selected replay contract before code; no implementation go-ahead is
-inferred from this docs review.
+The sketch proposes **two inspection types in addition to** #294's retained
+nine replay types: StrictClass and StrictCheck. Qualification and Closure are
+reused, not additional public copies. Any extra cause type required by the
+still-open strict-policy C must be counted and reviewed separately. Final
+workspace inventory and safe construction must match option A; neither a
+new into_parts nor a delivery-state change is required. This additive query
+still needs final contract acceptance and separate explicit implementation
+authorization; the owner's replay selection supplies no code go-ahead.
 
 ## 5. Schema 1.0 and exits
 
@@ -290,7 +290,7 @@ inferred from text severity, and no generic Failed/Mismatch is fabricated.
 
 | Outcome | Entry / delivery / process class after successful report output |
 | --- | --- |
-| No known blocker, replay delivered | success / delivered with real progress / 0; eligibility with unassessed rows is OWNER-PENDING (A/B/C), never a settled default |
+| No known blocker, replay delivered | success / delivered with real progress / 0; eligibility with unassessed rows is OWNER-PENDING (strict-policy A/B/C), never a settled default |
 | Known strict finding | refused / refused, 0 bytes/calls, exact prefix / 1 with check.strict_findings; report all classes found |
 | Inspection unavailable, or an unassessed-class block if B/C is chosen | unavailable / refused, 0 bytes/calls, exact prefix / 1 with check.unavailable; preserve the actual source cause or unassessed class reading/prerequisite, without inventing a Reason |
 | Usage, input/selection or admission/limit fatal failure | Existing class 2 or 3 and diagnostic rules; no fabricated complete result or payload |
@@ -324,7 +324,8 @@ and the frozen counter taxonomy/version-bank architecture remain unchanged.
 The chosen replay Workspace must prepay the inspection's real control,
 iterator, fixed report memo and any admitted evidence-copy peak at admission,
 under Memory A; pin actual native/i686 sizes and overlap rather than adding
-guessed charges. Do not
+guessed charges. Count the reused Qualification control once inside the
+inspection/replay peak, not as another flat copy of the same facts. Do not
 change Host/Owner charges or allocate another snapshot bank to fit this view.
 There is no ledger borrow during inspection or writing, no Drop refund and
 no second copy of source. Q9 gates the FIRST inspection/getter/evidence pass
@@ -372,9 +373,11 @@ no implementation or library dependency is authorized here.
 The six positive classes, the no-output fence and Q-D/Q-F remain fixed.
 **The owner's answer to §2's unassessed-class question is required** before
 finalizing the decision rule, conditional schema branch and acceptance cases.
-There is no recorded answer, default or implementation permission. Public
-signatures also await reconciliation with the owner's replay choice; all code
-requires explicit implementation authorization after contract review.
+There is no recorded strict-policy answer, default or implementation
+permission. The inspection signatures above are reconciled to the selected
+replay option A but remain review-only; all code requires separate explicit
+implementation authorization after final contract acceptance. Option B of the
+replay handoff is not being pursued. The strict-policy A/B/C decision remains open.
 The registry/INT-055 field-discovery gate, public qualified replay, CLI runner,
 allocator extension and exact schema goldens remain unimplemented obligations;
 this contract does not close them or L3-WRT-005. No frozen machinery is expanded.

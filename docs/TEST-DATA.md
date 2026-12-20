@@ -221,9 +221,10 @@ NotChecked/pending/SHA classification controls, unknown-vs-no-finding report
 distinctions and the OWNER-PENDING unassessed-class eligibility variants
 (A/B/C), same-owner snapshot continuity through replay, captured-report memo
 lifetime/accounting, -o - versus -o ./- routing, a mid-inspection failure with
-unvisited rows left unavailable, all Q-D failure orders and both replay
-ownership directions. Do not create a new diagnostic, field
-registry, checksum verifier or positive Complete proof for these fixtures.
+unvisited rows left unavailable, all Q-D failure orders and the owner-selected
+replay option A ownership shape. The separate unassessed-class policy A/B/C
+question remains open; selecting replay A does not answer it. Do not create a
+new diagnostic, field registry, checksum verifier or positive Complete proof for these fixtures.
 
 ## Family 2 batch 2: scanner framing acceptance specifications
 
@@ -2235,6 +2236,13 @@ propagation tests can inject evaluated outcomes rather than access such text.
 No output schema, selection default or numeric exit code is fixed here.
 Sources: existing L3-SUM-001–010; INT-018–021/043; ADR-0014/0029.
 
+**Release-scope pointer — owner, 2026-12-20:** the two
+`checksum_command_flex_*` rows and the flex portion of mixed command tests
+in this table are post-0.1, with no later release assigned. Standard G\SHA
+compute/verify/stamp paths and wrong-domain protections remain in 0.1.
+Keep all existing reference evidence/scripts/CI unchanged and frozen; see the
+[ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20).
+
 | Planned test | Independent input and expected result | Requirements |
 |---|---|---|
 | `checksum_command_keeps_selected_record` | Different eligible A/B sources: explicitly select B; computation and findings refer only to B, not first A or joined A+B | L3-CLI-045, L3-CLI-051 |
@@ -2262,6 +2270,13 @@ outstanding. Output delivery and ambiguous/incomplete access cases do not
 remove their owner gates; new tests are planned, not executed coverage.
 
 ## Planned flex compatibility acceptance batch 36
+
+**Release-scope pointer — owner, 2026-12-20:** these planned flex-port
+acceptance rows are excluded from 0.1 and retained for an unassigned later
+release. Existing flex qualification evidence, scripts and CI remain
+unchanged and frozen, not deleted or scheduled for expansion. This pointer
+changes no fixture or executed result; the [ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20)
+records the release boundary.
 
 These are source-qualification/acceptance obligations, not executed vectors.
 Owner Q15 selects original bbaggerman/irig106lib; the [exact qualification
