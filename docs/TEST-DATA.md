@@ -3369,6 +3369,11 @@ untrusted lengths.
 
 ### `appendix_9c_example_reports_suspected_semicolons`
 
+The [draft diagnostic contract](research/2026-12-20-suspect-delimiter-diagnostic-contract.md#5-independent-acceptance-and-two-sided-must-fail-probes)
+adds source-fixed warning, coverage, schema and false-positive acceptance cases
+for review only. These are planned tests, not executed evidence or permission
+to implement. No replacement-edit payload is tested as a 0.1 output.
+
 Verifies that the standard's own code-name example (106-24R1 Appendix 9-C) is
 read without loss and that its 18 colon-for-semicolon errata are each
 reported. Requirements: L1-READ-001, L1-READ-006, L1-READ-007. **Suspect**

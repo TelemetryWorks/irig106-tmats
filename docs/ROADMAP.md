@@ -532,6 +532,11 @@ renderers against that policy; internal evidence is not itself a wire schema.
 
 ### Known suspect-delimiter diagnostic
 
+Review the [warning-only contract](research/2026-12-20-suspect-delimiter-diagnostic-contract.md)
+and its schema mapping before seeking the owner's implementation go-ahead.
+Retain the specific C-8 suggestion payload as deferred work for the later
+edit contract, rather than removing that obligation.
+
 Owner scope decision, 2026-12-14: plan only a diagnostic for the known
 colon-for-semicolon pattern exemplified by Appendix C-8 in 0.1. Keep its
 located warning,
