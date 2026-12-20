@@ -55,3 +55,18 @@ request. Neither is a cryptographic signature: there is no key.
 * Good: D5 and D6 cannot occur by construction; the checksum is free.
 * Good: users of `igDisplayTMATS` can compare flex signatures directly.
 * Bad: the flex signature carries `irig106lib`'s quirks forever, by design.
+
+
+## Owner release-scope amendment — 2026-12-20
+
+Owner decision, relayed by the coordinator on 2026-12-20: flex is excluded
+from 0.1 and deferred to a later release, with no later version assigned.
+Version 0.1 ships only the standard G\SHA TMATS checksum feature, including
+its existing compute/verify/stamp obligations. The original compatibility
+decision above remains the later flex obligation; it is not deleted.
+
+All flex reference evidence, scripts and CI qualification are kept unchanged
+and frozen per the practicality audit. No existing check or artifact is
+removed. This amendment changes release scope only: it approves no new
+implementation, dependency, SHA primitive, publication or qualification
+expansion, and leaves core packet-integrity reporting unchanged.

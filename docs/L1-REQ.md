@@ -668,7 +668,14 @@ This defers the engine, not source fidelity or the opt-in safety rule.
 
 **Statement**: The library SHALL compute the irig106.org flex signature exactly as `irig106lib` defines it, and SHALL identify it as non-standard wherever it is presented.
 
-**Rationale**: Compatibility with `igDisplayTMATS`; not part of IRIG 106 (UC-16; ADR-0014). Delivered in 0.1.
+**Rationale**: Compatibility with `igDisplayTMATS`; not part of IRIG 106 (UC-16; ADR-0014). The original release assignment is superseded by the dated scope note below.
+
+**Release scope — owner, 2026-12-20:** Flex is excluded from 0.1 and deferred
+to a later release; no later version is assigned. This statement remains
+verbatim as a later obligation, not deleted or implemented. All existing flex
+reference evidence, scripts and CI qualification are retained unchanged and
+frozen per the audit. Version 0.1's TMATS checksum feature is standard G\SHA
+only. See the [ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20).
 
 **Verification Method**: Test (T)
 
@@ -733,6 +740,14 @@ This defers the engine, not source fidelity or the opt-in safety rule.
 **Statement**: `tmats` SHALL compute, verify, and stamp `G\SHA`, and SHALL compute the flex signature on request.
 
 **Rationale**: "we should add in the different signature functionality into our CLI tool" (owner; UC-15, UC-16, UC-17). Delivered in 0.1.
+
+**Release scope — owner, 2026-12-20:** The G\SHA compute/verify/stamp clauses
+remain in 0.1. Only the flex-on-request clause is excluded from 0.1 and
+deferred to an unassigned later release, including checksum --flex and
+--include. The statement is retained verbatim; this note supersedes its
+older all-in-0.1 delivery label. Existing reference evidence and qualification
+CI remain unchanged; neither a flex port nor new SHA code/dependencies are
+authorized by this scope decision.
 
 **Verification Method**: Test (T)
 

@@ -46,9 +46,24 @@ plan, amend only these two parts of the earlier full-scope direction:
 
 The [dated audit decisions](research/2026-12-13-cli-practicality-audit.md#owner-scope-decisions-2026-12-14)
 record this boundary. Ch9 §9.4.2 p.9-2 and Appendix 9-C p.C-8 supply the
-framing rule/example, not a general typo-repair rule. Flex, mmap, the public
-replay handoff and samples retain their existing owner-pending status; these
-decisions do not approve or defer them. No implementation/readiness follows.
+framing rule/example, not a general typo-repair rule. Those 2026-12-14
+amendments did not settle flex; the 2026-12-20 decision below now does.
+Mmap, the public replay handoff and samples remain owner-pending. No
+implementation/readiness follows from these scope records.
+
+## Owner checksum scope amendment (2026-12-20)
+
+Flex is excluded from 0.1 and deferred to a later release, with no later
+version assigned. Version 0.1's TMATS checksum feature is standard G\SHA only:
+compute, verify and final-byte verified stamp remain required. The flex
+obligations/statements remain as deferred work, not deleted or completed.
+All existing reference evidence, vectors, scripts and CI qualification remain
+unchanged and frozen; existing checks are not removed. See the
+[ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20).
+
+This does not authorize a SHA primitive/dependency, implementation or release.
+Core DATA and secondary-header integrity reporting stay separate and unchanged.
+Mmap, replay, unassessed-class strict policy and sample questions remain open.
 
 ## Published dependency prerequisites for tmats 0.1
 
@@ -82,23 +97,24 @@ not a substitute for requirements or a new source of requirement IDs.
 | Raw code-name/pattern lookup and locations | L1-VIEW-001 |
 | Interpretation register and vendor/extension handling | L1-REG-006; L1-EXT-003 |
 | Byte-faithful writing and no implicit normalization; transformation engine deferred to 0.2 | L1-WRT-001, 002 |
-| SHA compute, verify, final-byte verified stamping, labelled flex compatibility signature | L1-SUM-001 through L1-SUM-004 |
+| Standard G\SHA compute, verify and final-byte verified stamping; flex deferred beyond 0.1 | L1-SUM-001, L1-SUM-002, L1-SUM-004; L1-SUM-003 retained for a later release |
 | No library I/O; bounded handling of arbitrary input, guard rails and coverage | L1-IO-001; L1-ROB-001, 002, 003 |
 | Recording/text input, every complete record, show modes, extract, checksums, text/JSON, safe output, core-backed borrowed DATA slicing | L1-CLI-001 through L1-CLI-009 |
 | Measured parser and recording-scan performance | L1-PERF-001 |
 | Lockstep versions, MSRV/platform/WASM checks, dependency policy, binary SBOM and provenance | L1-REL-001 through L1-REL-006 |
 
 The `tmats` command scope remains `show` (raw, tree, channel summary),
-`extract`, `checksum` (SHA and flex), `verify`, and `stamp`, with every
+`extract`, `checksum` (standard G\SHA only), `verify`, and `stamp`, with every
 complete setup record addressable, plain text and versioned JSON output.
 [CLI.md](CLI.md) governs command behavior. Help/version alone is insufficient.
 The [command-table/schema contract](research/2026-12-12-cli-command-schema-contract.md)
 and [schema 1.0](schema/tmats-report-1.0.md) were reviewed through #299. Joey's
 seven answers are recorded in contract §8, dated 2026-12-13; they are not code
 approval. The [practicality audit](research/2026-12-13-cli-practicality-audit.md)
-separates standard-backed tasks, policy and missing proof. Its deferrals are
-recommendations only; explicit owner scope changes and implementation go-ahead
-remain required. Missing checksum/registry/time/replay prerequisites remain
+separates standard-backed tasks, policy and missing proof. Recommendations
+alone change no scope; its dated owner decisions record the normalization,
+diagnostic and now flex amendments. Other changes and implementation still
+require explicit authorization. Missing checksum/registry/time/replay prerequisites remain
 0.1 gates; the contract does not move required commands to a later release.
 
 Full registry generation and validation, general resolved format/measurement
@@ -552,8 +568,9 @@ recommends documentary closure subject to exact-head and owner review plus
 accepted handoff; it separates mechanical family-three work from component/
 release readiness and starts neither restructure nor parser code here. The [earlier audit](research/2026-11-27-family2-coverage-audit.md)
 is a dated snapshot; its missing lookup-state finding and batch estimate are
-historical. Build/report implementation and flex/assembly/resource design or
-source gates remain explicit. Normalization implementation is a dated 0.2
+historical. Build/report implementation and assembly/resource design or
+source gates remain explicit; a production flex port is now post-0.1 under
+the owner's 2026-12-20 amendment. Normalization implementation is a dated 0.2
 deferral, not an unreported 0.1 completion.
 Documentation linkage and green prototype CI are not implementation evidence.
 The owner extract decisions are already made and are recorded in
@@ -610,9 +627,11 @@ follows from the structural slice.
 The [checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
 is accepted through #287 (`b8a88848`). Its option-C
 [domain/vector and CI-only flex qualification implementation](research/2026-12-09-checksum-qualification-implementation.md)
-adds no hash kernel or new dependency. SHA-256 and a production Rust flex port
-stay deferred; any new dependency still needs explicit owner approval.
-Record-facing verify/stamp, full R4/R5 acceptance, bounded time views,
+adds no hash kernel or new dependency. The standard SHA-256 kernel and
+record-facing verify/stamp remain 0.1 implementation gates, with any new
+dependency still requiring explicit owner approval. The production Rust flex
+port is deferred beyond 0.1 (owner, 2026-12-20); all qualification evidence,
+scripts and CI checks remain unchanged and frozen. Full R4/R5 acceptance, bounded time views,
 writing, CLI, copy/traversal sample/reference evidence, platform/consumer, package/release
 evidence and trusted-publishing.yml remain open. Qualification alone does not
 close the full checksum gate.

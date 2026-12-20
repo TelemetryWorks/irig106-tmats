@@ -463,8 +463,11 @@ is copied/charged before retention, while other data payloads remain zero-copy.
   evidence that decided it — the body's final byte, gaps, CSDW changes,
   repeated single-entry attributes (ADR-0031, INT-034). Only complete records
   govern by default; uncertainty is reported, never guessed.
-- **Checksums:** `G\SHA` and the flex signature are computed over the
-  assembled body.
+- **Checksums:** standard `G\SHA` uses the assembled body in 0.1. Flex
+  compatibility over that body is deferred beyond 0.1 (owner, 2026-12-20).
+  Keep its reference evidence/scripts/CI frozen and unchanged; the
+  [ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20) changes
+  release scope, not the accepted later compatibility semantics.
 
 Completeness follow-up (2026-11-23): INT-034's "followed by another packet"
 means SAME-CHANNEL. An otherwise complete boundary-ending EOF run remains
@@ -814,7 +817,7 @@ ecosystem types from `irig106-types`; the two-crate lockstep workspace
 (`irig106-tmats` and `irig106-tmats-cli`, binary `tmats`); the ONE Chapter
 10 reader in core, consumed by the CLI (ADR-0036); `G\SHA`
 over the original bytes and the flex signature as a labelled compatibility
-option; no I/O in the library; the edition strategy; the two-layer registry
+option (post-0.1 under the owner's 2026-12-20 scope amendment); no I/O in the library; the edition strategy; the two-layer registry
 with reviewed interpretations and defined condition semantics (ADR-0022);
 validation in four passes over effective values (ADR-0023); derived
 parameters parsed, validated, and described here and evaluated in

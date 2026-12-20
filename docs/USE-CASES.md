@@ -345,7 +345,12 @@ offers the stamp edit.
 These are integrity checks, not cryptographic signatures: there is no key, so
 they detect accidental change, not tampering.
 
-### UC-16 Compute the irig106.org "flex signature" — *0.1, opt-in*
+### UC-16 Compute the irig106.org "flex signature" — *post-0.1, opt-in*
+
+**Release scope — owner, 2026-12-20:** excluded from 0.1 and deferred to a
+later release, unassigned. The use case and its reference evidence remain;
+no flex port, flag or output mode is part of 0.1. See the
+[ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20).
 
 **Actor:** analysts comparing configurations; users of irig106.org tools.
 **Trigger:** the caller needs a signature compatible with `igDisplayTMATS` /
@@ -385,7 +390,7 @@ Programmers' Handbook) and the viewing parts of `igDisplayTMATS`:
 | `tmats checksum FILE` | Print the `G\SHA` value (UC-15) | 0.1 |
 | `tmats verify FILE` | Check the embedded `G\SHA`; exit status reflects the result | 0.1 |
 | `tmats stamp FILE -o OUT` | Write a copy with `G\SHA` inserted or updated | 0.1 |
-| `tmats checksum --flex [--include ...] FILE` | irig106.org flex signature (UC-16) | 0.1 |
+| `tmats checksum --flex [--include ...] FILE` | irig106.org flex signature (UC-16), retained for a later release | Post-0.1; owner 2026-12-20 |
 | `tmats validate FILE` | TMATS text rules: syntax, required fields, valid values, duplicates and cross-references (UC-06/07); recording or text input by content | 0.2+ increments |
 | `tmats diff A B` | Compare two documents (UC-11) | 0.2 |
 

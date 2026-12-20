@@ -21,18 +21,26 @@ Normative schema: [report 1.0](../schema/tmats-report-1.0.md).
 
 ## 1. Scope and readiness
 
+**Release-scope amendment — owner, 2026-12-20:** flex is excluded from 0.1
+and deferred to a later release, unassigned. Only standard G\SHA checksum
+commands ship in 0.1. All flex reference evidence/scripts/CI qualification
+remain unchanged and frozen. Retained flex grammar below is post-0.1 design,
+not an accepted 0.1 request. This approves no implementation or dependency.
+
 | Release | Commands and obligations |
 | --- | --- |
-| 0.1, required | help/version; show channel summary, tree, raw; extract; checksum SHA and explicit flex; verify; stamp; content-selected recording/text input; every record addressable; text/JSON reports; safe byte output; reusable mounted runner. |
-| 0.1 prerequisites still open | Reviewed R-entry definitions and bounded time views for summary; reviewed registry-backed pattern matching; SHA kernel/verification/stamp and production flex compatibility; all-record command access; public replay qualification handoff; exact command/result APIs and implementation acceptance. |
-| Later | validate, diff, resolved cross-group/channel graph, full configuration timeline, general semantic edits/normalization, counter rewriting, XML interpretation, implicit cross-file sessions, browser/WASM bindings. |
+| 0.1, required | help/version; show channel summary, tree, raw; extract; checksum standard G\SHA only; verify; stamp; content-selected recording/text input; every record addressable; text/JSON reports; safe byte output; reusable mounted runner. |
+| 0.1 prerequisites still open | Reviewed R-entry definitions and bounded time views for summary; reviewed registry-backed pattern matching; SHA kernel/verification/stamp; all-record command access; public replay qualification handoff; exact command/result APIs and implementation acceptance. |
+| Later | flex compatibility (--flex / --include; release unassigned), validate, diff, resolved cross-group/channel graph, full configuration timeline, general semantic edits/normalization, counter rewriting, XML interpretation, implicit cross-file sessions, browser/WASM bindings. |
 
 The prerequisite row is NOT a deferral of the required 0.1 commands. A build
 that merely reports those commands unavailable cannot pass full 0.1 acceptance.
 The owner's 731-row comparison review/export is still needed for definitions;
 no guessed registry or private prototype data may fill that gap. The checksum
 qualification has domains/vectors/reference evidence, not an approved SHA
-kernel or production flex implementation. Any dependency still needs approval.
+kernel or production flex implementation. Standard SHA remains a 0.1 gate;
+production flex is post-0.1 under the amendment above. Existing qualification
+continues unchanged; any dependency still needs approval.
 
 CLI computation uses reviewed library ports, not a second parser, packet
 finder, checksum implementation or direct access to private assessments.
@@ -97,7 +105,6 @@ A standalone input has one record, numbered 1; any other selection refuses.
 | `show --raw INPUT` | none | Original selected text bytes only on stdout. No labels, separators, newline, JSON wrapper or checksum exclusion. Accompanying report is on stderr under Q-F A; --format selects that report only. Q-A A requires --record N for multi-record input. |
 | `extract INPUT -o OUT` | `--force`, `--strict` | Original selected text bytes at OUT; qualification/report on stdout for a file destination, stderr for stdout bytes (Q-F A). Q-A A requires --record N for multi-record input. Recording input required; a text input is an input-route error, not silently copied. |
 | `checksum INPUT` | none | One SHA calculation result per selected record; a calculation is not verification. Exact G\SHA domain from the reviewed checksum contract. |
-| `checksum --flex INPUT` | `--include LIST` | Explicit non-standard flex result, `OO-SSSSSSSS`, never substituted for G\SHA. LIST is `all` or comma-separated distinct `comments,vendor,g` in any order; absent LIST includes none. Empty/unknown/duplicate entries and mixing `all` with names refuse. |
 | `verify INPUT` | none | Embedded G\SHA verification: match, mismatch, malformed, absent, duplicate/indeterminate or unavailable, preserving the library's reasons and every occurrence. |
 | `stamp INPUT -o OUT` | no --force (Q-B B) | New final-byte-verified output, original input unchanged. Selected record only; no implicit batch rewriting of a recording. Only a new output file or stdout; existing files/aliases refuse (Q-B B). |
 
@@ -109,11 +116,25 @@ Pattern lookup accepts only whole-part/index `*` using reviewed metadata, never
 partial globs/regex or a fallback to literal matching. Missing registry support
 is Unavailable, not zero matches. Original and interpreted canonical names
 remain distinct under INT-038; arguments are never normalized into source text.
-`--include` without `--flex`, `--force` outside an approved destination mode,
+`--force` outside an approved destination mode,
 `--strict` outside extract, and all other nonapplicable flags are usage errors.
 No `--json`, `--fail-on`, `--in-place`, `--all` or implicit ambiguity override.
 `--edition` belongs to the later validation request table; it is not accepted
 and ignored by these 0.1 commands.
+
+`--flex` and `--include` are also **not accepted in 0.1**: each is a local
+usage.unknown_option error (class 2) before input/output acquisition, never a
+no-op, calculated/refused flex result or fallback to SHA. The accepted-prefix
+--format rule still applies. The following design is retained for a later
+release only; its option-combination/default/format rules are not dropped:
+
+| Post-0.1 request | Later options | Preserved behavior, not 0.1 grammar |
+| --- | --- | --- |
+| `checksum --flex INPUT` | `--include LIST` | Explicit non-standard flex result, `OO-SSSSSSSS`, never substituted for G\SHA. LIST is `all` or comma-separated distinct `comments,vendor,g` in any order; absent LIST includes none. Empty/unknown/duplicate entries and mixing `all` with names refuse. |
+
+In that later mode, --include without --flex is a usage error; valid flag
+order is independent (e.g. checksum --include all --flex INPUT). These tokens
+remain invalid for 0.1 even though their future grammar is documented.
 
 Raw show, extract and stamp ALL accept `--format text|json` for their
 accompanying report ONLY. No option encodes their byte payload. Q-F A sends the
@@ -248,7 +269,7 @@ Parsing has two phases, both before I/O or execution:
    checks: operand count, required `-o`, conflicts, then applicability to the
    final command/mode, in that fixed category order and request-table order
    within each category. Use the format accepted by the completed scan for
-   any such error. This accepts `checksum --include all --flex IN` regardless
+   any such error. This accepts `show --literal COMMENT --tree IN` regardless
    of flag order. Nonapplicability of --level to raw show is checked here, not
    while encountering --raw or --level. Both `show --level warn --raw --format
    json IN` and its option permutations therefore produce a JSON usage
@@ -269,8 +290,12 @@ input/output acquisition on class 2. Complete help/version requests retain
 | `--format json` | JSON: missing input is a whole-request failure. |
 
 `tmats extract --format json IN` likewise reports missing required -o as a
-JSON usage diagnostic after the scan. `tmats checksum --include all --flex
---format json IN` is valid, not a deferred diagnostic case.
+JSON usage diagnostic after the scan. `tmats show --literal COMMENT --tree
+--format json IN` is valid. By contrast, 0.1 `tmats checksum --flex --format
+json IN` fails locally with a text usage.unknown_option diagnostic;
+`tmats checksum --format json --include all IN` fails with a JSON usage
+diagnostic because that format pair was already accepted. Neither opens input
+or emits a flex result.
 
 Input/output diagnostics after a valid request use its selected/default report
 format. JSON diagnostics are the schema's ONE diagnostic-only envelope on
@@ -349,12 +374,13 @@ as the oracle. No private recordings or new test/benchmark dependencies.
 | Area | Must fail in both directions |
 | --- | --- |
 | Parsing | Command not first accepted; dash stream operand after -- treated as a file or ./- treated as a stream; -o ./- refused or -o - treated as a file; unknown/trailing/repeated/conflicting tokens accepted; valid options or explicit '-' refused; source opened on usage error; lossy path/number repair; record 0/overflow accepted; full 1-based record selection rejected or slot-reuse misselection. |
+| Deferred flex scope | Accept --flex/--include in 0.1, ignore them or fall back to SHA; emit a flex calculation instead of usage class 2; require a production flex port for 0.1; delete or weaken retained reference qualification. |
 | Bytes and records | Raw wrapped/labelled/normalized, high bytes lost, empty contributors removed; cut/XML/ambiguous/DATA-failed bytes over-withheld by default extract; --strict accepts the six classes or refuses information alone; known alias allowed by --force or unrelated new output refused. |
 | Source identity | Record reordering/deduplication, unavailable branch hidden, exact lookup canonicalized, wildcard guessed without registry; UTF-8 query normalized; under Q-G A, a removed query escape accepted, unrepresentable queries silently repaired, or valid UTF-8 query tokens over-refused; disabled TIMEIN filtered or DSI/order used as a clock association. |
 | Schema | Missing/wrong version, incompatible change labelled minor, character/byte confusion, all 256 bytes not round-tripping hex, non-BMP escaping wrong, count/offset beyond 2^53 rounded, unknown optional field breaking a compatible reader; unknown status treated as Passed; a compatible new command/mode forces a major bump, breaks an old reader's envelope, or is treated as a decoded success by that reader. |
 | Qualification | Cut lost beside Ambiguous; pending/Unknown flattened to clean/Complete; false Unavailable for available structural facts; missing reason treated as mismatch or vice versa; DATA and SHA status leakage in either direction; Format 4/flex accepted as G\SHA. |
 | Choice/report parity | Default/declared/assumed/fallback swapped; Quiet count missing at 0 or counting fields rather than exact findings; suppression deletes source diagnostics; text and JSON select different facts or exits; basis ambiguity reason/candidate count lost. |
-| I/O and exits | Wrong diagnostic format for any accepted-prefix/whole-request table case (including invalid, missing or repeated --format); nonapplicability checked before a later --flex or --raw establishes the final mode; raw report format changes payload or differs from extract's report rule; Q-F's byte-stdout exception applied to ordinary result stdout; under Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
+| I/O and exits | Wrong diagnostic format for any accepted-prefix/whole-request table case (including invalid, missing or repeated --format); nonapplicability checked before a later --tree or --raw establishes the final mode; raw report format changes payload or differs from extract's report rule; Q-F's byte-stdout exception applied to ordinary result stdout; under Q-D A, a failed usage diagnostic changes 2, input-then-output returns 4 or output-then-input returns 3; complete failed-check JSON omitted; input failure reported success/EOF; output failure returned 0/1; partial JSON trusted; retry on Interrupted, cause replaced, short writes lost, over-report after short write panics; external prefix rolled back or a fresh retry resumes implicitly. |
 | Work and memory | Host delivery allocates or scans archives for reports; uncharged renderer/workspace copy; budget refusal changes previous state; post-drop view/replay fails; read-only reports mutate assessment/version/terminal state. |
 
 Each enabling implementation PR records nonzero baselines and separate lib,

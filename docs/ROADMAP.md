@@ -86,7 +86,20 @@ only: no replacement-edit suggestion, automatic fix or repair/edit engine.
 Review its precise diagnostic/report contract before implementation; do not
 broaden it into a general typo detector. The
 [owner decision record](research/2026-12-13-cli-practicality-audit.md#owner-scope-decisions-2026-12-14)
-records these changes. Flex, mmap, replay and sample items remain owner-pending.
+records these changes. The flex decision is recorded below; mmap, replay and
+sample items remain owner-pending.
+
+### Flex compatibility after the first release
+
+Owner decision, 2026-12-20: keep only the standard G\SHA checksum feature in
+0.1. Flex, --flex and --include are excluded from that release and deferred
+to a later release, not assigned a version. Retain every reference artifact,
+script and CI qualification check unchanged and frozen; this is no request
+for a rewrite or another qualification expansion. Use the preserved evidence
+when a later flex port is scheduled, with its existing compatibility gates.
+The [ADR amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20) records the
+decision. It approves no SHA implementation/dependency or release and leaves
+other owner questions open.
 
 ### Public replay qualification gate
 
@@ -163,7 +176,7 @@ work, not completed by a decision record. Keep the full documented scope.
 | Patterns / exact lookup | Whole-part/index * over reviewed registry only; ANY-name raw exact lookup; reviewed query implementation/acceptance still required |
 | Host allocation | Zero per-packet steady-state non-setup allocations; real host instrumentation required |
 | File order | First-fragment inventory, closure/takeover separately |
-| Flex reference | Original bbaggerman/irig106lib at the recorded exact revision; CI vectors/arithmetic still unqualified |
+| Flex reference | Original bbaggerman/irig106lib at the recorded exact revision; retain qualification evidence and CI frozen; production feature is post-0.1 (owner, 2026-12-20) |
 | L1-CH10-005 / mixture | Archived edition wording; Complete-only mixture within supplied session; core evidence unchanged |
 | Strict extraction | Listed bad-data kinds/class, not informational notes; no severity-derived predicate |
 | Reader progress | Setup copy A: owned budgeted text, zero core credits retained beyond current packet; concrete copy/admission/adapter proof required |
@@ -461,6 +474,13 @@ assertion or supplied session evidence; otherwise scope is unavailable.
 
 ### Remaining flex source qualification and acceptance
 
+**Release scope — owner, 2026-12-20:** this is a later-port checklist, not a
+production-flex gate for 0.1. Reuse the accepted
+[reference qualification evidence](research/2026-12-09-checksum-qualification-implementation.md),
+and keep its scripts/CI/evidence unchanged and frozen. The earlier constraints
+below remain the compatibility requirements for any later port, not a request
+to repeat or expand the completed qualification work now.
+
 Qualify the exact irig106lib reference revision, relevant source/options and
 build/runtime environment before implementing bit-for-bit flex compatibility.
 Spell out byte/line preparation, filters and complete arithmetic; retain the
@@ -483,8 +503,9 @@ qualification still requires bounded GitHub CI; no local execution is implied.
 Review checksum/verify/stamp command computation as thin library consumers
 for explicitly selected eligible records: preserve defined-domain versus
 value-verdict distinctions, every refusal/finding and final-byte verified
-stamp results. Flex remains explicitly requested, non-standard and never a
-G\SHA replacement; finish its exact compatibility derivation before use.
+stamp results. Flex is deferred beyond 0.1 (owner, 2026-12-20); any later
+port remains explicitly requested, non-standard and never a G\SHA replacement.
+Retain its frozen evidence and compatibility requirements for that later work.
 Owner-signed INT-031 gates incomplete/ambiguous access. Public selection defaults,
 rendered formats and stamp's remaining destination/eligibility policy stay
 separate; ADR-0037 settles extract only.
@@ -940,8 +961,8 @@ assembler takes bytes, not files. Plan:
    copies only setup text into managed storage, retaining no core blocks;
    no local packet/data-checksum implementation. Data checksum evidence is
    passed as core provides it (NotChecked until core's owner-scheduled feature).
-4. *Checksums*: `G\SHA` and the flex signature are computed over the
-   assembled record.
+4. *Checksums*: standard `G\SHA` uses the assembled record in 0.1; the
+   labelled flex compatibility feature is post-0.1 (owner, 2026-12-20).
 5. *Session rules* reported across setup records: ASCII and XML not mixed;
    SRCC = 1 preceded by a configuration-change event packet; a setup record
    on a channel other than `0x0000` in a 106-17-or-later recording (a
@@ -1668,7 +1689,7 @@ of 0.3 or that recording cross-checks belong in a `tmats check` command.
 | Version | Theme | Scope |
 |---------|-------|-------|
 | before 0.1 | Restructure | The workspace layout and the reusable CLI library (virtual root and crates/apps layout per owner-decided W1, with W2/W3 unchanged), with CI green before and after; no new library code until it is done. |
-| 0.1 | Read | Lossless parser for code-name (ASCII) TMATS, with the suspected-semicolon diagnostic (L1-READ-007). Setup records assembled from their packet fragments, with provenance, the CSDW fields, and the session rules (L1-CH10-001, 002, 004–006). The TMATS edition and recording-format version declared, and a labelled validation basis (L1-EDN-002, 005). Lookup by code name. V and X groups preserved and linked. Byte-faithful writer. `G\SHA` compute, verify, and stamp — the stamp as the minimal verified transaction it needs (L1-SUM-004) — and the flex signature. The interpretation register seeded. The WebAssembly build checked in CI (L1-REL-003). First crates.io release of both crates. Bounded time view for irigtime (L1-VIEW-007 channel fields and applicable L1-VIEW-004/005/006/008), as specified in `docs/RELEASE-0.1.md`. **`tmats` CLI**: `show` in raw, tree, and channel-summary form (the three `idmptmat` formats), `extract`, `checksum` (`G\SHA`, `--flex`), `verify`, `stamp`; every setup record in a recording; plain text and JSON output. |
+| 0.1 | Read | Lossless parser for code-name (ASCII) TMATS, with the suspected-semicolon diagnostic (L1-READ-007). Setup records assembled from their packet fragments, with provenance, the CSDW fields, and the session rules (L1-CH10-001, 002, 004–006). The TMATS edition and recording-format version declared, and a labelled validation basis (L1-EDN-002, 005). Lookup by code name. V and X groups preserved and linked. Byte-faithful writer. `G\SHA` compute, verify, and stamp — the stamp as the minimal verified transaction it needs (L1-SUM-004) — with flex deferred beyond 0.1 (owner, 2026-12-20). The interpretation register seeded. The WebAssembly build checked in CI (L1-REL-003). First crates.io release of both crates. Bounded time view for irigtime (L1-VIEW-007 channel fields and applicable L1-VIEW-004/005/006/008), as specified in `docs/RELEASE-0.1.md`. **`tmats` CLI**: `show` in raw, tree, and channel-summary form (the three `idmptmat` formats), `extract`, `checksum` (standard `G\SHA` only), `verify`, `stamp`; every setup record in a recording; plain text and JSON output. |
 | 0.2 | Registry, views and explicit normalization | Actual normalization engine for explicit order/newline/counter transforms, deferred by the owner on 2026-12-14; 0.1 retains no implicit changes. Spec-derived registry for the baseline edition (106-24R1) covering every group in Chapter 9 (G, T, R, M, P, D, B, S, Q, C, H, V, X), with counter and link declarations. Typed accessors generated from it. Channel views resolving R through P/B/S/Q to D and C, with link states (L1-VIEW-002, 003, 006) and effective values (L1-VIEW-004): each channel's recorder settings, format definition, measurement locations, and conversions — what `irig106-decode` needs first. The channel-type table and each channel's packet data types (L1-VIEW-009), the remaining measurement time-word views (L1-VIEW-007) beyond the bounded channel subset delivered in 0.1, and the remaining labelled assumptions (L1-VIEW-008). TMATS-side support for the packet check (L1-CH10-007) consumed by `irig106-validator`, and the configuration timeline (L1-CH10-008), with the attribute-by-attribute comparison it uses (L1-WRT-005). **`tmats` CLI**: incremental `validate`, readable `show`, field/byte `diff`, full external override and requested clean-up per the 2026-11-27 direction above; resolved-link/timeline views grow as ready. JSON follows owner Q26/ADR-0039; richer views extend the reviewed schema under its compatibility policy. |
 | 0.3 | Validate | Registry-driven validation in four passes: required/allowed-when rules, keywords, ranges, value types, counters and index consistency, cross-group references. Derived parameters parsed, validated, and described (L1-DER-001 to 005). User registries, severity policy, custom rules. Extend `tmats validate` incrementally; its initial text-rule functionality is planned for 0.2+ above and does not wait for this whole theme. |
 | 0.4 | Editions | Registry deltas for every edition from 106-04 to 106-24R1 (including renamed codes such as `R-x\DST-n` → `R-x\CDT-n`, to be confirmed), a generated `VERSION-DELTAS.md`, edition-aware validation, and compatibility checks, named as such, for editions the registry does not cover (L1-EDN-006). |
@@ -2165,8 +2186,9 @@ Implement the reviewed [R2c private phase kernel](research/2026-12-01-phase-tran
 4. The [private checksum qualification contract](research/2026-12-08-checksum-qualification-contract.md)
    is accepted in #287; track its
    [option-C qualification evidence](research/2026-12-09-checksum-qualification-implementation.md).
-   SHA-256, the Rust flex port and registry-dependent verify/stamp remain
-   separate gates; dependency approval remains explicit. Remove the private
+   Standard SHA-256 and registry-dependent verify/stamp remain 0.1 gates;
+   the Rust flex port is post-0.1 (owner, 2026-12-20), with existing reference
+   evidence/scripts/CI unchanged and frozen. Dependency approval remains explicit. Remove the private
    checksum-domain `cfg_attr(not(test), allow(dead_code))` at its first
    production consumer (not during this qualification-only slice). Finish
    bounded time views and the full CLI under their reviewed contracts. For

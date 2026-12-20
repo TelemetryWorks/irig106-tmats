@@ -7,6 +7,15 @@ wire encoding. No Rust serialization API or dependency is approved. A matching
 machine-readable schema and independent valid/invalid instances must land with
 first implementation; Markdown alone is not schema-validation evidence.
 
+## Owner checksum scope amendment (2026-12-20)
+
+Only standard G\SHA calculation is in the initial 0.1/schema-1.0 checksum
+shape. Flex and its --flex / --include grammar are post-0.1, with no later
+release assigned. The later flex wire design is preserved below, not emitted
+by a 0.1 producer. No schema producer exists yet; this narrows the initial
+1.0 proposal, not a shipped format. Future additions still follow §1's
+compatibility rules. Reference evidence/scripts/CI stay unchanged and frozen.
+
 ## 1. Encoding and compatibility
 
 One JSON object per report, UTF-8 containing only ASCII bytes. Non-ASCII
@@ -110,9 +119,22 @@ refusals use their diagnostic code, never a new structural Reason. A refusal/unk
 | show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. Owner Q-G A permits UTF-8 NAME/PATTERN tokens only; no query escape syntax. The HexBytes report value preserves the exact UTF-8 query bytes, not an alternative CLI input syntax. |
 | raw show | `mode:"raw", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this accompanying qualification report. |
 | extract | `mode:"extract", entries:[{ record, status, reasons, delivery:Delivery, strict_preflight:StrictPreflight or null }]`. Original text goes to its byte sink; strict_preflight is null only when --strict was not requested. The conditional unassessed-class policy is open in the preflight contract. |
-| checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha"\|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
+| checksum | `mode:"sha", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha", value:string or null, reasons:[Reason], refusal:Diagnostic or null }`. Calculated value is `2-` + 64 lower-case hex. A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. Flex mode/domain and its included filters are not 0.1 fields. |
 | verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"\|"mismatch"\|"absent"\|"malformed"\|"indeterminate"\|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
 | stamp | `entries:[{ record, status, reasons, final_verification:Verification, delivery:Delivery }]`. Success requires final-byte verification match and successful delivery; verification without delivery is not command success. |
+
+**Retained post-0.1 flex design — owner scope amendment, 2026-12-20:**
+`mode:"flex"` with `Calculation.domain:"flex"`, the non-standard
+`OO-SSSSSSSS` value and flex-only `included:[string]` are deferred, not part
+of the initial 0.1/schema-1.0 checksum shape. In the later proposal included
+lists comments,vendor,g in that fixed order when enabled; all expands to all
+three. These names/order/value rules are preserved, not a new standard
+checksum or an approved future schema version. No included filter is accepted
+or emitted for standard SHA. A future flex mode needs its own reviewed schema
+extension under §1; it is not silently activated in 1.0. Requests using the
+postponed flags in 0.1 follow the existing usage-2 diagnostic rule, not a
+calculated/refused flex envelope. Wrong-domain protections against using a flex
+value as G\SHA remain; deferral never makes the domains interchangeable.
 
 Collection<T> = `{ "status":"available"|"unavailable", "items":[T],
 "reasons":[Reason] }`. Available means enumeration complete, not semantically
