@@ -13,6 +13,16 @@ The seven owner answers are recorded in contract §8 (Joey, 2026-12-13). The
 scope reduction or implementation/readiness claim; explicit go-ahead for code
 remains required.
 
+## Owner checksum scope amendment (2026-12-20)
+
+Only standard G\SHA checksum commands are in 0.1. Flex and its --flex / --include
+options are excluded from 0.1 and deferred to a later release, not assigned a
+version. The older flex grammar below is retained as post-0.1 design; it is not
+accepted by the 0.1 request table. All existing flex reference evidence, scripts
+and CI qualification stay unchanged and frozen. See the
+[ADR-0014 amendment](adr/0014-tmats-checksums.md#owner-release-scope-amendment--2026-12-20). This records scope,
+not SHA implementation/dependency approval or release readiness.
+
 ## 1. Purpose and scope
 
 `tmats` is a focused tool for looking at, extracting, and checking TMATS. It
@@ -38,7 +48,7 @@ select no argument grammar, report format, exit mapping or adoption policy.
 
 ### Checksum command computation boundary
 
-L2-CLI-012/013 derive checksum, verify, explicit flex and stamp computation
+L2-CLI-012/013 derive checksum, verify, post-0.1 explicit flex and stamp computation
 for a supplied eligible document/revision. They preserve library verdicts,
 findings and transaction failures; they do not define rendered output or
 selection defaults. Owner-signed INT-031 gates incomplete/ambiguous access.
@@ -58,7 +68,7 @@ results do not bypass packet admission or record-access gates.
 | `tmats show --raw FILE` | The TMATS exactly as stored — `idmptmat -r` | 0.1 |
 | `tmats extract FILE.ch10 -o OUT` | Byte-exact extraction; --force and --strict are owner-approved spellings (2026-11-27, ADR-0037); remaining grammar held | 0.1 |
 | `tmats checksum FILE` | Print the `G\SHA` value (`2-` + 64 lower-case hex) | 0.1 |
-| `tmats checksum --flex [--include ...] FILE` | irig106.org flex signature (non-standard; UC-16) | 0.1 |
+| `tmats checksum --flex [--include ...] FILE` | irig106.org flex signature (non-standard; UC-16); excluded from 0.1 by owner, 2026-12-20 | Post-0.1; release unassigned |
 | `tmats verify FILE` | Compare the embedded `G\SHA` with the computed value | 0.1 |
 | `tmats stamp FILE -o OUT` | Write a copy with `G\SHA` inserted or updated | 0.1 |
 | `tmats validate FILE` | TMATS text rules: syntax, required fields, valid values, duplicates and cross-references (UC-06/07); recording or text input by content | 0.2+ increments |
@@ -238,6 +248,11 @@ five"):
    macOS binaries and SHA-256 checksums from one tag), set up before 0.1.
    This historical tooling choice is superseded by the current trusted-publishing
    protocol in [RELEASING](RELEASING.md); no new release dependency is selected here.
+
+**Release-scope amendment — owner, 2026-12-20:** item 2's flex flag/format
+policy is retained for a later release; --flex and --include are not in 0.1.
+The earlier decision is not erased. Reference evidence/scripts/CI remain
+unchanged and frozen; no implementation is authorized by retaining the design.
 
 The Q26 format choice and the seven follow-up choices are settled. See the
 [2026-12-13 owner decisions](research/2026-12-12-cli-command-schema-contract.md#8-owner-decisions-adr-0033--joey-2026-12-13).

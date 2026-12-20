@@ -1354,6 +1354,13 @@ eligibility/governance decisions. No new owner interpretation is selected.
 
 ## Checksum command computation (family 2, batch 35)
 
+**Release scope — owner, 2026-12-20:** L2-CLI-012's flex clause and its
+L3-CLI-048 / flex portion of L3-CLI-051 are excluded from 0.1 and deferred to
+a later release, not assigned a version. Standard G\SHA computation,
+verification and L2-CLI-013 stamping stay in 0.1. Statements remain verbatim;
+all existing flex reference evidence/scripts/CI qualification are retained
+unchanged and frozen, not made a production-flex release obligation.
+
 These derive L1-CLI-005 for explicitly selected, eligible document/revision
 inputs; no public selection syntax, multi-record default or report rendering
 is chosen. The [source/owner brief](research/2026-11-27-checksum-commands-and-owner-questions.md)
@@ -1383,6 +1390,12 @@ no command below implicitly approves its labelled ambiguous-split option.
 
 
 ## Flex compatibility source/acceptance (family 2, batch 36)
+
+**Release scope — owner, 2026-12-20:** L2-SUM-004/005 and their flex children
+are retained verbatim as later-release obligations, excluded from 0.1.
+No later release is selected. The qualified reference evidence, scripts and
+CI remain unchanged and frozen; the deferral does not discard that work or
+remove its existing checks. The production flex port is not a 0.1 gate.
 
 These derive L1-SUM-003's accepted ADR-0014 compatibility decision, not an
 IRIG algorithm or public output format. The [source/gap note](research/2026-11-27-flex-compatibility-acceptance.md)

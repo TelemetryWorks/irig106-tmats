@@ -3218,6 +3218,12 @@ invented in PacketFacts. Structured assertions choose no rendered schema.
 
 ## Checksum command computation acceptance (family 2, batch 35)
 
+**Release scope — owner, 2026-12-20:** L3-CLI-048 and the flex path in
+L3-CLI-051 are excluded from 0.1 and deferred to a later release (unassigned).
+Their statements are retained verbatim. All standard G\SHA compute/verify/
+stamp paths remain 0.1 obligations; the existing flex reference evidence,
+scripts and CI qualification remain untouched and frozen.
+
 Existing library contracts provide digest/exclusion/transaction semantics;
 these command children preserve them without a second implementation.
 Owner-signed INT-031 gates incomplete/ambiguous record access. Tests of refused
@@ -3287,6 +3293,13 @@ L3-CLI-049/050; flex readiness still requires its own source-derived tests.
 
 
 ## Flex source-fidelity and acceptance (family 2, batch 36)
+
+**Release scope — owner, 2026-12-20:** L3-SUM-011 through L3-SUM-016 are
+excluded from 0.1 and deferred to an unassigned later release. Keep every
+statement and all existing source/vector/arithmetic/reference evidence,
+scripts and CI qualification unchanged. The retained acceptance rules govern
+a later flex implementation; they do not require a production port for 0.1
+or authorize expanding the frozen qualification machinery.
 
 These derive L2-SUM-004/005 from ADR-0014 and the existing investigation,
 not newly verified reference code. The full source/arithmetic derivation is
