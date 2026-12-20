@@ -103,6 +103,12 @@ asks the owner to retain that reviewed surface or reopen it for an indivisible
 report. It changes no contract; await a direction and, if selected, a replacement
 contract review before implementation authorization.
 
+The [strict-extraction preflight contract](research/2026-12-20-strict-extract-preflight-contract.md)
+proposes the missing pre-write inspection for either replay direction. Review
+its class mapping, source binding and destination fence separately. Await the
+owner's answer on unassessed-class eligibility and the replay choice before
+finalizing signatures/conditional behavior; the draft authorizes no code.
+
 ### Release-pipeline scheduling gate
 
 Family 12 must adopt the organization TRUSTED-PUBLISHING.md binary variant
