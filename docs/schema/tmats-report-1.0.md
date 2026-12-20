@@ -306,8 +306,9 @@ in that order, with each one's provenance pieces in original order. Unknown
 packet/file coordinates remain null; never invent a continuous file span.
 The extra member is not required for other finding codes.
 
-`message` is `possible \u0060;\u0060 typed as \u0060:\u0060` (the JSON text
-for “possible `;` typed as `:`”); `basis` is `INT-013; suspect S1`.
+The decoded `message` string is ``possible `;` typed as `:` ``;
+equivalent legal JSON escaping is allowed. Tests compare the decoded value,
+not a particular spelling of backtick escapes. `basis` is `INT-013; suspect S1`.
 The latter is a display label, not machine-readable registry identity.
 No replacement/edit/suggestion member exists in 0.1. The specific suggestion
 payload remains deferred to 0.5 under ADR-0007/L1-WRT-004 and its own contract;

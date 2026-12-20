@@ -29,6 +29,9 @@ The hash and these printed pages were checked for this draft:
 | Appendix 9-C, p.C-8 (PDF page 208) | Literal colon-ended text exemplifies the suspect pattern | Proof of intent or prevalence in real recordings |
 | Table 9-2, PROGRAM NAME row, p.9-10 | Complete `G\PN` name used in the synthetic acceptance cases below | Validity of any enclosing COMMENT or a complete record |
 | Table 9-7, NUMBER OF MEASUREMENT LOCATIONS / NUMBER OF FRAGMENTS / WORD POSITION rows, p.9-117 | Complete D MML/N, MNF/N and WP shapes in the [source-fixed inventory](2026-11-28-appendix9c-recognizer-inventory.md) | Acceptance of shortened index lists or arbitrary private grammar |
+| Appendix 9-E §E.6.b item h, p.E-4 (PDF page 240) | The expression `A<B \|\| B<<C ? D : E` legitimately contains a colon | A typo at that colon or permission to evaluate the expression in this scanner |
+| Appendix 9-E §E.9(c), p.E-12 (PDF page 248) | The literal `C-6\DCN :DMC;` has a blank before its name delimiter | A warning at an ordinary attribute's actual delimiter |
+| Table 9-11, MEASUREMENT NAME row, p.9-158; ALGORITHM row, p.9-167 | Complete `C-d\DCN` and `C-d\DPA` shapes used in the synthetic wrappers below | Evaluated expression semantics or a registry-readiness claim |
 
 The warning is project policy (INT-013, ADR-0026), **not an IRIG requirement
 or proof of malformed data**. Read the [historical derivation](2026-11-27-suspect-terminator-requirements.md)
@@ -130,8 +133,8 @@ fixes these facts, not Rust enum Debug names:
 - `severity`: `warning`;
 - `class`: `unavailable` (classification into the signed bad-data choice set
   is not established by a suspect heuristic; this is not unavailable severity);
-- `message`: `possible \u0060;\u0060 typed as \u0060:\u0060` when JSON escaped,
-  equivalently the literal message “possible `;` typed as `:`”;
+- `message`: decoded string value ``possible `;` typed as `:` ``;
+  equivalent legal JSON escaping is allowed, not byte-pinned;
 - `basis`: `INT-013; suspect S1` (a display basis, not a registry hash);
 - `locations`: ordered mapped pieces for the candidate colon, following name
   and following colon; standalone locations carry text coordinates and null
@@ -216,6 +219,10 @@ only; no real recording or access permission is implied.
 | `COMMENT:a:G\PN:x:G\PN:y;` | Two warnings at the independently listed interior colons, source ordered; no deduplication or early stop. |
 | Empty following value, e.g. `COMMENT:a:G\PN:;` | One warning; do not require nonempty/valid following data. |
 | Time `COMMENT:12:30:00;`, URL `COMMENT:http://example;`, partial `COMMENT:a:G\P:x;` | No targeted warning; colon or group-prefix presence alone is insufficient. |
+| Single-colon derived expressions: `C-1\DPA:A<B \|\| B<<C ? D : E;` and `C-1\DPA:A?B:C;` | No warning. Literal item/value spans are [0,28)/[8,27) and [0,14)/[8,13); the only value-colon spans are [24,25) and [11,12). The actual delimiter [7,8) cannot be paired with them. First expression comes from E.6.b item h, p.E-4, in a synthetic C DPA wrapper; the short form is the existing L1-READ-007/ADR-0026 synthetic negative, not a claimed verbatim standard record. |
+| Nested ternary: `C-1\DPA:A ? B : C ? D : E;` (synthetic) | No warning. Item [0,26), value [8,25), value colons [14,15) and [22,23); intervening raw [15,22) is ` C ? D `, not a complete name. Kills two-value-colons-implies-warning; do not evaluate the expression. |
+| Ordinary E.9(c) attribute: `C-6\DCN :DMC;` | No warning. Item [0,13), raw name [0,8), meaningful name [0,7), actual delimiter [8,9), value [9,12), terminator [12,13). The trailing SP is not a candidate or value byte. Literal source: p.E-12, formula-style block. |
+| E.9(c) name in lookahead: `COMMENT:a: C-6\DCN :DMC;` (synthetic wrapper) | With C DCN recognition active, one warning at [9,10); item [0,24), value [8,23), following name [11,18), trailing SP [18,19) excluded, following colon [19,20). Pending C DCN recognition instead gives unavailable coverage, never silent available-empty output. Kills failing-to-trim-trailing-SP and treating that SP as the delimiter; source still unchanged. |
 | Missing/extra indices for D MML/N, MNF/N and WP; trailing junk and internal SP | No recognition for a malformed full shape; keep separate known syntax/character findings. No guessed arity. |
 | Actual delimiter `G\PN:x;`, real boundary `COMMENT:a;G\PN:x;`, line break without interior colon | No targeted warning; no cross-item/name-delimiter/line-break detector. |
 | Unterminated `COMMENT:a:G\PN:x` | No targeted warning; retain MissingTerminator; EOF is not a fabricated semicolon. |

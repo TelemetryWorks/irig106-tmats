@@ -2282,7 +2282,10 @@ not read a rejected packet just to manufacture a G\SHA result.
 Planned internal warning checks for L1-READ-007, still suspect
 under ROADMAP S1. Sources: 106-24R1 Ch9 section 9.4.2 p. 9-2, Appendix
 9-C p. C-8, and ADR-0007/0026. G\PN's reviewed name is Table 9-2 PROGRAM
-NAME p. 9-10; synthetic COMMENT values below are intentional byte fixtures,
+NAME p. 9-10. The standard-derived expression and name-edge cases also cite
+Appendix 9-E §E.6.b item h p.E-4 and §E.9(c) p.E-12; C-d\DPA is Table 9-11
+ALGORITHM p.9-167 and C-d\DCN is MEASUREMENT NAME p.9-158. Synthetic wrappers
+are distinguished from literal source text. Synthetic COMMENT values are intentional byte fixtures,
 not an assertion that all such values are errors. Use independently supplied
 recognizer coverage where private-name grammar is pending.
 
@@ -2300,6 +2303,10 @@ ADR-0007/L1-WRT-004 edits remain a separate release/contract question.
 | `suspect_colon_mixed_case_uses_whole_name_rule` | Lowercase g\pn lookahead with own colon qualifies under ASCII comparison, preserving spelling and raw diagnostic location | L3-READ-034, L3-READ-037 |
 | `suspect_colon_control_projection_maps_raw_span` | Following G\P<CR><LF>N: recognized under INT-036 projection: locate the original triggering colon, retain omission information and every control byte | L3-READ-035, L3-READ-037 |
 | `suspect_colon_time_and_url_are_not_code_names` | Separate COMMENT values contain Time 12:30 or https://example.test: no complete recognized code name with own colon, no targeted warning | L3-READ-034 |
+| `suspect_colon_derived_expression_single_colon` | `C-1\DPA:A<B \|\| B<<C ? D : E;`: item [0,28), value [8,27), sole value colon [24,25), no warning. Expression from 106-24R1 Ch9 Appendix 9-E §E.6.b item h p.E-4; C DPA wrapper synthetic. Existing synthetic negative `C-1\DPA:A?B:C;`: item [0,14), value [8,13), sole value colon [11,12), also no warning. Actual delimiter [7,8) is never a candidate in either case. No expression evaluation or real-recording claim | L3-READ-034, L3-READ-037 |
+| `suspect_colon_nested_ternary_two_colons_not_name` | Synthetic `C-1\DPA:A ? B : C ? D : E;`: item [0,26), value [8,25), colons [14,15) and [22,23); raw [15,22) is ` C ? D `, not a whole name. No warning, no two-colons shortcut; frames/source remain unchanged | L3-READ-034, L3-READ-036, L3-READ-037 |
+| `suspect_colon_e9c_blank_before_actual_delimiter` | Literal `C-6\DCN :DMC;`, Appendix 9-E §E.9(c) p.E-12: item [0,13), raw name [0,8), meaningful name [0,7), actual delimiter [8,9), value [9,12), semicolon [12,13). No targeted warning; the name-edge SP is not part of the value | L3-READ-034, L3-READ-037 |
+| `suspect_colon_e9c_blank_before_following_delimiter` | Synthetic `COMMENT:a: C-6\DCN :DMC;`: item [0,24), value [8,23), warning [9,10), following name [11,18), trailing SP [18,19) excluded, following colon [19,20). One warning with active reviewed C-d DCN recognition (Table 9-11 MEASUREMENT NAME p.9-158); if pending, unavailable coverage rather than silent complete-empty. Tests trailing as well as leading SP without editing source | L3-READ-034, L3-READ-035, L3-READ-037 |
 | `suspect_colon_partial_name_or_no_own_colon` | Following G\ or G\PN without its own colon: predicate not satisfied; no prefix match | L3-READ-034 |
 | `suspect_colon_actual_name_delimiter_not_candidate` | `G\PN:x;`: its actual name/value delimiter is not inside the value, no targeted warning | L3-READ-034 |
 | `suspect_colon_does_not_cross_semicolon` | `COMMENT:before:;G\PN:x;`: no lookahead across first item's semicolon, no targeted warning or merged item | L3-READ-034, L3-READ-036 |
