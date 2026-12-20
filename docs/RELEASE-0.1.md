@@ -15,8 +15,35 @@ No implementation or passing-test claim follows from this document. The
 
 This document refines release scheduling in the [roadmap](ROADMAP.md) and
 the consumer boundary in [TMATS-IN-CHAPTER-10.md](TMATS-IN-CHAPTER-10.md).
-Existing [L1 requirements](L1-REQ.md) retain their statements and identifiers.
+Existing [L1 requirements](L1-REQ.md) retain their identifiers; the dated
+owner scope amendments below govern their release assignment.
 A partial time-view delivery does not mark an entire broader L1 implemented.
+
+## Owner scope amendments (2026-12-14)
+
+The owner decisions dated 2026-12-14, relayed in the coordinator's 2026-12-19
+plan, amend only these two parts of the earlier full-scope direction:
+
+- **Normalization:** the actual ordering/newline/counter transformation engine
+  moves to 0.2. Version 0.1 retains byte-faithful output and the no-implicit-change
+  guarantee; it has no normalization engine. Existing signed transformation
+  policies remain requirements for the deferred capability, not 0.1 blockers.
+- **Suspect delimiter:** 0.1 keeps a diagnostic only for the known Chapter 9
+  Appendix C-8 colon-for-semicolon case. It reports suspicion while preserving
+  the input; no automatic fix, replacement-edit suggestion or repair/edit
+  engine is in this diagnostic's scope. The warning remains suspect, without
+  claiming real-recording confirmation. Its detailed diagnostic/report contract
+  must be reviewed separately before implementation. This is a 0.1 exclusion,
+  not a permanent change to ADR-0007 or the later L1-WRT-004 edit policy.
+  The coordinator's 2026-12-19 plan explicitly excludes edit suggestions for
+  this diagnostic. The pattern may occur in other input; it is not restricted
+  to the literal Appendix text.
+
+The [dated audit decisions](research/2026-12-13-cli-practicality-audit.md#owner-scope-decisions-2026-12-14)
+record this boundary. Ch9 §9.4.2 p.9-2 and Appendix 9-C p.C-8 supply the
+framing rule/example, not a general typo-repair rule. Flex, mmap, the public
+replay handoff and samples retain their existing owner-pending status; these
+decisions do not approve or defer them. No implementation/readiness follows.
 
 ## Published dependency prerequisites for tmats 0.1
 
@@ -38,7 +65,7 @@ is authorised/performed by this documentation change.
 
 ## Full 0.1 acceptance scope
 
-The unchanged release obligations are grouped here for review. L2/L3 and
+The release obligations, including the dated scope amendments above, are grouped here for review. L2/L3 and
 acceptance tests must precede implementation in each area; this inventory is
 not a substitute for requirements or a new source of requirement IDs.
 
@@ -49,7 +76,7 @@ not a substitute for requirements or a new source of requirement IDs.
 | Edition-independent reading, separate raw declarations, labelled edition basis | L1-EDN-001, 002, 005 |
 | Raw code-name/pattern lookup and locations | L1-VIEW-001 |
 | Interpretation register and vendor/extension handling | L1-REG-006; L1-EXT-003 |
-| Byte-faithful writing; normalization only by explicit request | L1-WRT-001, 002 |
+| Byte-faithful writing and no implicit normalization; transformation engine deferred to 0.2 | L1-WRT-001, 002 |
 | SHA compute, verify, final-byte verified stamping, labelled flex compatibility signature | L1-SUM-001 through L1-SUM-004 |
 | No library I/O; bounded handling of arbitrary input, guard rails and coverage | L1-IO-001; L1-ROB-001, 002, 003 |
 | Recording/text input, every complete record, show modes, extract, checksums, text/JSON, safe output, core-backed borrowed DATA slicing | L1-CLI-001 through L1-CLI-009 |
@@ -489,13 +516,20 @@ still gate implementation.
 
 ## Normalization policy boundary
 
+**Release scope — owner, 2026-12-14:** 0.1 keeps the no-implicit-change
+boundary only. The actual normalization engine and its order/newline/counter
+transformations are deferred to 0.2; no normalization engine is required or
+provided by the 0.1 scope. L2-WRT-004 and L3-WRT-010 still protect 0.1 output;
+L3-WRT-011 and the transformation requirements below retain their 0.2 scope.
+
 L2-WRT-005/006 and L3-WRT-012–017 extend the explicit-normalization contract;
 Joey signed INT-064 A+D / INT-065 A / INT-066 A on 2026-11-28, after
 independent pre-check concurrences. The named built-in Chapter 9 group order,
 v1 accompanies validated caller order; newline changes are layout-only to
 explicit LF/CRLF, and counter rewrite requires contiguous distinct 1..k in
-range. No L1 reinterpretation or scope reduction. Source freshness, written
-analysis/review and executable oracles remain implementation prerequisites.
+range. These policy choices are retained for 0.2; the dated owner deferral
+supersedes the former 0.1 engine obligation. Source freshness, written
+analysis/review and executable oracles remain prerequisites for that engine.
 
 INT-061/062/063 A and INT-022–029/031–034 sign-offs are recorded in the
 [verbatim owner record](research/2026-11-28-interpretation-owner-signoffs.md).
@@ -513,8 +547,9 @@ recommends documentary closure subject to exact-head and owner review plus
 accepted handoff; it separates mechanical family-three work from component/
 release readiness and starts neither restructure nor parser code here. The [earlier audit](research/2026-11-27-family2-coverage-audit.md)
 is a dated snapshot; its missing lookup-state finding and batch estimate are
-historical. Build/report implementation and normalization/flex/assembly/resource
-design or source gates remain explicit; no scope is silently removed.
+historical. Build/report implementation and flex/assembly/resource design or
+source gates remain explicit. Normalization implementation is a dated 0.2
+deferral, not an unreported 0.1 completion.
 Documentation linkage and green prototype CI are not implementation evidence.
 The owner extract decisions are already made and are recorded in
 [ADR-0037](adr/0037-extract-destination-and-findings-policy.md), not a new
@@ -607,8 +642,9 @@ carry or require cut/partial qualification (L3-WRT-005). The proposed
 [public replay qualification contract](research/2026-12-10-public-replay-qualification-contract.md)
 adds no implementation or acceptance: independent review, contract merge and
 the coordinator's plain-English owner showing/authorization precede the
-same-PR public implementation and allocator gate. Normalization, counter
-rewriting, stamping and packet output remain separate obligations.
+same-PR public implementation and allocator gate. Normalization and its counter
+rewriting are deferred to 0.2; stamping and packet output retain their existing
+separate scopes.
 
 Follow the twelve-family sequence: scope/API contracts; derived requirements;
 workspace decisions/layout; source store/scanner/recovery; lookup/writer/

@@ -523,6 +523,16 @@ in the [dated record](research/2026-11-23-completeness-contracts-draft.md).
 
 **Behaviour**: The attribute is kept exactly as read (the first colon ends the code name) and a warning, "possible `;` typed as `:`", is reported with a suggested edit (L1-READ-007, ADR-0026).
 
+**Owner scope amendment — 2026-12-14:** The Behaviour paragraph above records
+the original accepted rule. In 0.1, the pattern exemplified by Appendix C-8
+produces a located suspect warning only, with no replacement-edit suggestion,
+automatic fix or repair/edit engine. This supersedes only the 0.1 suggestion
+payload, as relayed in the coordinator's 2026-12-19 plan; it does not repeal
+ADR-0007 or the later L1-WRT-004 edit policy. Detection is not limited to
+literal Appendix bytes. Retain source/framing and S1 qualification; detailed
+contract and executable proof remain separate. See the
+[ADR-0026 amendment](adr/0026-counter-scopes-link-namespaces-and-comparison.md#owner-scope-amendment--2026-12-14-01-diagnostic-only).
+
 The independent check confirms the recurring colon-ended pattern across
 106-17/19/20/22/23/24/24R1, absent in 106-13/15 text. The exact historical
 count of 18 is line-wrap/extraction-sensitive and was not independently

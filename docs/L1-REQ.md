@@ -164,7 +164,18 @@ requirements are added. The requirement entries below and the generated
 
 **Statement**: When a colon inside a value is followed, after optional blanks, by a complete code name and its own colon, the library SHALL keep the attribute exactly as read and SHALL report a warning, "possible `;` typed as `:`", with a suggested edit replacing that colon by a semicolon.
 
-**Rationale**: The standard's own example ends 18 attributes with `:` instead of `;` (Appendix 9-C, page C-8, every edition since 106-17), for example `D-1\MML\N-1-1:2: D-1\MNF\N-1-1-1:1: D-1\WP-1-1-1-1:14;`; read by §9.4.2 each is one attribute holding the next ones. Nothing is split silently (ADR-0002, ADR-0007); a colon in a derived expression is not followed by a code name and is not reported (team review T4; ADR-0026). **Suspect** (owner, 2026-09-26): to be confirmed against real recordings (`docs/ROADMAP.md`, S1). Delivered in 0.1.
+**Rationale**: The standard's own example ends 18 attributes with `:` instead of `;` (Appendix 9-C, page C-8, every edition since 106-17), for example `D-1\MML\N-1-1:2: D-1\MNF\N-1-1-1:1: D-1\WP-1-1-1-1:14;`; read by §9.4.2 each is one attribute holding the next ones. Nothing is split silently (ADR-0002, ADR-0007); a colon in a derived expression is not followed by a code name and is not reported (team review T4; ADR-0026). **Suspect** (owner, 2026-09-26): to be confirmed against real recordings (`docs/ROADMAP.md`, S1). The warning is in 0.1; the suggested-edit payload is deferred to 0.5 under the dated scope note below.
+
+**Release scope — owner, 2026-12-14**: In 0.1, the pattern exemplified by
+Appendix C-8 produces a located warning only, with no edit suggestion or
+repair/edit machinery. The statement's specific colon-to-semicolon
+suggested-edit payload remains a deferred **0.5 obligation**, under ADR-0007,
+L1-WRT-004 and its own reviewed contract; it is not deleted or banned.
+The owner's answer concerns the question "Should tmats 0.1 detect such typos?",
+as relayed by the coordinator. No automatic fix or automatic application is
+authorized in any release; later explicit application remains caller-chosen.
+Detailed diagnostic/report contract review and implementation approval still
+follow. S1 and the owner-pending real-sample work remain unchanged.
 
 **Verification Method**: Test (T)
 
@@ -583,7 +594,13 @@ requirements are added. The requirement entries below and the generated
 
 **Statement**: The library SHALL normalize output — canonical order, consistent line endings, recomputed counters — only when the caller explicitly requests it.
 
-**Rationale**: The prototype's serializer silently recomputed counters and reordered attributes (UC-09). Delivered in 0.1.
+**Rationale**: The prototype's serializer silently recomputed counters and reordered attributes (UC-09).
+
+**Release scope — owner, 2026-12-14**: 0.1 retains the no-implicit-change
+guarantee with byte-faithful output and no normalization engine. The explicit
+normalization capability (canonical order, line endings and counter rewrites)
+moves to 0.2 under its existing signed policies and implementation gates.
+This defers the engine, not source fidelity or the opt-in safety rule.
 
 **Verification Method**: Test (T)
 

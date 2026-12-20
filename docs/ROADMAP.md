@@ -66,7 +66,8 @@ Release the **full documented 0.1 scope** before `irig106-time` 0.8.0, plus
 its bounded time-view prerequisite: TIMEIN channel metadata, secondary-header
 time format, effective-value provenance, explicit source-bit splitting,
 association uncertainty and labelled caller assumptions. Measurement time-word
-views and the rest of the general views stay in 0.2. There is no scope cut.
+views and the rest of the general views stay in 0.2. The dated owner amendment
+below now defers the normalization engine; no other scope change is implied.
 
 [The release scope and time-view contract](RELEASE-0.1.md) defines the boundary,
 API review, acceptance cases, dated decisions and twelve-family order.
@@ -74,6 +75,18 @@ L2/L3 and tests precede implementation. ADR-0033 records the owner's revised
 interpretation-review rule; ADR-0035 records the owner's W1 override.
 ADR-0034's W2/W3 remain coordinator-decided. Joey approved F1/F7 under ADR-0033,
 2026-11-23 (INT-021/030); development evidence remains outstanding. No implementation is claimed.
+
+### Owner scope boundary (2026-12-14)
+
+Keep byte-faithful output and the no-implicit-change guarantee in 0.1, with no
+normalization engine. Deliver actual order/newline/counter transformations in
+0.2 under the existing signed policies and their development/review gates.
+Keep the suspect-delimiter pattern exemplified by Appendix C-8 in 0.1 as a warning
+only: no replacement-edit suggestion, automatic fix or repair/edit engine.
+Review its precise diagnostic/report contract before implementation; do not
+broaden it into a general typo detector. The
+[owner decision record](research/2026-12-13-cli-practicality-audit.md#owner-scope-decisions-2026-12-14)
+records these changes. Flex, mmap, replay and sample items remain owner-pending.
 
 ### Public replay qualification gate
 
@@ -398,11 +411,11 @@ output boundary to R3c/R4-R5. The standalone writer now follows owner option C
 ([ADR-0045](adr/0045-write-to-interrupted-without-auto-retry.md)); the
 [pre-release implementation](research/2026-12-10-write-to-interrupted.md)
 closes bounded progress/error delivery for current adapters. Public paged
-qualification handoff remains open. Derive transformation-specific
-canonical ordering, line-ending and counter-rewrite rules with independent
-byte oracles before claiming the full normalization capability. The boundary
-requirements do not choose those rules or reduce the 0.1 obligations.
-Implement Joey's 2026-11-28 INT-064 A+D / INT-065 A / INT-066 A only
+qualification handoff remains open. For the deferred 0.2 normalization engine,
+retain transformation-specific canonical ordering, line-ending and
+counter-rewrite rules with independent byte oracles. Owner scope decision,
+2026-12-14: 0.1 keeps the no-implicit-change boundary and has no normalization
+engine. The earlier signed policies are retained for 0.2; implement them only
 after source/development analysis, review and independent byte oracles.
 Review the [edition/syntax analysis](research/2026-11-28-edition-syntax-development-analysis.md)
 for scoped counters, equality/framing and declaration-versus-fallback evidence;
@@ -517,25 +530,22 @@ now supplies the text/JSON, finding/assumption/suppression and exit contract.
 Derive and review concrete schema artifacts, request applicability and
 renderers against that policy; internal evidence is not itself a wire schema.
 
-### Planned scanner suggestion after framing
+### Known suspect-delimiter diagnostic
 
-Record the independent reviewer's note carried forward by the owner on
-2026-11-21: plan a suggestion-only suspect-terminator finding for a line
-break inside a value followed by a complete code name and colon. It must
-not split attributes or apply an edit. Complete code-name recognition,
-requirements and test derivations precede implementation. This is a planned
-addition alongside L1-READ-007, not an implemented diagnostic or a change
-to the semicolon-only framing approved in INT-035.
-Review the colon-for-semicolon detector's positive whole-name recognition,
-raw edit locations and independent negative/lookalike cases before its own
-implementation. Suggestions remain unapplied, framing and raw bytes unchanged;
-S1 stays suspect until separately authorized real-data confirmation. Recognizer
-coverage gaps are not permission to guess private/extension grammar.
-The 0.1 recognizer must cover the Appendix 9-C names and index patterns,
-including D MML/N, MNF/N and WP; an explicit inventory exposes missing coverage
-rather than silently losing warnings. Skip unterminated suffixes and retain
-cut/Incomplete/Ambiguous qualifications on any permitted diagnostic access;
-a suggestion never makes the record usable or bypasses owner-signed INT-031.
+Owner scope decision, 2026-12-14: plan only a diagnostic for the known
+colon-for-semicolon pattern exemplified by Appendix C-8 in 0.1. Keep its
+located warning,
+recognition evidence and suspect qualification; no edit suggestion, automatic
+fix or repair/edit engine. Review the precise trigger, negative/lookalike
+cases and report contract before implementation. Preserve semicolon-only
+framing and original bytes, and keep unavailable recognition coverage visible.
+The owner carried the reviewer's line-break-followed-by-complete-name-and-colon
+proposal forward on 2026-11-21; it remains a separate later item, outside this
+0.1 scope. Keep Appendix C-8 recognizer coverage visible through the D MML/N,
+MNF/N and WP name/index patterns and their source-fixed inventory. The earlier
+replacement-edit proposal does
+not govern this diagnostic's current scope. S1 sample confirmation remains
+pending; this decision supplies no real-recording evidence or sample access.
 
 The next enabling name-registry work follows the
 [reviewed-name registry slice plan](research/2026-11-29-reviewed-name-registry-plan.md):
@@ -1020,12 +1030,13 @@ of T1; affects the Appendix 9-C spec fixture; no conflict. Plan:
    in link values are compared as written and reported (coverage item 7).
 5. *Suspected missing semicolon* (**suspect**): when a value contains a
    colon followed, after optional blanks, by a complete code name and its own
-   colon, report "possible `;` typed as `:`" as a warning with a suggested
-   edit (ADR-0007) — never split silently (lossless). A colon inside a value
+   colon, report "possible `;` typed as `:`" as a diagnostic only for the known
+   Appendix C-8 case (owner scope, 2026-12-14); do not offer a replacement edit
+   or split silently (lossless). A colon inside a value
    is otherwise legitimate (`C-1\DPA:A?B:C;`, section 5.4 of the
    architecture), so only a following code name triggers it. The Appendix 9-C
-   fixture keeps the standard's text verbatim and its test expects exactly
-   the 18 diagnostics.
+   fixture must retain the standard's text verbatim and independently locate
+   the expected warnings; it does not prove a real writer made a typo.
 6. *Tests*: X-group occurrences 1 and 5 (no gap reported); nested counters
    across several parent combinations; `P-d\DLN` equal to `D-x\DLN` (no
    conflict); two P groups with the same data-link name (ambiguous link, both
@@ -1642,7 +1653,7 @@ of 0.3 or that recording cross-checks belong in a `tmats check` command.
 |---------|-------|-------|
 | before 0.1 | Restructure | The workspace layout and the reusable CLI library (virtual root and crates/apps layout per owner-decided W1, with W2/W3 unchanged), with CI green before and after; no new library code until it is done. |
 | 0.1 | Read | Lossless parser for code-name (ASCII) TMATS, with the suspected-semicolon diagnostic (L1-READ-007). Setup records assembled from their packet fragments, with provenance, the CSDW fields, and the session rules (L1-CH10-001, 002, 004–006). The TMATS edition and recording-format version declared, and a labelled validation basis (L1-EDN-002, 005). Lookup by code name. V and X groups preserved and linked. Byte-faithful writer. `G\SHA` compute, verify, and stamp — the stamp as the minimal verified transaction it needs (L1-SUM-004) — and the flex signature. The interpretation register seeded. The WebAssembly build checked in CI (L1-REL-003). First crates.io release of both crates. Bounded time view for irigtime (L1-VIEW-007 channel fields and applicable L1-VIEW-004/005/006/008), as specified in `docs/RELEASE-0.1.md`. **`tmats` CLI**: `show` in raw, tree, and channel-summary form (the three `idmptmat` formats), `extract`, `checksum` (`G\SHA`, `--flex`), `verify`, `stamp`; every setup record in a recording; plain text and JSON output. |
-| 0.2 | Registry and views | Spec-derived registry for the baseline edition (106-24R1) covering every group in Chapter 9 (G, T, R, M, P, D, B, S, Q, C, H, V, X), with counter and link declarations. Typed accessors generated from it. Channel views resolving R through P/B/S/Q to D and C, with link states (L1-VIEW-002, 003, 006) and effective values (L1-VIEW-004): each channel's recorder settings, format definition, measurement locations, and conversions — what `irig106-decode` needs first. The channel-type table and each channel's packet data types (L1-VIEW-009), the remaining measurement time-word views (L1-VIEW-007) beyond the bounded channel subset delivered in 0.1, and the remaining labelled assumptions (L1-VIEW-008). TMATS-side support for the packet check (L1-CH10-007) consumed by `irig106-validator`, and the configuration timeline (L1-CH10-008), with the attribute-by-attribute comparison it uses (L1-WRT-005). **`tmats` CLI**: incremental `validate`, readable `show`, field/byte `diff`, full external override and requested clean-up per the 2026-11-27 direction above; resolved-link/timeline views grow as ready. JSON follows owner Q26/ADR-0039; richer views extend the reviewed schema under its compatibility policy. |
+| 0.2 | Registry, views and explicit normalization | Actual normalization engine for explicit order/newline/counter transforms, deferred by the owner on 2026-12-14; 0.1 retains no implicit changes. Spec-derived registry for the baseline edition (106-24R1) covering every group in Chapter 9 (G, T, R, M, P, D, B, S, Q, C, H, V, X), with counter and link declarations. Typed accessors generated from it. Channel views resolving R through P/B/S/Q to D and C, with link states (L1-VIEW-002, 003, 006) and effective values (L1-VIEW-004): each channel's recorder settings, format definition, measurement locations, and conversions — what `irig106-decode` needs first. The channel-type table and each channel's packet data types (L1-VIEW-009), the remaining measurement time-word views (L1-VIEW-007) beyond the bounded channel subset delivered in 0.1, and the remaining labelled assumptions (L1-VIEW-008). TMATS-side support for the packet check (L1-CH10-007) consumed by `irig106-validator`, and the configuration timeline (L1-CH10-008), with the attribute-by-attribute comparison it uses (L1-WRT-005). **`tmats` CLI**: incremental `validate`, readable `show`, field/byte `diff`, full external override and requested clean-up per the 2026-11-27 direction above; resolved-link/timeline views grow as ready. JSON follows owner Q26/ADR-0039; richer views extend the reviewed schema under its compatibility policy. |
 | 0.3 | Validate | Registry-driven validation in four passes: required/allowed-when rules, keywords, ranges, value types, counters and index consistency, cross-group references. Derived parameters parsed, validated, and described (L1-DER-001 to 005). User registries, severity policy, custom rules. Extend `tmats validate` incrementally; its initial text-rule functionality is planned for 0.2+ above and does not wait for this whole theme. |
 | 0.4 | Editions | Registry deltas for every edition from 106-04 to 106-24R1 (including renamed codes such as `R-x\DST-n` → `R-x\CDT-n`, to be confirmed), a generated `VERSION-DELTAS.md`, edition-aware validation, and compatibility checks, named as such, for editions the registry does not cover (L1-EDN-006). |
 | 0.5 | Generate and edit | Edit API (set, insert, remove, renumber) as verified transactions (L1-WRT-003, 007), grown from 0.1's stamp; validation diagnostics carrying suggested edits with explicit apply; a generator that returns valid TMATS or an incomplete draft with missing-input findings (L1-WRT-006); the setup-record payload for `irig106-write` (L1-CH10-003). Applying chosen fixes from `tmats`. |

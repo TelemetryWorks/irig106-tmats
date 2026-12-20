@@ -146,7 +146,8 @@ INT-035 is **approved** by Joey, 2026-11-21, with independent AI concurrence
 referenced to PR #13 under ADR-0033. Approval does not complete the analysis,
 character/layout prerequisites or executable verification. Full code-name grammar, nonprintable-byte
 meaning, character diagnostics, duplicate classification, counter/link rules
-and suspect-semicolon suggestions remain separate obligations.
+and the known suspect-delimiter diagnostic remain separate obligations.
+Owner scope decision, 2026-12-14: that 0.1 diagnostic carries no edit suggestion.
 
 #### L2-READ-003
 
@@ -940,7 +941,7 @@ normalization algorithm, edit API or Rust output signature is selected here.
 
 **Statement**: The output boundary SHALL distinguish unedited default replay from a caller's explicit normalization request; parsing, registry loading, validation, effective values, queries and output presentation preferences SHALL NOT implicitly request canonical ordering, line-ending conversion, counter recomputation or other source changes.
 
-**Rationale**: L1-WRT-002 and ADR-0002 require caller authorization before normalization. Chapter 9 section 9.4.2 allows free attribute order and case-insensitive interpretation; neither grants automatic byte rewriting. This is the opt-in gate only. Transformation definitions, canonical ordering and supported counter-rewrite behavior need their own reviewed derivations before the full normalization capability is implemented; this partial child does not complete L1-WRT-002 or reduce the 0.1 scope.
+**Rationale**: L1-WRT-002 and ADR-0002 require caller authorization before normalization. Chapter 9 section 9.4.2 allows free attribute order and case-insensitive interpretation; neither grants automatic byte rewriting. This is the opt-in gate only. Transformation definitions, canonical ordering and supported counter-rewrite behavior need their own reviewed derivations before the full normalization capability is implemented; this partial child does not implement the normalization capability. Owner scope decision, 2026-12-14: this no-implicit-change boundary remains in 0.1; the transformation engine is deferred to 0.2. The 0.1 negative guarantee does not require a normalization-request API.
 
 **Verification Method**: Test (T)
 
@@ -1416,14 +1417,22 @@ values/revision/hashes, never copy reference source into this repository.
 **Verification Method**: Test (T)
 
 
-## Suspect colon-for-semicolon suggestion (family 2, batch 37)
+## Suspect colon-for-semicolon diagnostic (family 2, batch 37)
 
 These derive the existing L1-READ-007 diagnostic, not a new delimiter or
 repair policy. INT-035 remains semicolon-only framing. ADR-0007/0026 and
 ROADMAP S1 keep the heuristic suspect pending real-data confirmation.
-The [source/boundary note](research/2026-11-27-suspect-terminator-requirements.md)
-distinguishes an internal located suggestion from rendered findings and
-from the separate planned line-break detector. No new interpretation is made.
+**Scope amendment — owner, 2026-12-14:** L2-READ-014/015 deliver only the
+located warning in 0.1 for the pattern exemplified by Appendix C-8. No edit
+suggestion or repair/edit machinery is part of 0.1. The unchanged statements
+below retain their specific suggested-change payload and its verification as
+**0.5 obligations**, deferred under ADR-0007/L1-WRT-004 and their own contract.
+The [earlier source/boundary note](research/2026-11-27-suspect-terminator-requirements.md)
+is not authorization to deliver that payload in 0.1. Automatic repair or
+application remains forbidden in every release; later application requires
+explicit caller choice. Detailed diagnostic/report review precedes code.
+The separate line-break proposal is not added to 0.1, and detection of the
+exemplified pattern is not restricted to the literal Appendix text.
 
 #### L2-READ-014
 
@@ -1541,7 +1550,12 @@ These extend L2-WRT-004's opt-in boundary. Joey signed INT-064 A+D,
 INT-065 A and INT-066 A on 2026-11-28; independent pre-checks concurred.
 Source freshness, written analysis/review and executable tests still gate
 implementation of ordering, newline scope and counter recomputation. The [source/options note](research/2026-11-27-normalization-policy-drafts.md)
-keeps the full 0.1 library obligation distinct from the later CLI clean-up.
+records the earlier library/CLI distinction.
+
+**Release scope — owner, 2026-12-14:** L2-WRT-005/006 are deferred engine
+requirements for 0.2. They do not require a normalization engine in 0.1.
+L2-WRT-004's no-implicit-change guarantee remains in 0.1. The signed policies
+and future transform assertions below are retained, not declared implemented.
 
 #### L2-WRT-005
 

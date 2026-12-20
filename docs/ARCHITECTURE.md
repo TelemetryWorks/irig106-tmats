@@ -367,6 +367,14 @@ items, §9.4.2). Blanks around the code name are ignored for interpretation
 and kept in the bytes — the standard's own example `C-6\DCN :DMC;`
 (§E.9.c) has one before the colon.
 
+**Owner scope amendment — 2026-12-14:** the colon-for-semicolon pattern
+exemplified by Appendix C-8 can produce a located suspect warning in 0.1,
+not a replacement-edit suggestion or an alternate delimiter. No repair/edit
+engine is included; §7.5 applies this release boundary. ADR-0007 and the
+later L1-WRT-004 policy remain in force for later edits. The
+[ADR-0026 amendment](adr/0026-counter-scopes-link-namespaces-and-comparison.md#owner-scope-amendment--2026-12-14-01-diagnostic-only)
+preserves the original decision record and documents this 0.1 override.
+
 ### 5.5 Proving the precedence
 
 A **reference evaluator exists only in the test suite** and never ships. It
@@ -582,8 +590,10 @@ The standard's own example contains 18 attributes ended with `:` instead of
 section 5.4 this is one attribute whose value holds the next two. The scanner
 keeps it exactly so and, when a colon inside a value is followed by a
 complete code name and its own colon, reports **"possible `;` typed as `:`"**
-as a warning with a suggested edit (ADR-0007). A colon in a derived
-expression (`C-1\DPA:A?B:C;`) is not followed by a code name and is not
+as a located warning only in 0.1 (owner scope amendment, 2026-12-14), with no
+replacement-edit suggestion or repair/edit engine. Later releases retain
+ADR-0007 and L1-WRT-004; this is not a permanent suggestion prohibition.
+A colon in a derived expression (`C-1\DPA:A?B:C;`) is not followed by a code name and is not
 reported. The owner holds this finding **suspect** until it is checked
 against real recordings (`docs/ROADMAP.md`, "Suspect findings", S1).
 

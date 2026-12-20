@@ -190,7 +190,7 @@ release-specific obligations not represented by a unique L1 identifier.
 | L1-READ-004, ASCII case and unordered attributes | Ch9 §9.4.2 p.9-2 | Engineer compares equivalent exports from different tools. | [Read] comparison/projection; [text] for interoperability. | KEEP-0.1 — expressly defined behavior. |
 | L1-READ-005, all groups/COMMENT | Ch9 §9.5.1(a) Table 9-1 p.9-5; §9.4.2 p.9-3 COMMENT | Engineer does not lose unfamiliar channel/conversion/vendor groups. | [Read] group recognition; full semantic registry missing; [text]/[vendor]. | KEEP-0.1 — recognizing groups need not pretend all fields are interpreted. |
 | L1-READ-006, delimiters and blanks | Ch9 §9.4.2 p.9-2 | Engineer reads colon-bearing values without splitting them into fake attributes. | [Read] synthetic delimiters/blanks; standard-derived Appendix 9-E §E.9(c) p.E-12 sample exists in the pinned PDF, but its exact C-6 executable case is missing. | KEEP-0.1 — literal delimiters and preserved originals. |
-| L1-READ-007, suspect semicolon warning/edit suggestion | Ch9 §9.4.2 p.9-2 gives delimiters; Appendix 9-C p.C-8 contains suspect colons; NO rule defines typo detection | none demonstrated on an actual recorder export; a maintenance engineer could use a warning if this fault occurs | Appendix C-8 is a real standard example, not proof of real-file prevalence; detector/CLI and owner sample missing. | OWNER — recommend optional diagnostic only; defer required heuristic/edit machinery absent an actual specimen. |
+| L1-READ-007, known suspect-delimiter diagnostic | Ch9 §9.4.2 p.9-2 gives delimiters; Appendix 9-C p.C-8 contains suspect colons; NO rule defines typo detection | none demonstrated on an actual recorder export; a maintenance engineer could use a warning if this fault occurs | Appendix C-8 is a real standard example, not proof of real-file prevalence; detector/CLI and owner sample missing. | OWNER — DECIDED 2026-12-14: keep the known Appendix C-8 diagnostic only in 0.1; no edit suggestion or repair/edit engine. Detailed contract and executable evidence remain required. |
 | L1-CH10-001, Format-1 multi-packet setup | Ch11 §11.2.7.2 p.11-50 | Analyst reads a setup too large for one packet. | [Wire] fragment/join cases; [flight] for actual recording interoperability. | KEEP-0.1 — direct standard use. |
 | L1-CH10-002, FRMT/SRCC/RCCVER and XML refusal | Ch11 §11.2.7.2 Fig.11-34 pp.11-50–51 | Analyst sees configuration changes and does not parse XML as code-name text. | [Wire] raw fields/trust; CLI semantic labels missing; [flight]. | KEEP-0.1 — expose actual CSDW facts. |
 | L1-CH10-004, provenance/assembly/qualified outcome | Ch11 §11.2.7.2 p.11-50; §11.2.1.1(f) p.11-8 | Investigator traces damaged joined text back to its packets. | [Wire] plus source-map tests; full Complete/registry acceptance still missing; [flight]. | KEEP-0.1 — no guessed joins or concealed cuts; classification policy stays labelled. |
@@ -208,7 +208,7 @@ release-specific obligations not represented by a unique L1 identifier.
 | L1-REG-006, interpretation register | none for the development/review process | Maintainer explains why an ambiguous boundary was classified a certain way. | [INTERPRETATIONS](../INTERPRETATIONS.md) and named source tests; not every outstanding rule is executed. | OWNER — necessary audit trail, not additional product interpretation authority. |
 | L1-EXT-003, V grouping/X links | Ch9 §9.5.13 p.9-171; §9.5.14 p.9-172 | Tool integrator preserves vendor settings and associates an extension with its original item. | [Query] unknown-name preservation only; grouping/link semantics missing; [vendor]. | KEEP-0.1 — standard-defined associations; arbitrary vendor meaning remains unknown. |
 | L1-WRT-001, byte-faithful output | Ch9 §9.4.1–2 p.9-2 describes the source artifact; none mandates byte-for-byte tool replay | Analyst extracts without silently changing the evidence. | [Replay]; public paged handoff/CLI still missing; [flight]/[text]. | OWNER — settled lossless policy, essential user protection. |
-| L1-WRT-002, only explicit normalization | none — Ch9 §9.4.2 p.9-2 permits any attribute order; it does not mandate canonical output | Engineer expects inspection/extraction not to rewrite a configuration. | [Replay] unedited bytes; normalizer implementation missing. | OWNER — retain no-implicit-change guarantee; full normalization engine is a separate scope choice below. |
+| L1-WRT-002, only explicit normalization | none — Ch9 §9.4.2 p.9-2 permits any attribute order; it does not mandate canonical output | Engineer expects inspection/extraction not to rewrite a configuration. | [Replay] unedited bytes; deferred engine proof remains missing for 0.2. | OWNER — DECIDED 2026-12-14: retain no implicit changes in 0.1, with no normalization engine; actual transforms move to 0.2. |
 | L1-SUM-001, compute G\SHA | Ch9 Table 9-2 G\SHA p.9-13 | Custodian computes the exchange digest. | [Sum] only domains/vectors; kernel missing; [sha]. | KEEP-0.1 — actual standard checksum. |
 | L1-SUM-002, verify and distinct negative states | Ch9 Table 9-2 G\SHA p.9-13; §9.4.2 p.9-2 case/delimiters; duplicate/malformed policy in INTs | Analyst distinguishes mismatch from absent/malformed/unavailable. | [Sum] partial; verifier missing; [sha]. | KEEP-0.1 — don't call inability to verify a mismatch. |
 | L1-SUM-003, flex compatibility | none | Legacy operator compares an existing non-standard signature. | [Sum] pinned C/vector evidence; production port/CLI and [legacy] sample missing. | OWNER — recommend defer unless an actual legacy acceptance task needs it. |
@@ -254,7 +254,7 @@ later release/readiness sections, rather than treating them as hidden work.
 | Association uncertainty; per-query assumptions, no positive inference | none for a data-channel-to-clock link in the cited time rows | Analyst tells irigtime that a candidate clock is an assumption instead of accepting the first TIMEIN. | [Plan] only; no signed positive evidence source exists in 0.1; [time]. | OWNER — keep honest unestablished/conflicting states and settled caller policy; no resolver invented. |
 | Exact isolated irigtime CLI dependency/features/public time API | none | irigtime maintainer consumes TMATS metadata without coupling the time library. | Missing isolated consumer fixture/build; workspace/WASM build is not it; [time]. | OWNER — concrete named consumer, existing 0.1 prerequisite. |
 | Registry/usable operands and 731-row review/export | Ch9 §9.5 and Table 9-1 pp.9-4–5, per-field rows above; none for the generation process | Engineer relies on real field definitions rather than a plausible but wrong code map. | [Registry] source material; reviewed activation/semantic fixtures missing. | KEEP-0.1 — needed definitions/capabilities must be reviewed; broad later validation is not brought forward. |
-| Full normalization engine: group order, line endings, counter rewrites | none for canonical order; Ch9 §9.4.2 p.9-2 allows arbitrary order | none demonstrated for a 0.1 CLI normalization user; there is no cleanup command in 0.1 | Signed rule docs exist; transformation/source/round-trip tests missing; request a real importer example if needed. | DEFER — recommend actual transformations in 0.2, retaining no-implicit-change safety; CURRENT 0.1 library scope requires owner approval to change. |
+| Full normalization engine: group order, line endings, counter rewrites | none for canonical order; Ch9 §9.4.2 p.9-2 allows arbitrary order | none demonstrated for a 0.1 CLI normalization user; there is no cleanup command in 0.1 | Signed rule docs exist; transformation/source/round-trip tests missing; request a real importer example if needed. | DEFER — OWNER DECIDED 2026-12-14: actual transformations are in 0.2; no-implicit-change safety remains in 0.1, with no engine. |
 | General resolved graph/configuration timeline/XML interpretation | Ch9 §9.4.3 p.9-3 defines XML; §9.5.1(b) p.9-7 defines group relationships; no 0.1 need for full graph | Decoder developer would use these later, beyond the bounded metadata consumer. | Missing full implementation/fixtures; [vendor]/[time] could inform later work. | DEFER — already later scope; don't smuggle it into tree/summary. |
 | Positive clock resolver or public live/provisional history export | none for a positive association source or an external history wire format | none in the final-traversal 0.1 CLI | Only private snapshots/contracts; no operational adopter/sample. | DEFER — preserve underlying uncertainty, don't add speculative user APIs. |
 | Setup boundary, real terminal, cut/premature seal and one input | Ch11 §11.2.7.2 p.11-50; Ch10 §10.5.1 pp.10-17–18; none for time-seal policy | Analyst doesn't apply incomplete/new-file setup to data by accident. | [Wire] and private structural tests; complete semantics/CLI missing; [flight]. | KEEP-0.1 — policy-labelled boundaries are needed; file names/time/sequence cannot invent continuity. |
@@ -322,12 +322,46 @@ use them to reduce the accepted release scope without an owner decision.
 | Scope question | Options, costs and recommendation |
 | --- | --- |
 | Legacy flex as a 0.1 blocker | Keep production port/CLI now if an operator needs comparison with the qualified legacy tool; or defer port/flags to 0.2 and retain the existing reference evidence. Recommend defer absent a supplied [legacy] workflow, because this is not the standard's checksum. |
-| Actual normalization engine before 0.1 | Keep the signed transformation obligations on the critical path; or defer implementation to 0.2 while keeping byte-faithful output and no implicit normalization. Recommend defer until a named import/export task requires it. This changes the CURRENT library release scope and needs explicit approval. |
-| Suspect-colon heuristic as a release blocker | Keep mandatory warning/edit-suggestion delivery using the known Appendix C fault; or defer the heuristic until a real specimen is supplied, retaining literal parsing/ordinary diagnostics. Recommend keep the known example as a diagnostic acceptance case, defer a generalized repair engine and any claim of real-world prevalence. Never auto-fix it. |
+| Actual normalization engine before 0.1 | DECIDED by owner, 2026-12-14: defer the actual engine to 0.2. Keep byte-faithful output and no implicit normalization in 0.1; retain the signed transformation policies for the later capability. No 0.1 normalization engine. |
+| Suspect-colon heuristic as a release blocker | DECIDED by owner, 2026-12-14: the known Appendix C-8 case is a diagnostic only in 0.1. No automatic fix, replacement-edit suggestion or repair/edit engine. Precise finding/report contract review precedes implementation; no real-world prevalence is claimed. |
 | Regular-file acquisition mechanism | Keep the CLI mmap requirement and separately review/approve a safe provider; or authorize std File input through the same core reader for 0.1. Recommend std File unless a concrete task requires mapping, with equivalent byte/extent/Q9 tests. There is no mapping implementation/dependency in the current scaffold. This changes existing acquisition policy, NOT Q-E's settled std-only native-path handling, and is not approved by this audit. |
 | Existing engine/proof weight | Freeze the built general multi-owner/version/counter machinery, inventory/matrix expansion and full WASI matrix while retaining current safety behavior/regressions; or commission a simplification/expanded-capability effort. Recommend freeze and no further generality investment until actual CLI/sample evidence justifies it. This does not authorize a rewrite, gate removal, new default or CI cadence change. |
 | Public replay API weight before code | Implement #294's nine-type design as reviewed; or reopen the API contract for a smaller qualification/progress handoff for the actual CLI task. Recommend the smaller-surface review and no implementation investment in the nine-type shape meanwhile. Qualifications, original errors and prefix evidence remain mandatory, never a bare success. |
 | Evidence package for actual usability | Use only synthetic/library tests; or additionally obtain authorized [text], [flight], [time] and, if retained, [legacy] samples for operator confirmation outside CI. Recommend the latter, with synthetic counterparts for CI; missing access is an explicit proof gap, not permission to fabricate examples. |
+
+## Owner scope decisions (2026-12-14)
+
+These two owner decisions were relayed in the coordinator's 2026-12-19 plan.
+They supersede the normalization and suspect-delimiter options above; no
+verbatim owner quotation is supplied. They approve only the recorded scope,
+not an implementation, public type, CLI schema change or release readiness.
+
+- **Normalization:** the actual engine (ordering, line endings and counter
+  rewriting) moves to 0.2. Version 0.1 keeps the no-implicit-change guarantee
+  and byte-faithful writing, with no normalization engine. Existing signed
+  transform policies remain applicable to the deferred capability.
+- **Known Appendix C-8 diagnostic:** keep a located suspect-delimiter warning
+  only for this case in 0.1. No auto-fix, replacement-edit suggestion or
+  repair/edit engine. Ch9 §9.4.2 p.9-2 supplies literal framing; Appendix 9-C
+  p.C-8 supplies the suspect example, not a general typo-repair mandate.
+  Detailed finding/report contract review and executable proof still follow.
+  The coordinator's 2026-12-19 plan explicitly says no edit suggestion for this
+  diagnostic. That exclusion is 0.1 scope only; ADR-0007 and the later
+  L1-WRT-004 policy remain. The Appendix exemplifies the pattern, rather than
+  limiting detection to those literal fixture bytes.
+  The question was "Should tmats 0.1 detect such typos?"; the owner-selected
+  option, as relayed by the coordinator, was:
+
+  > Warn on the known suspect-delimiter pattern, but never edit or repair the file. No general repair engine.
+
+  The original specific suggestion payload remains a deferred 0.5 obligation,
+  alongside ADR-0007/L1-WRT-004 and its own contract. Automatic repair is not
+  authorized in any release; later explicit application remains caller-chosen.
+
+Flex, mmap, the replay handoff and sample items remain owner-pending with
+unchanged options/recommendations. No new specimen, sample access or real-data
+confirmation is asserted. See [release scope](../RELEASE-0.1.md#owner-scope-amendments-2026-12-14)
+and the corresponding dated L1/L2/L3 amendments; identifiers are retained.
 
 ## Owner freeze decisions (2026-12-14)
 
@@ -408,8 +442,8 @@ acceptance, bindings or a claim that every WASI operation is supported.
 8. Built owner/version/counter/inventory/WASI weight exceeds shown use: freeze.
 9. Nine-type public replay design is over-specified: reopen scope before code.
 10. OWNER: flex now or later? Recommend defer its port absent a legacy task.
-11. OWNER: normalization now or 0.2? Recommend 0.2; keep no implicit changes.
-12. OWNER: typo detector? Recommend the known C-8 diagnostic, not a repair engine.
+11. Owner 2026-12-14: normalization engine in 0.2; 0.1 keeps no implicit changes.
+12. Owner 2026-12-14: known C-8 diagnostic only; no repair/edit engine.
 13. OWNER: require mmap or permit std File/core input? Recommend std File.
 14. OWNER: synthetic-only or real samples? Recommend authorized samples too.
 15. Keep safety guarantees/WASM compile; freeze expansion. No scope/code approval.
