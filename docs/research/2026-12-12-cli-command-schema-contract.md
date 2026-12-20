@@ -152,6 +152,12 @@ success says only that the selected bytes were delivered. Semantic checksum/
 stamp gates remain the library's INT-031 and checksum prerequisites, not
 extract's permissive byte-access policy.
 
+The [draft strict-preflight contract](2026-12-20-strict-extract-preflight-contract.md)
+specifies the six-class source inspection before any payload destination effect,
+with unassessed facts retained and no added severity/Complete/SHA gate. It is
+for review only; the additive public inspection port and replay integration
+still require their own acceptance and owner implementation authorization.
+
 ## 3. Destinations, errors and exit classes
 
 Extract follows ADR-0037 exactly: unrelated existing output refuses without
