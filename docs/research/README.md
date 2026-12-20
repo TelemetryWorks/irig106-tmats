@@ -17,6 +17,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-12-20-smaller-replay-handoff-options.md](2026-12-20-smaller-replay-handoff-options.md) | OWNER option paper: reviewed nine-type replay contract versus a six-type indivisible report; same safety facts, ownership trade-offs, recommendation only; no contract change or implementation |
 | [2026-12-20-suspect-delimiter-diagnostic-contract.md](2026-12-20-suspect-delimiter-diagnostic-contract.md) | Draft warning-only 0.1 trigger, source-bound evidence, explicit vocabulary coverage and schema 1.0 mapping; two-sided acceptance; 0.5 suggestions deferred and implementation held |
 | [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
 

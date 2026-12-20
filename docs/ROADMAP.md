@@ -98,6 +98,11 @@ summary and obtain implementation authorization. The first public exposure
 must include its whole-host allocator-gate extension; the full writing gate
 stays partial. No implementation is authorized by this proposal.
 
+The [smaller-handoff option paper](research/2026-12-20-smaller-replay-handoff-options.md)
+asks the owner to retain that reviewed surface or reopen it for an indivisible
+report. It changes no contract; await a direction and, if selected, a replacement
+contract review before implementation authorization.
+
 ### Release-pipeline scheduling gate
 
 Family 12 must adopt the organization TRUSTED-PUBLISHING.md binary variant
