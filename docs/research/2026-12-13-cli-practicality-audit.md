@@ -349,6 +349,14 @@ not an implementation, public type, CLI schema change or release readiness.
   diagnostic. That exclusion is 0.1 scope only; ADR-0007 and the later
   L1-WRT-004 policy remain. The Appendix exemplifies the pattern, rather than
   limiting detection to those literal fixture bytes.
+  The question was "Should tmats 0.1 detect such typos?"; the owner-selected
+  option, as relayed by the coordinator, was:
+
+  > Warn on the known suspect-delimiter pattern, but never edit or repair the file. No general repair engine.
+
+  The original specific suggestion payload remains a deferred 0.5 obligation,
+  alongside ADR-0007/L1-WRT-004 and its own contract. Automatic repair is not
+  authorized in any release; later explicit application remains caller-chosen.
 
 Flex, mmap, the replay handoff and sample items remain owner-pending with
 unchanged options/recommendations. No new specimen, sample access or real-data

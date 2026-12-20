@@ -3392,10 +3392,19 @@ archived 106-24R1 Chapter 9 (Distribution A), including page C-8.
   text/prose separately; this is not a blanket no-diagnostics/conformance claim.
 - Writing the document back reproduces the input bytes exactly.
 - The 0.1 diagnostic neither emits an edit proposal nor applies a change or
-  declares the literal example conforming. Later general-edit tests may use
-  independently authored explicit patches under ADR-0007/L1-WRT-004 and their
-  own release/contract approval; such patches are not output from this
-  diagnostic. The release scope is not a permanent ban on later edit features.
+  declares the literal example conforming.
+
+*Deferred expected results (0.5, not 0.1)*:
+
+- Retain the original expectation of 18 precise suggested edits, one for each
+  independently located triggering colon listed above, replacing that byte
+  with `;` and retaining its source/revision binding. This specific suggestion
+  payload is deferred under ADR-0007/L1-WRT-004 and its own contract; it is not
+  deleted or replaced by a permanent warning-only requirement.
+- Later caller-selected application tests check the resulting separated
+  fields and unchanged original source. No automatic repair/application is
+  permitted in any release. These are deferred expectations, not current
+  implementation or executable-proof claims.
 
 *Companion cases*: `C-1\DPA:A?B:C;` and the Appendix 9-E expressions
 produce no such warning; a value ending `: G\COM:x;` is reported (the G group

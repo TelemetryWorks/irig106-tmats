@@ -3355,14 +3355,17 @@ uses the reviewed whole-name recognizer and retains raw source mapping;
 unavailable private/extension grammar is not guessed. All checks are planned,
 not executed scanner or real-data evidence. See the [source note](research/2026-11-27-suspect-terminator-requirements.md).
 
-**Scope amendment — owner, 2026-12-14:** L3-READ-034–039 cover a diagnostic
-only for the known Appendix C-8 suspect delimiter. The prior proposed edit
-payload is removed from 0.1. No replacement-edit suggestion, automatic fix or
-repair/edit engine is included; exact trigger/report representation awaits
-separate contract review before implementation. S1's sample-confirmation
-status is unchanged. The suggestion exclusion is for 0.1, not a permanent
-change to ADR-0007 or the later L1-WRT-004 edit policy. The pattern can be
-reported in other input; it is not limited to the literal Appendix fixture.
+**Scope amendment — owner, 2026-12-14:** In 0.1, L3-READ-034–039 deliver a
+located warning only for the pattern exemplified by Appendix C-8; there is no
+edit-suggestion payload or repair/edit machinery in 0.1. The statements below
+are retained: their specific suggested-edit payload, proposal-test and
+suggestion-resource portions are deferred **0.5 obligations** under
+ADR-0007/L1-WRT-004 and their own contract, not removed or permanently banned.
+No automatic repair/application is allowed in any release; future explicit
+application remains caller-chosen. Exact diagnostic/report representation
+still requires separate contract review before implementation. S1's sample
+confirmation remains pending. The pattern can occur in other input and is not
+limited to the literal Appendix fixture.
 
 **L3-READ-034** · Parent: L2-READ-014 · Verification: T
 *For each colon inside an established value, the detector SHALL test the L1-READ-007 optional-blank/complete-code-name/own-colon predicate within that value's bounds, requiring positive whole-name recognition under available reviewed grammar; a mere group-looking prefix, partial name or ordinary value colon SHALL not be sufficient.*
@@ -3381,7 +3384,7 @@ Source-fixed [pattern/literal inventory](research/2026-11-28-appendix9c-recogniz
 supplies the independent minimum; all runtime recognition coverage remains unimplemented.
 
 **L3-READ-035** · Parent: L2-READ-014 · Verification: T
-*In 0.1, each positive predicate occurrence SHALL retain a located suspect warning identifying the raw colon and its source/document revision, together with evidence for the recognized following name; it SHALL NOT carry a replacement-edit suggestion or convert that lookahead into a lookup item.*
+*Each positive predicate occurrence SHALL retain a located suspect warning and a suggested edit replacing exactly the triggering raw colon byte with semicolon; the suggestion SHALL identify its source/document revision and retain the evidence for the recognized following name without converting that lookahead into a lookup item.*
 
 Use checked source correspondence: a projected-name position is not a raw
 byte offset. The original item/value and the original source remain unchanged.
@@ -3393,7 +3396,7 @@ No public result type, renderer text/layout or JSON encoding is fixed; L1's
 existing warning meaning and severity are not a new presentation choice.
 
 **L3-READ-036** · Parent: L2-READ-014 · Verification: T
-*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL NOT synthesize a semicolon, split the value, insert a field or replace an independently retained finding, and in 0.1 it SHALL NOT propose or apply a replacement edit.*
+*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL neither apply its suggestion nor synthesize a semicolon, split the value, insert a field or replace an independently retained finding.*
 
 INT-035/018 and ADR-0002/0007 remain authoritative. Any explicitly chosen
 future edit goes through its own reviewed revision-bound transaction and
@@ -3401,7 +3404,7 @@ subsequent checksum handling. A warning is not an implicit repair request;
 this slice does not implement the later general edit/apply-all interface.
 
 **L3-READ-037** · Parent: L2-READ-015 · Verification: T
-*Tests for the 0.1 diagnostic SHALL independently fix positive and negative diagnostic cases, raw colon/evidence spans and expected findings, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or locations, and no replacement-edit proposal SHALL be expected.*
+*Tests SHALL independently fix positive and negative predicate cases, raw spans and expected one-byte proposals, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or edit locations.*
 
 Synthetic fixtures can intentionally put a code-looking string in COMMENT;
 they are not declared malformed solely because the heuristic triggers.
@@ -3419,7 +3422,7 @@ The colon detector does not enable the separately planned suggestion for a
 line break followed by a complete code name; that remains its own future item.
 
 **L3-READ-039** · Parent: L2-READ-015 · Verification: T
-*The detector SHALL respect checked source bounds and the existing finite resource contract for input, recognition work and diagnostic findings; resource exhaustion SHALL remain observable under that contract, never silently drop candidates, claim complete detection coverage or repair text to make progress.*
+*The detector SHALL respect checked source bounds and the existing finite resource contract for input, recognition work and findings/suggestions; resource exhaustion SHALL remain observable under that contract, never silently drop candidates, claim complete detection coverage or repair text to make progress.*
 
 No new numeric budget, truncation/recovery policy or complexity claim is made
 without analysis of the actual recognizer. Repeated colon-rich values require

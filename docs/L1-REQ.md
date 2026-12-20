@@ -162,19 +162,20 @@ requirements are added. The requirement entries below and the generated
 
 ### L1-READ-007
 
-**Statement**: For the colon-for-semicolon pattern exemplified by Appendix 9-C p.C-8, when a colon inside a value is followed, after optional blanks, by a complete code name and its own colon, the library SHALL keep the attribute exactly as read and SHALL report the warning "possible `;` typed as `:`"; in 0.1 the diagnostic SHALL NOT propose or apply a replacement edit.
+**Statement**: When a colon inside a value is followed, after optional blanks, by a complete code name and its own colon, the library SHALL keep the attribute exactly as read and SHALL report a warning, "possible `;` typed as `:`", with a suggested edit replacing that colon by a semicolon.
 
-**Rationale**: The standard's own example ends 18 attributes with `:` instead of `;` (Appendix 9-C, page C-8, every edition since 106-17), for example `D-1\MML\N-1-1:2: D-1\MNF\N-1-1-1:1: D-1\WP-1-1-1-1:14;`; read by §9.4.2 each is one attribute holding the next ones. Nothing is split silently (ADR-0002, ADR-0007); a colon in a derived expression is not followed by a code name and is not reported (team review T4; ADR-0026). **Suspect** (owner, 2026-09-26): to be confirmed against real recordings (`docs/ROADMAP.md`, S1). Delivered in 0.1.
+**Rationale**: The standard's own example ends 18 attributes with `:` instead of `;` (Appendix 9-C, page C-8, every edition since 106-17), for example `D-1\MML\N-1-1:2: D-1\MNF\N-1-1-1:1: D-1\WP-1-1-1-1:14;`; read by §9.4.2 each is one attribute holding the next ones. Nothing is split silently (ADR-0002, ADR-0007); a colon in a derived expression is not followed by a code name and is not reported (team review T4; ADR-0026). **Suspect** (owner, 2026-09-26): to be confirmed against real recordings (`docs/ROADMAP.md`, S1). The warning is in 0.1; the suggested-edit payload is deferred to 0.5 under the dated scope note below.
 
-**Release scope — owner, 2026-12-14**: The 0.1 obligation is the known
-Appendix C-8 diagnostic only, with no auto-fix, edit suggestion or repair/edit
-engine. Detailed trigger/report acceptance still needs its separate reviewed
-contract; this scope decision is not implementation approval. S1 and the
-owner-pending real-sample work remain unchanged. This exclusion is release
-scope, not a permanent prohibition: ADR-0007 and L1-WRT-004 still govern
-suggested edits in later releases. The coordinator's 2026-12-19 plan expressly
-excludes edit suggestions for this diagnostic; it does not repeal that later
-policy or authorize its implementation.
+**Release scope — owner, 2026-12-14**: In 0.1, the pattern exemplified by
+Appendix C-8 produces a located warning only, with no edit suggestion or
+repair/edit machinery. The statement's specific colon-to-semicolon
+suggested-edit payload remains a deferred **0.5 obligation**, under ADR-0007,
+L1-WRT-004 and its own reviewed contract; it is not deleted or banned.
+The owner's answer concerns the question "Should tmats 0.1 detect such typos?",
+as relayed by the coordinator. No automatic fix or automatic application is
+authorized in any release; later explicit application remains caller-chosen.
+Detailed diagnostic/report contract review and implementation approval still
+follow. S1 and the owner-pending real-sample work remain unchanged.
 
 **Verification Method**: Test (T)
 
