@@ -169,7 +169,8 @@ object. This is TMATS's 2026-12-13 owner choice, supported by the peer citation.
 Record = `{ "number":Nat, "first":Location, "text_length":Nat,
 "fragments":Collection<Fragment>, "items":Collection<Item>,
 "declarations":Declarations, "qualification":Qualification,
-"findings":[Finding], "choices":[Choice], "choice_level":string,
+"findings":[Finding], "suspect_delimiter_coverage":Collection<Nat>,
+"choices":[Choice], "choice_level":string,
 "suppressed_bad_data_findings":Nat }`.
 Fragment = `{ "ordinal":Nat, "text":Span, "source":[Location],
 "data_checksum":string, "secondary_checksum":string, "framing":Reading }`.
@@ -283,6 +284,55 @@ Debug, mint registry identities, or pass a placeholder code off as coverage.
 Adding a code later follows §1, not automatic reclassification of old findings.
 Extract's strict eligibility uses its typed six-class policy, independently
 of these severity assignments. This schema does not settle open classifications.
+
+### Suspect-delimiter warning
+
+Proposed initial schema-1.0 mapping, **not implemented**; governed by the
+[warning-only contract](../research/2026-12-20-suspect-delimiter-diagnostic-contract.md)
+and the owner's 2026-12-14 scope amendment. It is a heuristic from INT-013
+and Appendix 9-C p.C-8, not a standard-mandated error or evidence of intent.
+
+| Wire code | Meaning | Severity / class |
+| --- | --- | --- |
+| syntax.possible_semicolon_typed_as_colon | Located suspicion at an interior value colon followed by a positively recognized complete name and its own colon | warning / unavailable (bad-data classification is not established by this suspicion) |
+
+For this code only, Finding also requires `suspect_delimiter` =
+`{ "item":Nat, "colon":Span, "following_name":Span,
+"following_colon":Span, "suspect":true }`. Spans are in original assembled
+text; both colon spans have length `"1"`. The following-name extent excludes
+edge layout but includes internal omitted controls. No projected offsets.
+`locations` maps the candidate colon, following name and following colon,
+in that order, with each one's provenance pieces in original order. Unknown
+packet/file coordinates remain null; never invent a continuous file span.
+The extra member is not required for other finding codes.
+
+The decoded `message` string is ``possible `;` typed as `:` ``;
+equivalent legal JSON escaping is allowed. Tests compare the decoded value,
+not a particular spelling of backtick escapes. `basis` is `INT-013; suspect S1`.
+The latter is a display label, not machine-readable registry identity.
+No replacement/edit/suggestion member exists in 0.1. The specific suggestion
+payload remains deferred to 0.5 under ADR-0007/L1-WRT-004 and its own contract;
+no automatic application is authorized in any release.
+
+Record's `suspect_delimiter_coverage` is a Collection<Nat> of indices into
+that same Record.findings array, referencing exactly these warnings, in order.
+Available means complete enumeration within the declared active reviewed
+vocabulary, not universal name coverage or absence of typos. If required
+recognition is pending, status is unavailable with the existing
+pending_reviewed_registry Reason, per definition/capability where known;
+known warning indices may remain. No reviewed vocabulary cannot yield an
+available empty collection. Open recording bytes use bytes_not_frozen;
+format/source refusal keeps its actual existing reason, never a new one.
+Operational resource exhaustion follows the operational-error contract,
+not a fabricated empty successful collection. Qualification.registry_pending
+names the relevant definition/capability (`suspect_delimiter_name_recognition`)
+where known, without modifying a structural snapshot or marking it ready.
+
+The class is deliberately unavailable pending a separately reviewed bad-data
+classification; severity is the already selected warning. This alone does
+not enter INT-056's bad-data suppression set or ADR-0037's six strict-extract
+classes, change exits, or establish Invalid/Ambiguous/Complete. Quiet retains
+source findings. Text and JSON report identical warning facts and qualifications.
 
 Choice = `{ "kind":string, "level":"strict"|"warn"|"quiet",
 "status":"accepted"|"refused", "basis":"explicit"|"default"|"fallback"|"assumed",

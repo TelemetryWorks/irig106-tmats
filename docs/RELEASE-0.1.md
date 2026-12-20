@@ -21,6 +21,11 @@ A partial time-view delivery does not mark an entire broader L1 implemented.
 
 ## Owner scope amendments (2026-12-14)
 
+The [suspect-delimiter contract](research/2026-12-20-suspect-delimiter-diagnostic-contract.md)
+proposes the precise warning/report boundary for review. It provides no
+implementation or readiness evidence; the specific C-8 suggestion payload
+remains deferred to 0.5.
+
 The owner decisions dated 2026-12-14, relayed in the coordinator's 2026-12-19
 plan, amend only these two parts of the earlier full-scope direction:
 

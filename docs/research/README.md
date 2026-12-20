@@ -17,6 +17,7 @@ dated record.
 
 | Record | Contents |
 |--------|----------|
+| [2026-12-20-suspect-delimiter-diagnostic-contract.md](2026-12-20-suspect-delimiter-diagnostic-contract.md) | Draft warning-only 0.1 trigger, source-bound evidence, explicit vocabulary coverage and schema 1.0 mapping; two-sided acceptance; 0.5 suggestions deferred and implementation held |
 | [2026-11-29-int011-damaged-a.md](2026-11-29-int011-damaged-a.md) | Owner-signed sequence recovery with unknown packet evidence retained; independent check pending |
 
 | [2026-11-29-decimal-nonmatch-reasons.md](2026-11-29-decimal-nonmatch-reasons.md) | Typed simultaneous decimal nonmatch facts with first locations and digit counts; no field-state or registry decision |
