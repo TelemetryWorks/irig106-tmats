@@ -73,6 +73,7 @@ fn one_item(
 /// Literal isolated attribute: Appendix 9-E §E.9(c), p.E-12, formula-style
 /// block's C-6 DCN row (PDF page 248). Definition: Table 9-11, MEASUREMENT NAME,
 /// C-d\DCN, p.9-158. No surrounding annotated prose is a TMATS fixture here.
+/// Requirements: L3-READ-008
 #[test]
 fn code_name_blanks_do_not_change_raw_comparison() {
     let source = br"C-6\DCN :DMC;";

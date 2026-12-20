@@ -227,6 +227,7 @@ irig106-tmats/
 │   ├── tests/framing_findings.rs Located framing/empty-run findings and exact layout oracles
 │   ├── tests/framing.rs   Literal delimiter/component spans and bounded cursor oracles
 │   ├── tests/comparison.rs Literal ASCII equivalence classes and source-immutability fixtures
+│   ├── tests/standard_derived.rs Source-cited Appendix C/E and logical-format framing/projection/lookup/replay proofs; no suspect-delimiter diagnostic
 │   └── tests/replay.rs    Literal source replay and supplied-sink failure fixtures
 └── apps/irig106-tmats-cli/ Reusable CLI scaffold and thin executable
     ├── Cargo.toml         Inherits exact library dependency from workspace

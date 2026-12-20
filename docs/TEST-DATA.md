@@ -211,12 +211,14 @@ parents: later feature batches still supply the remaining decomposition.
 
 ## Family 2 batch 2: scanner framing acceptance specifications
 
-**Status: planned, not executable tests.** Framing recovery depends on
+**Status: acceptance specifications; executed subsets are identified below.**
+Framing recovery depends on
 owner-approved INT-035 (Joey, 2026-11-21; independent AI concurrence
 referenced to PR #13). Only framing
 and ASCII comparison are covered here; raw code-name validity, character
 meaning and permitted layout require subsequent derivations before parser
-implementation. The case names below are prospective test names.
+implementation. Case names remain planned unless the implementation notes
+below identify their executable test.
 
 The valid fixture code COMMENT comes from 106-24R1 Chapter 9 section 9.4.2,
 page 9-3; framing rules are in the same section, page 9-2. Malformed fixtures
@@ -255,17 +257,27 @@ blank/control, punctuation and high-byte pairs with unchanged-input checks.
 `ascii_comparison_all_byte_pairs_match_literal_classes` checks all 65,536
 single-byte pairs against a literal 256-byte equivalence-class table, not a
 production case-conversion helper. The helper operates only on supplied bytes;
-code-name blank projection (`code_name_blanks_do_not_change_raw_comparison`),
-field validation and INT-dependent interpretation are not implemented or
-claimed by these tests. Source: 106-24R1 Ch9 section 9.4.2 p. 9-2 and the
-ASCII-only narrowing in L1-READ-004/L2-READ-005.
+these comparator tests do not supply field validation or INT-dependent
+interpretation. Source: 106-24R1 Ch9 section 9.4.2 p. 9-2 and the ASCII-only
+narrowing in L1-READ-004/L2-READ-005.
+
+`code_name_blanks_do_not_change_raw_comparison` is now an **executed** row in
+[tests/standard_derived.rs](../crates/irig106-tmats/tests/standard_derived.rs).
+It checks the literal Appendix 9-E §E.9(c) p.E-12 C-6 DCN attribute: projected
+name-edge SP is omitted while raw bytes/spans remain, ASCII comparison folds
+case, and the raw comparator never trims. Its L3-READ-008 marker records that
+bounded proof, not semantic validity or registry readiness.
+The other seven tests in that file exercise framing/projection/raw lookup and
+replay over source-cited literal or synthetic bytes; they are **not** executed
+coverage of the planned `suspect_colon_*` diagnostic cases. The new diagnostic
+remains unimplemented and owner-gated.
 
 The generated Implemented rollup for L2-READ-005/L1-READ-004 reflects the
-L3-READ-008 comparator markers only. The view-level rows
-`code_name_line_endings_require_character_policy` and
-`code_name_blanks_do_not_change_raw_comparison` remain PLANNED, not executed
-coverage. Document-level attribute-order independence in L1-READ-004 also
-remains unimplemented; comparator equality alone does not establish it.
+L3-READ-008 raw-comparator and isolated name-projection markers. The view-level
+`code_name_line_endings_require_character_policy` row remains PLANNED, not
+executed coverage. Document-level attribute-order independence in L1-READ-004
+also remains unimplemented; comparator equality and a source-order permutation
+fixture do not establish that broader guarantee.
 
 `tests/framing.rs` implements literal region/component bounds (L3-READ-004),
 value-byte retention (L3-READ-005) and cursor advancement (L3-ROB-003) under
