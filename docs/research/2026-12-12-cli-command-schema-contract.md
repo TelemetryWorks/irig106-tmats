@@ -154,9 +154,10 @@ extract's permissive byte-access policy.
 
 The [draft strict-preflight contract](2026-12-20-strict-extract-preflight-contract.md)
 specifies the six-class source inspection before any payload destination effect,
-with unassessed facts retained and no added severity/Complete/SHA gate. It is
-for review only; the additive public inspection port and replay integration
-still require their own acceptance and owner implementation authorization.
+with unassessed facts retained and no added severity/Complete/SHA gate. Whether
+an unassessed class permits delivery is an OPEN owner question there, not a
+derivation from Q18. The draft port and conditional behavior require the owner
+answer, final review and implementation authorization; no option is adopted.
 
 ## 3. Destinations, errors and exit classes
 

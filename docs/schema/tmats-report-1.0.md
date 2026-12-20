@@ -108,7 +108,8 @@ refusals use their diagnostic code, never a new structural Reason. A refusal/unk
 | --- | --- |
 | show summary | `mode:"summary", entries:[{ record, status, reasons, channels: Collection<Channel> }]`. Channel = `{ identity: Location, raw_path: HexBytes, id:Facet<Nat>, data_type:Facet<string>, enabled:Facet<boolean>, data_source:Facet<HexBytes>, time:Collection<TimeField> }`. TimeField = `{ name:HexBytes, field:Facet<HexBytes>, interpretation:Facet<string> }`; retain disabled TIMEIN context and the original field locations. No resolved clock association. |
 | show tree | `mode:"tree", entries:[{ record, status, reasons, nodes:Collection<Node>, query:Query or null }]`. Node = `{ ordinal:Nat, parent:Nat or null, kind:"group"\|"path"\|"item"\|"opaque", raw_name:HexBytes, raw_region:Span, items:[Nat], binding:Facet<string> }`. Node ordinals are 0-based within this record's node array; parent must precede child; unavailable grouping remains explicit with every source item retained. Query = `{ mode:"literal"\|"pattern", bytes:HexBytes, matches:Collection<Nat> }`, item ordinals refer to that record's physical items. Owner Q-G A permits UTF-8 NAME/PATTERN tokens only; no query escape syntax. The HexBytes report value preserves the exact UTF-8 query bytes, not an alternative CLI input syntax. |
-| raw show / extract | `mode:"raw" or "extract", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this envelope; this shape is the accompanying qualification report. |
+| raw show | `mode:"raw", entries:[{ record, status, reasons, delivery:Delivery }]`. Raw payload goes to its byte sink, never into this accompanying qualification report. |
+| extract | `mode:"extract", entries:[{ record, status, reasons, delivery:Delivery, strict_preflight:StrictPreflight or null }]`. Original text goes to its byte sink; strict_preflight is null only when --strict was not requested. The conditional unassessed-class policy is open in the preflight contract. |
 | checksum | `mode:"sha" or "flex", entries:[{ record, status, reasons, calculation:Calculation }]`. Calculation = `{ status:"calculated"\|"refused", domain:"g_sha"\|"flex", value:string or null, included:[string], reasons:[Reason], refusal:Diagnostic or null }`. SHA calculated value is `2-` + 64 lower-case hex; flex `OO-SSSSSSSS` upper-case hex. `included` lists comments,vendor,g in that fixed order when enabled (all expands to all three). A refused value is null and refusal names the command cause (e.g. check.wrong_domain); calculated has refusal=null. Raw calculated is never verified. |
 | verify | `entries:[{ record, status, reasons, verification:Verification }]`. Verification = `{ status:"match"\|"mismatch"\|"absent"\|"malformed"\|"indeterminate"\|"unavailable", embedded:Collection<HexBytes>, calculated:string or null, reasons:[Reason] }`. Duplicate items remain separate; no positive result or stamp eligibility from choosing the first. Mismatch requires a defined comparison; missing prerequisite is unavailable. |
 | stamp | `entries:[{ record, status, reasons, final_verification:Verification, delivery:Delivery }]`. Success requires final-byte verification match and successful delivery; verification without delivery is not command success. |
@@ -132,8 +133,12 @@ identity or reconstruct an arbitrary error object. Cause messages are display.
 ### Strict extraction preflight
 
 Initial schema-1.0 addition proposed by the [strict-preflight contract](../research/2026-12-20-strict-extract-preflight-contract.md),
-not implemented output. Each **extract** result entry also requires
-`strict_preflight`: null when --strict was not requested, otherwise:
+not implemented output. **OWNER-PENDING:** the contract's §2 question asks
+whether unassessed classes permit delivery (A), block it (B), or follow a
+reviewed cause split (C). None is adopted. The conditional branches below
+cannot be implemented before that answer and final contract review.
+Each **extract** entry requires strict_preflight: null when --strict was not
+requested, otherwise StrictPreflight:
 
 `{ "decision":"no_known_blocker"|"refused"|"unavailable",
 "snapshot_ordinal":Nat or null, "checks":[StrictClassCheck], "reasons":[Reason] }`.
@@ -161,27 +166,39 @@ do not invent an eleventh-plus-one structural Reason to fit it here. Its
 reasons array may be empty when no catalogue reason applies. Evidence retains
 actual text/packet locations; unknown positions stay null, never guessed zero.
 
-Decision refused requires a known finding and uses entry.status=refused,
+Decision refused requires completed inspection with a known finding and uses entry.status=refused,
 entry diagnostic check.strict_findings, outcome failed_check/1 and
 Delivery `{ "status":"refused", "acknowledged_bytes":"0",
 "write_calls":"0", "prefix_is_exact":true, "error":null }`.
 All known strict classes are reported, not just the first one. This is a
 policy refusal, not a new I/O error or structural Reason.
 
-Decision no_known_blocker permits replay only after source inspection
-completed with no demonstrated class hit. Some checks may remain unassessed;
-this is explicitly the owner Q18 listed-findings filter, not proof all six
-classes are absent or that data is Complete, valid or governing. Successful
-payload/report delivery may return 0 while preserving these qualifications.
-No positive SHA, global registry readiness or Complete prerequisite is added.
+Decision no_known_blocker requires completed source inspection and no
+known hit. With no unassessed row, delivery is permitted without claiming
+Complete/valid/governing data. **Eligibility with unassessed rows is pending
+an owner answer:** A permits delivery and exit 0 if payload/report succeed;
+B requires unavailable/1 with no payload; C follows its reviewed cause split.
+No draft recommendation is a producer default or owner decision. Every
+unassessed reading/qualification remains explicit; none becomes a pass.
+No SHA or Complete prerequisite is invented by this schema.
 
-Decision unavailable means the source cannot be bound or the inspection
-cannot complete. It requires an actual existing reason, entry.status=unavailable,
-check.unavailable and refused Delivery with zero payload progress. Known facts
-remain; unvisited checks are unavailable, never no_finding. Open owners have
-snapshot_ordinal=null and bytes_not_frozen. Do not turn ordinary input/budget
-fatal failures into this complete failed-check envelope; those retain the
-existing class-3 diagnostic-only rule.
+Decision unavailable is fixed when source binding or inspection cannot
+complete, even if some known findings were collected first. It retains the
+actual existing source reason, entry.status=unavailable, check.unavailable
+and refused Delivery with zero payload progress. Unvisited checks remain
+unavailable, never no_finding; known hits remain findings. Open owners have
+snapshot_ordinal=null and bytes_not_frozen.
+
+If the owner selects B or the blocking branch of C, unavailable also covers
+a completed inspection with an unassessed class and no known hit. Retain its
+actual prerequisite reason or original unperformed reading (e.g. fragment
+DATA NotChecked). Do not invent a structural Reason for this policy block;
+the catalogue-reasons array may be empty when the original class/packet
+reading supplies the basis and no catalogue reason applies. C's typed cause
+split and any needed additional wire representation require explicit review.
+These class-policy branches are pending, not adopted schema behavior.
+Ordinary input/budget fatal failures still use the class-3 diagnostic-only
+rule, not a fabricated complete failed-check envelope.
 
 The inspection itself precedes ANY payload or report write. Once refused,
 no payload destination is opened/created/truncated or called, including an

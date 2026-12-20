@@ -217,9 +217,12 @@ under the existing L3-CLI-060/061 and L3-WRT-005 obligations. They are **not
 executed coverage** or implementation authorization. Use independently fixed
 synthetic source facts, a payload opener/writer tripwire on every refusal,
 and a separate working report sink. Include each class and combinations,
-NotChecked/pending/SHA false alarms, unknown-vs-no-finding report distinctions,
-same-owner snapshot continuity through replay, all Q-D failure orders and
-both replay ownership directions. Do not create a new diagnostic, field
+NotChecked/pending/SHA classification controls, unknown-vs-no-finding report
+distinctions and the OWNER-PENDING unassessed-class eligibility variants
+(A/B/C), same-owner snapshot continuity through replay, captured-report memo
+lifetime/accounting, -o - versus -o ./- routing, a mid-inspection failure with
+unvisited rows left unavailable, all Q-D failure orders and both replay
+ownership directions. Do not create a new diagnostic, field
 registry, checksum verifier or positive Complete proof for these fixtures.
 
 ## Family 2 batch 2: scanner framing acceptance specifications

@@ -2,8 +2,9 @@
 
 Date: 2026-12-20. **Draft contract for review, docs only.** No implementation,
 new requirement/interpretation, test marker, public API or readiness claim.
-The owner-held replay choice is not settled here. Implementation requires a
-reviewed additive public contract and explicit owner go-ahead.
+The owner-held replay choice and §2's unassessed-class policy are not settled
+here. Implementation requires a reviewed additive public contract and explicit
+owner go-ahead.
 
 ## 1. Policy and scope
 
@@ -89,24 +90,53 @@ Schema registry_pending remains unavailable pending its separate additive facet.
 Nothing here activates pending definitions or bypasses the comparison-review/
 export and capability-readiness gates.
 
-### Decision rule
+### Owner question: unassessed classes — OPEN (ADR-0033)
 
-- **Refuse:** at least one of the six classes has a demonstrated Finding.
-  Report every known hit; no payload destination is touched.
-- **No known blocker:** source inspection completed and no row has a Finding.
-  Payload delivery may proceed, retaining all unassessed rows/qualifications.
-  This is the Q18 known-findings filter, **not six passes**, NonAmbiguous,
-  full INT-055 coverage, a validation certificate or release acceptance.
-- **Inspection unavailable:** the source/revision cannot be bound or the
-  inspection cannot complete. Do not write payload; retain the actual reason
-  and any already known evidence. This is not a seventh bad-data class.
+Q18 and L3-CLI-060 settle the six positive refusal classes. They do **not**
+settle eligibility when a class cannot be assessed. The earlier draft's
+known-findings behavior was an engineering choice, not a derived owner answer.
+The owner must choose one of these options before the conditional decision,
+schema and acceptance rules below can be finalized. These are policy options,
+not new CLI flags or runtime defaults; **no answer is recorded here**.
 
-Semantic unavailability in a completed row is distinct from failure to perform
-the source inspection itself. Pending registry, leading-proof/SHA/QI/governing
-prerequisites and NotChecked alone never become strict findings or new refusal
-classes. A request for stronger positive validation would require a separate
-owner decision; it is not silently added to --strict. NoFinding/Unavailable
-readings must remain explicit, never rendered as Passed or clean data.
+| Option | Behavior when inspection completes with no known hit but an unassessed row | Benefit | Cost |
+| --- | --- | --- | --- |
+| A — known-findings filter | Permit payload with no_known_blocker and exit 0 if delivery/report succeed; retain all unassessed readings | Useful byte extraction while capabilities are incomplete; never mistakes unknown for Invalid | --strict may succeed without having checked INT-055 or all ambiguity; requires a conspicuous partial-coverage explanation |
+| B — fail closed | Any unassessed row gives check.unavailable, exit 1 and zero payload; it never becomes a demonstrated bad-data finding | No strict delivery after an unperformed class check; a simple, auditable promise | Current INT-055/field-discovery gaps block general strict delivery until reviewed capability exists; NotChecked DATA also blocks |
+| C — distinguish evidence gaps from missing capabilities | Missing/unperformed source evidence (e.g. DATA NotChecked) blocks with check.unavailable/1; proven capability-only gaps may proceed with explicit unassessed rows | Separates damaged/unverified source evidence from features not yet implemented | Needs a reviewed typed cause split; mixed or unknown causes take the blocking branch in this proposed option. The coarse pending-registry reason alone cannot establish that split |
+
+**Engineering recommendation: B.** A strict request should not silently pass
+an unperformed class check. Its cost is real: current unassessed INT-055 and
+field-ambiguity coverage would prevent general --strict success. This does
+not defer the required command, remove its positive acceptance cases or make
+an always-unavailable implementation acceptable for full 0.1 release. A or C
+remain neutral alternatives if the owner prefers explicitly partial coverage.
+Recommendation is not approval; choosing B would require the outstanding
+registry/dispatch capability before claiming the strict release gate complete.
+
+### Decision rule — conditional on the owner answer
+
+Apply these in order:
+
+1. **Inspection unavailable (fixed):** source/revision cannot be bound or
+   inspection cannot complete. Do not write payload; retain the actual cause
+   and already known evidence. Unvisited rows remain unavailable, never
+   no_finding. This takes precedence over returning a completed-filter verdict,
+   even if a known hit was found before inspection stopped.
+2. **Refuse (fixed):** completed inspection establishes at least one of the
+   six Findings. Report every known hit; no payload destination is touched.
+3. **Unassessed row with no known hit (OWNER-PENDING):** A permits
+   no_known_blocker; B gives unavailable; C follows its reviewed cause split.
+   Payload eligibility/exit 0 in this branch is **not** settled by this draft.
+4. **No known blocker (fixed only when no row is unassessed):** completed
+   source inspection with no Finding and no unassessed row may proceed. This
+   still does not establish Complete, governing use or checksum verification.
+
+In every option, PendingReviewedRegistry, NotChecked, leading-proof/SHA/QI/
+governing prerequisites never become fabricated Invalid, Failed or a seventh
+bad-data class. Their effect on delivery when a class is unassessed is the
+open question above. NoFinding/Unavailable stay explicit, never Passed or
+clean-data claims. Source inspection failure itself never permits delivery.
 
 ## 3. Ordering and the no-output fence
 
@@ -118,7 +148,7 @@ readings must remain explicit, never rendered as Passed or clean data.
    ANY output byte, payload or report, is written. The query takes no writer,
    path, file opener or flush callback. It neither freezes nor assesses a new
    version and does not run replay against a fake/counting/discard sink.
-4. On Refuse/inspection unavailable, do not open, create, truncate, seek,
+4. On Refuse or any Unavailable decision, do not open, create, truncate, seek,
    flush or write the payload destination; even an empty write is forbidden.
    Payload acknowledged_bytes=0, write_calls=0, prefix_is_exact=true.
    Only after the decision may the required qualification/refusal report be
@@ -134,14 +164,27 @@ readings must remain explicit, never rendered as Passed or clean data.
    complete; Interrupted/WouldBlock returns immediately; no write_all, flush,
    rollback, silent retry or resumed offset is introduced by this query.
 
-On the allowed path, release the inspection workspace loan before borrowing
-that same workspace for replay, while keeping the ORIGINAL selected Record
-borrow alive across both calls. The replay snapshot must be that inspection's
-same current revision/ordinal. On refusal, render directly from the inspection
-and selected Record; do not fabricate a post-write replay report to obtain
-qualification. A check is not a transferable authorization token for other
-bytes. Static borrow tests and actual command-side source-switch mutants must
-pin this sequence in the implementation.
+On any owner-permitted path, capture the six readings, class codes, decision,
+current snapshot ordinal and actual coarse reasons (Copy values) in a private
+CLI report memo BEFORE dropping StrictCheck. Include the memo's fixed control
+capacity and its overlap with inspection/replay/report in Memory A's admitted
+peak; it is not a new public type or an uncharged escape from the workspace.
+Then release the inspection loan before borrowing the same workspace for
+replay, keeping the ORIGINAL selected Record borrow alive across both calls.
+The replay snapshot must match that same current revision/ordinal. Render
+strict_preflight from the captured values alongside the replay report; do not
+lose it when StrictCheck is dropped or silently replace unavailable with empty.
+
+An allowed decision has no positive strict hits, so there are no positive-hit
+locations to retain. Original unassessed packet readings remain in the selected
+Record. If rendering needs any additional evidence/location copy, admit its
+bounded storage and actual overlap before destination acquisition; do not keep
+an iterator borrowing a dropped view, allocate late, or assume a second query
+can reuse a workspace still loaned to the replay report. On refusal, stream the
+known evidence while StrictCheck remains alive. Never fabricate a post-write
+replay report just to obtain qualification. A check/memo is not a transferable
+authorization token for other bytes. Borrow, source-switch and missing-memo
+mutants must pin this sequence in the implementation.
 
 ## 4. Proposed public inspection port — review only
 
@@ -151,6 +194,12 @@ snapshots. An additive library port is therefore proposed, separate from
 replay's result ownership choice. Names/signatures below are for review only;
 none exists today. They use the COMMON proposed Workspace, Reason, Structure
 and Aggregate vocabulary of A/B without selecting either ownership facade.
+The flat qualification accessors below illustrate the B-compatible projection.
+If A is selected, prefer exposing its borrowed Qualification (and closure()
+plus Closure) rather than repeating that view's accessors; time_seal() is not
+claimed as A's existing API. Reconcile this in the final signatures, not by
+silently changing #294. C may need an additional typed unassessed-cause view;
+that surface/count and the wire cause mapping would need explicit review.
 
 ```rust
 impl<'a> core_host::Record<'a> {
@@ -193,12 +242,14 @@ pub mod extract { // proposed inside core_host; fields/constructors private
 }
 ```
 
-decision returns Finding=Refuse, NoFinding=No known blocker, or
-Unavailable=inspection not completed; no other ReadingStatus is produced.
-class_reading likewise uses only Finding/NoFinding/Unavailable as defined in
-§2. Future unknown values must not be treated as permission to write.
-source_reason is Some(actual existing reason) exactly for inspection
-unavailable, not a fabricated registry or bad-data reason. On an open owner
+decision returns Finding=Refuse, NoFinding=No known blocker, or Unavailable;
+its treatment of completed but unassessed rows is conditional on the owner's
+answer in §2. No other ReadingStatus is produced. class_reading uses only
+Finding/NoFinding/Unavailable as defined in §2. Future unknown values must not
+be treated as permission to write. source_reason is Some(actual existing
+reason) for source-binding/inspection failure; it is not filled merely to
+explain a class-policy block, and no new structural Reason is invented.
+On an open owner
 snapshot_ordinal/flags/closure are absent; preserve the actual unknown state.
 Evidence tuples carry owner-text spans and/or original packet origins, not
 new identities. Missing coordinates remain None; use existing map/receipt
@@ -216,8 +267,10 @@ pins the Record/workspace loan. It and its iterators remain Send + Sync under
 ADR-0044. Lifetime/auto-trait/negative-construction tests must prove the sketch
 in actual safe source before implementation acceptance.
 
-This proposes **two shared inspection types in addition to** either replay
-option's type count. It is not hidden within #307's six or nine. The owner's
+The standalone sketch proposes **two shared inspection types in addition to**
+either replay option's count; neither is hidden within #307's six or nine.
+Final reuse under A and any extra cause type under C must be counted in the
+reconciled public contract. The owner's
 replay choice determines final module integration and workspace inventory;
 review/choice of this query does not approve either replay API. With A it can
 project the same qualification facts; with B it projects them before the
@@ -237,9 +290,9 @@ inferred from text severity, and no generic Failed/Mismatch is fabricated.
 
 | Outcome | Entry / delivery / process class after successful report output |
 | --- | --- |
-| No known blocker, replay delivered | success / delivered with real progress / 0; unassessed rows and qualification remain explicit |
+| No known blocker, replay delivered | success / delivered with real progress / 0; eligibility with unassessed rows is OWNER-PENDING (A/B/C), never a settled default |
 | Known strict finding | refused / refused, 0 bytes/calls, exact prefix / 1 with check.strict_findings; report all classes found |
-| Inspection unavailable | unavailable / refused, 0 bytes/calls, exact prefix / 1 with check.unavailable and actual existing reason |
+| Inspection unavailable, or an unassessed-class block if B/C is chosen | unavailable / refused, 0 bytes/calls, exact prefix / 1 with check.unavailable; preserve the actual source cause or unassessed class reading/prerequisite, without inventing a Reason |
 | Usage, input/selection or admission/limit fatal failure | Existing class 2 or 3 and diagnostic rules; no fabricated complete result or payload |
 | Payload or report sink failure | Class 4 when it is the first fatal operational failure; actual original I/O cause/progress retained |
 
@@ -269,8 +322,9 @@ separately counted; do not hide it in an O(1) constructor claim. Producer D1
 and the frozen counter taxonomy/version-bank architecture remain unchanged.
 
 The chosen replay Workspace must prepay the inspection's real control,
-iterator and rendering-query peak at admission, under Memory A; pin actual
-native/i686 sizes and overlap rather than adding guessed charges. Do not
+iterator, fixed report memo and any admitted evidence-copy peak at admission,
+under Memory A; pin actual native/i686 sizes and overlap rather than adding
+guessed charges. Do not
 change Host/Owner charges or allocate another snapshot bank to fit this view.
 There is no ledger borrow during inspection or writing, no Drop refund and
 no second copy of source. Q9 gates the FIRST inspection/getter/evidence pass
@@ -292,12 +346,16 @@ under test. No actual test or diagnostic is implemented by this contract.
 | Structural semicolon gap/RCCVER/format split; cut alongside Ambiguous; non-semicolon cut-plus-gap | First cases hit Ambiguous, both known classes survive together; last case hits only independently known Cut, never fabricated split ambiguity |
 | Leading marker vs same bytes inside a value or XML FRMT alone | Only cached actual INT-037 leading marker hits that class; no generic format-to-marker mapping |
 | Reviewed INT-055 Invalid vs unreviewed caller rule, decimal-looking/binary bytes or pending definition | Only bound reviewed Invalid hits. Unassessed stays explicit; no guessed registry, arbitrary pattern dispatch or Unsupported-to-Invalid swap |
-| ClosedTerminated with pending aggregate/leading proof/SHA/QI/governing; NotChecked-only integrity | No Complete claim, no extra strict class, no false clean six-pass report; completed filter has No known blocker while unknown readings stay unassessed |
+| ClosedTerminated with pending aggregate/leading proof/SHA/QI/governing; NotChecked-only integrity | No Complete/Failed/Invalid invention or extra strict class. Eligibility is OWNER-PENDING: A allows with unassessed rows, B blocks check.unavailable, C follows the reviewed cause split; these are conditional tests, not an adopted outcome |
 | Future SHA Passed/Failed, absent/placeholder/unavailable SHA or a flex value | Strict class set unchanged; no digest upgrades DATA, clears a cut or adds SHA as a seventh class |
 | Informational findings, name projection notices, suspect-colon warning or Quiet | No severity-based refusal or suppression; only the signed class mapping controls the filter |
 | Open source, wrong owner/Host, stale revision, equal bytes or active-slot reuse | Inspection unavailable/identity refusal, zero destination effects; never check one source and deliver another |
 | Frozen empty owner and empty contributors | No invented invalidity/mismatch; default/no-known-blocker replay has zero payload writes for empty text |
 | Payload opener/writer is a tripwire on strict refusal; report sink remains usable | No payload call; complete failed-check report can still be emitted after the decision, with exact zero delivery progress |
+| Explicit -o - with a strict refusal/unavailable decision, then with a permitted decision | Refusal writes zero stdout bytes, including empty writes; complete report goes to stderr. On a permitted path only payload uses stdout; a failed report follows Q-D, not an implicit retry |
+| Explicit -o ./- regular-file destination | Refusal never creates/opens/truncates the file named '-'; permitted output uses ADR-0037 file/identity policy and reports on stdout, never treats this path as stdout |
+| Inspection stops after some rows/evidence, with and without an already known hit | Decision unavailable, no payload effects, source cause/known hit retained; every unvisited row unavailable, never no_finding. This is a fixed incomplete-inspection control, not the A/B/C policy choice |
+| Captured strict memo rendered after inspection loan is released and replay returns | Six readings/reasons/ordinal survive exactly with no dangling view, late allocation, hidden second query or loss of unassessed facts; any evidence copy is prepaid and charged |
 | Usage/input fatal then diagnostic failure; strict finding then report failure; output then later error | Q-D yields 2/3/4/4 respectively; no last-error-wins or class-1-hides-output-failure mutant |
 | Every short-write prefix followed by Interrupted/WouldBlock; oversize after short progress | No auto-retry; original cause, previous acknowledged prefix and inexact-count flag survive; no post-write attempt to call it preflight refusal |
 | StrictCheck/report after reader teardown, zero headroom, all allocator entry points, positive fault controls | Zero query allocations and exact charged inventory; no warm-up or hidden lazy assessment/source copy |
@@ -311,11 +369,12 @@ no implementation or library dependency is authorized here.
 
 ## 7. Remaining gates
 
-No new owner policy answer is asserted: this derives the closed-list Q18
-filter and retains Q-D/Q-F, not a new positive-validation mode. Independent
-review must check that mapping, especially the distinction between unassessed
-facts and an inspection that could not run. Public signatures are proposals
-pending the owner's replay decision and explicit implementation authorization.
+The six positive classes, the no-output fence and Q-D/Q-F remain fixed.
+**The owner's answer to §2's unassessed-class question is required** before
+finalizing the decision rule, conditional schema branch and acceptance cases.
+There is no recorded answer, default or implementation permission. Public
+signatures also await reconciliation with the owner's replay choice; all code
+requires explicit implementation authorization after contract review.
 The registry/INT-055 field-discovery gate, public qualified replay, CLI runner,
 allocator extension and exact schema goldens remain unimplemented obligations;
 this contract does not close them or L3-WRT-005. No frozen machinery is expanded.
