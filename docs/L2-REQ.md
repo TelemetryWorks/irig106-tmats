@@ -1428,13 +1428,16 @@ repair/edit engine is required or authorized. The older
 [source/boundary note](research/2026-11-27-suspect-terminator-requirements.md)
 is historical where it proposes a replacement edit. Detailed finding/report
 contract review precedes implementation; the separate line-break proposal
-is not added to 0.1 by this amendment.
+is not added to 0.1 by this amendment. The suggestion exclusion is scoped to
+0.1; later releases retain ADR-0007 and L1-WRT-004, with their own contracts
+and implementation approval. This does not restrict detection to the literal
+Appendix text: it is the colon-for-semicolon pattern exemplified there.
 
 #### L2-READ-014
 
 **Parent**: L1-READ-007
 
-**Statement**: Within an already framed value, the reader SHALL detect a colon followed after optional blanks by a positively recognized complete code name and its own colon, and produce the existing located suspect warning for the known Appendix C-8 case without an edit suggestion or replacement, retaining the original value/item boundaries and every byte; the candidate SHALL remain evidence of a possible typo, never a newly parsed attribute or proof of the writer's intent.
+**Statement**: In 0.1, within an already framed value, the reader SHALL detect a colon followed after optional blanks by a positively recognized complete code name and its own colon, and produce the existing located suspect warning for the pattern exemplified by Appendix C-8 without an edit suggestion or replacement, retaining the original value/item boundaries and every byte; the candidate SHALL remain evidence of a possible typo, never a newly parsed attribute or proof of the writer's intent.
 
 **Rationale**: L1-READ-007 derives the heuristic from 106-24R1 Appendix 9-C p. C-8's colon-ended code-name excerpt. Chapter 9 section 9.4.2 p. 9-2 defines the actual colon/semicolon framing; INT-035 forbids repairing it implicitly. Approved name/case/index rules supply recognition, not a guess based on value punctuation alone. Blank/name interpretation must use its existing reviewed rules; recognizing the lookahead does not trim or project the stored value. The accepted warning remains suspect under S1, not evidence that all similarly written text is erroneous.
 
@@ -1444,7 +1447,7 @@ is not added to 0.1 by this amendment.
 
 **Parent**: L1-READ-007
 
-**Statement**: Suspect-terminator verification SHALL independently specify the diagnostic predicate, raw colon location and retained recognition evidence, preserving unrelated findings and demonstrating no edit suggestion, splitting or source change; negative and intentional-lookalike cases SHALL distinguish heuristic evidence from actual malformed framing, and the S1 real-recording confirmation SHALL remain outstanding until its separately authorized observations are recorded.
+**Statement**: Verification of the 0.1 suspect-terminator diagnostic SHALL independently specify the diagnostic predicate, raw colon location and retained recognition evidence, preserving unrelated findings and demonstrating no edit suggestion, splitting or source change; negative and intentional-lookalike cases SHALL distinguish heuristic evidence from actual malformed framing, and the S1 real-recording confirmation SHALL remain outstanding until its separately authorized observations are recorded.
 
 **Rationale**: ADR-0002/0007 preserve user data. The Appendix 9-C pattern supplies targeted regression evidence, not proof of all values' intent or general conformance of example text. Recognition coverage must be explicit where reviewed name grammar is unavailable. Existing bounded-resource/source-mapping contracts apply; the detector selects no report layout, public diagnostic spelling beyond L1's existing wording, apply-all command or new parser recovery rule.
 

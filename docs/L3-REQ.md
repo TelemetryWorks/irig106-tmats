@@ -3360,7 +3360,9 @@ only for the known Appendix C-8 suspect delimiter. The prior proposed edit
 payload is removed from 0.1. No replacement-edit suggestion, automatic fix or
 repair/edit engine is included; exact trigger/report representation awaits
 separate contract review before implementation. S1's sample-confirmation
-status is unchanged.
+status is unchanged. The suggestion exclusion is for 0.1, not a permanent
+change to ADR-0007 or the later L1-WRT-004 edit policy. The pattern can be
+reported in other input; it is not limited to the literal Appendix fixture.
 
 **L3-READ-034** · Parent: L2-READ-014 · Verification: T
 *For each colon inside an established value, the detector SHALL test the L1-READ-007 optional-blank/complete-code-name/own-colon predicate within that value's bounds, requiring positive whole-name recognition under available reviewed grammar; a mere group-looking prefix, partial name or ordinary value colon SHALL not be sufficient.*
@@ -3379,7 +3381,7 @@ Source-fixed [pattern/literal inventory](research/2026-11-28-appendix9c-recogniz
 supplies the independent minimum; all runtime recognition coverage remains unimplemented.
 
 **L3-READ-035** · Parent: L2-READ-014 · Verification: T
-*Each positive predicate occurrence SHALL retain a located suspect warning identifying the raw colon and its source/document revision, together with evidence for the recognized following name; it SHALL NOT carry a replacement-edit suggestion or convert that lookahead into a lookup item.*
+*In 0.1, each positive predicate occurrence SHALL retain a located suspect warning identifying the raw colon and its source/document revision, together with evidence for the recognized following name; it SHALL NOT carry a replacement-edit suggestion or convert that lookahead into a lookup item.*
 
 Use checked source correspondence: a projected-name position is not a raw
 byte offset. The original item/value and the original source remain unchanged.
@@ -3391,7 +3393,7 @@ No public result type, renderer text/layout or JSON encoding is fixed; L1's
 existing warning meaning and severity are not a new presentation choice.
 
 **L3-READ-036** · Parent: L2-READ-014 · Verification: T
-*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL NOT propose or apply a replacement edit, synthesize a semicolon, split the value, insert a field or replace an independently retained finding.*
+*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL NOT synthesize a semicolon, split the value, insert a field or replace an independently retained finding, and in 0.1 it SHALL NOT propose or apply a replacement edit.*
 
 INT-035/018 and ADR-0002/0007 remain authoritative. Any explicitly chosen
 future edit goes through its own reviewed revision-bound transaction and
@@ -3399,7 +3401,7 @@ subsequent checksum handling. A warning is not an implicit repair request;
 this slice does not implement the later general edit/apply-all interface.
 
 **L3-READ-037** · Parent: L2-READ-015 · Verification: T
-*Tests SHALL independently fix positive and negative diagnostic cases, raw colon/evidence spans and expected findings, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or locations, and no replacement-edit proposal SHALL be expected.*
+*Tests for the 0.1 diagnostic SHALL independently fix positive and negative diagnostic cases, raw colon/evidence spans and expected findings, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or locations, and no replacement-edit proposal SHALL be expected.*
 
 Synthetic fixtures can intentionally put a code-looking string in COMMENT;
 they are not declared malformed solely because the heuristic triggers.

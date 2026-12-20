@@ -33,7 +33,11 @@ plan, amend only these two parts of the earlier full-scope direction:
   the input; no automatic fix, replacement-edit suggestion or repair/edit
   engine is in this diagnostic's scope. The warning remains suspect, without
   claiming real-recording confirmation. Its detailed diagnostic/report contract
-  must be reviewed separately before implementation.
+  must be reviewed separately before implementation. This is a 0.1 exclusion,
+  not a permanent change to ADR-0007 or the later L1-WRT-004 edit policy.
+  The coordinator's 2026-12-19 plan explicitly excludes edit suggestions for
+  this diagnostic. The pattern may occur in other input; it is not restricted
+  to the literal Appendix text.
 
 The [dated audit decisions](research/2026-12-13-cli-practicality-audit.md#owner-scope-decisions-2026-12-14)
 record this boundary. Ch9 §9.4.2 p.9-2 and Appendix 9-C p.C-8 supply the

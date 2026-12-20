@@ -162,7 +162,7 @@ requirements are added. The requirement entries below and the generated
 
 ### L1-READ-007
 
-**Statement**: For the known Appendix 9-C p.C-8 suspect colon-for-semicolon pattern, when a colon inside a value is followed, after optional blanks, by a complete code name and its own colon, the library SHALL keep the attribute exactly as read and SHALL report the warning "possible `;` typed as `:`"; the diagnostic SHALL NOT propose or apply a replacement edit.
+**Statement**: For the colon-for-semicolon pattern exemplified by Appendix 9-C p.C-8, when a colon inside a value is followed, after optional blanks, by a complete code name and its own colon, the library SHALL keep the attribute exactly as read and SHALL report the warning "possible `;` typed as `:`"; in 0.1 the diagnostic SHALL NOT propose or apply a replacement edit.
 
 **Rationale**: The standard's own example ends 18 attributes with `:` instead of `;` (Appendix 9-C, page C-8, every edition since 106-17), for example `D-1\MML\N-1-1:2: D-1\MNF\N-1-1-1:1: D-1\WP-1-1-1-1:14;`; read by §9.4.2 each is one attribute holding the next ones. Nothing is split silently (ADR-0002, ADR-0007); a colon in a derived expression is not followed by a code name and is not reported (team review T4; ADR-0026). **Suspect** (owner, 2026-09-26): to be confirmed against real recordings (`docs/ROADMAP.md`, S1). Delivered in 0.1.
 
@@ -170,7 +170,11 @@ requirements are added. The requirement entries below and the generated
 Appendix C-8 diagnostic only, with no auto-fix, edit suggestion or repair/edit
 engine. Detailed trigger/report acceptance still needs its separate reviewed
 contract; this scope decision is not implementation approval. S1 and the
-owner-pending real-sample work remain unchanged.
+owner-pending real-sample work remain unchanged. This exclusion is release
+scope, not a permanent prohibition: ADR-0007 and L1-WRT-004 still govern
+suggested edits in later releases. The coordinator's 2026-12-19 plan expressly
+excludes edit suggestions for this diagnostic; it does not repeal that later
+policy or authorize its implementation.
 
 **Verification Method**: Test (T)
 

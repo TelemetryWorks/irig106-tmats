@@ -88,3 +88,21 @@ Chosen option: **declared counters and links** (owner decision, 2026-09-26).
 * Refines ADR-0022 (the interpretation layer gains counter and link
   declarations) and ADR-0023 (passes 3 and 4). Diagrams:
   `docs/diagrams/link-resolution.svg`, `docs/diagrams/link-graph.svg`.
+
+## Owner scope amendment — 2026-12-14 (0.1 diagnostic only)
+
+The Decision Outcome and Consequences above preserve the 2026-09-26 record,
+including its suggested-edit proposal. For 0.1, the owner scope decision dated
+2026-12-14, relayed in the coordinator's 2026-12-19 plan, supersedes that
+proposal: the colon-for-semicolon pattern exemplified by Appendix 9-C p.C-8
+is a located suspect warning only. No automatic fix, replacement-edit
+suggestion or repair/edit engine is part of this 0.1 diagnostic. The plan
+expressly excludes edit suggestions; that is a release-scope exclusion, not a
+permanent repeal of ADR-0007 or the later L1-WRT-004 edit policy.
+
+Keep the original bytes, framing and suspect qualification. Historical
+references above to precise suggestions are not 0.1 fixture expectations;
+use the amended L1-READ-007, L2-READ-014/015, L3-READ-034–039 and
+[TEST-DATA expectations](../TEST-DATA.md#appendix_9c_example_reports_suspected_semicolons).
+Detailed finding/report contract review precedes implementation. This records
+no wider implementation approval, later edit authorization or sample evidence.

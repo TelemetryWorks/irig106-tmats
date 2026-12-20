@@ -2279,19 +2279,25 @@ not read a rejected packet just to manufacture a G\SHA result.
 
 ## Planned suspect-terminator batch 37
 
-Planned internal warning/suggestion checks for L1-READ-007, still suspect
+Planned internal warning checks for L1-READ-007, still suspect
 under ROADMAP S1. Sources: 106-24R1 Ch9 section 9.4.2 p. 9-2, Appendix
 9-C p. C-8, and ADR-0007/0026. G\PN's reviewed name is Table 9-2 PROGRAM
 NAME p. 9-10; synthetic COMMENT values below are intentional byte fixtures,
 not an assertion that all such values are errors. Use independently supplied
 recognizer coverage where private-name grammar is pending.
 
+**Owner scope amendment — 2026-12-14:** these are planned 0.1 diagnostic
+expectations for the pattern exemplified by Appendix C-8, not an edit API.
+No replacement-edit proposal or automatic fix is expected in 0.1. The
+coordinator's 2026-12-19 plan expressly excludes edit suggestions; later
+ADR-0007/L1-WRT-004 edits remain a separate release/contract question.
+
 | Planned test | Independent input and expected result | Requirements |
 |---|---|---|
-| `suspect_colon_keeps_one_original_item` | `COMMENT:before: G\PN:x;`: one original item [0,23), value [8,22), warning at [14,15), proposal replaces only that byte; no G\PN lookup item | L3-READ-034, L3-READ-035, L3-READ-036 |
+| `suspect_colon_keeps_one_original_item` | `COMMENT:before: G\PN:x;`: one original item [0,23), value [8,22), warning at [14,15), no replacement-edit proposal in 0.1; no G\PN lookup item | L3-READ-034, L3-READ-035, L3-READ-036 |
 | `suspect_colon_no_blank_still_matches` | `COMMENT:before:G\PN:x;`: no optional blank, complete reviewed name/colon still qualifies; source unchanged | L3-READ-034 |
-| `suspect_colon_multiple_candidates_stay_one_value` | Two independently located recognized name/colon patterns in one COMMENT value: two proposals, no recursive splitting or applied edits | L3-READ-035, L3-READ-037 |
-| `suspect_colon_mixed_case_uses_whole_name_rule` | Lowercase g\pn lookahead with own colon qualifies under ASCII comparison, preserving spelling and raw edit location | L3-READ-034, L3-READ-037 |
+| `suspect_colon_multiple_candidates_stay_one_value` | Two independently located recognized name/colon patterns in one COMMENT value: two located warnings, no 0.1 edit proposals, recursive splitting or applied edits | L3-READ-035, L3-READ-037 |
+| `suspect_colon_mixed_case_uses_whole_name_rule` | Lowercase g\pn lookahead with own colon qualifies under ASCII comparison, preserving spelling and raw diagnostic location | L3-READ-034, L3-READ-037 |
 | `suspect_colon_control_projection_maps_raw_span` | Following G\P<CR><LF>N: recognized under INT-036 projection: locate the original triggering colon, retain omission information and every control byte | L3-READ-035, L3-READ-037 |
 | `suspect_colon_time_and_url_are_not_code_names` | Separate COMMENT values contain Time 12:30 or https://example.test: no complete recognized code name with own colon, no targeted warning | L3-READ-034 |
 | `suspect_colon_partial_name_or_no_own_colon` | Following G\ or G\PN without its own colon: predicate not satisfied; no prefix match | L3-READ-034 |
@@ -2299,9 +2305,9 @@ recognizer coverage where private-name grammar is pending.
 | `suspect_colon_does_not_cross_semicolon` | `COMMENT:before:;G\PN:x;`: no lookahead across first item's semicolon, no targeted warning or merged item | L3-READ-034, L3-READ-036 |
 | `suspect_colon_eof_never_invents_delimiter` | `COMMENT:before: G\PN` at EOF: no own colon/terminated lookup item invented, framing/suffix evidence retained | L3-READ-034, L3-READ-036 |
 | `suspect_colon_intentional_lookalike_stays_possible` | Author intentionally quotes complete G\PN:x text after a colon: heuristic may warn but never claims knowledge of intent, changes source or closes S1 | L3-READ-037, L3-READ-038 |
-| `suspect_colon_default_output_and_hash_domain_unchanged` | Read/inspect suggestions then default replay/hash on an eligible input: exact original bytes/domain and unchanged item inventory, proposals unapplied | L3-READ-036 |
+| `suspect_colon_default_output_and_hash_domain_unchanged` | Read/inspect diagnostics then default replay/hash on an eligible input: exact original bytes/domain and unchanged item inventory, no 0.1 proposals produced or applied | L3-READ-036 |
 | `suspect_colon_unknown_grammar_is_not_guessed` | Supplied unresolved V/X recognition metadata: no fabricated complete-name evidence; coverage limitation explicit rather than a claimed all-name pass | L3-READ-034, L3-READ-038 |
-| `suspect_colon_appendix_targeted_locations_only` | Source code-name excerpt retains documented colon-ended patterns: target proposals independently listed; other literal-example findings not suppressed or mistaken for extra targeted warnings | L3-READ-037 |
+| `suspect_colon_appendix_targeted_locations_only` | Source code-name excerpt retains documented colon-ended patterns: target warning locations independently listed; other literal-example findings not suppressed or mistaken for extra targeted warnings | L3-READ-037 |
 | `suspect_colon_s1_not_cleared_by_regressions` | Synthetic/source-excerpt checks pass: real-recording confirmation still outstanding, no new severity decision or removed suspect mark | L3-READ-038 |
 | `suspect_colon_limit_failure_is_not_no_candidates` | Bounded colon-rich input triggers supplied recognition/finding budget failure: preserve typed failure/limits, not clean complete no-candidate status or silent dropping | L3-READ-039 |
 
@@ -2312,8 +2318,8 @@ heuristic or sample-data run is introduced by these planned checks.
 
 | Planned test | Independent input and expected result | Requirements |
 |---|---|---|
-| `suspect_colon_skips_unterminated_suffix` | `COMMENT:before: G\PN:x` at EOF contains a lookalike but no terminating semicolon: retained suffix, no detector warning/proposal or new lookup item | L3-READ-035, L3-READ-036 |
-| `suspect_colon_cut_qualification_never_upgraded` | Given permitted diagnostic inspection of a terminated value within supplied cut-qualified text: suggestion retains cut/Incomplete or Ambiguous-with-cut qualification, never usable/governing and never an INT-031 bypass | L3-READ-035, L3-READ-036 |
+| `suspect_colon_skips_unterminated_suffix` | `COMMENT:before: G\PN:x` at EOF contains a lookalike but no terminating semicolon: retained suffix, no detector warning or new lookup item | L3-READ-035, L3-READ-036 |
+| `suspect_colon_cut_qualification_never_upgraded` | Given permitted diagnostic inspection of a terminated value within supplied cut-qualified text: warning retains cut/Incomplete or Ambiguous-with-cut qualification, never usable/governing and never an INT-031 bypass | L3-READ-035, L3-READ-036 |
 | `suspect_colon_appendix_vocabulary_is_required` | Independently listed Appendix 9-C names/patterns include complete D-1\MML\N-1-1, D-1\MNF\N-1-1-1 and D-1\WP-1-1-1-1 forms and the rest of the [source-fixed pattern/literal inventory](research/2026-11-28-appendix9c-recognizer-inventory.md): recognition coverage is required for every listed full shape; XML relative/defective annotations do not become accepted names | L3-READ-034, L3-READ-037 |
 | `suspect_colon_missing_appendix_name_is_coverage_failure` | Remove one required reviewed excerpt pattern from a synthetic recognizer catalog: readiness visibly fails, never counts a missed warning as clean no-candidate output | L3-READ-034, L3-READ-038 |
 
@@ -3372,11 +3378,11 @@ checked against real recordings (`docs/ROADMAP.md`, S1).
 *Input* — the Appendix 9-C code-name example transcribed verbatim from the
 archived 106-24R1 Chapter 9 (Distribution A), including page C-8.
 
-*Expected*:
+*Expected (0.1; owner scope amendment, 2026-12-14)*:
 
-- Exactly 18 "possible `;` typed as `:`" warnings, one at each of these
-  attributes, each with a suggested edit replacing the colon after the value
-  by `;`:
+- Exactly 18 "possible `;` typed as `:`" warnings at the independently located
+  triggering colons after these values. Retain each raw colon span and the
+  recognized-name evidence; no replacement-edit suggestion is returned in 0.1:
   `D-1\MML\N-1-1`, `D-1\MNF\N-1-1-1`, `D-1\MNF\N-1-1-2`, `D-1\MML\N-1-2`,
   `D-1\MNF\N-1-2-1`, `D-1\MML\N-1-3`, `D-1\MNF\N-1-3-1` to
   `D-1\MNF\N-1-3-6`, `D-1\MML\N-1-4`, `D-1\MNF\N-1-4-1`, `D-2\MML\N-1-1`,
@@ -3385,9 +3391,11 @@ archived 106-24R1 Chapter 9 (Distribution A), including page C-8.
   suspect-colon warning. Preserve any other findings from literal example
   text/prose separately; this is not a blanket no-diagnostics/conformance claim.
 - Writing the document back reproduces the input bytes exactly.
-- A separately authorized later general-edit test can apply the 18 explicit
-  proposals and check the resulting separated fields; the 0.1 detector itself
-  never applies suggestions or declares the literal example conforming.
+- The 0.1 diagnostic neither emits an edit proposal nor applies a change or
+  declares the literal example conforming. Later general-edit tests may use
+  independently authored explicit patches under ADR-0007/L1-WRT-004 and their
+  own release/contract approval; such patches are not output from this
+  diagnostic. The release scope is not a permanent ban on later edit features.
 
 *Companion cases*: `C-1\DPA:A?B:C;` and the Appendix 9-E expressions
 produce no such warning; a value ending `: G\COM:x;` is reported (the G group

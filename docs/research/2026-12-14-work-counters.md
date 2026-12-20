@@ -398,6 +398,21 @@ frames/owners may change PAGES and must not be included accidentally.
 
 ### Copied-source measurement consumer
 
+[gate.rs][measure-gate] owns the separate harness-side thread-local `PHASE`
+Cell, exposed by `phase(n)` and `phase_count()`. It is **outside Freeze C's
+crate::work_counter taxonomy**: it lives in the temporary measurement allocator
+crate, not the production library. It preserves the existing phase aux bound
+rather than adding a library counter or a new work allowance. In the copied
+source only, [run.py][measure-run] places
+`phase(targets + roles + validations + captures + publications)`
+after real Host dispatch/terminal wrapper calls;
+Work.inputs is excluded because raw/page work is measured separately.
+`phase()` accumulates only while the harness WORK flag is enabled; the
+counter is cumulative TLS and `phase_count()` reads it without incrementing.
+[probe.rs][probe] samples it for delivery deltas and the final PHASE report;
+[host_probe.rs][host-probe] uses those deltas for the existing aux assertions
+below. It is not a public runtime metric or an additional disjoint subtotal.
+
 [probe.rs][probe] samples raw, page, catalog, freeze and assessment deltas;
 [host_probe.rs][host-probe] `measurement_work` enforces RAW/PAGE/CAT with the
 same existing extra active-source pass and `aux <=20*(a+r+3)`, plus an aux
@@ -431,7 +446,11 @@ rg -n '\.(steps|targets|roles|validations|captures|publications|inputs)\b|Freeze
 rg -n 'work_counter::|FreezeAudit|phase_count' scripts/measurement --glob '*.rs' --glob '*.py'
 ```
 
-Each returned source file was matched to a source link above. Increment
+Matches were classified before mapping counter files. The broad field-name
+search also matches [targeting.rs][targeting]'s actual output-list `targets`
+and [admitted_counter_union.rs][counter-union]'s printed `assessment_bytes`
+label; neither is work instrumentation. Every returned counter or harness
+source file was matched to a source link in this reference. Increment
 functions and imported reader aliases were then followed to their real call
 sites, local helpers and named test callers; the assertions, not the mere
 presence of a read, supplied the bounds in the tables. The work_counter Cell
@@ -550,3 +569,6 @@ expansion.
 [checksum-domain]: ../../crates/irig106-tmats/src/checksum_domain.rs
 [replay]: ../../crates/irig106-tmats/src/replay.rs
 [sequence]: ../../crates/irig106-tmats/src/setup_sequence.rs
+[measure-gate]: ../../scripts/measurement/gate.rs
+[targeting]: ../../crates/irig106-tmats/src/setup_sequence/mapped/phase/paged/targeting.rs
+[counter-union]: ../../crates/irig106-tmats/src/admitted_counter_union.rs

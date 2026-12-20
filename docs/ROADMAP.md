@@ -81,7 +81,7 @@ ADR-0034's W2/W3 remain coordinator-decided. Joey approved F1/F7 under ADR-0033,
 Keep byte-faithful output and the no-implicit-change guarantee in 0.1, with no
 normalization engine. Deliver actual order/newline/counter transformations in
 0.2 under the existing signed policies and their development/review gates.
-Keep the known Appendix C-8 suspect-delimiter diagnostic in 0.1 as a warning
+Keep the suspect-delimiter pattern exemplified by Appendix C-8 in 0.1 as a warning
 only: no replacement-edit suggestion, automatic fix or repair/edit engine.
 Review its precise diagnostic/report contract before implementation; do not
 broaden it into a general typo detector. The
@@ -533,13 +533,17 @@ renderers against that policy; internal evidence is not itself a wire schema.
 ### Known suspect-delimiter diagnostic
 
 Owner scope decision, 2026-12-14: plan only a diagnostic for the known
-Appendix C-8 colon-for-semicolon pattern in 0.1. Keep its located warning,
+colon-for-semicolon pattern exemplified by Appendix C-8 in 0.1. Keep its
+located warning,
 recognition evidence and suspect qualification; no edit suggestion, automatic
 fix or repair/edit engine. Review the precise trigger, negative/lookalike
 cases and report contract before implementation. Preserve semicolon-only
 framing and original bytes, and keep unavailable recognition coverage visible.
-The prior line-break-followed-by-name proposal remains a separate later
-question and is not added to 0.1. The earlier replacement-edit proposal does
+The owner carried the reviewer's line-break-followed-by-complete-name-and-colon
+proposal forward on 2026-11-21; it remains a separate later item, outside this
+0.1 scope. Keep Appendix C-8 recognizer coverage visible through the D MML/N,
+MNF/N and WP name/index patterns and their source-fixed inventory. The earlier
+replacement-edit proposal does
 not govern this diagnostic's current scope. S1 sample confirmation remains
 pending; this decision supplies no real-recording evidence or sample access.
 

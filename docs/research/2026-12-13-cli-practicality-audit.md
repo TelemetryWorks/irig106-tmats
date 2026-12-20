@@ -345,6 +345,10 @@ not an implementation, public type, CLI schema change or release readiness.
   repair/edit engine. Ch9 §9.4.2 p.9-2 supplies literal framing; Appendix 9-C
   p.C-8 supplies the suspect example, not a general typo-repair mandate.
   Detailed finding/report contract review and executable proof still follow.
+  The coordinator's 2026-12-19 plan explicitly says no edit suggestion for this
+  diagnostic. That exclusion is 0.1 scope only; ADR-0007 and the later
+  L1-WRT-004 policy remain. The Appendix exemplifies the pattern, rather than
+  limiting detection to those literal fixture bytes.
 
 Flex, mmap, the replay handoff and sample items remain owner-pending with
 unchanged options/recommendations. No new specimen, sample access or real-data
