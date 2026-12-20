@@ -418,6 +418,40 @@ No corresponding hook or dependency is added to the library. The on-demand
 cadence and accepted historical baseline remain separate from the counter
 freeze; neither a counter reference nor a green smoke run replaces them.
 
+## How completeness of this reference was checked
+
+The source baseline is still `04ee95ae`; main `6e2bf248` adds documentation
+only. The completeness recheck for the coordinator's 2026-12-19 plan used
+these read-only searches from the repository root:
+
+```sh
+rg -n 'work_counter::|use .*work_counter' crates/irig106-tmats/src --glob '*.rs'
+rg -n '\bstep\s*\(' crates/irig106-tmats/src --glob '*.rs'
+rg -n '\.(steps|targets|roles|validations|captures|publications|inputs)\b|FreezeAudit|assessment_counts|assessment_bytes' crates/irig106-tmats/src --glob '*.rs'
+rg -n 'work_counter::|FreezeAudit|phase_count' scripts/measurement --glob '*.rs' --glob '*.py'
+```
+
+Each returned source file was matched to a source link above. Increment
+functions and imported reader aliases were then followed to their real call
+sites, local helpers and named test callers; the assertions, not the mere
+presence of a read, supplied the bounds in the tables. The work_counter Cell
+and guard definitions were also compared against the stored-counter table.
+The step search includes both `.step()` and bare `step()` wrappers: its
+production files are paged_slots.rs, batch.rs, split.rs, active_index.rs,
+retirement/locator.rs and retirement/queues.rs. All are documented above,
+including the batch callers in framed.rs and their contribution to FRAME.
+The batch call sites were grouped by enclosing function to check the listed
+per-function inventory; its three reader bounds were read in batch/tests.rs.
+No additional unlisted work_counter file or step site remained in this scope.
+The adjacent query/slot-move counters named in Scope are outside this freeze.
+
+This is a static reference-completeness check, not proof that every possible
+uninstrumented loop is counted. Grep alone does not resolve aliases, establish
+cfg behavior or prove an independent oracle; that requires the source review
+and sensitivity checks described here. Repeat the search and follow new
+imports/helpers when production code changes; do not treat these commands as
+an automatic approval or a replacement for the existing regression gates.
+
 ## Maintaining a frozen counter correctly
 
 Freeze means **maintain the existing evidence**, not stop instrumenting a real

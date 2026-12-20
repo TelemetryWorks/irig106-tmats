@@ -146,7 +146,8 @@ INT-035 is **approved** by Joey, 2026-11-21, with independent AI concurrence
 referenced to PR #13 under ADR-0033. Approval does not complete the analysis,
 character/layout prerequisites or executable verification. Full code-name grammar, nonprintable-byte
 meaning, character diagnostics, duplicate classification, counter/link rules
-and suspect-semicolon suggestions remain separate obligations.
+and the known suspect-delimiter diagnostic remain separate obligations.
+Owner scope decision, 2026-12-14: that 0.1 diagnostic carries no edit suggestion.
 
 #### L2-READ-003
 
@@ -940,7 +941,7 @@ normalization algorithm, edit API or Rust output signature is selected here.
 
 **Statement**: The output boundary SHALL distinguish unedited default replay from a caller's explicit normalization request; parsing, registry loading, validation, effective values, queries and output presentation preferences SHALL NOT implicitly request canonical ordering, line-ending conversion, counter recomputation or other source changes.
 
-**Rationale**: L1-WRT-002 and ADR-0002 require caller authorization before normalization. Chapter 9 section 9.4.2 allows free attribute order and case-insensitive interpretation; neither grants automatic byte rewriting. This is the opt-in gate only. Transformation definitions, canonical ordering and supported counter-rewrite behavior need their own reviewed derivations before the full normalization capability is implemented; this partial child does not complete L1-WRT-002 or reduce the 0.1 scope.
+**Rationale**: L1-WRT-002 and ADR-0002 require caller authorization before normalization. Chapter 9 section 9.4.2 allows free attribute order and case-insensitive interpretation; neither grants automatic byte rewriting. This is the opt-in gate only. Transformation definitions, canonical ordering and supported counter-rewrite behavior need their own reviewed derivations before the full normalization capability is implemented; this partial child does not implement the normalization capability. Owner scope decision, 2026-12-14: this no-implicit-change boundary remains in 0.1; the transformation engine is deferred to 0.2. The 0.1 negative guarantee does not require a normalization-request API.
 
 **Verification Method**: Test (T)
 
@@ -1416,20 +1417,24 @@ values/revision/hashes, never copy reference source into this repository.
 **Verification Method**: Test (T)
 
 
-## Suspect colon-for-semicolon suggestion (family 2, batch 37)
+## Suspect colon-for-semicolon diagnostic (family 2, batch 37)
 
 These derive the existing L1-READ-007 diagnostic, not a new delimiter or
 repair policy. INT-035 remains semicolon-only framing. ADR-0007/0026 and
 ROADMAP S1 keep the heuristic suspect pending real-data confirmation.
-The [source/boundary note](research/2026-11-27-suspect-terminator-requirements.md)
-distinguishes an internal located suggestion from rendered findings and
-from the separate planned line-break detector. No new interpretation is made.
+**Scope amendment — owner, 2026-12-14:** L2-READ-014/015 cover the known
+Appendix C-8 diagnostic only in 0.1. No edit suggestion, automatic fix or
+repair/edit engine is required or authorized. The older
+[source/boundary note](research/2026-11-27-suspect-terminator-requirements.md)
+is historical where it proposes a replacement edit. Detailed finding/report
+contract review precedes implementation; the separate line-break proposal
+is not added to 0.1 by this amendment.
 
 #### L2-READ-014
 
 **Parent**: L1-READ-007
 
-**Statement**: Within an already framed value, the reader SHALL detect a colon followed after optional blanks by a positively recognized complete code name and its own colon, and produce the existing suspect warning with a suggested replacement of that first colon by a semicolon, retaining the original value/item boundaries and every byte; the candidate SHALL remain evidence of a possible typo, never a newly parsed attribute or proof of the writer's intent.
+**Statement**: Within an already framed value, the reader SHALL detect a colon followed after optional blanks by a positively recognized complete code name and its own colon, and produce the existing located suspect warning for the known Appendix C-8 case without an edit suggestion or replacement, retaining the original value/item boundaries and every byte; the candidate SHALL remain evidence of a possible typo, never a newly parsed attribute or proof of the writer's intent.
 
 **Rationale**: L1-READ-007 derives the heuristic from 106-24R1 Appendix 9-C p. C-8's colon-ended code-name excerpt. Chapter 9 section 9.4.2 p. 9-2 defines the actual colon/semicolon framing; INT-035 forbids repairing it implicitly. Approved name/case/index rules supply recognition, not a guess based on value punctuation alone. Blank/name interpretation must use its existing reviewed rules; recognizing the lookahead does not trim or project the stored value. The accepted warning remains suspect under S1, not evidence that all similarly written text is erroneous.
 
@@ -1439,7 +1444,7 @@ from the separate planned line-break detector. No new interpretation is made.
 
 **Parent**: L1-READ-007
 
-**Statement**: Suspect-terminator verification SHALL independently specify the candidate predicate, raw location and one-byte suggested change, preserving unrelated findings and demonstrating no implicit splitting/editing; negative and intentional-lookalike cases SHALL distinguish heuristic evidence from actual malformed framing, and the S1 real-recording confirmation SHALL remain outstanding until its separately authorized observations are recorded.
+**Statement**: Suspect-terminator verification SHALL independently specify the diagnostic predicate, raw colon location and retained recognition evidence, preserving unrelated findings and demonstrating no edit suggestion, splitting or source change; negative and intentional-lookalike cases SHALL distinguish heuristic evidence from actual malformed framing, and the S1 real-recording confirmation SHALL remain outstanding until its separately authorized observations are recorded.
 
 **Rationale**: ADR-0002/0007 preserve user data. The Appendix 9-C pattern supplies targeted regression evidence, not proof of all values' intent or general conformance of example text. Recognition coverage must be explicit where reviewed name grammar is unavailable. Existing bounded-resource/source-mapping contracts apply; the detector selects no report layout, public diagnostic spelling beyond L1's existing wording, apply-all command or new parser recovery rule.
 
@@ -1541,7 +1546,12 @@ These extend L2-WRT-004's opt-in boundary. Joey signed INT-064 A+D,
 INT-065 A and INT-066 A on 2026-11-28; independent pre-checks concurred.
 Source freshness, written analysis/review and executable tests still gate
 implementation of ordering, newline scope and counter recomputation. The [source/options note](research/2026-11-27-normalization-policy-drafts.md)
-keeps the full 0.1 library obligation distinct from the later CLI clean-up.
+records the earlier library/CLI distinction.
+
+**Release scope — owner, 2026-12-14:** L2-WRT-005/006 are deferred engine
+requirements for 0.2. They do not require a normalization engine in 0.1.
+L2-WRT-004's no-implicit-change guarantee remains in 0.1. The signed policies
+and future transform assertions below are retained, not declared implemented.
 
 #### L2-WRT-005
 

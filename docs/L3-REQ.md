@@ -151,9 +151,10 @@ approval of `X` as a known attribute or of an empty value for any definition.
 **L3-READ-005** · Parent: L2-READ-003 · Verification: T
 *Bytes after the first colon and before the terminating semicolon SHALL remain the raw value, including later colons, spaces and line endings; CR/LF SHALL NOT terminate an attribute, and neither code-like text nor quote characters SHALL create an alternate terminator or an implicit attribute split.*
 
-A future suspected-semicolon finding under L1-READ-007 may suggest an edit;
-it must not change framing or apply it. This does not add quoted strings or
-an escape syntax to TMATS delimiters.
+Owner scope decision, 2026-12-14: the known Appendix C-8 diagnostic under
+L1-READ-007 reports suspicion only; it must not suggest an edit, change framing
+or apply a replacement. This does not add quoted strings or an escape syntax
+to TMATS delimiters.
 
 **L3-READ-006** · Parent: L2-READ-004 · Verification: T
 *When a nonempty candidate region not classified as permitted layout has a semicolon but no colon, the reader SHALL retain that region as uninterpreted source material with a diagnostic spanning it and resume at the byte after that semicolon; a nonempty final region not classified as permitted layout and lacking a semicolon SHALL be retained with a missing-terminator finding and SHALL NOT be fabricated into a terminated attribute or exposed as an explicit value by lookups.*
@@ -2167,7 +2168,11 @@ actual byte order/case/counter rules are selected by this gate.
 Implementation scope note: current markers establish no implicit
 transformation in unedited replay. No normalization grammar, transformation
 engine, checksum stamp or counter rewrite is implemented by those tests;
-L3-WRT-011 remains a separate gate.
+L3-WRT-011 is deferred to 0.2 by the owner scope decision dated 2026-12-14;
+this 0.1 no-implicit-change gate remains required.
+
+**Release scope — owner, 2026-12-14:** the explicit-operation capability
+below is a 0.2 obligation. It does not require a 0.1 normalization engine.
 
 **L3-WRT-011** · Parent: L2-WRT-004 · Verification: T
 *A caller's explicit normalization request SHALL remain a separate operation with its requested transformation scope identifiable; it SHALL NOT silently broaden into unrequested repairs or be reported as default byte-faithful output, and an unreviewed/unsupported transform SHALL NOT be applied by guessing its semantics.*
@@ -3350,6 +3355,13 @@ uses the reviewed whole-name recognizer and retains raw source mapping;
 unavailable private/extension grammar is not guessed. All checks are planned,
 not executed scanner or real-data evidence. See the [source note](research/2026-11-27-suspect-terminator-requirements.md).
 
+**Scope amendment — owner, 2026-12-14:** L3-READ-034–039 cover a diagnostic
+only for the known Appendix C-8 suspect delimiter. The prior proposed edit
+payload is removed from 0.1. No replacement-edit suggestion, automatic fix or
+repair/edit engine is included; exact trigger/report representation awaits
+separate contract review before implementation. S1's sample-confirmation
+status is unchanged.
+
 **L3-READ-034** · Parent: L2-READ-014 · Verification: T
 *For each colon inside an established value, the detector SHALL test the L1-READ-007 optional-blank/complete-code-name/own-colon predicate within that value's bounds, requiring positive whole-name recognition under available reviewed grammar; a mere group-looking prefix, partial name or ordinary value colon SHALL not be sufficient.*
 
@@ -3367,11 +3379,11 @@ Source-fixed [pattern/literal inventory](research/2026-11-28-appendix9c-recogniz
 supplies the independent minimum; all runtime recognition coverage remains unimplemented.
 
 **L3-READ-035** · Parent: L2-READ-014 · Verification: T
-*Each positive predicate occurrence SHALL retain a located suspect warning and a suggested edit replacing exactly the triggering raw colon byte with semicolon; the suggestion SHALL identify its source/document revision and retain the evidence for the recognized following name without converting that lookahead into a lookup item.*
+*Each positive predicate occurrence SHALL retain a located suspect warning identifying the raw colon and its source/document revision, together with evidence for the recognized following name; it SHALL NOT carry a replacement-edit suggestion or convert that lookahead into a lookup item.*
 
 Use checked source correspondence: a projected-name position is not a raw
 byte offset. The original item/value and the original source remain unchanged.
-Detection SHALL skip unterminated suffixes. A suggestion inside supplied
+Detection SHALL skip unterminated suffixes. A diagnostic inside supplied
 cut-qualified text SHALL retain the record's qualification/cut facet and
 never make it usable; diagnostic inspection remains subject to owner-signed
 INT-031 access, not an exception to that gate.
@@ -3379,7 +3391,7 @@ No public result type, renderer text/layout or JSON encoding is fixed; L1's
 existing warning meaning and severity are not a new presentation choice.
 
 **L3-READ-036** · Parent: L2-READ-014 · Verification: T
-*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL neither apply its suggestion nor synthesize a semicolon, split the value, insert a field or replace an independently retained finding.*
+*Detection SHALL leave raw/default output, item count/order, original spans, explicit-value lookup and checksum byte domains unchanged; it SHALL NOT propose or apply a replacement edit, synthesize a semicolon, split the value, insert a field or replace an independently retained finding.*
 
 INT-035/018 and ADR-0002/0007 remain authoritative. Any explicitly chosen
 future edit goes through its own reviewed revision-bound transaction and
@@ -3387,7 +3399,7 @@ subsequent checksum handling. A warning is not an implicit repair request;
 this slice does not implement the later general edit/apply-all interface.
 
 **L3-READ-037** · Parent: L2-READ-015 · Verification: T
-*Tests SHALL independently fix positive and negative predicate cases, raw spans and expected one-byte proposals, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or edit locations.*
+*Tests SHALL independently fix positive and negative diagnostic cases, raw colon/evidence spans and expected findings, including repeated candidates in one value, mixed case, source-mapped controls and item/EOF boundaries; the production detector SHALL not calculate its own expected candidate set or locations, and no replacement-edit proposal SHALL be expected.*
 
 Synthetic fixtures can intentionally put a code-looking string in COMMENT;
 they are not declared malformed solely because the heuristic triggers.
@@ -3405,7 +3417,7 @@ The colon detector does not enable the separately planned suggestion for a
 line break followed by a complete code name; that remains its own future item.
 
 **L3-READ-039** · Parent: L2-READ-015 · Verification: T
-*The detector SHALL respect checked source bounds and the existing finite resource contract for input, recognition work and findings/suggestions; resource exhaustion SHALL remain observable under that contract, never silently drop candidates, claim complete detection coverage or repair text to make progress.*
+*The detector SHALL respect checked source bounds and the existing finite resource contract for input, recognition work and diagnostic findings; resource exhaustion SHALL remain observable under that contract, never silently drop candidates, claim complete detection coverage or repair text to make progress.*
 
 No new numeric budget, truncation/recovery policy or complexity claim is made
 without analysis of the actual recognizer. Repeated colon-rich values require
@@ -3642,6 +3654,11 @@ renderers and stable Rust symbols remain development work.
 These derive L2-WRT-005/006. Joey signed INT-064 A+D / INT-065 A /
 INT-066 A on 2026-11-28 under ADR-0033; development gates remain; common validation/retention tests
 are not approval of those options. No normalization code is added.
+
+**Release scope — owner, 2026-12-14:** L3-WRT-012–017 are deferred to 0.2
+with the actual transformation engine. The statements and signed policies
+below are retained for that capability; they are not 0.1 release blockers.
+L3-WRT-010's no-implicit-change guarantee remains in 0.1.
 
 **L3-WRT-012** · Parent: L2-WRT-005 · Verification: T
 *Before transforming, normalization SHALL bind the requested order/newline/counter operations and selected policy parameters to the exact input revision and checked source correspondence, reject stale plans and unresolved overlaps/incompatible compositions, and refuse unavailable/unready policy without applying a partial guessed result or changing the original.*
