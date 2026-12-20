@@ -13,10 +13,16 @@ the output. “Written successfully” must not mean “complete configuration�
 A failed write must keep its original error and the amount already accepted.
 
 The reviewed #294 design supplies this through nine new public types. A
-smaller alternative can keep the same safety facts in **one report**, with
-six new types, by removing separate qualification/progress wrappers and
-reusing existing seal/terminal views. The cost is less flexibility: callers
-keep the whole report, including its original error, until reporting finishes.
+smaller alternative keeps the same safety facts in **one report**, with six
+new types. It folds qualification/progress wrappers (separate objects for
+quality facts and byte counts) into that report, and reuses seal/terminal views
+(existing evidence of how the text was closed). Callers keep the whole report,
+including its original error, until reporting finishes, with less flexibility.
+
+B needs a replacement contract and renewed lifetime/allocation review before
+any code; the proof load is unchanged, so the saving is modest. Neither option
+alone supplies the pre-write eligibility check for `extract --strict`. Neither
+exposes a list of pending field definitions; that list must report unavailable.
 
 **Recommendation: choose B as the direction for a replacement contract, not
 as implementation approval.** Keep A if a concrete caller needs its detached
@@ -108,8 +114,11 @@ This is a concept inventory, **not a rustdoc/signature contract**:
 For a valid frozen source, exactly one actual closure applies: the time-seal
 view or closure-terminal view. For an open/source refusal, both are absent
 and the actual refusal reason stays explicit. A terminal observed later must
-not replace an older time seal's closure. Reusing existing views does not
-permit guessing closure from whichever Host event is easiest to query.
+not replace an older time seal's closure. The later contract must bind the
+time-seal view to the snapshot's actual closure: Record::seal() exposes a phase
+seal and cannot be substituted without proving it is that same closure for
+this revision. Reusing existing views does not permit guessing closure from
+whichever Host event is easiest to query.
 
 No string-parsing qualification API, unqualified source handle, public internal
 snapshot/page-store type or forgeable owner-number factory is proposed.
@@ -130,9 +139,17 @@ Frozen cut, ambiguous, XML, unsupported, registry-pending and failed-DATA
 owners still replay their retained bytes under the existing byte-access policy.
 Cut remains fully blocking for semantic use, including beside Ambiguous;
 termination or successful delivery never claims Complete/governing/verified.
-The existing eleven reasons retain distinct meanings, including per-definition
-and capability pending state. The registry remains static per library version;
-no global ready flag or rewritten structural snapshot is introduced.
+The existing eleven reasons retain distinct meanings. For registry readiness,
+both A and B expose only the coarse PendingReviewedRegistry reason: Reason is a fieldless enum,
+not a per-definition or capability payload. #294 keeps those detailed private
+prerequisites private; neither option exposes their enumeration.
+[Schema 1.0](../schema/tmats-report-1.0.md)'s Qualification.registry_pending must
+therefore render as an **unavailable** collection, with its actual existing
+reason, until a separate additive public facet is contracted and implemented.
+An empty items
+array is not a complete-empty or ready result. The registry remains static
+per library version; no global ready flag or rewritten structural snapshot is
+introduced.
 
 SHA stays separate from the original receipt DATA state (trust C). NotChecked
 is unavailable, never Failed. Absent DATA satisfies ADR-0042's DATA condition
@@ -185,6 +202,11 @@ new assessment and does not claim the currently exposed views complete it.
 Choosing B must not waive this remaining integration gate or change the CLI
 schema's required qualification fields. Schema rendering still needs all of
 the retained facts, including closure, reasons and per-receipt DATA evidence.
+The other common limit is per-definition/capability registry_pending: neither
+option supplies that public facet. Rendering it as unavailable is allowed by
+the schema, not a B-specific loss or an excuse to invent a pending-field list.
+A separate additive facet contract and the registry's readiness gates remain
+necessary before such detail can be exposed.
 
 ## 5. Owner choice and next step
 
