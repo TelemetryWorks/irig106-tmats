@@ -48,8 +48,10 @@ The [dated audit decisions](research/2026-12-13-cli-practicality-audit.md#owner-
 record this boundary. Ch9 §9.4.2 p.9-2 and Appendix 9-C p.C-8 supply the
 framing rule/example, not a general typo-repair rule. Those 2026-12-14
 amendments did not settle flex; the 2026-12-20 decision below now does.
-Mmap, the public replay handoff and samples remain owner-pending. No
-implementation/readiness follows from these scope records.
+Mmap and samples remain owner-pending. Replay option A was recorded on
+2026-12-20; its separate explicit implementation go-ahead remains pending
+([decision](research/2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)).
+No implementation/readiness follows from these scope records.
 
 ## Owner checksum scope amendment (2026-12-20)
 
@@ -63,7 +65,16 @@ unchanged and frozen; existing checks are not removed. See the
 
 This does not authorize a SHA primitive/dependency, implementation or release.
 Core DATA and secondary-header integrity reporting stay separate and unchanged.
-Mmap, replay, unassessed-class strict policy and sample questions remain open.
+Mmap and sample questions remain open; replay implementation authorization
+remains pending under the recorded option-A choice.
+
+## Owner registry-review sequencing hold (2026-12-22)
+
+The owner will complete the 733-card registry comparison review first. The
+[strict unassessed-class A/B/C question](research/2026-12-20-strict-extract-preflight-contract.md#owner-question-unassessed-classes--open-adr-0033)
+and similar registry-dependent policy questions are **HELD** until that review
+is exported and committed. No answer is inferred. Completing that prerequisite
+does not select a policy, authorize implementation or establish release readiness.
 
 ## Published dependency prerequisites for tmats 0.1
 

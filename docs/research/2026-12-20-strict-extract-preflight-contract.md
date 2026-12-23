@@ -3,7 +3,7 @@
 Date: 2026-12-20. **Draft contract for review, docs only.** No implementation,
 new requirement/interpretation, test marker, public API or readiness claim.
 Owner decision, 2026-12-20: **replay handoff option A** retains #294 unchanged;
-Replay option B will not be pursued. This does NOT answer §2's separate strict-policy A/B/C
+replay option B will not be pursued. This does NOT answer §2's separate strict-policy A/B/C
 question, which remains open. Public preflight signatures are still proposals;
 implementation requires final review and separate explicit owner go-ahead.
 
@@ -92,6 +92,15 @@ Nothing here activates pending definitions or bypasses the comparison-review/
 export and capability-readiness gates.
 
 ### Owner question: unassessed classes — OPEN (ADR-0033)
+
+**Owner sequencing decision — 2026-12-22: HELD, not answered.** The owner
+will complete the 733-card registry comparison review first. This strict
+unassessed-class A/B/C question and similar registry-dependent policy questions
+are held until that review is exported and committed. No option is selected
+or inferred from this hold; the alternatives and engineering recommendation
+below remain proposals, not runtime defaults. Export and commit are the
+prerequisite for resuming the questions, not an automatic policy answer or
+implementation authorization.
 
 Q18 and L3-CLI-060 settle the six positive refusal classes. They do **not**
 settle eligibility when a class cannot be assessed. The earlier draft's

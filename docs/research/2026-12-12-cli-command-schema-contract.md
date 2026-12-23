@@ -46,7 +46,10 @@ CLI computation uses reviewed library ports, not a second parser, packet
 finder, checksum implementation or direct access to private assessments.
 The existing #282 public Host stays unchanged under this contract; any needed
 additive public ports require their own reviewed signatures and authorization.
-The #294 public replay contract remains owner-held. Raw/extract implementation
+Replay option A was recorded on 2026-12-20, retaining #294 unchanged;
+its separate explicit implementation go-ahead remains pending
+([decision](2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)).
+Raw/extract implementation
 must carry its qualification with the result; reaching private #291 replay
 from the CLI is not an alternative public qualification handoff.
 

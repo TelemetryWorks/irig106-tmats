@@ -116,8 +116,12 @@ its whole-host allocator-gate extension, and the full writing gate stays partial
 
 The [strict-extraction preflight contract](research/2026-12-20-strict-extract-preflight-contract.md)
 now reuses option A's Qualification and Closure. Its separate unassessed-class
-policy options remain open; replay A does not select one. Await that answer,
-final inspection-contract review and explicit implementation authorization.
+policy options remain unanswered; replay A does not select one. **Owner
+sequencing decision, 2026-12-22:** hold this question and similar
+registry-dependent policy questions until the owner's registry comparison
+review is completed, exported and committed. Resume the policy discussion only
+after that prerequisite; infer no answer from it. Final inspection-contract
+review and explicit implementation authorization still precede code.
 
 ### Release-pipeline scheduling gate
 
