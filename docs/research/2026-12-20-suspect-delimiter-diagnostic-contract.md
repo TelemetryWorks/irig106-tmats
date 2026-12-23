@@ -123,7 +123,10 @@ public `FramingFindingKind` (which is not non-exhaustive). It describes physical
 framing, not this heuristic. Immutable evidence can be consumed by the future
 CLI without a public detector API. Any later public exposure requires a
 separate reviewed semver contract and owner authorization; #282 and the
-owner-pending replay handoff remain unchanged. Private borrows/control objects
+replay handoff remain unchanged. Replay option A was recorded on 2026-12-20;
+its separate explicit implementation go-ahead remains pending
+([decision](2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)).
+Private borrows/control objects
 must preserve ADR-0044 Send + Sync; rendering introduces no shared mutation.
 
 The [schema 1.0 mapping](../schema/tmats-report-1.0.md#suspect-delimiter-warning)

@@ -326,7 +326,7 @@ use them to reduce the accepted release scope without an owner decision.
 | Suspect-colon heuristic as a release blocker | DECIDED by owner, 2026-12-14: the known Appendix C-8 case is a diagnostic only in 0.1. No automatic fix, replacement-edit suggestion or repair/edit engine. Precise finding/report contract review precedes implementation; no real-world prevalence is claimed. |
 | Regular-file acquisition mechanism | Keep the CLI mmap requirement and separately review/approve a safe provider; or authorize std File input through the same core reader for 0.1. Recommend std File unless a concrete task requires mapping, with equivalent byte/extent/Q9 tests. There is no mapping implementation/dependency in the current scaffold. This changes existing acquisition policy, NOT Q-E's settled std-only native-path handling, and is not approved by this audit. |
 | Existing engine/proof weight | Freeze the built general multi-owner/version/counter machinery, inventory/matrix expansion and full WASI matrix while retaining current safety behavior/regressions; or commission a simplification/expanded-capability effort. Recommend freeze and no further generality investment until actual CLI/sample evidence justifies it. This does not authorize a rewrite, gate removal, new default or CI cadence change. |
-| Public replay API weight before code | Implement #294's nine-type design as reviewed; or reopen the API contract for a smaller qualification/progress handoff for the actual CLI task. Recommend the smaller-surface review and no implementation investment in the nine-type shape meanwhile. Qualifications, original errors and prefix evidence remain mandatory, never a bare success. |
+| Public replay API weight before code | DECIDED by owner, 2026-12-20: replay option A keeps #294's reviewed nine-type contract; B will not be pursued. This supersedes the audit's smaller-surface recommendation. Separate explicit implementation go-ahead remains pending ([decision](2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)). Qualifications, original errors and prefix evidence remain mandatory, never a bare success. |
 | Evidence package for actual usability | Use only synthetic/library tests; or additionally obtain authorized [text], [flight], [time] and, if retained, [legacy] samples for operator confirmation outside CI. Recommend the latter, with synthetic counterparts for CI; missing access is an explicit proof gap, not permission to fabricate examples. |
 
 ## Owner scope decisions (2026-12-14)
@@ -378,7 +378,9 @@ and frozen; nothing is dropped and no existing check is removed. The
 and dated requirement/release/CLI notes record the same boundary. Historical
 compatibility rules remain the later-release obligation. This approves no
 port, SHA implementation/dependency or release, and does not answer mmap,
-replay ownership, unassessed-class strict policy or sample questions.
+unassessed-class strict policy or sample questions. Replay option A was
+subsequently recorded on 2026-12-20; separate explicit implementation go-ahead
+remains pending ([decision](2026-12-20-smaller-replay-handoff-options.md#owner-decision--2026-12-20)).
 
 ## Owner freeze decisions (2026-12-14)
 
@@ -457,7 +459,7 @@ acceptance, bindings or a claim that every WASI operation is supported.
 6. Byte stdout keeps its report on stderr, explicitly authorized by the owner.
 7. SHA domain/vector evidence is not a working checksum command.
 8. Built owner/version/counter/inventory/WASI weight exceeds shown use: freeze.
-9. Nine-type public replay design is over-specified: reopen scope before code.
+9. Owner 2026-12-20: replay A keeps #294; separate implementation go-ahead pending.
 10. Owner 2026-12-20: flex post-0.1; keep reference evidence/scripts/CI frozen.
 11. Owner 2026-12-14: normalization engine in 0.2; 0.1 keeps no implicit changes.
 12. Owner 2026-12-14: known C-8 diagnostic only; no repair/edit engine.
